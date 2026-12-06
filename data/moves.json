@@ -1,0 +1,2328 @@
+{
+  "heroes": [
+    {
+      "砍1": {
+        "slot": "砍1",
+        "key": "J",
+        "name": "万我·鬼爪",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 40,
+        "qi": 0,
+        "frames": 12,
+        "hitType": 0,
+        "hit_frames": [
+          4
+        ],
+        "style": "melee",
+        "hit_cancel_window": [6, 12],
+        "cancel_window": [
+          7,
+          12
+        ],
+        "vfx_budget": 24,
+        "coverage_target": 0.04,
+        "banner_size": 32,
+        "sfx": [
+          "sword_swing",
+          "hit_light",
+          "land"
+        ],
+        "art_frames": [],
+        "startup": 4,
+        "active": 2,
+        "recovery": 6,
+        "super_armor": false,
+        "vfx": "fy-0",
+        "v4_pose": [
+          "fy-0-pose-0",
+          "fy-0-pose-1",
+          "fy-0-pose-2",
+          "fy-0-pose-3",
+          "fy-0-pose-4",
+          "fy-0-pose-5",
+          "fy-0-pose-6",
+          "fy-0-pose-7"
+        ]
+      },
+      "砍2": {
+        "slot": "砍2",
+        "key": "J",
+        "name": "万我·拂袖",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 45,
+        "qi": 0,
+        "frames": 12,
+        "hitType": 0,
+        "hit_frames": [
+          4
+        ],
+        "style": "melee",
+        "hit_cancel_window": [6, 12],
+        "cancel_window": [
+          7,
+          12
+        ],
+        "vfx_budget": 24,
+        "coverage_target": 0.04,
+        "banner_size": 32,
+        "sfx": [
+          "sword_swing",
+          "hit_light",
+          "land"
+        ],
+        "art_frames": [],
+        "startup": 4,
+        "active": 2,
+        "recovery": 6,
+        "super_armor": false,
+        "vfx": "fy-1",
+        "v4_pose": [
+          "fy-1-pose-0",
+          "fy-1-pose-1",
+          "fy-1-pose-2",
+          "fy-1-pose-3",
+          "fy-1-pose-4",
+          "fy-1-pose-5",
+          "fy-1-pose-6",
+          "fy-1-pose-7"
+        ]
+      },
+      "砍3": {
+        "slot": "砍3",
+        "key": "J",
+        "name": "万我·暗刺",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 55,
+        "qi": 0,
+        "frames": 12,
+        "hitType": 1,
+        "hit_frames": [
+          4
+        ],
+        "style": "melee",
+        "hit_cancel_window": [6, 12],
+        "cancel_window": [
+          7,
+          12
+        ],
+        "vfx_budget": 24,
+        "coverage_target": 0.04,
+        "banner_size": 32,
+        "sfx": [
+          "sword_swing",
+          "hit_mid",
+          "land"
+        ],
+        "art_frames": [],
+        "startup": 4,
+        "active": 2,
+        "recovery": 6,
+        "super_armor": false,
+        "vfx": "fy-2",
+        "v4_pose": [
+          "fy-2-pose-0",
+          "fy-2-pose-1",
+          "fy-2-pose-2",
+          "fy-2-pose-3",
+          "fy-2-pose-4",
+          "fy-2-pose-5",
+          "fy-2-pose-6",
+          "fy-2-pose-7"
+        ]
+      },
+      "砍4": {
+        "slot": "砍4",
+        "key": "J",
+        "name": "万我·魔影",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 70,
+        "qi": 0,
+        "frames": 12,
+        "hitType": 1,
+        "hit_frames": [
+          4
+        ],
+        "style": "melee",
+        "hit_cancel_window": [6, 12],
+        "cancel_window": [
+          7,
+          12
+        ],
+        "vfx_budget": 24,
+        "coverage_target": 0.04,
+        "banner_size": 32,
+        "sfx": [
+          "sword_swing",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [],
+        "startup": 4,
+        "active": 2,
+        "recovery": 6,
+        "super_armor": false,
+        "vfx": "fy-3",
+        "v4_pose": [
+          "fy-3-pose-0",
+          "fy-3-pose-1",
+          "fy-3-pose-2",
+          "fy-3-pose-3",
+          "fy-3-pose-4",
+          "fy-3-pose-5",
+          "fy-3-pose-6",
+          "fy-3-pose-7"
+        ]
+      },
+      "砍技1": {
+        "slot": "砍技1",
+        "key": "↓＋前＋J",
+        "name": "断膝",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 45,
+        "qi": 0,
+        "frames": 14,
+        "hitType": 1,
+        "hit_frames": [
+          5
+        ],
+        "style": "melee",
+        "cancel_window": [
+          8,
+          11
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_swing",
+          "hit_mid",
+          "land"
+        ],
+        "art_frames": [
+          "fy-2-0.png",
+          "fy-2-1.png",
+          "fy-2-2.png",
+          "fy-2-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-4",
+        "startup": 5,
+        "active": 1,
+        "recovery": 8,
+        "v4_pose": [
+          "fy-4-pose-0",
+          "fy-4-pose-1",
+          "fy-4-pose-2",
+          "fy-4-pose-3",
+          "fy-4-pose-4",
+          "fy-4-pose-5",
+          "fy-4-pose-6",
+          "fy-4-pose-7"
+        ]
+      },
+      "砍技2": {
+        "slot": "砍技2",
+        "key": "↑J",
+        "name": "挑空",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 55,
+        "qi": 0,
+        "frames": 16,
+        "hitType": 3,
+        "jump_follow_ticks": [9, 18],
+        "hit_frames": [
+          5
+        ],
+        "style": "melee",
+        "cancel_window": [
+          8,
+          13
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_swing",
+          "hit_launch",
+          "land"
+        ],
+        "art_frames": [
+          "fy-1-0.png",
+          "fy-1-1.png",
+          "fy-1-2.png",
+          "fy-1-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-5",
+        "startup": 5,
+        "active": 1,
+        "recovery": 10,
+        "v4_pose": [
+          "fy-5-pose-0",
+          "fy-5-pose-1",
+          "fy-5-pose-2",
+          "fy-5-pose-3",
+          "fy-5-pose-4",
+          "fy-5-pose-5",
+          "fy-5-pose-6",
+          "fy-5-pose-7"
+        ]
+      },
+      "招1": {
+        "slot": "招1",
+        "key": "U",
+        "name": "暗奇杀",
+        "novel_line": 96083,
+        "novel_quote": "杀招，为“暗奇杀”，核心仙蛊也有两只，分别是飞剑蛊、暗渡蛊。",
+        "ownership": "本人",
+        "damage": 95,
+        "qi": 20,
+        "frames": 30,
+        "hitType": 2,
+        "hit_frames": [
+          5
+        ],
+        "style": "anqisha",
+        "cancel_window": [
+          8,
+          27
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_fly",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [
+          "fy-3-0.png",
+          "fy-3-1.png",
+          "fy-3-2.png",
+          "fy-3-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-6",
+        "startup": 5,
+        "active": 1,
+        "recovery": 24,
+        "v4_pose": [
+          "fy-6-pose-0",
+          "fy-6-pose-1",
+          "fy-6-pose-2",
+          "fy-6-pose-3",
+          "fy-6-pose-4",
+          "fy-6-pose-5",
+          "fy-6-pose-6",
+          "fy-6-pose-7"
+        ]
+      },
+      "招2": {
+        "slot": "招2",
+        "key": "↓U",
+        "name": "逆流护身印",
+        "novel_line": 120445,
+        "novel_quote": "这一次，一整段的逆流河水，都受到他的调动，掀起巨大的波澜。",
+        "ownership": "本人",
+        "damage": 0,
+        "qi": 0,
+        "frames": 30,
+        "hitType": 0,
+        "hit_frames": [],
+        "style": "melee",
+        "cancel_window": [
+          7,
+          27
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "water_seal",
+          "parry",
+          "land"
+        ],
+        "art_frames": [
+          "fyarts-6-0.png",
+          "fyarts-6-1.png",
+          "fyarts-6-2.png",
+          "fyarts-6-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-7",
+        "startup": 4,
+        "active": 4,
+        "recovery": 22,
+        "v4_pose": [
+          "fy-7-pose-0",
+          "fy-7-pose-1",
+          "fy-7-pose-2",
+          "fy-7-pose-3",
+          "fy-7-pose-4",
+          "fy-7-pose-5",
+          "fy-7-pose-6",
+          "fy-7-pose-7"
+        ]
+      },
+      "招3": {
+        "slot": "招3",
+        "key": "↑U",
+        "name": "万蛟·起",
+        "novel_line": 133598,
+        "novel_quote": "，从而形成万蛟！",
+        "ownership": "本人",
+        "damage": 80,
+        "qi": 35,
+        "frames": 26,
+        "hitType": 3,
+        "hit_frames": [
+          6
+        ],
+        "style": "lunge",
+        "cancel_window": [
+          9,
+          19
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_swing",
+          "hit_launch",
+          "land"
+        ],
+        "art_frames": [
+          "fyarts-7-0.png",
+          "fyarts-7-1.png",
+          "fyarts-7-2.png",
+          "fyarts-7-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-8",
+        "startup": 6,
+        "active": 1,
+        "recovery": 19,
+        "v4_pose": [
+          "fy-8-pose-0",
+          "fy-8-pose-1",
+          "fy-8-pose-2",
+          "fy-8-pose-3",
+          "fy-8-pose-4",
+          "fy-8-pose-5",
+          "fy-8-pose-6",
+          "fy-8-pose-7"
+        ]
+      },
+      "必杀": {
+        "slot": "必杀",
+        "key": "I",
+        "name": "剑浪三叠",
+        "novel_line": 97835,
+        "novel_quote": "好在剑浪三叠。共能发出三波剑浪，威能一波比一波强大。",
+        "ownership": "本人",
+        "damage": 90,
+        "qi": 100,
+        "frames": 40,
+        "hitType": 2,
+        "hit_frames": [
+          8,
+          17,
+          26
+        ],
+        "style": "sword_waves",
+        "cancel_window": [
+          11,
+          37
+        ],
+        "vfx_budget": 192,
+        "coverage_target": 0.3,
+        "banner_size": 88,
+        "sfx": [
+          "ult_charge",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [
+          "fy-4-0.png",
+          "fy-4-1.png",
+          "fy-4-2.png",
+          "fy-4-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-9",
+        "startup": 8,
+        "active": 19,
+        "recovery": 13,
+        "v4_pose": [
+          "fy-9-pose-0",
+          "fy-9-pose-1",
+          "fy-9-pose-2",
+          "fy-9-pose-3",
+          "fy-9-pose-4",
+          "fy-9-pose-5",
+          "fy-9-pose-6",
+          "fy-9-pose-7"
+        ]
+      },
+      "上必杀": {
+        "slot": "上必杀",
+        "key": "↑I",
+        "name": "万蛟",
+        "novel_line": 133598,
+        "novel_quote": "，从而形成万蛟！",
+        "ownership": "本人",
+        "damage": 90,
+        "qi": 120,
+        "frames": 54,
+        "hitType": 5,
+        "hit_frames": [
+          10,
+          16,
+          22
+        ],
+        "style": "wanjiao_zone",
+        "cancel_window": [
+          15,
+          67
+        ],
+        "vfx_budget": 320,
+        "coverage_target": 0.55,
+        "banner_size": 88,
+        "sfx": [
+          "ult_charge",
+          "hit_break",
+          "land"
+        ],
+        "art_frames": [
+          "fy-5-0.png",
+          "fy-5-1.png",
+          "fy-5-2.png",
+          "fy-5-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-10",
+        "startup": 10,
+        "active": 37,
+        "recovery": 5,
+        "v4_pose": [
+          "fy-10-pose-0",
+          "fy-10-pose-1",
+          "fy-10-pose-2",
+          "fy-10-pose-3",
+          "fy-10-pose-4",
+          "fy-10-pose-5",
+          "fy-10-pose-6",
+          "fy-10-pose-7"
+        ]
+      },
+      "超必杀": {
+        "slot": "超必杀",
+        "key": "↓I",
+        "name": "五指拳心剑",
+        "novel_line": 80400,
+        "novel_quote": "剑道仙级杀招——五指拳心剑",
+        "ownership": "借用（秦百胜）",
+        "damage": 50,
+        "qi": 300,
+        "frames": 52,
+        "hitType": 3,
+        "hit_frames": [
+          6,
+          10,
+          14,
+          18,
+          24
+        ],
+        "style": "five_swords",
+        "cancel_window": [
+          11,
+          33
+        ],
+        "vfx_budget": 192,
+        "coverage_target": 0.55,
+        "banner_size": 112,
+        "sfx": [
+          "ult_charge",
+          "hit_launch",
+          "land"
+        ],
+        "art_frames": [
+          "fyarts-2-0.png",
+          "fyarts-2-1.png",
+          "fyarts-2-2.png",
+          "fyarts-2-3.png",
+          "wuzhi-0.png",
+          "wuzhi-1.png",
+          "wuzhi-2.png",
+          "wuzhi-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-11",
+        "startup": 6,
+        "active": 19,
+        "recovery": 27,
+        "v4_pose": [
+          "fy-11-pose-0",
+          "fy-11-pose-1",
+          "fy-11-pose-2",
+          "fy-11-pose-3",
+          "fy-11-pose-4",
+          "fy-11-pose-5",
+          "fy-11-pose-6",
+          "fy-11-pose-7"
+        ]
+      },
+      "跳招": {
+        "slot": "跳招",
+        "key": "空中 U",
+        "name": "血漂流",
+        "novel_line": 98338,
+        "novel_quote": "仙蛊，这份血漂流仙道杀招，采用的唯一仙蛊，也就是六转的血本仙",
+        "ownership": "本人",
+        "damage": 70,
+        "qi": 15,
+        "frames": 18,
+        "hitType": 1,
+        "hit_frames": [
+          4
+        ],
+        "style": "air_dive",
+        "cancel_window": [
+          7,
+          15
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_fly",
+          "hit_mid",
+          "land"
+        ],
+        "art_frames": [
+          "fyarts-5-0.png",
+          "fyarts-5-1.png",
+          "fyarts-5-2.png",
+          "fyarts-5-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-12",
+        "startup": 4,
+        "active": 1,
+        "recovery": 13,
+        "v4_pose": [
+          "fy-12-pose-0",
+          "fy-12-pose-1",
+          "fy-12-pose-2",
+          "fy-12-pose-3",
+          "fy-12-pose-4",
+          "fy-12-pose-5",
+          "fy-12-pose-6",
+          "fy-12-pose-7"
+        ]
+      },
+      "空中必杀": {
+        "slot": "空中必杀",
+        "key": "空中 I",
+        "name": "剑浪三叠·空",
+        "novel_line": 97835,
+        "novel_quote": "好在剑浪三叠。共能发出三波剑浪，威能一波比一波强大。",
+        "ownership": "本人",
+        "damage": 70,
+        "qi": 100,
+        "frames": 30,
+        "hitType": 3,
+        "hit_frames": [
+          5,
+          12,
+          19
+        ],
+        "style": "air_bolt",
+        "cancel_window": [
+          8,
+          27
+        ],
+        "vfx_budget": 192,
+        "coverage_target": 0.3,
+        "banner_size": 88,
+        "sfx": [
+          "ult_charge",
+          "hit_launch",
+          "land"
+        ],
+        "art_frames": [
+          "fyarts-3-0.png",
+          "fyarts-3-1.png",
+          "fyarts-3-2.png",
+          "fyarts-3-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-13",
+        "startup": 5,
+        "active": 15,
+        "recovery": 10,
+        "v4_pose": [
+          "fy-13-pose-0",
+          "fy-13-pose-1",
+          "fy-13-pose-2",
+          "fy-13-pose-3",
+          "fy-13-pose-4",
+          "fy-13-pose-5",
+          "fy-13-pose-6",
+          "fy-13-pose-7"
+        ]
+      },
+      "万解": {
+        "slot": "万解",
+        "key": "JK",
+        "name": "万我·逆流护身印",
+        "novel_line": 120445,
+        "novel_quote": "这一次，一整段的逆流河水，都受到他的调动，掀起巨大的波澜。",
+        "ownership": "本人",
+        "damage": 0,
+        "qi": 200,
+        "frames": 30,
+        "hitType": 0,
+        "hit_frames": [],
+        "style": "melee",
+        "cancel_window": [
+          7,
+          27
+        ],
+        "vfx_budget": 192,
+        "coverage_target": 0.6,
+        "banner_size": 88,
+        "sfx": [
+          "ult_charge",
+          "hit_light",
+          "land"
+        ],
+        "art_frames": [
+          "fy-5-0.png",
+          "fy-5-1.png",
+          "fy-5-2.png",
+          "fy-5-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-14",
+        "startup": 12,
+        "active": 4,
+        "recovery": 14,
+        "v4_pose": [
+          "fy-14-pose-0",
+          "fy-14-pose-1",
+          "fy-14-pose-2",
+          "fy-14-pose-3",
+          "fy-14-pose-4",
+          "fy-14-pose-5",
+          "fy-14-pose-6",
+          "fy-14-pose-7"
+        ]
+      },
+      "瞬步": {
+        "slot": "瞬步",
+        "key": "L",
+        "name": "血漂流",
+        "novel_line": 98338,
+        "novel_quote": "仙蛊，这份血漂流仙道杀招，采用的唯一仙蛊，也就是六转的血本仙",
+        "ownership": "本人",
+        "damage": 0,
+        "qi": 0,
+        "frames": 10,
+        "hitType": 0,
+        "hit_frames": [],
+        "style": "melee",
+        "cancel_window": [
+          7,
+          7
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "blood_dash",
+          "hit_light",
+          "land"
+        ],
+        "art_frames": [
+          "fy-0-0.png",
+          "fy-0-1.png",
+          "fy-0-2.png",
+          "fy-0-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-15",
+        "startup": 4,
+        "active": 4,
+        "recovery": 2,
+        "v4_pose": [
+          "fy-15-pose-0",
+          "fy-15-pose-1",
+          "fy-15-pose-2",
+          "fy-15-pose-3",
+          "fy-15-pose-4",
+          "fy-15-pose-5",
+          "fy-15-pose-6",
+          "fy-15-pose-7"
+        ]
+      },
+      "被动": {
+        "slot": "被动",
+        "key": "自动",
+        "name": "春秋蝉",
+        "novel_line": 8,
+        "novel_quote": "乖乖地交出春秋蝉，我给你个痛快！”",
+        "ownership": "本人",
+        "damage": 0,
+        "qi": 0,
+        "frames": 0,
+        "hitType": 0,
+        "hit_frames": [],
+        "style": "melee",
+        "cancel_window": [],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_swing",
+          "hit_light",
+          "land"
+        ],
+        "art_frames": [
+          "fy-0-0.png",
+          "fy-0-1.png",
+          "fy-0-2.png",
+          "fy-0-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-16",
+        "startup": 4,
+        "active": 4,
+        "recovery": 0
+      },
+      "跳砍": {
+        "slot": "跳砍",
+        "key": "空中 J",
+        "name": "空中普攻",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 0,
+        "qi": 0,
+        "frames": 0,
+        "hitType": 1,
+        "hit_frames": [],
+        "style": "melee",
+        "cancel_window": [],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_swing",
+          "hit_mid",
+          "land"
+        ],
+        "art_frames": [
+          "fyarts-4-0.png",
+          "fyarts-4-1.png",
+          "fyarts-4-2.png",
+          "fyarts-4-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-17",
+        "startup": 4,
+        "active": 4,
+        "recovery": 0,
+        "v4_pose": [
+          "fy-17-pose-0",
+          "fy-17-pose-1",
+          "fy-17-pose-2",
+          "fy-17-pose-3",
+          "fy-17-pose-4",
+          "fy-17-pose-5",
+          "fy-17-pose-6",
+          "fy-17-pose-7"
+        ]
+      },
+      "摔1": {
+        "slot": "摔1",
+        "key": "L＋J",
+        "name": "近身投",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 50,
+        "qi": 0,
+        "frames": 30,
+        "hitType": 11,
+        "hit_frames": [
+          5
+        ],
+        "style": "melee",
+        "cancel_window": [
+          8,
+          27
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_swing",
+          "hit_break",
+          "land"
+        ],
+        "art_frames": [
+          "fyarts-0-0.png",
+          "fyarts-0-1.png",
+          "fyarts-0-2.png",
+          "fyarts-0-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-18",
+        "startup": 5,
+        "active": 1,
+        "recovery": 24,
+        "v4_pose": [
+          "fy-18-pose-0",
+          "fy-18-pose-1",
+          "fy-18-pose-2",
+          "fy-18-pose-3",
+          "fy-18-pose-4",
+          "fy-18-pose-5",
+          "fy-18-pose-6",
+          "fy-18-pose-7"
+        ]
+      },
+      "背身": {
+        "slot": "背身",
+        "key": "↓J",
+        "name": "定仙游",
+        "novel_line": 28777,
+        "novel_quote": "让蛊师传送到天底下任何想要去的地方",
+        "ownership": "本人",
+        "damage": 70,
+        "qi": 35,
+        "frames": 31,
+        "hitType": 6,
+        "hit_frames": [
+          14
+        ],
+        "style": "backstep",
+        "cancel_window": [
+          8,
+          11
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_swing",
+          "hit_break",
+          "land"
+        ],
+        "art_frames": [
+          "fy-0-0.png",
+          "fy-0-1.png",
+          "fy-0-2.png",
+          "fy-0-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "fy-19",
+        "startup": 14,
+        "active": 1,
+        "recovery": 16,
+        "v4_pose": [
+          "fy-19-pose-0",
+          "fy-19-pose-1",
+          "fy-19-pose-2",
+          "fy-19-pose-3",
+          "fy-19-pose-4",
+          "fy-19-pose-5",
+          "fy-19-pose-6",
+          "fy-19-pose-7"
+        ]
+      },
+      "砍5": {
+        "slot": "砍5",
+        "key": "J",
+        "name": "万我·断魂",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 85,
+        "qi": 0,
+        "frames": 17,
+        "hitType": 2,
+        "hit_frames": [
+          4
+        ],
+        "style": "melee",
+        "cancel_window": [
+          7,
+          12
+        ],
+        "vfx_budget": 24,
+        "coverage_target": 0.04,
+        "banner_size": 32,
+        "sfx": [
+          "sword_swing",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [],
+        "startup": 4,
+        "active": 2,
+        "recovery": 11,
+        "super_armor": false,
+        "vfx": "fy-20",
+        "v4_pose": [
+          "fy-20-pose-0",
+          "fy-20-pose-1",
+          "fy-20-pose-2",
+          "fy-20-pose-3",
+          "fy-20-pose-4",
+          "fy-20-pose-5",
+          "fy-20-pose-6",
+          "fy-20-pose-7"
+        ]
+      },
+      "派生3": {
+        "slot": "派生3",
+        "key": "3J → U/I",
+        "name": "暗剑突刺连斩",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 49,
+        "qi": 20,
+        "frames": 22,
+        "hitType": 2,
+        "hit_frames": [
+          6,
+          12
+        ],
+        "style": "lunge",
+        "cancel_window": [],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_fly",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [],
+        "chain_from": [
+          "k3"
+        ],
+        "super_armor": false,
+        "vfx": "fy-21",
+        "startup": 6,
+        "active": 7,
+        "recovery": 9,
+        "v4_pose": [
+          "fy-21-pose-0",
+          "fy-21-pose-1",
+          "fy-21-pose-2",
+          "fy-21-pose-3",
+          "fy-21-pose-4",
+          "fy-21-pose-5",
+          "fy-21-pose-6",
+          "fy-21-pose-7"
+        ]
+      },
+      "派生4": {
+        "slot": "派生4",
+        "key": "4J → U/I",
+        "name": "剑影回旋斩",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 62,
+        "qi": 20,
+        "frames": 22,
+        "hitType": 2,
+        "hit_frames": [
+          6,
+          12
+        ],
+        "style": "lunge",
+        "cancel_window": [],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_fly",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [],
+        "chain_from": [
+          "k4"
+        ],
+        "super_armor": false,
+        "vfx": "fy-22",
+        "startup": 6,
+        "active": 7,
+        "recovery": 9,
+        "v4_pose": [
+          "fy-22-pose-0",
+          "fy-22-pose-1",
+          "fy-22-pose-2",
+          "fy-22-pose-3",
+          "fy-22-pose-4",
+          "fy-22-pose-5",
+          "fy-22-pose-6",
+          "fy-22-pose-7"
+        ]
+      }
+    },
+    {
+      "砍1": {
+        "slot": "砍1",
+        "key": "J",
+        "name": "龙拳·直",
+        "novel_line": 127645,
+        "novel_quote": "乱龙拳！",
+        "ownership": "本人",
+        "damage": 45,
+        "qi": 0,
+        "frames": 12,
+        "hitType": 0,
+        "hit_frames": [
+          4
+        ],
+        "style": "melee",
+        "hit_cancel_window": [6, 12],
+        "cancel_window": [
+          7,
+          12
+        ],
+        "vfx_budget": 24,
+        "coverage_target": 0.04,
+        "banner_size": 32,
+        "sfx": [
+          "dragon_roar",
+          "hit_light",
+          "land"
+        ],
+        "art_frames": [],
+        "startup": 4,
+        "active": 2,
+        "recovery": 6,
+        "super_armor": false,
+        "vfx": "lg-0",
+        "v4_pose": [
+          "lg-0-pose-0",
+          "lg-0-pose-1",
+          "lg-0-pose-2",
+          "lg-0-pose-3",
+          "lg-0-pose-4",
+          "lg-0-pose-5",
+          "lg-0-pose-6",
+          "lg-0-pose-7"
+        ]
+      },
+      "砍2": {
+        "slot": "砍2",
+        "key": "J",
+        "name": "龙拳·扫",
+        "novel_line": 127645,
+        "novel_quote": "乱龙拳！",
+        "ownership": "本人",
+        "damage": 50,
+        "qi": 0,
+        "frames": 12,
+        "hitType": 0,
+        "hit_frames": [
+          4
+        ],
+        "style": "melee",
+        "hit_cancel_window": [6, 12],
+        "cancel_window": [
+          7,
+          12
+        ],
+        "vfx_budget": 24,
+        "coverage_target": 0.04,
+        "banner_size": 32,
+        "sfx": [
+          "dragon_roar",
+          "hit_light",
+          "land"
+        ],
+        "art_frames": [],
+        "startup": 4,
+        "active": 2,
+        "recovery": 6,
+        "super_armor": false,
+        "vfx": "lg-1",
+        "v4_pose": [
+          "lg-1-pose-0",
+          "lg-1-pose-1",
+          "lg-1-pose-2",
+          "lg-1-pose-3",
+          "lg-1-pose-4",
+          "lg-1-pose-5",
+          "lg-1-pose-6",
+          "lg-1-pose-7"
+        ]
+      },
+      "砍3": {
+        "slot": "砍3",
+        "key": "J",
+        "name": "龙拳·震",
+        "novel_line": 127645,
+        "novel_quote": "乱龙拳！",
+        "ownership": "本人",
+        "damage": 65,
+        "qi": 0,
+        "frames": 12,
+        "hitType": 1,
+        "hit_frames": [
+          4
+        ],
+        "style": "melee",
+        "hit_cancel_window": [6, 12],
+        "cancel_window": [
+          7,
+          12
+        ],
+        "vfx_budget": 24,
+        "coverage_target": 0.04,
+        "banner_size": 32,
+        "sfx": [
+          "dragon_roar",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [],
+        "startup": 4,
+        "active": 2,
+        "recovery": 6,
+        "super_armor": false,
+        "vfx": "lg-2",
+        "v4_pose": [
+          "lg-2-pose-0",
+          "lg-2-pose-1",
+          "lg-2-pose-2",
+          "lg-2-pose-3",
+          "lg-2-pose-4",
+          "lg-2-pose-5",
+          "lg-2-pose-6",
+          "lg-2-pose-7"
+        ]
+      },
+      "砍4": {
+        "slot": "砍4",
+        "key": "J",
+        "name": "龙拳·坠",
+        "novel_line": 127645,
+        "novel_quote": "乱龙拳！",
+        "ownership": "本人",
+        "damage": 70,
+        "qi": 0,
+        "frames": 12,
+        "hitType": 1,
+        "hit_frames": [
+          4
+        ],
+        "style": "melee",
+        "hit_cancel_window": [6, 12],
+        "cancel_window": [
+          7,
+          12
+        ],
+        "vfx_budget": 24,
+        "coverage_target": 0.04,
+        "banner_size": 32,
+        "sfx": [
+          "dragon_roar",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [],
+        "startup": 4,
+        "active": 2,
+        "recovery": 6,
+        "super_armor": false,
+        "vfx": "lg-3",
+        "v4_pose": [
+          "lg-3-pose-0",
+          "lg-3-pose-1",
+          "lg-3-pose-2",
+          "lg-3-pose-3",
+          "lg-3-pose-4",
+          "lg-3-pose-5",
+          "lg-3-pose-6",
+          "lg-3-pose-7"
+        ]
+      },
+      "砍技1": {
+        "slot": "砍技1",
+        "key": "↓＋前＋J",
+        "name": "龙爪击·下段",
+        "novel_line": 160013,
+        "novel_quote": "道杀招——龙爪击！",
+        "ownership": "本人",
+        "damage": 50,
+        "qi": 0,
+        "frames": 14,
+        "hitType": 1,
+        "hit_frames": [
+          5
+        ],
+        "style": "melee",
+        "cancel_window": [
+          8,
+          11
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "dragon_roar",
+          "hit_mid",
+          "land"
+        ],
+        "art_frames": [
+          "lg-2-0.png",
+          "lg-2-1.png",
+          "lg-2-2.png",
+          "lg-2-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-4",
+        "startup": 5,
+        "active": 1,
+        "recovery": 8,
+        "v4_pose": [
+          "lg-4-pose-0",
+          "lg-4-pose-1",
+          "lg-4-pose-2",
+          "lg-4-pose-3",
+          "lg-4-pose-4",
+          "lg-4-pose-5",
+          "lg-4-pose-6",
+          "lg-4-pose-7"
+        ]
+      },
+      "砍技2": {
+        "slot": "砍技2",
+        "key": "↑J",
+        "name": "龙爪击·上挑",
+        "novel_line": 160013,
+        "novel_quote": "道杀招——龙爪击！",
+        "ownership": "本人",
+        "damage": 60,
+        "qi": 0,
+        "frames": 16,
+        "hitType": 3,
+        "jump_follow_ticks": [9, 18],
+        "hit_frames": [
+          5
+        ],
+        "style": "melee",
+        "cancel_window": [
+          8,
+          13
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "dragon_roar",
+          "hit_launch",
+          "land"
+        ],
+        "art_frames": [
+          "lg-1-0.png",
+          "lg-1-1.png",
+          "lg-1-2.png",
+          "lg-1-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-5",
+        "startup": 5,
+        "active": 1,
+        "recovery": 10,
+        "v4_pose": [
+          "lg-5-pose-0",
+          "lg-5-pose-1",
+          "lg-5-pose-2",
+          "lg-5-pose-3",
+          "lg-5-pose-4",
+          "lg-5-pose-5",
+          "lg-5-pose-6",
+          "lg-5-pose-7"
+        ]
+      },
+      "招1": {
+        "slot": "招1",
+        "key": "U",
+        "name": "回旋龙牙",
+        "novel_line": 127673,
+        "novel_quote": "回旋龙牙！",
+        "ownership": "本人",
+        "damage": 55,
+        "qi": 20,
+        "frames": 30,
+        "hitType": 2,
+        "hit_frames": [
+          5
+        ],
+        "style": "boomerang_fang",
+        "cancel_window": [
+          8,
+          27
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_fly",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [
+          "lg-3-0.png",
+          "lg-3-1.png",
+          "lg-3-2.png",
+          "lg-3-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-6",
+        "startup": 5,
+        "active": 1,
+        "recovery": 24,
+        "v4_pose": [
+          "lg-6-pose-0",
+          "lg-6-pose-1",
+          "lg-6-pose-2",
+          "lg-6-pose-3",
+          "lg-6-pose-4",
+          "lg-6-pose-5",
+          "lg-6-pose-6",
+          "lg-6-pose-7"
+        ]
+      },
+      "招2": {
+        "slot": "招2",
+        "key": "↓U",
+        "name": "九龙纹护身",
+        "novel_line": 160018,
+        "novel_quote": "道杀招——九龙纹护身！",
+        "ownership": "本人",
+        "damage": 0,
+        "qi": 30,
+        "frames": 30,
+        "hitType": 0,
+        "hit_frames": [],
+        "style": "melee",
+        "cancel_window": [
+          7,
+          27
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "dragon_roar",
+          "hit_light",
+          "land"
+        ],
+        "art_frames": [
+          "lgarts-6-0.png",
+          "lgarts-6-1.png",
+          "lgarts-6-2.png",
+          "lgarts-6-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-7",
+        "startup": 4,
+        "active": 4,
+        "recovery": 22,
+        "v4_pose": [
+          "lg-7-pose-0",
+          "lg-7-pose-1",
+          "lg-7-pose-2",
+          "lg-7-pose-3",
+          "lg-7-pose-4",
+          "lg-7-pose-5",
+          "lg-7-pose-6",
+          "lg-7-pose-7"
+        ]
+      },
+      "招3": {
+        "slot": "招3",
+        "key": "↑U",
+        "name": "乱龙拳",
+        "novel_line": 127645,
+        "novel_quote": "乱龙拳！",
+        "ownership": "本人",
+        "damage": 50,
+        "qi": 35,
+        "frames": 26,
+        "hitType": 3,
+        "hit_frames": [
+          5,
+          12,
+          19
+        ],
+        "style": "lunge",
+        "cancel_window": [
+          8,
+          23
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "dragon_roar",
+          "hit_launch",
+          "land"
+        ],
+        "art_frames": [
+          "lgarts-7-0.png",
+          "lgarts-7-1.png",
+          "lgarts-7-2.png",
+          "lgarts-7-3.png"
+        ],
+        "super_armor": true,
+        "vfx": "lg-8",
+        "startup": 5,
+        "active": 15,
+        "recovery": 6,
+        "v4_pose": [
+          "lg-8-pose-0",
+          "lg-8-pose-1",
+          "lg-8-pose-2",
+          "lg-8-pose-3",
+          "lg-8-pose-4",
+          "lg-8-pose-5",
+          "lg-8-pose-6",
+          "lg-8-pose-7"
+        ],
+        "armor_frames": 14
+      },
+      "必杀": {
+        "slot": "必杀",
+        "key": "I",
+        "name": "撼世龙锤",
+        "novel_line": 159990,
+        "novel_quote": "道杀招——撼世龙锤！",
+        "ownership": "本人",
+        "damage": 130,
+        "qi": 100,
+        "frames": 45,
+        "hitType": 5,
+        "hit_frames": [
+          12,
+          20
+        ],
+        "style": "hammer",
+        "cancel_window": [
+          15,
+          42
+        ],
+        "vfx_budget": 192,
+        "coverage_target": 0.3,
+        "banner_size": 88,
+        "sfx": [
+          "ult_charge",
+          "hit_break",
+          "land"
+        ],
+        "art_frames": [
+          "lg-4-0.png",
+          "lg-4-1.png",
+          "lg-4-2.png",
+          "lg-4-3.png"
+        ],
+        "super_armor": true,
+        "vfx": "lg-9",
+        "startup": 12,
+        "active": 9,
+        "recovery": 24,
+        "v4_pose": [
+          "lg-9-pose-0",
+          "lg-9-pose-1",
+          "lg-9-pose-2",
+          "lg-9-pose-3",
+          "lg-9-pose-4",
+          "lg-9-pose-5",
+          "lg-9-pose-6",
+          "lg-9-pose-7"
+        ]
+      },
+      "上必杀": {
+        "slot": "上必杀",
+        "key": "↑I",
+        "name": "龙啸波",
+        "novel_line": 156302,
+        "novel_quote": "是仙道杀招龙啸波。",
+        "ownership": "本人",
+        "damage": 60,
+        "qi": 120,
+        "frames": 36,
+        "hitType": 2,
+        "hit_frames": [
+          7,
+          15,
+          23
+        ],
+        "style": "dragon_roar_wave",
+        "cancel_window": [
+          10,
+          33
+        ],
+        "vfx_budget": 192,
+        "coverage_target": 0.3,
+        "banner_size": 88,
+        "sfx": [
+          "ult_charge",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [
+          "lgarts-2-0.png",
+          "lgarts-2-1.png",
+          "lgarts-2-2.png",
+          "lgarts-2-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-10",
+        "startup": 7,
+        "active": 17,
+        "recovery": 12,
+        "v4_pose": [
+          "lg-10-pose-0",
+          "lg-10-pose-1",
+          "lg-10-pose-2",
+          "lg-10-pose-3",
+          "lg-10-pose-4",
+          "lg-10-pose-5",
+          "lg-10-pose-6",
+          "lg-10-pose-7"
+        ]
+      },
+      "超必杀": {
+        "slot": "超必杀",
+        "key": "↓I",
+        "name": "气盖山河",
+        "novel_line": 156289,
+        "novel_quote": "道杀招——气盖山河！",
+        "ownership": "本人",
+        "damage": 80,
+        "qi": 300,
+        "frames": 70,
+        "hitType": 5,
+        "hit_frames": [
+          21,
+          31,
+          41,
+          51
+        ],
+        "style": "pillar",
+        "cancel_window": [
+          24,
+          67
+        ],
+        "vfx_budget": 320,
+        "coverage_target": 0.55,
+        "banner_size": 112,
+        "sfx": [
+          "ult_charge",
+          "hit_break",
+          "land"
+        ],
+        "art_frames": [
+          "lg-5-0.png",
+          "lg-5-1.png",
+          "lg-5-2.png",
+          "lg-5-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-11",
+        "startup": 21,
+        "active": 31,
+        "recovery": 18,
+        "v4_pose": [
+          "lg-11-pose-0",
+          "lg-11-pose-1",
+          "lg-11-pose-2",
+          "lg-11-pose-3",
+          "lg-11-pose-4",
+          "lg-11-pose-5",
+          "lg-11-pose-6",
+          "lg-11-pose-7"
+        ]
+      },
+      "跳招": {
+        "slot": "跳招",
+        "key": "空中 U",
+        "name": "气流剪",
+        "novel_line": 160365,
+        "novel_quote": "道杀招——气流剪！",
+        "ownership": "本人",
+        "damage": 70,
+        "qi": 15,
+        "frames": 18,
+        "hitType": 1,
+        "hit_frames": [
+          4
+        ],
+        "style": "air_shear",
+        "cancel_window": [
+          7,
+          15
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_swing",
+          "hit_mid",
+          "land"
+        ],
+        "art_frames": [
+          "lgarts-5-0.png",
+          "lgarts-5-1.png",
+          "lgarts-5-2.png",
+          "lgarts-5-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-12",
+        "startup": 4,
+        "active": 1,
+        "recovery": 13,
+        "v4_pose": [
+          "lg-12-pose-0",
+          "lg-12-pose-1",
+          "lg-12-pose-2",
+          "lg-12-pose-3",
+          "lg-12-pose-4",
+          "lg-12-pose-5",
+          "lg-12-pose-6",
+          "lg-12-pose-7"
+        ]
+      },
+      "空中必杀": {
+        "slot": "空中必杀",
+        "key": "空中 I",
+        "name": "龙爪击·空",
+        "novel_line": 160013,
+        "novel_quote": "道杀招——龙爪击！",
+        "ownership": "本人",
+        "damage": 65,
+        "qi": 100,
+        "frames": 30,
+        "hitType": 3,
+        "hit_frames": [
+          5,
+          12,
+          19
+        ],
+        "style": "air_bolt",
+        "cancel_window": [
+          8,
+          27
+        ],
+        "vfx_budget": 192,
+        "coverage_target": 0.3,
+        "banner_size": 88,
+        "sfx": [
+          "ult_charge",
+          "hit_launch",
+          "land"
+        ],
+        "art_frames": [
+          "lgarts-3-0.png",
+          "lgarts-3-1.png",
+          "lgarts-3-2.png",
+          "lgarts-3-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-13",
+        "startup": 5,
+        "active": 15,
+        "recovery": 10,
+        "v4_pose": [
+          "lg-13-pose-0",
+          "lg-13-pose-1",
+          "lg-13-pose-2",
+          "lg-13-pose-3",
+          "lg-13-pose-4",
+          "lg-13-pose-5",
+          "lg-13-pose-6",
+          "lg-13-pose-7"
+        ]
+      },
+      "万解": {
+        "slot": "万解",
+        "key": "JK",
+        "name": "龙御上宾",
+        "novel_line": 157993,
+        "novel_quote": "且我有杀招龙御上宾在身，在我生命中最后的时刻，偌大的五域，谁",
+        "ownership": "本人",
+        "damage": 0,
+        "qi": 200,
+        "frames": 30,
+        "hitType": 0,
+        "hit_frames": [],
+        "style": "melee",
+        "cancel_window": [
+          7,
+          27
+        ],
+        "vfx_budget": 192,
+        "coverage_target": 0.6,
+        "banner_size": 88,
+        "sfx": [
+          "ult_charge",
+          "hit_light",
+          "land"
+        ],
+        "art_frames": [
+          "lg-5-0.png",
+          "lg-5-1.png",
+          "lg-5-2.png",
+          "lg-5-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-14",
+        "startup": 12,
+        "active": 4,
+        "recovery": 14,
+        "v4_pose": [
+          "lg-14-pose-0",
+          "lg-14-pose-1",
+          "lg-14-pose-2",
+          "lg-14-pose-3",
+          "lg-14-pose-4",
+          "lg-14-pose-5",
+          "lg-14-pose-6",
+          "lg-14-pose-7"
+        ]
+      },
+      "防御": {
+        "slot": "防御",
+        "key": "按住 ↓",
+        "name": "龙鳞壁",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 0,
+        "qi": 0,
+        "frames": 0,
+        "hitType": 0,
+        "hit_frames": [],
+        "style": "melee",
+        "cancel_window": [],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "dragon_roar",
+          "hit_light",
+          "land"
+        ],
+        "art_frames": [
+          "lg-0-0.png",
+          "lg-0-1.png",
+          "lg-0-2.png",
+          "lg-0-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-15",
+        "startup": 4,
+        "active": 4,
+        "recovery": 0
+      },
+      "跳砍": {
+        "slot": "跳砍",
+        "key": "空中 J",
+        "name": "空中普攻",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 0,
+        "qi": 0,
+        "frames": 0,
+        "hitType": 1,
+        "hit_frames": [],
+        "style": "melee",
+        "cancel_window": [],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "dragon_roar",
+          "hit_mid",
+          "land"
+        ],
+        "art_frames": [
+          "lgarts-4-0.png",
+          "lgarts-4-1.png",
+          "lgarts-4-2.png",
+          "lgarts-4-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-16",
+        "startup": 4,
+        "active": 4,
+        "recovery": 0,
+        "v4_pose": [
+          "lg-16-pose-0",
+          "lg-16-pose-1",
+          "lg-16-pose-2",
+          "lg-16-pose-3",
+          "lg-16-pose-4",
+          "lg-16-pose-5",
+          "lg-16-pose-6",
+          "lg-16-pose-7"
+        ]
+      },
+      "摔1": {
+        "slot": "摔1",
+        "key": "L＋J",
+        "name": "近身投",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 50,
+        "qi": 0,
+        "frames": 30,
+        "hitType": 11,
+        "hit_frames": [
+          5
+        ],
+        "style": "melee",
+        "cancel_window": [
+          8,
+          27
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "dragon_roar",
+          "hit_break",
+          "land"
+        ],
+        "art_frames": [
+          "lgarts-0-0.png",
+          "lgarts-0-1.png",
+          "lgarts-0-2.png",
+          "lgarts-0-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-17",
+        "startup": 5,
+        "active": 1,
+        "recovery": 24,
+        "v4_pose": [
+          "lg-17-pose-0",
+          "lg-17-pose-1",
+          "lg-17-pose-2",
+          "lg-17-pose-3",
+          "lg-17-pose-4",
+          "lg-17-pose-5",
+          "lg-17-pose-6",
+          "lg-17-pose-7"
+        ]
+      },
+      "背身": {
+        "slot": "背身",
+        "key": "↓J",
+        "name": "龙游天下",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 70,
+        "qi": 35,
+        "frames": 31,
+        "hitType": 6,
+        "hit_frames": [
+          14
+        ],
+        "style": "backstep",
+        "cancel_window": [
+          8,
+          11
+        ],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "dragon_roar",
+          "hit_break",
+          "land"
+        ],
+        "art_frames": [
+          "lg-0-0.png",
+          "lg-0-1.png",
+          "lg-0-2.png",
+          "lg-0-3.png"
+        ],
+        "super_armor": false,
+        "vfx": "lg-18",
+        "startup": 14,
+        "active": 1,
+        "recovery": 16,
+        "v4_pose": [
+          "lg-18-pose-0",
+          "lg-18-pose-1",
+          "lg-18-pose-2",
+          "lg-18-pose-3",
+          "lg-18-pose-4",
+          "lg-18-pose-5",
+          "lg-18-pose-6",
+          "lg-18-pose-7"
+        ],
+        "phase2": {
+          "name": "龙门",
+          "style": "dragon_gate"
+        }
+      },
+      "砍5": {
+        "slot": "砍5",
+        "key": "J",
+        "name": "龙拳·破山",
+        "novel_line": 127645,
+        "novel_quote": "乱龙拳！",
+        "ownership": "本人",
+        "damage": 85,
+        "qi": 0,
+        "frames": 17,
+        "hitType": 2,
+        "hit_frames": [
+          4
+        ],
+        "style": "melee",
+        "cancel_window": [
+          7,
+          12
+        ],
+        "vfx_budget": 24,
+        "coverage_target": 0.04,
+        "banner_size": 32,
+        "sfx": [
+          "dragon_roar",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [],
+        "startup": 4,
+        "active": 2,
+        "recovery": 11,
+        "super_armor": false,
+        "vfx": "lg-19",
+        "v4_pose": [
+          "lg-19-pose-0",
+          "lg-19-pose-1",
+          "lg-19-pose-2",
+          "lg-19-pose-3",
+          "lg-19-pose-4",
+          "lg-19-pose-5",
+          "lg-19-pose-6",
+          "lg-19-pose-7"
+        ]
+      },
+      "派生3": {
+        "slot": "派生3",
+        "key": "3J → U/I",
+        "name": "龙爪碎甲",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 49,
+        "qi": 20,
+        "frames": 22,
+        "hitType": 2,
+        "hit_frames": [
+          6,
+          12
+        ],
+        "style": "lunge",
+        "cancel_window": [],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_fly",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [],
+        "chain_from": [
+          "k3"
+        ],
+        "super_armor": false,
+        "vfx": "lg-20",
+        "startup": 6,
+        "active": 7,
+        "recovery": 9,
+        "v4_pose": [
+          "lg-20-pose-0",
+          "lg-20-pose-1",
+          "lg-20-pose-2",
+          "lg-20-pose-3",
+          "lg-20-pose-4",
+          "lg-20-pose-5",
+          "lg-20-pose-6",
+          "lg-20-pose-7"
+        ]
+      },
+      "派生4": {
+        "slot": "派生4",
+        "key": "4J → U/I",
+        "name": "紫金裂空击",
+        "novel_line": 0,
+        "novel_quote": "",
+        "ownership": "自创",
+        "damage": 62,
+        "qi": 20,
+        "frames": 22,
+        "hitType": 2,
+        "hit_frames": [
+          6,
+          12
+        ],
+        "style": "lunge",
+        "cancel_window": [],
+        "vfx_budget": 64,
+        "coverage_target": 0.12,
+        "banner_size": 64,
+        "sfx": [
+          "sword_fly",
+          "hit_heavy",
+          "land"
+        ],
+        "art_frames": [],
+        "chain_from": [
+          "k4"
+        ],
+        "super_armor": false,
+        "vfx": "lg-21",
+        "startup": 6,
+        "active": 7,
+        "recovery": 9,
+        "v4_pose": [
+          "lg-21-pose-0",
+          "lg-21-pose-1",
+          "lg-21-pose-2",
+          "lg-21-pose-3",
+          "lg-21-pose-4",
+          "lg-21-pose-5",
+          "lg-21-pose-6",
+          "lg-21-pose-7"
+        ]
+      }
+    }
+  ],
+  "assist": [
+    {
+      "slot": "助攻0",
+      "key": "O",
+      "name": "冰刃风暴",
+      "novel_line": 11943,
+      "novel_quote": "洁白的冰刃风暴向古月青书冲撞过来，根根青藤根本挡不住这股白色",
+      "ownership": "本人",
+      "damage": 45,
+      "qi": 0,
+      "frames": 62,
+      "hitType": 1,
+      "hit_frames": [
+        24,
+        36,
+        48
+      ],
+      "style": "ice",
+      "cancel_window": [
+        27,
+        59
+      ],
+      "vfx_budget": 96,
+      "coverage_target": 0.12,
+      "banner_size": 64,
+      "sfx": [
+        "ult_charge",
+        "hit_mid",
+        "land"
+      ],
+      "art_frames": [
+        "ally-v2-0-0.png",
+        "ally-v2-0-1.png",
+        "ally-v2-0-2.png",
+        "ally-v2-0-3.png"
+      ],
+      "vfx": "ally-0",
+      "super_armor": true
+    },
+    {
+      "slot": "助攻1",
+      "key": "6",
+      "name": "冰川",
+      "novel_line": 17095,
+      "novel_quote": "生长山峦，冰川拔地而起！",
+      "ownership": "本人",
+      "damage": 60,
+      "qi": 0,
+      "frames": 62,
+      "hitType": 3,
+      "hit_frames": [
+        24,
+        32,
+        40
+      ],
+      "style": "glacier",
+      "cancel_window": [
+        27,
+        59
+      ],
+      "vfx_budget": 96,
+      "coverage_target": 0.12,
+      "banner_size": 64,
+      "sfx": [
+        "ult_charge",
+        "hit_mid",
+        "land"
+      ],
+      "art_frames": [
+        "ally-v2-1-0.png",
+        "ally-v2-1-1.png",
+        "ally-v2-1-2.png",
+        "ally-v2-1-3.png"
+      ],
+      "vfx": "ally-1",
+      "super_armor": true
+    },
+    {
+      "slot": "助攻2",
+      "key": "O",
+      "name": "暗漩",
+      "novel_line": 47482,
+      "novel_quote": "在改良杀招暗漩的时候，又增添了宇道蛊虫。暗漩爆炸时，周围空间",
+      "ownership": "本人",
+      "damage": 70,
+      "qi": 0,
+      "frames": 62,
+      "hitType": 2,
+      "hit_frames": [
+        32
+      ],
+      "style": "vortex",
+      "cancel_window": [
+        35,
+        59
+      ],
+      "vfx_budget": 96,
+      "coverage_target": 0.12,
+      "banner_size": 64,
+      "sfx": [
+        "ult_charge",
+        "hit_mid",
+        "land"
+      ],
+      "art_frames": [
+        "ally-v2-2-0.png",
+        "ally-v2-2-1.png",
+        "ally-v2-2-2.png",
+        "ally-v2-2-3.png"
+      ],
+      "vfx": "ally-2",
+      "super_armor": true
+    },
+    {
+      "slot": "助攻3",
+      "key": "6",
+      "name": "力拳",
+      "novel_line": 0,
+      "novel_quote": "",
+      "ownership": "自创",
+      "damage": 140,
+      "qi": 0,
+      "frames": 62,
+      "hitType": 2,
+      "hit_frames": [
+        24,
+        32,
+        40
+      ],
+      "style": "fist",
+      "cancel_window": [
+        27,
+        59
+      ],
+      "vfx_budget": 96,
+      "coverage_target": 0.12,
+      "banner_size": 64,
+      "sfx": [
+        "ult_charge",
+        "hit_mid",
+        "land"
+      ],
+      "art_frames": [
+        "ally-v2-3-0.png",
+        "ally-v2-3-1.png",
+        "ally-v2-3-2.png",
+        "ally-v2-3-3.png"
+      ],
+      "vfx": "ally-3",
+      "super_armor": true
+    },
+    {
+      "slot": "助攻4",
+      "key": "Shift＋O / 小键盘 7",
+      "name": "五指拳心剑",
+      "novel_line": 80400,
+      "novel_quote": "剑道仙级杀招——五指拳心剑",
+      "ownership": "本人（秦百胜）",
+      "damage": 50,
+      "qi": 120,
+      "frames": 62,
+      "hitType": 3,
+      "hit_frames": [
+        24,
+        28,
+        32,
+        36,
+        42
+      ],
+      "style": "five_swords",
+      "cancel_window": [
+        11,
+        33
+      ],
+      "vfx_budget": 96,
+      "coverage_target": 0.12,
+      "banner_size": 64,
+      "sfx": [
+        "sword_fly",
+        "hit_mid",
+        "land"
+      ],
+      "art_frames": [
+        "qin-support.png",
+        "wuzhi-1.png",
+        "wuzhi-2.png",
+        "wuzhi-3.png"
+      ],
+      "vfx": "ally-4",
+      "super_armor": true
+    }
+  ]
+}

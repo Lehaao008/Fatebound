@@ -1,0 +1,81 @@
+{
+  "simulation_hz": 60,
+  "actor_scale": 0.42,
+  "sheets": {
+    "B01": {"key":"fy-directionals","type":"actor","slots":"方源 砍技1/2"},
+    "B02": {"key":"lg-directionals","type":"actor","slots":"龙公 砍技1/2"},
+    "B03": {"key":"fy-branches","type":"actor","slots":"方源 派生3/4"},
+    "B04": {"key":"lg-branches","type":"actor","slots":"龙公 派生3/4"},
+    "B05": {"key":"fy-awakened-five","type":"actor","slots":"白发方源 超必杀","anchor":"palm","anchor_file":"B05-palms.json","anchor_cells":[0,1,2,3,4,5,6,7]},
+    "B06": {"key":"lg-fang-cast","type":"actor","slots":"龙公 招1","anchor":"palm","anchor_file":"B06-anchor.json","anchor_cells":[3]},
+    "B07": {"key":"lg-hammer","type":"actor","slots":"龙公 必杀","anchor":"ground","anchor_file":"B07-anchor.json","anchor_cells":[4]},
+    "B08": {"key":"impact-common","type":"effect","slots":"双方 轻/中/重/格挡"},
+    "B09": {"key":"fy-branch-fx","type":"effect","slots":"方源 砍技2/派生3/4"},
+    "B10": {"key":"lg-fang-claw-fx","type":"effect","slots":"龙公 砍技2/派生3/4/招1"},
+    "B11": {"key":"hammer-ground-fx","type":"effect","slots":"龙公 必杀"},
+    "B12": {"key":"hit-reactions","type":"actor","slots":"双方常态 受击"}
+  },
+  "poses": [
+    {"hero":"fy","form":0,"slot":"砍技1","atlas":"fy-directionals","timeline":[[1,0],[5,1],[9,2],[14,3]],"anchor":"foot","anchor_px":[64,92],"events":["strike","contact"]},
+    {"hero":"fy","form":0,"slot":"砍技2","atlas":"fy-directionals","timeline":[[1,4],[5,5],[9,6],[15,7]],"anchor":"foot","anchor_px":[64,92],"events":["swing","strike","contact","jump_cancel"]},
+    {"hero":"fy","form":0,"slot":"派生3","atlas":"fy-branches","timeline":[[1,0],[11,1],[16,2],[23,3]],"anchor":"foot","anchor_px":[64,92],"events":["swing","strike","contact"],"recovery":[31,1]},
+    {"hero":"fy","form":0,"slot":"派生4","atlas":"fy-branches","timeline":[[1,4],[11,5],[16,6],[23,7]],"anchor":"foot","anchor_px":[64,92],"events":["swing","strike","contact"],"recovery":[31,4]},
+    {"hero":"fy","form":0,"slot":"受击","atlas":"hit-reactions","timeline":[],"anchor":"foot","anchor_px":[64,92],"events":["hurt"],"reaction_offset":0},
+    {"hero":"lg","form":0,"slot":"砍技1","atlas":"lg-directionals","timeline":[[1,0],[5,1],[9,2],[14,3]],"anchor":"foot","anchor_px":[64,92],"events":["strike","contact"]},
+    {"hero":"lg","form":0,"slot":"砍技2","atlas":"lg-directionals","timeline":[[1,4],[5,5],[9,6],[15,7]],"anchor":"foot","anchor_px":[64,92],"events":["swing","strike","contact","jump_cancel"]},
+    {"hero":"lg","form":0,"slot":"派生3","atlas":"lg-branches","timeline":[[1,0],[11,1],[16,2],[23,3]],"anchor":"foot","anchor_px":[64,92],"events":["swing","strike","contact"],"recovery":[31,1]},
+    {"hero":"lg","form":0,"slot":"派生4","atlas":"lg-branches","timeline":[[1,4],[11,5],[16,6],[23,7]],"anchor":"foot","anchor_px":[64,92],"events":["swing","strike","contact"],"recovery":[31,4]},
+    {"hero":"lg","form":0,"slot":"受击","atlas":"hit-reactions","timeline":[],"anchor":"foot","anchor_px":[64,92],"events":["hurt"],"reaction_offset":4},
+    {"hero":"fy","form":0,"slot":"超必杀","atlas":"stage3a/fy-five-swords-body","timeline":"stage3a_swords","anchor":"palm","anchor_px":[64,92],"events":["release","reflect","contact","miss"]},
+    {"hero":"fy","form":1,"slot":"超必杀","atlas":"fy-awakened-five","timeline":"stage3a_swords","anchor":"palm","anchor_px":[64,92],"events":["release","reflect","contact","miss"]},
+    {"hero":"lg","form":0,"slot":"招1","atlas":"lg-fang-cast","timeline":[[1,0],[4,1],[7,2],[9,3],[13,4],[22,5],[33,6],[45,7]],"anchor":"palm","anchor_px":[64,92],"events":["release","contact","return","reflect","miss"]},
+    {"hero":"lg","form":0,"slot":"必杀","atlas":"lg-hammer","timeline":[[1,0],[5,1],[10,2],[17,3],[23,4],[27,5],[39,6],[62,7]],"anchor":"ground","anchor_px":[64,92],"events":["warning","ground_impact","wave","dust","recovery"]}
+  ],
+  "feedback": {
+    "combo_shake": 0.55,
+    "combo_flash": 0.45,
+    "combo_alpha": 0.55
+  },
+  "effect_cells": {
+    "impact-common": [
+      "light",
+      "light_fade",
+      "mid",
+      "mid_fade",
+      "heavy",
+      "heavy_fade",
+      "guard",
+      "guard_fade"
+    ],
+    "fy-branch-fx": [
+      "thrust",
+      "thrust_tail",
+      "thrust_contact",
+      "thrust_contact_fade",
+      "rising_arc",
+      "rising_tail",
+      "rising_contact",
+      "debris"
+    ],
+    "lg-fang-claw-fx": [
+      "spin_0",
+      "spin_1",
+      "spin_2",
+      "spin_3",
+      "claw",
+      "rising_claw",
+      "fang_contact",
+      "fade"
+    ],
+    "hammer-ground-fx": [
+      "warning",
+      "impact",
+      "wedge",
+      "wave_head",
+      "wave_body",
+      "tail",
+      "dust",
+      "dust_fade"
+    ]
+  }
+}

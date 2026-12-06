@@ -1,0 +1,645 @@
+{
+  "method": "同一姿势和镜头，只切换技能序列图层；RGB 任一通道差大于 12",
+  "samples": [
+    {
+      "fighter": "方源",
+      "slot": "万解",
+      "peak": {
+        "age": 4,
+        "coverage": 0.21694
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.17009
+        },
+        {
+          "age": 2,
+          "coverage": 0.2081
+        },
+        {
+          "age": 4,
+          "coverage": 0.21694
+        },
+        {
+          "age": 6,
+          "coverage": 0.17458
+        },
+        {
+          "age": 7,
+          "coverage": 0.10074
+        }
+      ],
+      "target": 0.6,
+      "passed": false
+    },
+    {
+      "fighter": "方源",
+      "slot": "上必杀",
+      "peak": {
+        "age": 4,
+        "coverage": 0.24067
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.19441
+        },
+        {
+          "age": 2,
+          "coverage": 0.23481
+        },
+        {
+          "age": 4,
+          "coverage": 0.24067
+        },
+        {
+          "age": 6,
+          "coverage": 0.19813
+        },
+        {
+          "age": 7,
+          "coverage": 0.12308
+        }
+      ],
+      "target": 0.55,
+      "passed": false
+    },
+    {
+      "fighter": "方源",
+      "slot": "必杀",
+      "peak": {
+        "age": 4,
+        "coverage": 0.22535
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.18415
+        },
+        {
+          "age": 2,
+          "coverage": 0.22162
+        },
+        {
+          "age": 4,
+          "coverage": 0.22535
+        },
+        {
+          "age": 6,
+          "coverage": 0.18879
+        },
+        {
+          "age": 7,
+          "coverage": 0.12303
+        }
+      ],
+      "target": 0.3,
+      "passed": false
+    },
+    {
+      "fighter": "方源",
+      "slot": "招1",
+      "peak": {
+        "age": 4,
+        "coverage": 0.0376
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.02388
+        },
+        {
+          "age": 2,
+          "coverage": 0.0346
+        },
+        {
+          "age": 4,
+          "coverage": 0.0376
+        },
+        {
+          "age": 6,
+          "coverage": 0.02524
+        },
+        {
+          "age": 7,
+          "coverage": 0.01076
+        }
+      ],
+      "target": 0.12,
+      "passed": false
+    },
+    {
+      "fighter": "方源",
+      "slot": "招2",
+      "peak": {
+        "age": 4,
+        "coverage": 0.10136
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.08791
+        },
+        {
+          "age": 2,
+          "coverage": 0.0991
+        },
+        {
+          "age": 4,
+          "coverage": 0.10136
+        },
+        {
+          "age": 6,
+          "coverage": 0.0885
+        },
+        {
+          "age": 7,
+          "coverage": 0.06912
+        }
+      ],
+      "target": 0.12,
+      "passed": false
+    },
+    {
+      "fighter": "方源",
+      "slot": "招3",
+      "peak": {
+        "age": 4,
+        "coverage": 0.09391
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.08053
+        },
+        {
+          "age": 2,
+          "coverage": 0.09189
+        },
+        {
+          "age": 4,
+          "coverage": 0.09391
+        },
+        {
+          "age": 6,
+          "coverage": 0.08113
+        },
+        {
+          "age": 7,
+          "coverage": 0.0619
+        }
+      ],
+      "target": 0.12,
+      "passed": false
+    },
+    {
+      "fighter": "方源",
+      "slot": "空中必杀",
+      "peak": {
+        "age": 4,
+        "coverage": 0.361
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.32775
+        },
+        {
+          "age": 2,
+          "coverage": 0.35581
+        },
+        {
+          "age": 4,
+          "coverage": 0.361
+        },
+        {
+          "age": 6,
+          "coverage": 0.32972
+        },
+        {
+          "age": 7,
+          "coverage": 0.26736
+        }
+      ],
+      "target": 0.3,
+      "passed": true
+    },
+    {
+      "fighter": "方源",
+      "slot": "背身",
+      "peak": {
+        "age": 4,
+        "coverage": 0.05046
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.0368
+        },
+        {
+          "age": 2,
+          "coverage": 0.04895
+        },
+        {
+          "age": 4,
+          "coverage": 0.05046
+        },
+        {
+          "age": 6,
+          "coverage": 0.03757
+        },
+        {
+          "age": 7,
+          "coverage": 0.01721
+        }
+      ],
+      "target": 0.12,
+      "passed": false
+    },
+    {
+      "fighter": "方源",
+      "slot": "超必杀",
+      "peak": {
+        "age": 4,
+        "coverage": 0.20284
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.1543
+        },
+        {
+          "age": 2,
+          "coverage": 0.19801
+        },
+        {
+          "age": 4,
+          "coverage": 0.20284
+        },
+        {
+          "age": 6,
+          "coverage": 0.15875
+        },
+        {
+          "age": 7,
+          "coverage": 0.09902
+        }
+      ],
+      "target": 0.55,
+      "passed": false
+    },
+    {
+      "fighter": "方源",
+      "slot": "跳招",
+      "peak": {
+        "age": 4,
+        "coverage": 0.06883
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.05886
+        },
+        {
+          "age": 2,
+          "coverage": 0.0678
+        },
+        {
+          "age": 4,
+          "coverage": 0.06883
+        },
+        {
+          "age": 6,
+          "coverage": 0.05985
+        },
+        {
+          "age": 7,
+          "coverage": 0.0452
+        }
+      ],
+      "target": 0.12,
+      "passed": false
+    },
+    {
+      "fighter": "龙公",
+      "slot": "万解",
+      "peak": {
+        "age": 4,
+        "coverage": 0.53929
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.50712
+        },
+        {
+          "age": 2,
+          "coverage": 0.53544
+        },
+        {
+          "age": 4,
+          "coverage": 0.53929
+        },
+        {
+          "age": 6,
+          "coverage": 0.50927
+        },
+        {
+          "age": 7,
+          "coverage": 0.43592
+        }
+      ],
+      "target": 0.6,
+      "passed": false
+    },
+    {
+      "fighter": "龙公",
+      "slot": "上必杀",
+      "peak": {
+        "age": 4,
+        "coverage": 0.3957
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.33351
+        },
+        {
+          "age": 2,
+          "coverage": 0.3882
+        },
+        {
+          "age": 4,
+          "coverage": 0.3957
+        },
+        {
+          "age": 6,
+          "coverage": 0.33729
+        },
+        {
+          "age": 7,
+          "coverage": 0.22744
+        }
+      ],
+      "target": 0.3,
+      "passed": true
+    },
+    {
+      "fighter": "龙公",
+      "slot": "必杀",
+      "peak": {
+        "age": 4,
+        "coverage": 0.30443
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.25378
+        },
+        {
+          "age": 2,
+          "coverage": 0.30106
+        },
+        {
+          "age": 4,
+          "coverage": 0.30443
+        },
+        {
+          "age": 6,
+          "coverage": 0.25859
+        },
+        {
+          "age": 7,
+          "coverage": 0.1587
+        }
+      ],
+      "target": 0.3,
+      "passed": true
+    },
+    {
+      "fighter": "龙公",
+      "slot": "招1",
+      "peak": {
+        "age": 4,
+        "coverage": 0.07275
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.06227
+        },
+        {
+          "age": 2,
+          "coverage": 0.07153
+        },
+        {
+          "age": 4,
+          "coverage": 0.07275
+        },
+        {
+          "age": 6,
+          "coverage": 0.0628
+        },
+        {
+          "age": 7,
+          "coverage": 0.04264
+        }
+      ],
+      "target": 0.12,
+      "passed": false
+    },
+    {
+      "fighter": "龙公",
+      "slot": "招2",
+      "peak": {
+        "age": 4,
+        "coverage": 0.10703
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.09969
+        },
+        {
+          "age": 2,
+          "coverage": 0.106
+        },
+        {
+          "age": 4,
+          "coverage": 0.10703
+        },
+        {
+          "age": 6,
+          "coverage": 0.09988
+        },
+        {
+          "age": 7,
+          "coverage": 0.08494
+        }
+      ],
+      "target": 0.12,
+      "passed": false
+    },
+    {
+      "fighter": "龙公",
+      "slot": "招3",
+      "peak": {
+        "age": 4,
+        "coverage": 0.07279
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.06384
+        },
+        {
+          "age": 2,
+          "coverage": 0.07173
+        },
+        {
+          "age": 4,
+          "coverage": 0.07279
+        },
+        {
+          "age": 6,
+          "coverage": 0.0647
+        },
+        {
+          "age": 7,
+          "coverage": 0.04576
+        }
+      ],
+      "target": 0.12,
+      "passed": false
+    },
+    {
+      "fighter": "龙公",
+      "slot": "空中必杀",
+      "peak": {
+        "age": 4,
+        "coverage": 0.34865
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.29754
+        },
+        {
+          "age": 2,
+          "coverage": 0.34304
+        },
+        {
+          "age": 4,
+          "coverage": 0.34865
+        },
+        {
+          "age": 6,
+          "coverage": 0.30105
+        },
+        {
+          "age": 7,
+          "coverage": 0.21055
+        }
+      ],
+      "target": 0.3,
+      "passed": true
+    },
+    {
+      "fighter": "龙公",
+      "slot": "背身",
+      "peak": {
+        "age": 4,
+        "coverage": 0.00931
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.00455
+        },
+        {
+          "age": 2,
+          "coverage": 0.00661
+        },
+        {
+          "age": 4,
+          "coverage": 0.00931
+        },
+        {
+          "age": 6,
+          "coverage": 0.00579
+        },
+        {
+          "age": 7,
+          "coverage": 0.0019
+        }
+      ],
+      "target": 0.12,
+      "passed": false
+    },
+    {
+      "fighter": "龙公",
+      "slot": "超必杀",
+      "peak": {
+        "age": 4,
+        "coverage": 0.39724
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.33333
+        },
+        {
+          "age": 2,
+          "coverage": 0.38857
+        },
+        {
+          "age": 4,
+          "coverage": 0.39724
+        },
+        {
+          "age": 6,
+          "coverage": 0.33781
+        },
+        {
+          "age": 7,
+          "coverage": 0.22756
+        }
+      ],
+      "target": 0.55,
+      "passed": false
+    },
+    {
+      "fighter": "龙公",
+      "slot": "跳招",
+      "peak": {
+        "age": 4,
+        "coverage": 0.01015
+      },
+      "points": [
+        {
+          "age": 0,
+          "coverage": 0.00449
+        },
+        {
+          "age": 2,
+          "coverage": 0.00702
+        },
+        {
+          "age": 4,
+          "coverage": 0.01015
+        },
+        {
+          "age": 6,
+          "coverage": 0.00612
+        },
+        {
+          "age": 7,
+          "coverage": 0.00229
+        }
+      ],
+      "target": 0.12,
+      "passed": false
+    }
+  ]
+}

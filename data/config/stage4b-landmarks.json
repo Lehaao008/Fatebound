@@ -1,0 +1,1411 @@
+{
+  "method": "人工读取实际 A–D 参考格；像素坐标，未标格留空。foot 为图集注册支撑根。",
+  "profiles": {
+    "fy": {
+      "fy-motion": {
+        "0": {
+          "foot": [
+            64,
+            105
+          ],
+          "brow": [
+            67,
+            21
+          ],
+          "chin": [
+            67,
+            36
+          ],
+          "shoulder_back": [
+            58,
+            38
+          ],
+          "shoulder_front": [
+            73,
+            40
+          ],
+          "hip": [
+            60,
+            64
+          ],
+          "palm": [
+            79,
+            34
+          ],
+          "temple_left": [
+            60,
+            19
+          ],
+          "temple_right": [
+            74,
+            19
+          ]
+        }
+      },
+      "stage3c/C-fy-walk": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            71,
+            17
+          ],
+          "chin": [
+            70,
+            30
+          ],
+          "shoulder_back": [
+            60,
+            32
+          ],
+          "shoulder_front": [
+            79,
+            36
+          ],
+          "hip": [
+            58,
+            67
+          ],
+          "palm": [
+            83,
+            31
+          ],
+          "temple_left": [
+            63,
+            15
+          ],
+          "temple_right": [
+            78,
+            15
+          ]
+        }
+      },
+      "stage3c/C-fy-j1": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            70,
+            18
+          ],
+          "chin": [
+            70,
+            32
+          ],
+          "shoulder_back": [
+            59,
+            35
+          ],
+          "shoulder_front": [
+            74,
+            38
+          ],
+          "hip": [
+            60,
+            68
+          ],
+          "palm": [
+            82,
+            34
+          ],
+          "temple_left": [
+            62,
+            16
+          ],
+          "temple_right": [
+            77,
+            16
+          ]
+        }
+      },
+      "stage3c/C-fy-j2": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            70,
+            18
+          ],
+          "chin": [
+            70,
+            33
+          ],
+          "shoulder_back": [
+            61,
+            35
+          ],
+          "shoulder_front": [
+            75,
+            38
+          ],
+          "hip": [
+            60,
+            66
+          ],
+          "palm": [
+            80,
+            35
+          ],
+          "temple_left": [
+            62,
+            16
+          ],
+          "temple_right": [
+            77,
+            16
+          ]
+        }
+      },
+      "stage3c/C-fy-j3": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            71,
+            20
+          ],
+          "chin": [
+            71,
+            33
+          ],
+          "shoulder_back": [
+            60,
+            35
+          ],
+          "shoulder_front": [
+            75,
+            39
+          ],
+          "hip": [
+            62,
+            64
+          ],
+          "palm": [
+            80,
+            36
+          ],
+          "temple_left": [
+            63,
+            18
+          ],
+          "temple_right": [
+            79,
+            18
+          ]
+        }
+      },
+      "stage3c/C-fy-j4": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            70,
+            19
+          ],
+          "chin": [
+            70,
+            32
+          ],
+          "shoulder_back": [
+            61,
+            36
+          ],
+          "shoulder_front": [
+            75,
+            41
+          ],
+          "hip": [
+            64,
+            66
+          ],
+          "palm": [
+            83,
+            41
+          ],
+          "temple_left": [
+            62,
+            17
+          ],
+          "temple_right": [
+            78,
+            17
+          ]
+        }
+      },
+      "stage3c/C-fy-j5": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            71,
+            19
+          ],
+          "chin": [
+            71,
+            33
+          ],
+          "shoulder_back": [
+            60,
+            36
+          ],
+          "shoulder_front": [
+            73,
+            40
+          ],
+          "hip": [
+            62,
+            67
+          ],
+          "palm": [
+            84,
+            36
+          ],
+          "temple_left": [
+            63,
+            17
+          ],
+          "temple_right": [
+            79,
+            17
+          ]
+        }
+      }
+    },
+    "fy2": {
+      "stage2-fy-phase2": {
+        "0": {
+          "foot": [
+            64,
+            105
+          ],
+          "brow": [
+            67,
+            29
+          ],
+          "chin": [
+            67,
+            41
+          ],
+          "shoulder_back": [
+            58,
+            42
+          ],
+          "shoulder_front": [
+            75,
+            48
+          ],
+          "hip": [
+            63,
+            69
+          ],
+          "palm": [
+            81,
+            88
+          ],
+          "temple_left": [
+            61,
+            27
+          ],
+          "temple_right": [
+            73,
+            27
+          ]
+        }
+      },
+      "stage3c/C-fy2-walk": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            70,
+            15
+          ],
+          "chin": [
+            70,
+            30
+          ],
+          "shoulder_back": [
+            59,
+            32
+          ],
+          "shoulder_front": [
+            76,
+            36
+          ],
+          "hip": [
+            60,
+            64
+          ],
+          "palm": [
+            87,
+            67
+          ],
+          "temple_left": [
+            62,
+            13
+          ],
+          "temple_right": [
+            78,
+            13
+          ]
+        }
+      },
+      "stage3c/C-fy2-j1": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            71,
+            22
+          ],
+          "chin": [
+            71,
+            37
+          ],
+          "shoulder_back": [
+            60,
+            37
+          ],
+          "shoulder_front": [
+            79,
+            45
+          ],
+          "hip": [
+            62,
+            69
+          ],
+          "palm": [
+            84,
+            76
+          ],
+          "temple_left": [
+            63,
+            20
+          ],
+          "temple_right": [
+            79,
+            20
+          ]
+        }
+      },
+      "stage3c/C-fy2-j2": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            66,
+            22
+          ],
+          "chin": [
+            66,
+            36
+          ],
+          "shoulder_back": [
+            58,
+            38
+          ],
+          "shoulder_front": [
+            75,
+            43
+          ],
+          "hip": [
+            60,
+            69
+          ],
+          "palm": [
+            96,
+            39
+          ],
+          "temple_left": [
+            58,
+            20
+          ],
+          "temple_right": [
+            73,
+            20
+          ]
+        }
+      },
+      "stage3c/C-fy2-j3": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            60,
+            32
+          ],
+          "chin": [
+            61,
+            47
+          ],
+          "shoulder_back": [
+            51,
+            47
+          ],
+          "shoulder_front": [
+            69,
+            51
+          ],
+          "hip": [
+            59,
+            72
+          ],
+          "palm": [
+            87,
+            49
+          ],
+          "temple_left": [
+            53,
+            30
+          ],
+          "temple_right": [
+            68,
+            30
+          ]
+        }
+      },
+      "stage3c/C-fy2-j4": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            65,
+            28
+          ],
+          "chin": [
+            65,
+            43
+          ],
+          "shoulder_back": [
+            56,
+            44
+          ],
+          "shoulder_front": [
+            75,
+            49
+          ],
+          "hip": [
+            61,
+            74
+          ],
+          "palm": [
+            87,
+            43
+          ],
+          "temple_left": [
+            57,
+            26
+          ],
+          "temple_right": [
+            72,
+            26
+          ]
+        }
+      },
+      "stage3c/C-fy2-j5": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            68,
+            26
+          ],
+          "chin": [
+            68,
+            41
+          ],
+          "shoulder_back": [
+            56,
+            40
+          ],
+          "shoulder_front": [
+            76,
+            47
+          ],
+          "hip": [
+            64,
+            75
+          ],
+          "palm": [
+            99,
+            52
+          ],
+          "temple_left": [
+            60,
+            24
+          ],
+          "temple_right": [
+            76,
+            24
+          ]
+        }
+      }
+    },
+    "lg": {
+      "lg-motion": {
+        "0": {
+          "foot": [
+            64,
+            105
+          ],
+          "brow": [
+            77,
+            32
+          ],
+          "chin": [
+            78,
+            48
+          ],
+          "shoulder_back": [
+            58,
+            46
+          ],
+          "shoulder_front": [
+            78,
+            51
+          ],
+          "hip": [
+            68,
+            60
+          ],
+          "palm": [
+            86,
+            81
+          ],
+          "temple_left": [
+            70,
+            30
+          ],
+          "temple_right": [
+            84,
+            30
+          ],
+          "crown": [
+            73,
+            20
+          ]
+        }
+      },
+      "stage3c/C-lg-walk": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            77,
+            28
+          ],
+          "chin": [
+            76,
+            46
+          ],
+          "shoulder_back": [
+            59,
+            44
+          ],
+          "shoulder_front": [
+            80,
+            49
+          ],
+          "hip": [
+            67,
+            58
+          ],
+          "palm": [
+            92,
+            62
+          ],
+          "temple_left": [
+            68,
+            26
+          ],
+          "temple_right": [
+            85,
+            26
+          ],
+          "crown": [
+            73,
+            16
+          ]
+        }
+      },
+      "stage3c/C-lg-j1": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            75,
+            29
+          ],
+          "chin": [
+            75,
+            47
+          ],
+          "shoulder_back": [
+            59,
+            44
+          ],
+          "shoulder_front": [
+            80,
+            50
+          ],
+          "hip": [
+            69,
+            60
+          ],
+          "palm": [
+            89,
+            61
+          ],
+          "temple_left": [
+            67,
+            27
+          ],
+          "temple_right": [
+            84,
+            27
+          ],
+          "crown": [
+            71,
+            17
+          ]
+        }
+      },
+      "stage3c/C-lg-j2": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            75,
+            30
+          ],
+          "chin": [
+            75,
+            48
+          ],
+          "shoulder_back": [
+            58,
+            46
+          ],
+          "shoulder_front": [
+            80,
+            50
+          ],
+          "hip": [
+            67,
+            64
+          ],
+          "palm": [
+            88,
+            65
+          ],
+          "temple_left": [
+            67,
+            28
+          ],
+          "temple_right": [
+            84,
+            28
+          ],
+          "crown": [
+            71,
+            18
+          ]
+        }
+      },
+      "stage3c/C-lg-j3": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            76,
+            27
+          ],
+          "chin": [
+            76,
+            45
+          ],
+          "shoulder_back": [
+            58,
+            44
+          ],
+          "shoulder_front": [
+            80,
+            48
+          ],
+          "hip": [
+            68,
+            61
+          ],
+          "palm": [
+            90,
+            63
+          ],
+          "temple_left": [
+            67,
+            25
+          ],
+          "temple_right": [
+            85,
+            25
+          ],
+          "crown": [
+            72,
+            15
+          ]
+        }
+      },
+      "stage3c/C-lg-j4": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            76,
+            29
+          ],
+          "chin": [
+            76,
+            47
+          ],
+          "shoulder_back": [
+            59,
+            44
+          ],
+          "shoulder_front": [
+            80,
+            52
+          ],
+          "hip": [
+            69,
+            63
+          ],
+          "palm": [
+            90,
+            67
+          ],
+          "temple_left": [
+            67,
+            27
+          ],
+          "temple_right": [
+            85,
+            27
+          ],
+          "crown": [
+            72,
+            17
+          ]
+        }
+      },
+      "stage3c/C-lg-j5": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            78,
+            27
+          ],
+          "chin": [
+            78,
+            45
+          ],
+          "shoulder_back": [
+            59,
+            44
+          ],
+          "shoulder_front": [
+            81,
+            49
+          ],
+          "hip": [
+            70,
+            59
+          ],
+          "palm": [
+            92,
+            65
+          ],
+          "temple_left": [
+            70,
+            25
+          ],
+          "temple_right": [
+            88,
+            25
+          ],
+          "crown": [
+            74,
+            15
+          ]
+        }
+      }
+    },
+    "lg2": {
+      "stage3c/C-lg2-walk": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            75,
+            27
+          ],
+          "chin": [
+            75,
+            45
+          ],
+          "shoulder_back": [
+            55,
+            44
+          ],
+          "shoulder_front": [
+            75,
+            47
+          ],
+          "hip": [
+            66,
+            61
+          ],
+          "palm": [
+            86,
+            69
+          ],
+          "temple_left": [
+            67,
+            25
+          ],
+          "temple_right": [
+            84,
+            25
+          ],
+          "crown": [
+            71,
+            15
+          ]
+        }
+      },
+      "stage3c/C-lg2-j1": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            75,
+            28
+          ],
+          "chin": [
+            75,
+            47
+          ],
+          "shoulder_back": [
+            55,
+            45
+          ],
+          "shoulder_front": [
+            76,
+            50
+          ],
+          "hip": [
+            67,
+            63
+          ],
+          "palm": [
+            87,
+            70
+          ],
+          "temple_left": [
+            67,
+            26
+          ],
+          "temple_right": [
+            85,
+            26
+          ],
+          "crown": [
+            71,
+            16
+          ]
+        }
+      },
+      "stage3c/C-lg2-j2": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            83,
+            39
+          ],
+          "chin": [
+            84,
+            55
+          ],
+          "shoulder_back": [
+            62,
+            53
+          ],
+          "shoulder_front": [
+            85,
+            59
+          ],
+          "hip": [
+            70,
+            69
+          ],
+          "palm": [
+            103,
+            64
+          ],
+          "temple_left": [
+            74,
+            37
+          ],
+          "temple_right": [
+            92,
+            37
+          ],
+          "crown": [
+            79,
+            27
+          ]
+        }
+      },
+      "stage3c/C-lg2-j3": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            80,
+            38
+          ],
+          "chin": [
+            80,
+            56
+          ],
+          "shoulder_back": [
+            62,
+            53
+          ],
+          "shoulder_front": [
+            81,
+            61
+          ],
+          "hip": [
+            70,
+            68
+          ],
+          "palm": [
+            99,
+            65
+          ],
+          "temple_left": [
+            72,
+            36
+          ],
+          "temple_right": [
+            90,
+            36
+          ],
+          "crown": [
+            76,
+            26
+          ]
+        }
+      },
+      "stage3c/C-lg2-j4": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            81,
+            39
+          ],
+          "chin": [
+            81,
+            56
+          ],
+          "shoulder_back": [
+            61,
+            53
+          ],
+          "shoulder_front": [
+            83,
+            61
+          ],
+          "hip": [
+            71,
+            70
+          ],
+          "palm": [
+            104,
+            54
+          ],
+          "temple_left": [
+            73,
+            37
+          ],
+          "temple_right": [
+            91,
+            37
+          ],
+          "crown": [
+            77,
+            27
+          ]
+        }
+      },
+      "stage3c/C-lg2-j5": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            81,
+            39
+          ],
+          "chin": [
+            81,
+            56
+          ],
+          "shoulder_back": [
+            63,
+            53
+          ],
+          "shoulder_front": [
+            84,
+            61
+          ],
+          "hip": [
+            73,
+            68
+          ],
+          "palm": [
+            102,
+            54
+          ],
+          "temple_left": [
+            73,
+            37
+          ],
+          "temple_right": [
+            91,
+            37
+          ],
+          "crown": [
+            77,
+            27
+          ]
+        }
+      }
+    },
+    "lg3": {
+      "stage3c/C-lg3-walk": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            77,
+            28
+          ],
+          "chin": [
+            77,
+            46
+          ],
+          "shoulder_back": [
+            58,
+            44
+          ],
+          "shoulder_front": [
+            79,
+            50
+          ],
+          "hip": [
+            68,
+            61
+          ],
+          "palm": [
+            104,
+            49
+          ],
+          "temple_left": [
+            68,
+            26
+          ],
+          "temple_right": [
+            86,
+            26
+          ],
+          "crown": [
+            73,
+            16
+          ]
+        }
+      },
+      "stage3c/C-lg3-j1": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            77,
+            28
+          ],
+          "chin": [
+            77,
+            46
+          ],
+          "shoulder_back": [
+            57,
+            45
+          ],
+          "shoulder_front": [
+            79,
+            51
+          ],
+          "hip": [
+            68,
+            62
+          ],
+          "palm": [
+            103,
+            49
+          ],
+          "temple_left": [
+            67,
+            26
+          ],
+          "temple_right": [
+            85,
+            26
+          ],
+          "crown": [
+            73,
+            16
+          ]
+        }
+      },
+      "stage3c/C-lg3-j2": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            75,
+            28
+          ],
+          "chin": [
+            76,
+            45
+          ],
+          "shoulder_back": [
+            56,
+            44
+          ],
+          "shoulder_front": [
+            79,
+            50
+          ],
+          "hip": [
+            68,
+            61
+          ],
+          "palm": [
+            99,
+            50
+          ],
+          "temple_left": [
+            67,
+            26
+          ],
+          "temple_right": [
+            84,
+            26
+          ],
+          "crown": [
+            71,
+            16
+          ]
+        }
+      },
+      "stage3c/C-lg3-j3": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            74,
+            30
+          ],
+          "chin": [
+            74,
+            48
+          ],
+          "shoulder_back": [
+            56,
+            46
+          ],
+          "shoulder_front": [
+            78,
+            52
+          ],
+          "hip": [
+            66,
+            64
+          ],
+          "palm": [
+            97,
+            51
+          ],
+          "temple_left": [
+            66,
+            28
+          ],
+          "temple_right": [
+            83,
+            28
+          ],
+          "crown": [
+            70,
+            18
+          ]
+        }
+      },
+      "stage3c/C-lg3-j4": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            75,
+            35
+          ],
+          "chin": [
+            75,
+            52
+          ],
+          "shoulder_back": [
+            57,
+            50
+          ],
+          "shoulder_front": [
+            78,
+            56
+          ],
+          "hip": [
+            67,
+            66
+          ],
+          "palm": [
+            101,
+            49
+          ],
+          "temple_left": [
+            66,
+            33
+          ],
+          "temple_right": [
+            84,
+            33
+          ],
+          "crown": [
+            71,
+            23
+          ]
+        }
+      },
+      "stage3c/C-lg3-j5": {
+        "0": {
+          "foot": [
+            64,
+            108
+          ],
+          "brow": [
+            74,
+            35
+          ],
+          "chin": [
+            74,
+            53
+          ],
+          "shoulder_back": [
+            56,
+            51
+          ],
+          "shoulder_front": [
+            78,
+            58
+          ],
+          "hip": [
+            66,
+            68
+          ],
+          "palm": [
+            102,
+            50
+          ],
+          "temple_left": [
+            65,
+            33
+          ],
+          "temple_right": [
+            84,
+            33
+          ],
+          "crown": [
+            70,
+            23
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,760 @@
+extends RefCounted
+
+var arena
+var atlas_scales := {}
+var visible_heights := {}
+var replay_v8_scales := {}
+var replay_v8_presentation := 1.0
+var jump_bounds := {}
+const E_EXTENDED_GRIDS=[Vector2i(12,1),Vector2i(6,2),Vector2i(16,1),Vector2i(8,2),Vector2i(4,4)]
+
+func _init(owner):
+	arena=owner
+
+const FY_ATTACK_POSES={
+	"砍1":[0,1,2],"砍2":[2,3,7],"砍3":[0,1,3,7],"派生3":[0,1,3,7],
+	"砍4":[4,5,6,7],"砍5":[4,5,6,7],"派生4":[4,5,6,7],
+	"招1":[0,8,7],"砍技1":[0,8,7],"背身":[0,8,7],"招2":[9],
+	"招3":[0,10,7],"必杀":[0,10,7],"上必杀":[0,10,7],"超必杀":[0,10,7],
+	"砍技2":[2,3,7],"跳砍":[0,1,2],"跳招":[0,8,7],"空中必杀":[0,10,7],"摔1":[0,8,7]
+}
+
+const LG_ATTACK_POSES={
+	"砍1":[0,1,2,3],"砍2":[0,1,2,3],"砍3":[4,5,6,7],"砍4":[4,5,6,7],
+	"砍5":[4,5,6,7],"砍技1":[4,5,6,7],"砍技2":[4,5,6,7],"招3":[4,5,6,7],
+	"派生3":[4,5,6,7],"派生4":[4,5,6,7],"招1":[0,8,7],"上必杀":[0,8,7],
+	"背身":[0,8,7],"跳砍":[0,1,2],"跳招":[0,8,7],"空中必杀":[11],"摔1":[4,5,6,7]
+}
+
+func fighter_pose(f):
+	var modern=""
+	if f.action=="砍1":modern=f.profile.animation.normal_j1
+	elif f.action=="超必杀":modern=f.profile.animation.modern_super
+	if arena.v5_poses.has(modern):
+		var phase=clampi(int(float(f.elapsed)*8/maxi(1,int(f.move.get("frames",24)))),0,7)
+		if modern=="fy-super":
+			var release_start=int(f.move.hit_frames.front())
+			var release_end=int(f.move.hit_frames.back())
+			if f.elapsed<release_start:phase=clampi(floori(5.0*f.elapsed/release_start),0,4)
+			elif f.elapsed<=release_end:phase=5
+			else:phase=6 if f.elapsed<release_end+3 else 7
+		return modern+"-"+str(phase)
+	var sequence=f.move.get("v4_pose",[])
+	if not sequence.is_empty():
+		var index=clampi(floori(float(f.elapsed)*sequence.size()/maxi(1,int(f.move.frames))),0,sequence.size()-1)
+		return sequence[index]
+	var a=f.action
+	var id=f.hero
+	var body_group={"站立":0,"走":1,"瞬步":2,"起跳":3,"跳":3,"跳中":3,"落":3,"落地":3,"防御":4,"防御恢复":4,"被打":5,"击飞":5,"击飞_落":5,"击飞_弹":5,"击飞_倒":6,"击飞_起":7,"起身":7}
+	if f.form and not a.begins_with("击飞") and a!="被打" and not a in ["砍1","砍2","砍3","砍4","跳砍","跳招","空中必杀","招3"]:
+		var index=clampi(floori((f.frame-int(f.data.labels[a]))*4.0/maxi(1,f.last-int(f.data.labels[a])+1)),0,3)
+		if a in body_group:index=clampi(int(body_group[a])/2,0,3)
+		return "form-%d-%d"%[id*2+int(a in body_group),index]
+	if a in body_group:
+		var span=maxi(1,f.last-int(f.data.labels[a])+1)
+		var phase=clampi(floori(4.0*(f.frame-int(f.data.labels[a]))/span),0,3)
+		if a in ["跳","跳中","落"]:phase=clampi(floori((f.vy+23.4)/11.7),0,3)
+		elif a=="落地":phase=clampi(3-floori((f.landing_frames-1)/2.0),0,3)
+		if f.stun>0:phase=mini(3,f.hurt_elapsed/2)
+		var body="%sbody-%d-%d"%[arena.ids[id],body_group[a],phase]
+		if arena.art_v4.has("%s/%s"%[arena.ids[id],body]):return body
+	if a=="走" or a=="瞬步":return "motion-%d-0"%id
+	if a.begins_with("防御"):return "motion-%d-1"%id
+	if a=="被打" or a.begins_with("击飞") or a=="起身":return "motion-%d-2"%id
+	if a in ["跳","落","落地","跳中"]:return "motion-%d-3"%id
+	if a=="站立":return "pose-%d-0"%id
+	var row=0
+	if a in ["招3","上必杀","砍技2","跳砍"]:row=1
+	elif a in ["摔1","摔2","砍技1","跳招"]:row=2
+	elif a.begins_with("招1"):row=3
+	elif a.begins_with("必杀") or a.begins_with("招2"):row=4
+	elif a.begins_with("超必杀") or a=="万解":row=5
+	var start=int(f.data.labels[a])
+	var phase=clampi(floori(4.0*f.elapsed/maxi(1,int(f.move.get("frames",f.last-start+1)))),0,3)
+	if int(f.move.get("frames",0))==0:phase=clampi(floori(4.0*(f.frame-start)/maxi(1,f.last-start+1)),0,3)
+	var dedicated={"摔1":0,"摔2":1,"上必杀":2,"空中必杀":3,"跳砍":4,"跳招":5,"招2":6,"招3":7}
+	if dedicated.has(a):
+		var special="%sarts-%d-%d"%[arena.ids[id],dedicated[a],phase]
+		if arena.art_v4.has("%s/%s"%[arena.ids[id],special]):return special
+	if a in ["砍1","砍2","砍3","砍4"]:
+		return "%s-atk-%d-%d"%[arena.ids[id],int(a.right(1))-1,clampi(floori(4.0*f.elapsed/f.move.frames),0,3)]
+	var key="%s-%d-%d"%[arena.ids[id],row,phase]
+	return key if arena.art_v4.has("%s/%s"%[arena.ids[id],key]) else "pose-%d-%d"%[id,1+phase%3]
+
+func pose_index(sequence, progress):
+	return sequence[clampi(floori(progress*sequence.size()),0,sequence.size()-1)]
+
+func five_swords_cell(elapsed):
+	var releases=arena.stage3a.sword_release_elapsed
+	if elapsed<3:return 0
+	if elapsed<6:return 1
+	if elapsed<int(releases[0]):return 2
+	for index in range(4,-1,-1):
+		var delta=elapsed-int(releases[index])
+		if delta<0:continue
+		if index==4:return 5 if delta<=3 else (6 if delta<18 else 7)
+		return int(arena.stage3a.sword_release_cells[index]) if delta<=2 else 3
+	return 2
+
+func stage3b_pose(f):
+	var form=int(f.form) if f.profile.animation.legacy_style=="dragon" else int(f.profile.animation.legacy_form)
+	if f.profile.animation.legacy_super!="" and f.action=="超必杀" and f.move.get("move_id")!=f.profile.animation.legacy_super:return {}
+	var slot=f.action
+	if slot=="招2" or slot=="防御":return {}
+	if f.stun>0 or slot.begins_with("击飞"):
+		if not slot.begins_with("击飞") and slot!="被打":return {}
+		slot="受击"
+	var definition=arena.stage3b_poses.get([arena.ids[f.hero],form,slot],{})
+	if definition.is_empty() or definition.atlas.begins_with("stage3a/"):return {}
+	var key="stage3b/"+definition.atlas
+	var cell=0
+	if slot=="受击":
+		cell=int(definition.reaction_offset)
+		if f.action.begins_with("击飞"):cell+=2 if f.y<0 and f.vy<0 else 3
+		elif f.impact_type>=2 or f.hurt_elapsed>=5:cell+=1
+	elif definition.timeline is String:
+		cell=five_swords_cell(maxi(0,f.elapsed-1))
+	else:
+		for step in definition.timeline:
+			if f.elapsed<int(step[0]):break
+			cell=int(step[1])
+		var recovery=definition.get("recovery",[])
+		if not recovery.is_empty() and f.elapsed>=int(recovery[0]):
+			var common="stage3a/"+arena.ids[f.hero]+"-normal-b"
+			if arena.pixel_motion.has(common):
+				return {"key":common,"cell":int(recovery[1]),"texture":arena.pixel_motion[common][int(recovery[1])],"foot":Vector2(64,92)}
+	if not arena.pixel_motion.has(key):return {}
+	var foot=Vector2(definition.anchor_px[0],definition.anchor_px[1])
+	var sample={"key":key,"cell":cell,"texture":arena.pixel_motion[key][cell],"foot":foot}
+	var point=arena.stage3b_anchors.get(definition.atlas,{}).get(str(cell),[])
+	if point.size()==2:sample[definition.anchor]=Vector2(point[0],point[1])
+	return sample
+
+func legacy_actor_pose(f):
+	var sample=stage3c_pose(f)
+	if not sample.is_empty():return sample
+	sample=stage3b_pose(f)
+	return stage3a_pose(f) if sample.is_empty() else sample
+
+func actor_pose(f,victory=false,include_stage5b=true):
+	var sample={}
+	if not arena.capture_pose.is_empty() and arena.fighters[0]==f and not victory:sample=arena.capture_pose.duplicate()
+	if sample.is_empty() and not victory and arena.legacy_replay_rules in [0,8]:sample=stage4b_pose(f,include_stage5b)
+	if sample.is_empty() and not victory and f.action=="走" and f.movement.get("stage5b",false):sample=stage3a_pose(f)
+	if sample.is_empty():sample=stage3c_pose(f,true) if victory else legacy_actor_pose(f)
+	if sample.is_empty():
+		var texture=fallback_pixel_pose(f,victory)
+		if texture==null:
+			var key="%s/%s"%[arena.ids[f.hero],fighter_pose(f)]
+			texture=arena.art_v4.get(key)
+			if texture==null:return {}
+			sample={"key":"v4/"+key,"cell":0,"texture":texture,"foot":Vector2(texture.get_width()*0.5,texture.get_height())}
+		else:
+			var source=arena.pixel_sources.get(texture.get_instance_id(),["fallback",0])
+			var registered=arena.fighter_scales[f.profile_id].legacy_root
+			var foot=Vector2(registered[0],registered[1]) if texture.get_height()==112 else Vector2(texture.get_width()*0.5,texture.get_height())
+			sample={"key":source[0],"cell":source[1],"texture":texture,"foot":foot}
+	var landmarks=arena.legacy_landmarks.get(f.profile_id,{}).get(sample.key,{}).get(str(sample.cell),{})
+	for landmark in landmarks:
+		var point=landmarks[landmark]
+		if not sample.has(landmark):sample[landmark]=Vector2(point[0],point[1])
+	sample["profile"]=f.profile_id
+	sample["atlas_scale"]=fighter_pixel_scale(f,sample)
+	if f.movement.get("stage5a",false) and f.y<0 and f.action in ["起跳","跳","跳中","落"]:
+		var record=arena.stage4b_art.get(str(sample.key).get_file(),{})
+		if not record.has("air_transforms"):lock_fallback_jump_height(f,sample)
+	sample["render_scale"]=sample.atlas_scale
+	if f.movement.get("stage5c",false) and not victory and needs_scale_lock(f):
+		var height=visible_height(sample.texture)
+		if height>0:
+			var target=float(arena.fighter_scales[f.profile_id].world_standing_height)
+			var current=height*sample.atlas_scale
+			sample.render_scale=clampf(current,target*0.965,target*1.035)/height
+	return sample
+
+func needs_scale_lock(f) -> bool:
+	return f.stun>0 or f.action in ["站立","被打","起跳","跳","跳中","落"] or f.action in f.NORMAL_SLOTS
+
+func visible_height(texture: Texture2D) -> float:
+	var key=texture.get_instance_id()
+	if not visible_heights.has(key):
+		var image=texture.get_image()
+		visible_heights[key]=float(image.get_used_rect().size.y) if image!=null else 0.0
+	return visible_heights[key]
+
+func lock_fallback_jump_height(f,sample):
+	var texture: Texture2D=sample.texture
+	var key=texture.get_instance_id()
+	if not jump_bounds.has(key):
+		var image=texture.get_image()
+		jump_bounds[key]=Rect2(image.get_used_rect()) if image!=null else Rect2()
+	var bounds: Rect2=jump_bounds[key]
+	var reference=float(arena.fighter_scales[f.profile_id].world_standing_height)
+	var previous=float(sample.atlas_scale)
+	if bounds.size.y<=0 or bounds.size.y*previous>=reference*0.88:return
+	var scaled=reference/bounds.size.y
+	var center=bounds.get_center()
+	sample.foot=center+(sample.foot-center)*previous/scaled
+	sample.atlas_scale=scaled
+
+func replay_v8_anchor_scale(f,sample):
+	# Archived projectile positions used the old landmark projection in v8 packets.
+	var scale=replay_v8_scales[f.profile_id]
+	var registered=scale.landmarks.get(sample.key,{})
+	var marks=registered.get(str(sample.cell),registered.get("0",{}))
+	var crown_y=INF
+	if sample.has("crown"):crown_y=sample.crown.y
+	elif marks.has("crown"):crown_y=marks.crown[1]
+	var height=float(sample.foot.y)-crown_y
+	var family=str(sample.key).get_slice("/",0)
+	var rate=1.0/height if height>0 else float(scale.source_to_world.get(family,scale.source_to_world.legacy))
+	return float(scale.world_standing_height)*rate*replay_v8_presentation
+
+func pose_world_anchor(f,sample,key):
+	var delta=(sample[key]-sample.foot)*fighter_pixel_scale(f,sample)
+	return Vector2(f.x+delta.x*f.face,f.y+delta.y)
+
+func simulation_actor_anchor(f,sample,key):
+	var scale=arena.fighter_scales[f.profile_id]
+	var units=1.38
+	if arena.legacy_replay_rules==7:
+		var legacy=scale.replay_v7
+		units=float(legacy[0])*float(legacy[1].get(str(sample.key).get_slice("/",0),legacy[1].legacy))
+	elif arena.legacy_replay_rules==8:
+		units=replay_v8_anchor_scale(f,sample)
+	elif not arena.legacy_stage4_geometry:
+		units=fighter_pixel_scale(f,sample)
+	var delta=(sample[key]-sample.foot)*units
+	return Vector2(f.x+delta.x*f.face,f.y+delta.y)
+
+func hammer_ground_anchor(f):
+	var key="lg-hammer"
+	var point=arena.stage3b_anchors.get(key,{}).get("4",[])
+	if f.form==0 and arena.pixel_motion.has("stage3b/"+key) and point.size()==2:
+		var sample={"key":"stage3b/"+key,"foot":Vector2(64,92),"ground":Vector2(point[0],point[1])}
+		var world=simulation_actor_anchor(f,sample,"ground")
+		return Vector2(world.x,0)
+	return Vector2(f.x+f.face*66,0)
+
+func stage3a_pose(f):
+	if f.rewound or f.stun>0:return {}
+	var key=""
+	var cell=0
+	var id=arena.ids[f.hero]
+	match f.action:
+		"走":
+			if is_zero_approx(f.vx):return {}
+			key=id+"-run"
+			cell=(f.locomotion.age/3)%8 if f.movement.get("stage5b",false) else posmod(floori(f.walk_distance/12.0),8)
+		"瞬步":
+			key=id+"-air"
+			cell=mini(3,f.animation_step/3)
+		"起跳","跳","跳中","落","落地":
+			key=id+"-air"
+			cell=4 if f.jump_windup>0 else (7 if f.action=="落地" else (5 if f.vy<-4 else 6))
+		"砍1","砍2","砍3","砍4","砍5":
+			var segment=int(f.action.right(1))-1
+			key=id+("-normal-a" if segment<2 else "-normal-b")
+			var cells=arena.stage3a.normal_cells[segment]
+			var hit=int(f.move.hit_frames[0])-1
+			var index=0 if f.elapsed<hit else (1 if f.elapsed<hit+4 else 2+int(f.normal_cancel_window()))
+			cell=int(cells[mini(index,cells.size()-1)])
+		"超必杀":
+			if f.move.get("move_id")!="fy2.si":return {}
+			key="fy-five-swords-body"
+			cell=five_swords_cell(maxi(0,f.elapsed-1))
+		_:return {}
+	key="stage3a/"+key
+	if not arena.pixel_motion.has(key):return {}
+	var foot=Vector2(arena.stage3a.actor_foot_atlas_px[0],arena.stage3a.actor_foot_atlas_px[1])
+	var sample={"key":key,"cell":cell,"texture":arena.pixel_motion[key][cell],"foot":foot}
+	var palms=arena.stage3a.get("palms_atlas_px",[])
+	if key=="stage3a/fy-five-swords-body":
+		if palms.size()!=8:return {}
+		sample["palm"]=Vector2(palms[cell][0],palms[cell][1])
+	return sample
+
+func fighter_pixel_scale(f,sample):
+	if sample.has("atlas_scale"):return float(sample.atlas_scale)
+	var scale=arena.fighter_scales[f.profile_id]
+	var key=str(sample.get("key",""))
+	var fallback=scale.v4_atlas_scale if key.begins_with("v4/") else scale.fallback_atlas_scale
+	return float(atlas_scales[f.profile_id].get(key,fallback))
+
+func pixel_pose(f,victory=false):
+	return actor_pose(f,victory).get("texture")
+
+func fallback_pixel_pose(f,victory=false):
+	var motion=arena.pixel_motion.get(arena.ids[f.hero]+"-motion",[])
+	var combat=arena.pixel_motion.get(arena.ids[f.hero]+"-combat",[])
+	if motion.is_empty() or combat.is_empty():
+		var key=fighter_pose(f)
+		var sequence=arena.pixel_fallback_poses.get(key.rsplit("-",true,1)[0],[])
+		if not sequence.is_empty():return sequence[int(key.get_slice("-",2))]
+		return null
+	var slot=str(f.move.get("slot",f.action))
+	var progress=float(f.elapsed)/maxf(1,float(f.move.get("frames",1)))
+	var phase2=f.profile_id=="fy2"
+	var awakened=arena.pixel_motion.get("stage2-fy-phase2",[])
+	if phase2 and not awakened.is_empty():
+		if victory:return awakened[0]
+		if f.stun>0 or f.action.begins_with("击飞"):return awakened[11]
+		if f.y<0 and slot not in ["跳砍","跳招","空中必杀"]:return awakened[1 if f.vy<0 else 0]
+		if slot in ["走","瞬步"]:return awakened[2+(f.animation_step/3)%2]
+		if slot=="招2":return awakened[9]
+		if slot.begins_with("防御"):return awakened[10]
+		if slot.begins_with("砍") or slot.begins_with("派生"):return awakened[pose_index([4,5,6,7],progress)]
+		if f.locked:return awakened[8]
+		return awakened[(arena.tick/12)%2]
+	var air=arena.pixel_motion.get("stage2-air-throw",[])
+	if not air.is_empty():
+		var air_slots={"起跳":0,"跳":1,"跳中":1,"落":1,"跳砍":2,"跳招":2,"摔1":3,"起身":4}
+		var index=5 if victory else air_slots.get(slot,-1)
+		if index>=0 and not phase2:return air[f.hero*6+index]
+	if victory:return motion[0]
+	if f.profile.hud_theme.gauge_type=="river":
+		if slot=="万解":return combat[11]
+		if phase2 and slot in ["必杀","上必杀","超必杀","空中必杀"] and progress>=0.30 and progress<0.75:return combat[11]
+		if FY_ATTACK_POSES.has(slot):return combat[pose_index(FY_ATTACK_POSES[slot],progress)]
+	else:
+		if slot=="招2":return motion[8]
+		if slot=="必杀":
+			if f.y<0 or f.elapsed+1<int(f.move.hit_frames[0]):return combat[9]
+			return combat[10] if progress<0.73 else combat[7]
+		if slot in ["超必杀","万解"] or (f.lg_berserk>0 and (f.y<0 or arena.phase_scene.get("side",-1)>=0 and arena.fighters[arena.phase_scene.side]==f)):
+			return combat[11]
+		if LG_ATTACK_POSES.has(slot):return combat[pose_index(LG_ATTACK_POSES[slot],progress)]
+	match slot:
+		"站立","防御恢复":return motion[(arena.tick/10)%4]
+		"走","瞬步":return motion[4+(f.animation_step/3)%4]
+		"起跳","跳","跳中","落","落地":return motion[8 if f.vy<7 else 9]
+		"防御":return motion[8]
+		"被打","击飞","击飞_落","击飞_弹":return motion[10]
+		"击飞_倒":return motion[11]
+		"起身":return motion[9 if f.animation_step<8 else 0]
+	return motion[0]
+
+func load_stage3c_art():
+	var path="res://art/pixel/stage3c/manifest.json"
+	if FileAccess.file_exists(path):
+		var manifest=arena.read_data(path)
+		if manifest.get("actor_cell_runtime",[])==arena.stage3c.actor_cell_runtime:
+			arena.stage3c_installed=manifest.get("assets",{})
+	var cell=Vector2(arena.stage3c.actor_cell_runtime[0],arena.stage3c.actor_cell_runtime[1])
+	for item in arena.stage3c.assets:
+		var key="stage3c/"+item.id
+		var count=12 if item.layout=="4x3" else 8
+		var size=cell if item.kind=="body" else (Vector2(64,64) if item.kind=="icon" else Vector2(128,128))
+		if arena.stage3c_installed.has(item.id):
+			var cells=arena.actor_atlas(key,4,count,size)
+			if not cells.is_empty():
+				if item.kind=="body":arena.pixel_motion[key]=cells
+				else:arena.pixel_atlases[key]=cells
+		for i in item.slots.split("/").size():
+			var slot=item.slots.split("/")[i]
+			if item.kind=="body":arena.stage3c_body[[item.who,slot]]=[item.id,i,item.slots.split("/").size()]
+			elif item.kind=="effect":arena.stage3c_fx[[item.who,slot]]=item.id
+
+func load_stage4b_art():
+	var scales=arena.read_data("res://data/config/fighter-scale.json")
+	arena.fighter_scales=scales.profiles
+	var archived=arena.read_data("res://data/config/replay-v8-scale.json")
+	replay_v8_scales=archived.profiles
+	replay_v8_presentation=float(archived.get("presentation_scale",1.0))
+	for id in arena.fighter_scales:
+		atlas_scales[id]={}
+		for key in arena.fighter_scales[id].atlases:
+			atlas_scales[id][key]=float(arena.fighter_scales[id].atlases[key].atlas_scale)
+	arena.stage4b=arena.read_data("res://data/config/stage4b-animation.json")
+	arena.stage4b_assets=arena.read_data("res://data/config/stage4b-assets.json")
+	arena.legacy_landmarks=arena.read_data("res://data/config/stage4b-landmarks.json").profiles
+	for group in [arena.pixel_motion,arena.pixel_fallback_poses]:
+		for key in group:
+			for cell in group[key].size():
+				arena.pixel_sources[group[key][cell].get_instance_id()]=[key,cell]
+	var path="res://art/pixel/stage4b/manifest.json"
+	if not FileAccess.file_exists(path):return
+	var manifest=arena.read_data(path)
+	if manifest.get("version")!=1:return
+	var marks_path="res://art/pixel/stage4b/landmarks.json"
+	if FileAccess.file_exists(marks_path):arena.stage4b_landmarks=arena.read_data(marks_path)
+	for item in arena.stage4b_assets:
+		if not manifest.assets.has(item.id):continue
+		var key="stage4b/"+item.id
+		var source=arena.load_pixel_texture(key)
+		var record=manifest.assets[item.id]
+		var layout=Vector2i(int(record.get("columns",item.columns)),int(record.get("rows",item.rows)))
+		if layout!=Vector2i(int(item.columns),int(item.rows)) and layout not in E_EXTENDED_GRIDS:continue
+		var native=item.kind in ["body_16","vfx_mega"]
+		if native and layout!=Vector2i(int(item.columns),int(item.rows)):continue
+		var size=record.get("runtime_cell",arena.stage4b.runtime_cell)
+		if not size is Array or size.size()!=2:continue
+		var cell=Vector2(size[0],size[1])
+		if native and cell!=Vector2(item.cell[0],item.cell[1]):continue
+		if not native and (cell.x<128 or float(cell.y) not in [128.0,256.0]):continue
+		if source==null or source.get_size()!=cell*Vector2(layout):continue
+		var count=layout.x*layout.y
+		var frames=arena.actor_atlas_from_texture(source,layout.x,count,cell)
+		if item.kind in ["fx","vfx_mega"]:arena.pixel_atlases[key]=frames
+		else:
+			arena.pixel_motion[key]=frames
+			register_stage4b_scale(key,item,source,record,layout.x)
+		arena.warm_textures.append(source)
+		arena.stage4b_art[item.id]=record
+		if str(record.get("landmark_sha256",""))=="" or arena.stage4b_landmarks.get(item.id,[]).size()!=count:
+			arena.stage4b_landmarks.erase(item.id)
+
+func load_enhanced_atlases(enable_stage5c: bool, enable_stage5b: bool):
+	var manifest=arena.read_data("res://data/config/stage5c-atlases.json")
+	for item in manifest.sheets:arena.stage5c_atlases[item.id]=item
+	if not enable_stage5b:return
+	for item in arena.stage4b_assets:
+		if item.kind not in ["body_16","vfx_mega"]:continue
+		var key="stage4b/"+item.id
+		var atlases=arena.pixel_motion if item.kind=="body_16" else arena.pixel_atlases
+		if atlases.has(key):continue
+		var folder="stage5b" if item.id.ends_with("-run") or item.id.ends_with("-move-trans") else "enhanced"
+		var path="res://assets/sprites/"+folder+"/"+item.file
+		var cell=Vector2(item.cell[0],item.cell[1])
+		var frames=enhanced_frames(path,int(item.columns),int(item.rows),cell)
+		if not frames.is_empty():
+			atlases[key]=frames
+			arena.stage5b_raw_atlases[item.id]=raw_body_scale(item.profile,frames[0]) if item.kind=="body_16" else 1.0
+	if not enable_stage5c:return
+	for item in manifest.sheets:
+		var path="res://assets/sprites/enhanced/"+item.file
+		var frames=enhanced_frames(path,int(item.columns),int(item.rows),Vector2.ONE*float(item.cell))
+		if frames.is_empty():continue
+		var key="stage5c/"+item.id
+		var atlases=arena.pixel_motion if item.kind=="body" else arena.pixel_atlases
+		atlases[key]=frames
+		var landmark_path="res://"+item.landmarks
+		var landmarks=[]
+		if FileAccess.file_exists(landmark_path):
+			var record=arena.read_data(landmark_path)
+			var candidate=record.get("landmarks",[])
+			if candidate is Array and candidate.size()==frames.size():landmarks=candidate
+		arena.stage5c_loaded[item.id]=landmarks
+		if item.kind=="body":
+			var profile=arena.fighter_scales[item.profile]
+			var body_height=169.0
+			for mark in landmarks:
+				if not mark is Dictionary:continue
+				var foot=mark.get("foot_anchor",[])
+				var head=mark.get("head_top",[])
+				if foot is Array and head is Array and foot.size()==2 and head.size()==2:
+					body_height=maxf(body_height,float(foot[1])-float(head[1]))
+			arena.stage5c_body_scale[item.id]=float(profile.world_standing_height)/body_height
+
+func raw_body_scale(profile_id: String, frame: AtlasTexture) -> float:
+	var height=float(frame.get_image().get_used_rect().size.y)
+	return float(arena.fighter_scales[profile_id].world_standing_height)/clampf(height,128.0,200.0)
+
+func enhanced_frames(path: String, columns: int, rows: int, cell: Vector2) -> Array:
+	if not ResourceLoader.exists(path):return []
+	var texture=load(path)
+	if not texture is Texture2D or texture.get_size()!=cell*Vector2(columns,rows):
+		push_warning("图集尺寸无效 "+path)
+		return []
+	arena.warm_textures.append(texture)
+	return arena.actor_atlas_from_texture(texture,columns,columns*rows,cell)
+
+func stage5c_sample(id:String,cell:int) -> Dictionary:
+	var key="stage5c/"+id
+	if not arena.pixel_motion.has(key):return {}
+	var frames: Array=arena.pixel_motion[key]
+	cell=clampi(cell,0,frames.size()-1)
+	var sample={"key":key,"cell":cell,"texture":frames[cell],"foot":Vector2(128,216),
+		"atlas_scale":arena.stage5c_body_scale[id]}
+	var marks: Array=arena.stage5c_loaded.get(id,[])
+	if not marks.is_empty() and marks[cell] is Dictionary:
+		var points: Dictionary=marks[cell]
+		for pair in [["foot","foot_anchor"],["head","head_top"],["palm","palm"],["weapon","weapon_tip"]]:
+			var xy=points.get(pair[1],[])
+			if xy is Array and xy.size()==2:sample[pair[0]]=Vector2(xy[0],xy[1])
+	return sample
+
+func stage5c_pose(f) -> Dictionary:
+	if f.stun>0:return {}
+	if f.action=="走" and not f.sprint_pose.is_empty():
+		var cell=int(f.sprint_pose.cell)
+		var sample=stage5c_sample(f.sprint_pose.atlas_id,cell)
+		if sample.is_empty() and f.sprint_pose.move_phase=="run":
+			var old_id="E-%s-run"%f.profile_id
+			if arena.pixel_motion.has("stage4b/"+old_id):
+				sample=stage4b_sample({"id":old_id,"source_root":[128,216]},cell)
+				sample["lean"]=0.22
+		if not sample.is_empty():sample["stride_bob"]=sin(TAU*cell/8.0)*4.0
+		return sample
+	if f.action not in arena.Fighter.NORMAL_SLOTS or f.move.get("hit_frames",[]).is_empty():return {}
+	var segment=int(f.action.right(1))
+	var first=int(f.move.hit_frames[0])
+	if segment>1 and f.normal_previous=="砍%d"%(segment-1) and f.elapsed<first:
+		var link="E-%s-link%d%d"%[f.profile_id,segment-1,segment]
+		var cell=roundi(15.0*float(f.elapsed)/maxi(1,first-1))
+		var sample=stage5c_sample(link,cell)
+		if not sample.is_empty():return sample
+	var id="E-%s-j%d"%[f.profile_id,segment]
+	var cell=stage4b_strike_cell(f.elapsed,first,int(f.move.frames),5,f.normal_contact_age,16)
+	return stage5c_sample(id,cell)
+
+func register_stage4b_scale(key,item,source,record,columns):
+	var profile=arena.fighter_scales[item.profile]
+	var ref_id=str(item.get("calibration_ref","E-%s-idle"%item.profile if item.kind=="link" else item.id))
+	var ref_key="stage4b/"+ref_id
+	var runtime=record.get("runtime_cell",arena.stage4b.runtime_cell)
+	var registered=profile.atlases.get(key,{})
+	var current_hash=record.runtime_sha256.get(item.id,"")
+	if ref_key!=key and arena.pixel_motion.has(ref_key):
+		var ref_runtime=arena.stage4b_art.get(ref_id,{}).get("runtime_cell",arena.stage4b.runtime_cell)
+		atlas_scales[item.profile][key]=fighter_pixel_scale_for_key(item.profile,ref_key)*float(ref_runtime[1])/float(runtime[1])
+		return
+	if registered.get("runtime_sha256","") == current_hash and registered.get("reference","")==key:
+		return
+	var image=source.get_image()
+	var cell=int(item.get("standing_cell",0))
+	var width=int(runtime[0])
+	var height=int(runtime[1])
+	var position=Vector2i((cell%columns)*width,(cell/columns)*height)
+	var top=height
+	var bottom=-1
+	for y in height:
+		for x in width:
+			if image.get_pixelv(position+Vector2i(x,y)).a>=128.0/255.0:
+				top=mini(top,y)
+				bottom=maxi(bottom,y)
+	if bottom-top+1>=32:
+		atlas_scales[item.profile][key]=float(profile.world_standing_height)/float(bottom-top+1)
+
+func fighter_pixel_scale_for_key(profile,key):
+	return float(atlas_scales[profile].get(key,arena.fighter_scales[profile].fallback_atlas_scale))
+
+func stage4b_move_name(f,slot):
+	var move=f.moves.get(slot,{})
+	if move.get("choreography_name",false):return move.name
+	var entry=arena.stage4b.profiles.get(f.profile_id,{}).get("strikes",{}).get(slot,{})
+	return entry.get("name",move.get("name",slot))
+
+func stage4b_sample(definition,cell):
+	var key="stage4b/"+definition.id
+	var root=definition.source_root
+	var record=arena.stage4b_art.get(definition.id,{})
+	var root_x=float(root[0])+float(record.get("root_x_offset",0))
+	var source_height=256.0
+	var default_size=[256,256] if arena.stage5b_raw_atlases.has(definition.id) else arena.stage4b.runtime_cell
+	var runtime=record.get("runtime_cell",default_size)
+	var units=float(runtime[1])/source_height
+	var result={"key":key,"cell":cell,"texture":arena.pixel_motion[key][cell],"foot":Vector2(root_x,root[1])*units}
+	if arena.stage5b_raw_atlases.has(definition.id):result["atlas_scale"]=arena.stage5b_raw_atlases[definition.id]
+	var frames=arena.stage4b_landmarks.get(definition.id,[])
+	if not frames.is_empty():
+		for landmark in frames[cell]:
+			var point=frames[cell][landmark]
+			result[landmark]=Vector2(point[0],point[1])*units
+	return result
+
+func stage4b_link_cell(definition,index):
+	var atlas=arena.pixel_motion["stage4b/"+definition.id]
+	return roundi(float(definition.cells[index])*(atlas.size()-1)/7.0)
+
+func stage4b_strike_cell(age,first_contact,duration,contact_cell,actual_contact=-1,count=10):
+	contact_cell=roundi(float(contact_cell)*(count-1)/9.0)
+	if actual_contact==age:return contact_cell
+	if age<=first_contact:
+		return clampi(floori(float(age-1)*contact_cell/maxi(1,first_contact-1)),0,contact_cell)
+	var recovery=maxi(first_contact,actual_contact)
+	var recovery_cells=3 if count==10 else count-1-contact_cell
+	return clampi(contact_cell+ceili(float(age-recovery)*recovery_cells/maxi(1,duration-1-recovery)),contact_cell+1,count-1)
+
+func stage4d_pose(f):
+	var suffix=""
+	if f.action=="击飞_倒" or f.action=="起身" or f.action=="被打" or f.action.begins_with("击飞"):
+		suffix="hit"
+	elif f.action in ["起跳","跳","跳中","落","落地"]:
+		suffix="air"
+	elif f.action in ["招1","必杀"]:
+		suffix="u" if f.action=="招1" else "i"
+	var id="E-%s-%s"%[f.profile_id,suffix]
+	var key="stage4b/"+id
+	if suffix=="" or not arena.pixel_motion.has(key):return {}
+	var count=arena.pixel_motion[key].size()
+	var cell=0
+	if suffix=="hit":
+		var ground_end=roundi(2.0*(count-1)/7.0)
+		var fall_end=count-3
+		if f.action=="击飞_倒":cell=count-2
+		elif f.action=="起身":cell=count-1
+		elif f.y<0:cell=mini(fall_end,ground_end+1+f.hurt_elapsed/(5 if count==8 else 2))
+		else:cell=mini(ground_end,f.hurt_elapsed/(4 if count==8 else 2))
+	elif suffix=="air":
+		if f.y>=0:cell=0 if f.jump_windup>0 else count-2+int(f.animation_step>1)
+		elif count==8:
+			if f.vy< -4.0:cell=1+mini(2,f.jump_age/4)
+			else:cell=4 if f.vy<4.0 else 5
+		else:
+			var apex=count/2
+			if f.vy< -4.0:
+				var launch=absf(float(f.movement.get("jump_velocity_world",-25.5)))
+				cell=clampi(1+floori((launch+f.vy)/maxf(1.0,launch-4.0)*(apex-1)),1,apex-1)
+			elif f.vy<4.0:cell=apex
+			else:cell=clampi(apex+1+floori((f.vy-4.0)/18.0*(count-3-apex)),apex+1,count-3)
+	else:
+		var duration=maxi(1,int(f.move.get("frames",1)))
+		var hits=f.move.get("hit_frames",[])
+		var contact=clampi(int(hits[0]) if not hits.is_empty() else duration/2,1,duration)
+		var age=f.elapsed+1
+		var contact_cell=roundi(4.0*(count-1)/7.0)
+		cell=clampi(floori(float(age-1)*contact_cell/maxi(1,contact-1)),0,contact_cell) if age<=contact else mini(count-1,contact_cell+ceili(float(count-1-contact_cell)*(age-contact)/maxi(1,duration-contact)))
+	return stage4b_sample({"id":id,"source_root":[128,216]},cell)
+
+func stage5b_body_pose(f):
+	if f.stun>0:return {}
+	var suffix=""
+	var cell=0
+	if f.action=="走":
+		var frame=[f.sprint_pose.atlas_kind,f.sprint_pose.cell] if not f.sprint_pose.is_empty() else f.locomotion.atlas_frame_legacy(f.face)
+		suffix=frame[0]
+		cell=frame[1]
+		if suffix=="move-trans" and cell<4 and not arena.pixel_motion.has("stage4b/E-%s-move-trans"%f.profile_id):
+			suffix="run"
+	else:
+		match f.action:
+			"超必杀":suffix="si-body"
+			"上必杀":suffix="wi-body"
+			"必杀":suffix="i-body"
+			"防御","招2":suffix="guard-body"
+		if suffix=="guard-body":
+			if f.action=="防御":cell=mini(3,int(f.animation_step))
+			else:
+				var duration=maxi(1,int(f.move.get("frames",16)))
+				cell=mini(15,4+floori(12.0*float(f.elapsed)/duration))
+				if f.river_parry_spent:cell=maxi(cell,12)
+		elif suffix!="":
+			var duration=maxi(2,int(f.move.get("frames",16)))
+			var contact_cells={"fy.si":8,"fy.wi":7,"fy.i":5,"fy2.si":5,"fy2.wi":7,"fy2.i":6,
+				"lg.i":10,"lg.si":7,"lg2.i":10,"lg2.si":7,"lg3.wi":7}
+			var hits=f.move.get("hit_frames",[])
+			var contact=clampi(int(hits[0]) if not hits.is_empty() else duration/2,1,duration-1)
+			var contact_cell=int(contact_cells.get(f.move.get("move_id",""),7))
+			var age=clampi(f.elapsed,0,duration-1)
+			if age<=contact:cell=floori(float(age)*contact_cell/contact)
+			else:cell=mini(15,contact_cell+ceili(float(age-contact)*(15-contact_cell)/maxi(1,duration-1-contact)))
+	if suffix=="":return {}
+	var id="E-%s-%s"%[f.profile_id,suffix]
+	if not arena.pixel_motion.has("stage4b/"+id):return {}
+	return stage4b_sample({"id":id,"source_root":[128,216]},cell)
+
+func stage4b_pose(f,include_stage5b=true):
+	if f.movement.get("stage5c",false):
+		var stage5c_sample=stage5c_pose(f)
+		if not stage5c_sample.is_empty():return stage5c_sample
+	if include_stage5b and f.movement.get("stage5b",false):
+		var stage5b_pose=stage5b_body_pose(f)
+		if not stage5b_pose.is_empty():return stage5b_pose
+	if arena.legacy_replay_rules==0:
+		var new_art=stage4d_pose(f)
+		if not new_art.is_empty():return new_art
+	if f.stun>0 or f.y<0:return {}
+	var profile=arena.stage4b.profiles.get(f.profile_id,{})
+	if profile.is_empty():return {}
+	if f.action=="站立":
+		var idle=profile.idle
+		if arena.pixel_motion.has("stage4b/"+idle.id):
+			return stage4b_sample(idle,int(f.animation_step/10)%arena.pixel_motion["stage4b/"+idle.id].size())
+		var fallback=idle.fallback
+		var fallback_key=str(fallback[0])
+		if not arena.pixel_motion.has(fallback_key):return {}
+		var c_art=fallback_key.begins_with("stage3c/")
+		var count=1 if c_art else (2 if fallback_key=="stage2-fy-phase2" else 4)
+		var frame=int(fallback[1])+f.animation_step/10%count
+		var root=arena.stage3c.actor_foot_runtime if c_art else arena.fighter_scales[f.profile_id].legacy_root
+		return {"key":fallback_key,"cell":frame,"texture":arena.pixel_motion[fallback_key][frame],
+			"foot":Vector2(root[0],root[1])}
+	var strike=profile.strikes.get("砍5" if f.action=="砍6" else f.action,{})
+	if strike.is_empty() or f.move.get("hit_frames",[]).is_empty():return {}
+	var first=int(f.move.hit_frames[0])
+	var age=int(f.elapsed)
+	var segment=arena.Fighter.NORMAL_SLOTS.find(f.action)
+	var shared=f.normal_follow_preview_count()
+	if arena.round_over_ticks==0 and shared>0 and segment<arena.Fighter.NORMAL_SLOTS.size()-1:
+		var outgoing=profile.links[arena.Fighter.NORMAL_SLOTS[segment+1]]
+		if arena.pixel_motion.has("stage4b/"+outgoing.id):
+			# The first two connection poses only recover the outgoing limb. The next cast is still pending.
+			return stage4b_sample(outgoing,stage4b_link_cell(outgoing,shared-1))
+	var link=profile.links.get(f.action,{})
+	if arena.round_over_ticks==0 and age<first and not link.is_empty() and f.normal_previous==link.previous and arena.pixel_motion.has("stage4b/"+link.id):
+		var last_age=first-1
+		var start=f.normal_previous_shared
+		var first_cell=stage4b_link_cell(link,start)
+		var last_cell=stage4b_link_cell(link,link.cells.size()-1)
+		var progress=clampf(float(age-1)/maxi(1,last_age-1),0.0,1.0)
+		var cell=roundi(lerpf(first_cell,last_cell,progress))
+		if arena.pixel_motion["stage4b/"+link.id].size()==8:
+			var index=roundi(lerpf(start,link.cells.size()-1,progress))
+			cell=int(link.cells[index])
+		return stage4b_sample(link,cell)
+	if arena.pixel_motion.has("stage4b/"+strike.id):
+		var count=arena.pixel_motion["stage4b/"+strike.id].size()
+		var cell=stage4b_strike_cell(age,first,int(f.move.frames),int(strike.contact_cell),f.normal_contact_age,count)
+		return stage4b_sample(strike,cell)
+	var fallback_key=str(strike.fallback)
+	if not arena.pixel_motion.has(fallback_key):return {}
+	var contact=maxi(first,f.normal_contact_age)
+	var source_frame=clampi(floori(float(age-1)*4/maxi(1,first-1)),0,4)
+	if age>first and age!=f.normal_contact_age:
+		source_frame=5+int(age>=contact+3)+int(age>=contact+7)
+	return {"key":fallback_key,"cell":source_frame,"texture":arena.pixel_motion[fallback_key][source_frame],
+		"foot":Vector2(arena.stage3c.actor_foot_runtime[0],arena.stage3c.actor_foot_runtime[1])}
+
+func stage3c_pose(f,victory=false,profile=""):
+	var state=f.action
+	var tick=f.elapsed+1
+	var code=arena.STAGE3C_COMMANDS.get(state,state)
+	var desired=-1
+	if victory:
+		code="胜利"
+		desired=7
+	elif state=="击飞_倒":
+		code="倒地"
+		desired=4
+	elif state=="起身":
+		code="起身"
+		desired=5 if f.animation_step<9 else 6
+	elif f.stun>0 or state.begins_with("击飞"):
+		code="受击"
+		desired=3 if state.begins_with("击飞") else (2 if f.impact_type>=2 else 1)
+	elif state.begins_with("防御"):
+		code="防守"
+		desired=0
+	elif state=="走":
+		code="走"
+		desired=(f.locomotion.age/3)%8 if f.movement.get("stage5b",false) else posmod(floori(f.walk_distance/12.0),8)
+	elif state=="瞬步":
+		code="L"
+		desired=8+mini(3,f.animation_step/3)
+	elif state in ["起跳","跳","跳中","落","落地"]:
+		code="K"
+		desired=6+int(f.animation_step>=3) if state=="落地" else (0 if f.jump_windup>0 else (mini(3,1+f.jump_age/3) if f.vy<-4 else (4 if f.vy<4 else 5)))
+	if not victory and state=="超必杀" and f.move.get("move_id")=="fy2.si" and arena.pixel_motion.has("stage3b/fy-awakened-five"):
+		return {}
+	var spec=arena.stage3c_body.get([f.profile_id if profile=="" else profile,code],[])
+	if spec.is_empty():return {}
+	var key="stage3c/"+spec[0]
+	if not arena.pixel_motion.has(key):return {}
+	var cell=desired
+	if cell<0:
+		var hits=f.move.get("hit_frames",[])
+		var contact=int(hits[0]) if not hits.is_empty() else maxi(4,int(f.move.get("frames",16))/2)
+		var duration=maxi(contact+4,int(f.move.get("frames",16)))
+		var times=[1,maxi(2,contact/3),maxi(3,contact/2),maxi(4,contact-2),contact,contact+2,
+			maxi(contact+3,roundi(lerpf(contact,duration,0.55))),maxi(contact+4,duration-3)]
+		cell=0
+		for i in times.size():
+			if tick>=times[i]:cell=i
+		if spec[2]==2:cell=int(spec[1])*4+cell/2
+		elif str(spec[0]).ends_with("-s8"):cell=[0,4,1,5,2,6,3,7][cell]
+	var sample={"key":key,"cell":cell,"texture":arena.pixel_motion[key][cell],"foot":Vector2(arena.stage3c.actor_foot_runtime[0],arena.stage3c.actor_foot_runtime[1])}
+	var anchors=arena.stage3c_installed.get(spec[0],{}).get("anchors",{})
+	var point=anchors.get(str(cell),[])
+	if point.size()==2:sample["palm"]=Vector2(point[0],point[1])
+	return sample

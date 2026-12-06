@@ -1,0 +1,7876 @@
+{
+  "revision": 2,
+  "profiles": {
+    "fy": {
+      "world_standing_height": 94.0,
+      "reference": [
+        "fy-motion",
+        0
+      ],
+      "source_to_world": {
+        "legacy": 0.012195121951219513,
+        "stage3a": 0.010101010101010102,
+        "stage3b": 0.010101010101010102,
+        "stage3c": 0.00980392156862745,
+        "stage4b": 0.011299435028248588,
+        "v4": 0.005208333333333333
+      },
+      "legacy_root": [
+        64,
+        105
+      ],
+      "dragon_horn_top": null,
+      "baseline_landmarks": {
+        "foot": [
+          64,
+          105
+        ],
+        "brow": [
+          67,
+          21
+        ],
+        "chin": [
+          67,
+          36
+        ],
+        "shoulder_back": [
+          58,
+          38
+        ],
+        "shoulder_front": [
+          73,
+          40
+        ],
+        "hip": [
+          60,
+          64
+        ],
+        "palm": [
+          79,
+          34
+        ]
+      },
+      "replay_v7": [
+        96,
+        {
+          "legacy": 0.010416666666666666,
+          "stage3a": 0.010101010101010102,
+          "stage3b": 0.010101010101010102,
+          "stage3c": 0.008620689655172414,
+          "stage4b": 0.011363636363636364,
+          "v4": 0.005208333333333333
+        }
+      ],
+      "landmarks": {
+        "fy-motion": {
+          "0": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              67,
+              14
+            ],
+            "method": "legacy reference"
+          }
+        },
+        "stage3c/C-fy-walk": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.5,
+              4.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy-air": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              76.5,
+              36.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              76.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              50.5,
+              41.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "8": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              28.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "9": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              86.5,
+              35.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "10": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              88.0,
+              38.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "11": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy-j1": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.5,
+              6.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              75.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              77.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              74.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy-j2": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              6.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              76.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              78.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              78.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              74.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy-j3": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.5,
+              6.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              75.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              79.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              76.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy-j4": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.5,
+              6.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy-j5": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              5.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy-hand-cast": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "fy-combat": {
+          "0": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              70,
+              23
+            ],
+            "method": "legacy visual registration"
+          },
+          "7": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              68,
+              17
+            ],
+            "method": "legacy visual registration"
+          },
+          "8": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              50,
+              14
+            ],
+            "method": "legacy visual registration"
+          },
+          "9": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              58,
+              12
+            ],
+            "method": "legacy visual registration"
+          },
+          "10": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              66,
+              10
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage2-air-throw": {
+          "2": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              79,
+              54
+            ],
+            "method": "legacy visual registration"
+          },
+          "3": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              62,
+              20
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage3a/fy-normal-b": {
+          "1": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              69,
+              17
+            ],
+            "method": "legacy visual registration"
+          },
+          "4": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              69,
+              21
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage3b/fy-branches": {
+          "0": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              68,
+              16
+            ],
+            "method": "legacy visual registration"
+          },
+          "1": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              67,
+              17
+            ],
+            "method": "legacy visual registration"
+          },
+          "2": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              72,
+              17
+            ],
+            "method": "legacy visual registration"
+          },
+          "3": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              74,
+              18
+            ],
+            "method": "legacy visual registration"
+          },
+          "4": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              68,
+              17
+            ],
+            "method": "legacy visual registration"
+          },
+          "5": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              69,
+              18
+            ],
+            "method": "legacy visual registration"
+          },
+          "6": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              69,
+              18
+            ],
+            "method": "legacy visual registration"
+          },
+          "7": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              70,
+              18
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage3b/fy-directionals": {
+          "0": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              66,
+              8
+            ],
+            "method": "legacy visual registration"
+          },
+          "1": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              69,
+              17
+            ],
+            "method": "legacy visual registration"
+          },
+          "2": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              76,
+              27
+            ],
+            "method": "legacy visual registration"
+          },
+          "3": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              67,
+              16
+            ],
+            "method": "legacy visual registration"
+          },
+          "4": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              72,
+              28
+            ],
+            "method": "legacy visual registration"
+          },
+          "5": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              72,
+              21
+            ],
+            "method": "legacy visual registration"
+          },
+          "6": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              72,
+              8
+            ],
+            "method": "legacy visual registration"
+          },
+          "7": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              69,
+              17
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage4b/E-fy-idle": {
+          "0": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "1": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "2": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "3": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "4": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              63.5,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "5": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.5,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "6": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.5,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "7": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              63.5,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          }
+        },
+        "stage4b/E-fy-j1": {
+          "0": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              63.0,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "1": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              63.0,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "2": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.0,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "3": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.5,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "4": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.5,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "5": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "6": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "7": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "8": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              63.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "9": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          }
+        },
+        "stage4b/E-fy-link12": {
+          "0": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.0,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "1": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.0,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "2": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              61.5,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "3": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              61.5,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "4": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "5": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "6": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "7": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              62.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          }
+        },
+        "stage4b/E-fy-j2": {
+          "0": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              65.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "1": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              65.0,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "2": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              65.0,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "3": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              65.5,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "4": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              65.5,
+              19.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "5": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              65.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "6": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              65.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "7": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              65.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "8": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              65.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "9": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              65.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          }
+        }
+      }
+    },
+    "fy2": {
+      "world_standing_height": 94.0,
+      "reference": [
+        "stage2-fy-phase2",
+        0
+      ],
+      "source_to_world": {
+        "legacy": 0.012048192771084338,
+        "stage3a": 0.010416666666666666,
+        "stage3b": 0.010416666666666666,
+        "stage3c": 0.011560693641618497,
+        "stage4b": 0.011363636363636364,
+        "v4": 0.005555555555555556
+      },
+      "legacy_root": [
+        64,
+        105
+      ],
+      "dragon_horn_top": null,
+      "baseline_landmarks": {
+        "foot": [
+          64,
+          105
+        ],
+        "brow": [
+          67,
+          29
+        ],
+        "chin": [
+          67,
+          41
+        ],
+        "shoulder_back": [
+          58,
+          42
+        ],
+        "shoulder_front": [
+          75,
+          48
+        ],
+        "hip": [
+          63,
+          69
+        ],
+        "palm": [
+          81,
+          88
+        ]
+      },
+      "replay_v7": [
+        96,
+        {
+          "legacy": 0.011111111111111112,
+          "stage3a": 0.010416666666666666,
+          "stage3b": 0.010416666666666666,
+          "stage3c": 0.008403361344537815,
+          "stage4b": 0.011363636363636364,
+          "v4": 0.005555555555555556
+        }
+      ],
+      "landmarks": {
+        "stage2-fy-phase2": {
+          "0": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              67,
+              22
+            ],
+            "method": "legacy reference"
+          }
+        },
+        "stage3c/C-fy2-walk": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              9.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-air": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              79.5,
+              36.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              81.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              52.0,
+              38.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "8": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              76.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "9": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              56.5,
+              36.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "10": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              81.0,
+              36.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "11": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-j1": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              17.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              56.0,
+              28.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.0,
+              28.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              57.5,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              55.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              53.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-j2": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.5,
+              16.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              28.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              84.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.0,
+              30.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              54.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-j3": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.5,
+              28.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              56.5,
+              30.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.0,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.0,
+              30.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.5,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-j4": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.0,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              81.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              57.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              57.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-j5": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.5,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.5,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              75.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-s1": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              53.5,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              57.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73.0,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-s2": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.5,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              51.5,
+              41.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              52.0,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.5,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-s3": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              36.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.0,
+              41.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              37.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              47.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              50.5,
+              34.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-s4": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-s5": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-s6": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.0,
+              29.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-s7": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.0,
+              28.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              74.0,
+              28.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              78.0,
+              30.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-s8": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              88.5,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.0,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.5,
+              29.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-fy2-states": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              52.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              81.5,
+              29.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              50.5,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              71.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              76.5,
+              44.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3b/fy-awakened-five": {
+          "0": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              68,
+              9
+            ],
+            "method": "legacy visual registration"
+          },
+          "1": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              67,
+              9
+            ],
+            "method": "legacy visual registration"
+          },
+          "2": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              67,
+              9
+            ],
+            "method": "legacy visual registration"
+          },
+          "3": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              67,
+              9
+            ],
+            "method": "legacy visual registration"
+          },
+          "4": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              66,
+              9
+            ],
+            "method": "legacy visual registration"
+          },
+          "5": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              67,
+              9
+            ],
+            "method": "legacy visual registration"
+          },
+          "6": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              68,
+              9
+            ],
+            "method": "legacy visual registration"
+          },
+          "7": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              68,
+              9
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage4b/E-fy2-idle": {
+          "0": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "1": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "2": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "3": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "4": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              65.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "5": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "6": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.0,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          },
+          "7": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              64.5,
+              20.0
+            ],
+            "method": "temple-guided hairline"
+          }
+        }
+      }
+    },
+    "lg": {
+      "world_standing_height": 98.0,
+      "reference": [
+        "lg-motion",
+        0
+      ],
+      "source_to_world": {
+        "legacy": 0.012987012987012988,
+        "stage3a": 0.00980392156862745,
+        "stage3b": 0.00980392156862745,
+        "stage3c": 0.01098901098901099,
+        "stage4b": 0.011049723756906077,
+        "v4": 0.005208333333333333
+      },
+      "legacy_root": [
+        64,
+        105
+      ],
+      "dragon_horn_top": 12,
+      "baseline_landmarks": {
+        "foot": [
+          64,
+          105
+        ],
+        "brow": [
+          77,
+          32
+        ],
+        "chin": [
+          78,
+          48
+        ],
+        "shoulder_back": [
+          58,
+          46
+        ],
+        "shoulder_front": [
+          78,
+          51
+        ],
+        "hip": [
+          68,
+          60
+        ],
+        "palm": [
+          86,
+          81
+        ]
+      },
+      "replay_v7": [
+        104,
+        {
+          "legacy": 0.010416666666666666,
+          "stage3a": 0.00980392156862745,
+          "stage3b": 0.00980392156862745,
+          "stage3c": 0.008547008547008548,
+          "stage4b": 0.011363636363636364,
+          "v4": 0.005208333333333333
+        }
+      ],
+      "landmarks": {
+        "lg-motion": {
+          "0": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              73,
+              20
+            ],
+            "method": "legacy reference"
+          }
+        },
+        "stage3c/C-lg-walk": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73,
+              16
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              77.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              55.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg-air": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              50.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.5,
+              36.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.5,
+              35.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "8": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              47.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "9": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              75.0,
+              41.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "10": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              47.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "11": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg-j1": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71,
+              17
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.5,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.5,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              81.0,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.0,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg-j2": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71,
+              18
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              33.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.5,
+              32.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              30.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg-j3": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72,
+              15
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              80.0,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              80.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg-j4": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72,
+              17
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg-j5": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              74,
+              15
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              20.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              28.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.5,
+              20.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.5,
+              20.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.0,
+              20.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              20.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              20.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "lg-combat": {
+          "0": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              70,
+              39
+            ],
+            "method": "legacy visual registration"
+          },
+          "4": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              76,
+              51
+            ],
+            "method": "legacy visual registration"
+          },
+          "5": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              65,
+              37
+            ],
+            "method": "legacy visual registration"
+          },
+          "6": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              73,
+              38
+            ],
+            "method": "legacy visual registration"
+          },
+          "7": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              67,
+              30
+            ],
+            "method": "legacy visual registration"
+          },
+          "8": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              62,
+              39
+            ],
+            "method": "legacy visual registration"
+          },
+          "11": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              65,
+              23
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage2-air-throw": {
+          "8": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              60,
+              28
+            ],
+            "method": "legacy visual registration"
+          },
+          "9": {
+            "foot": [
+              64,
+              105
+            ],
+            "crown": [
+              65,
+              21
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage3a/lg-normal-b": {
+          "1": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              64,
+              22
+            ],
+            "method": "legacy visual registration"
+          },
+          "4": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              72,
+              37
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage3b/lg-branches": {
+          "0": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              65,
+              19
+            ],
+            "method": "legacy visual registration"
+          },
+          "1": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              65,
+              21
+            ],
+            "method": "legacy visual registration"
+          },
+          "2": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              68,
+              22
+            ],
+            "method": "legacy visual registration"
+          },
+          "3": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              72,
+              24
+            ],
+            "method": "legacy visual registration"
+          },
+          "4": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              74,
+              32
+            ],
+            "method": "legacy visual registration"
+          },
+          "5": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              73,
+              25
+            ],
+            "method": "legacy visual registration"
+          },
+          "6": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              73,
+              23
+            ],
+            "method": "legacy visual registration"
+          },
+          "7": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              69,
+              24
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage3b/lg-directionals": {
+          "0": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              66,
+              19
+            ],
+            "method": "legacy visual registration"
+          },
+          "1": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              70,
+              30
+            ],
+            "method": "legacy visual registration"
+          },
+          "2": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              76,
+              41
+            ],
+            "method": "legacy visual registration"
+          },
+          "3": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              68,
+              19
+            ],
+            "method": "legacy visual registration"
+          },
+          "4": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              72,
+              35
+            ],
+            "method": "legacy visual registration"
+          },
+          "5": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              70,
+              29
+            ],
+            "method": "legacy visual registration"
+          },
+          "6": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              69,
+              19
+            ],
+            "method": "legacy visual registration"
+          },
+          "7": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              70,
+              20
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage3b/lg-fang-cast": {
+          "0": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              65,
+              15
+            ],
+            "method": "legacy visual registration"
+          },
+          "1": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              65,
+              22
+            ],
+            "method": "legacy visual registration"
+          },
+          "2": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              65,
+              22
+            ],
+            "method": "legacy visual registration"
+          },
+          "3": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              65,
+              22
+            ],
+            "method": "legacy visual registration"
+          },
+          "4": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              66,
+              22
+            ],
+            "method": "legacy visual registration"
+          },
+          "5": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              67,
+              22
+            ],
+            "method": "legacy visual registration"
+          },
+          "6": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              66,
+              19
+            ],
+            "method": "legacy visual registration"
+          },
+          "7": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              65,
+              15
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage3b/lg-hammer": {
+          "0": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              70,
+              21
+            ],
+            "method": "legacy visual registration"
+          },
+          "1": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              71,
+              19
+            ],
+            "method": "legacy visual registration"
+          },
+          "2": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              65,
+              23
+            ],
+            "method": "legacy visual registration"
+          },
+          "3": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              66,
+              20
+            ],
+            "method": "legacy visual registration"
+          },
+          "4": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              72,
+              36
+            ],
+            "method": "legacy visual registration"
+          },
+          "5": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              70,
+              33
+            ],
+            "method": "legacy visual registration"
+          },
+          "6": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              70,
+              24
+            ],
+            "method": "legacy visual registration"
+          },
+          "7": {
+            "foot": [
+              64,
+              92
+            ],
+            "crown": [
+              68,
+              15
+            ],
+            "method": "legacy visual registration"
+          }
+        },
+        "stage4b/E-lg-idle": {
+          "0": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "1": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "2": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "3": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "4": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "5": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "6": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "7": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          }
+        }
+      }
+    },
+    "lg2": {
+      "world_standing_height": 98.0,
+      "reference": [
+        "stage3c/C-lg2-j1",
+        0
+      ],
+      "source_to_world": {
+        "legacy": 0.010416666666666666,
+        "stage3a": 0.00980392156862745,
+        "stage3b": 0.00980392156862745,
+        "stage3c": 0.012048192771084338,
+        "stage4b": 0.011049723756906077,
+        "v4": 0.005208333333333333
+      },
+      "legacy_root": [
+        64,
+        105
+      ],
+      "dragon_horn_top": 10,
+      "baseline_landmarks": {
+        "foot": [
+          64,
+          108
+        ],
+        "brow": [
+          75,
+          28
+        ],
+        "chin": [
+          75,
+          47
+        ],
+        "shoulder_back": [
+          55,
+          45
+        ],
+        "shoulder_front": [
+          76,
+          50
+        ],
+        "hip": [
+          67,
+          63
+        ],
+        "palm": [
+          87,
+          70
+        ]
+      },
+      "replay_v7": [
+        105,
+        {
+          "legacy": 0.010416666666666666,
+          "stage3a": 0.00980392156862745,
+          "stage3b": 0.00980392156862745,
+          "stage3c": 0.00847457627118644,
+          "stage4b": 0.011363636363636364,
+          "v4": 0.005208333333333333
+        }
+      ],
+      "landmarks": {
+        "stage3c/C-lg2-walk": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71,
+              15
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.5,
+              20.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.5,
+              20.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              20.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              20.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              20.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.5,
+              20.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-air": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.5,
+              47.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.5,
+              36.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              76.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              37.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "8": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              43.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "9": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              77.5,
+              38.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "10": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              38.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "11": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-j1": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71,
+              16
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.5,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              82.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              81.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              54.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-j2": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              79,
+              27
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.0,
+              32.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              33.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              74.0,
+              34.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.0,
+              36.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.0,
+              35.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.5,
+              32.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              32.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-j3": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              76,
+              26
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.5,
+              30.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.0,
+              36.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.5,
+              38.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              39.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.0,
+              36.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              30.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-j4": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              77,
+              27
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              36.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              32.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              33.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.5,
+              32.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              34.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.5,
+              34.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              34.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-j5": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              77,
+              27
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.5,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.0,
+              35.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.5,
+              34.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              75.5,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              32.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.0,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              74.0,
+              29.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-s1": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.5,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.0,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              74.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              41.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.5,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-s2": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.5,
+              33.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.0,
+              33.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              41.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-s3": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              84.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-s4": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              81.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              76.5,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              72.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.0,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              56.5,
+              39.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              80.5,
+              29.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-s5": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              77.5,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              75.5,
+              29.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              57.0,
+              35.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-s6": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              46.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              57.5,
+              48.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.5,
+              29.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.5,
+              32.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-s7": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              57.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              54.0,
+              33.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.0,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.5,
+              29.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-s8": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.0,
+              38.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73.5,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.5,
+              29.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.5,
+              40.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              74.0,
+              28.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg2-states": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              79.5,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              54.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              32.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              50.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              80.5,
+              65.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.0,
+              37.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              52.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage4b/E-lg2-idle": {
+          "0": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "1": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "2": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "3": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "4": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "5": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "6": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "7": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          }
+        }
+      }
+    },
+    "lg3": {
+      "world_standing_height": 98.0,
+      "reference": [
+        "stage3c/C-lg3-j1",
+        0
+      ],
+      "source_to_world": {
+        "legacy": 0.010416666666666666,
+        "stage3a": 0.00980392156862745,
+        "stage3b": 0.00980392156862745,
+        "stage3c": 0.011494252873563218,
+        "stage4b": 0.011049723756906077,
+        "v4": 0.005208333333333333
+      },
+      "legacy_root": [
+        64,
+        105
+      ],
+      "dragon_horn_top": 10,
+      "baseline_landmarks": {
+        "foot": [
+          64,
+          108
+        ],
+        "brow": [
+          77,
+          28
+        ],
+        "chin": [
+          77,
+          46
+        ],
+        "shoulder_back": [
+          57,
+          45
+        ],
+        "shoulder_front": [
+          79,
+          51
+        ],
+        "hip": [
+          68,
+          62
+        ],
+        "palm": [
+          103,
+          49
+        ]
+      },
+      "replay_v7": [
+        106,
+        {
+          "legacy": 0.010416666666666666,
+          "stage3a": 0.00980392156862745,
+          "stage3b": 0.00980392156862745,
+          "stage3c": 0.008333333333333333,
+          "stage4b": 0.011363636363636364,
+          "v4": 0.005208333333333333
+        }
+      ],
+      "landmarks": {
+        "stage3c/C-lg3-walk": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73,
+              16
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              18.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              18.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              18.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.5,
+              18.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.5,
+              18.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-air": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              53.0,
+              39.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              30.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.5,
+              30.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "8": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              51.5,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "9": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              54.0,
+              35.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "10": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              52.0,
+              33.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "11": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-j1": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73,
+              16
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-j2": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71,
+              16
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              51.5,
+              28.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.0,
+              30.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-j3": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70,
+              18
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-j4": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              71,
+              23
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              52.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              52.5,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              76.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73.0,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-j5": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70,
+              23
+            ],
+            "method": "legacy sidecar"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.0,
+              29.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              50.5,
+              33.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              50.5,
+              33.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              53.0,
+              34.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.5,
+              31.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              29.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.5,
+              29.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-s1": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.0,
+              24.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              54.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              57.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-s2": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              53.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              54.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              50.5,
+              26.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-s3": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              69.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-s4": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              52.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              64.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              68.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              50.5,
+              30.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              52.5,
+              39.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-s5": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              75.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              53.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              56.5,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-s6": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.0,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.5,
+              25.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              60.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              65.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              55.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-s7": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              53.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              56.5,
+              32.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              52.5,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              54.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              51.0,
+              33.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              56.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-s8": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.5,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              59.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              57.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              70.0,
+              23.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              66.5,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              62.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              67.0,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage3c/C-lg3-states": {
+          "0": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "1": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              61.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "2": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              73.5,
+              27.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "3": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              57.5,
+              22.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "4": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              56.0,
+              66.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "5": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              58.0,
+              38.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "6": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              63.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          },
+          "7": {
+            "foot": [
+              64,
+              108
+            ],
+            "crown": [
+              56.0,
+              21.0
+            ],
+            "method": "legacy hairline estimate"
+          }
+        },
+        "stage4b/E-lg3-idle": {
+          "0": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "1": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "2": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "3": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "4": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "5": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "6": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          },
+          "7": {
+            "foot": [
+              64.0,
+              108.0
+            ],
+            "crown": [
+              71.0,
+              17.5
+            ],
+            "method": "sidecar"
+          }
+        }
+      }
+    }
+  },
+  "presentation_scale": 1.27
+}

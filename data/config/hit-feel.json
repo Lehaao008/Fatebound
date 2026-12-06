@@ -1,0 +1,196 @@
+{
+  "version": 6,
+  "fps": 60,
+  "stage5c": "Stage5C 非对称顿帧：light 4 · mid 6 · heavy 8 · launch 10 · super 14 · clash 10（受击方 = 共享顿帧 freeze）；attacker_offset = 攻击方提前解冻帧数（compute_hit_response 返回 attacker_freeze_ticks / defender_freeze_ticks）。directional_jitter：受击方沿击退向量先推后回弹、按顿帧线性衰减（hit_shake_offset）。flash_uniforms：bvn_fighter_aura.flash_amount 阶梯衰减曲线（peak / hold_ticks / steps / color）。J6 = 砍6 终结段；CLASH / 拼刀 = 拼刀档。",
+  "comment": "fate-v5 Stage5B · BVN 3.6 打击感参数（对齐 bvn_36_hit_table.md：hit_1/2/4 = 50ms≈3 帧、无震屏无闪白；hit_3/5/6 = 重顿帧 + 每 2 帧反向震屏 + 0.2 纯白闪）。freeze=攻防双方共享顿帧；shake=全屏水平震屏像素；shake_y=全屏垂直震屏像素（缺省 = shake×0.35 旧行为）；shake_mode=alternate_2f（每 2 帧左右交替）/ seismic（地震式：先 impulse_ticks 帧整屏下砸，再上下 + 左右 2 帧交替回弹衰减）；shake_ticks=震屏持续帧；flash_ticks/flash_alpha=全屏白闪（仅重击/大招 1~2 帧）；target_shake=受击方独立微抖像素（镜头不动）；punch_zoom 全档 0。slot_map / move_overrides / multihit 段的值可为档位名，或 {tier + 任意绝对覆写键}；档位名可用 tier_alias（hammer_impact → slam_heavy 并启用 seismic.impacts.hammer_impact）。slam_heavy 命中（非防御/非弹反）强制：freeze 10..12、flash_ticks 2、hit_shake_target 6、垂直震屏 ≥ 水平震屏，且不吃 combo_decay。",
+  "shake_mode": "alternate_2f",
+  "tier_map": {
+    "0": "light",
+    "3": "light",
+    "5": "mid",
+    "8": "heavy",
+    "12": "launch",
+    "18": "break",
+    "24": "super"
+  },
+  "tiers": {
+    "light":      { "freeze": 4,  "attacker_offset": 1, "shake": 0.0, "shake_ticks": 0,  "flash_ticks": 0, "flash_alpha": 0.0,  "tint": 3,  "slow": 0,  "target_shake": 2, "punch_zoom": 0, "sfx": "S1_light" },
+    "mid":        { "freeze": 6,  "attacker_offset": 1, "shake": 1.5, "shake_ticks": 4,  "flash_ticks": 0, "flash_alpha": 0.0,  "tint": 5,  "slow": 0,  "target_shake": 3, "punch_zoom": 0, "sfx": "S2_mid" },
+    "heavy":      { "freeze": 8,  "attacker_offset": 2, "shake": 5.0, "shake_ticks": 10, "flash_ticks": 1, "flash_alpha": 0.20, "tint": 8,  "slow": 0,  "target_shake": 5, "punch_zoom": 0, "sfx": "S3_heavy" },
+    "launch":     { "freeze": 10, "attacker_offset": 2, "shake": 6.0, "shake_ticks": 12, "flash_ticks": 1, "flash_alpha": 0.20, "tint": 10, "slow": 0,  "target_shake": 6, "punch_zoom": 0, "sfx": "S3_heavy" },
+    "break":      { "freeze": 11, "attacker_offset": 2, "shake": 7.5, "shake_ticks": 14, "flash_ticks": 2, "flash_alpha": 0.22, "tint": 12, "slow": 10, "target_shake": 6, "punch_zoom": 0, "sfx": "S4_super" },
+    "super":      { "freeze": 14, "attacker_offset": 2, "shake": 9.0, "shake_ticks": 16, "flash_ticks": 2, "flash_alpha": 0.24, "tint": 14, "slow": 14, "target_shake": 7, "punch_zoom": 0, "sfx": "S4_super" },
+    "slam_heavy": { "freeze": 11, "attacker_offset": 2, "shake": 6.0, "shake_y": 8.0, "shake_ticks": 16, "flash_ticks": 2, "flash_alpha": 0.26, "tint": 14, "slow": 8, "target_shake": 6, "punch_zoom": 0, "sfx": "S4_super", "shake_mode": "seismic", "impact": "slam_heavy" },
+    "clash":      { "freeze": 10, "attacker_offset": 0, "shake": 3.0, "shake_ticks": 8,  "flash_ticks": 1, "flash_alpha": 0.18, "tint": 0,  "slow": 0,  "target_shake": 4, "punch_zoom": 0, "sfx": "clash" }
+  },
+  "tier_alias": {
+    "slam": "slam_heavy",
+    "hammer_impact": "slam_heavy"
+  },
+  "seismic": {
+    "comment": "地震式重砸。impulse_ticks=开头整屏下砸帧数（y 方向固定，不交替）；shake_y_ratio=未显式给 shake_y 时 shake_y = shake × ratio；y_floor=回弹阶段垂直最小 1px 隆隆感；target_shake_vertical=受击方微抖的垂直分量比例。",
+    "impacts": {
+      "slam_heavy":    { "freeze_min": 10, "freeze_max": 12, "flash_ticks": 2, "flash_alpha_min": 0.22, "hit_shake_target": 6, "shake_min": 4.0, "shake_y_ratio": 1.35, "shake_ticks_min": 12, "impulse_ticks": 2, "y_floor": 1.0, "target_shake_vertical": 0.5 },
+      "hammer_impact": { "freeze_min": 11, "freeze_max": 12, "flash_ticks": 2, "flash_alpha_min": 0.24, "hit_shake_target": 6, "shake_min": 5.0, "shake_y_ratio": 1.6,  "shake_ticks_min": 14, "impulse_ticks": 3, "y_floor": 1.0, "target_shake_vertical": 0.65 }
+    }
+  },
+  "slot_alias": {
+    "砍1": "J1", "砍2": "J2", "砍3": "J3", "砍4": "J4", "砍5": "J5",
+    "背身": "SJ", "砍技1": "SFJ", "砍技2": "WJ",
+    "招1": "U", "招2": "SU", "招3": "WU",
+    "必杀": "I", "上必杀": "WI", "超必杀": "SI",
+    "跳砍": "KJ", "跳招": "KU", "空中必杀": "KI",
+    "摔1": "LJ", "派生3": "A", "派生4": "B",
+    "砍6": "J6", "拼刀": "CLASH"
+  },
+  "slot_map": {
+    "J1": "light",
+    "J2": "light",
+    "J3": "light",
+    "J4":  { "tier": "mid", "freeze": 5, "shake": 1.0, "shake_ticks": 4 },
+    "J5":  { "tier": "mid", "freeze": 6, "shake": 2.0, "shake_ticks": 6, "target_shake": 4 },
+    "J6":  { "tier": "heavy", "freeze": 8, "shake": 3.0, "shake_ticks": 8, "flash_ticks": 0, "flash_alpha": 0.0, "target_shake": 5 },
+    "CLASH": "clash",
+    "SJ":  { "tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4 },
+    "SFJ": { "tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4 },
+    "WJ":  { "tier": "mid", "freeze": 6, "shake": 2.0, "shake_ticks": 6, "target_shake": 4 },
+    "U":   { "tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4 },
+    "SU":  { "tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4 },
+    "WU":  { "tier": "mid", "freeze": 6, "shake": 2.0, "shake_ticks": 6, "target_shake": 4 },
+    "I":   "heavy",
+    "WI":  { "tier": "launch", "freeze": 10 },
+    "SI":  "super",
+    "KJ":  "light",
+    "KU":  { "tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4 },
+    "KI":  "heavy",
+    "LJ":  { "tier": "heavy", "freeze": 8, "shake": 0.0, "shake_ticks": 0, "flash_ticks": 0, "flash_alpha": 0.0 },
+    "A":   { "tier": "mid", "freeze": 6, "shake": 2.0, "shake_ticks": 6 },
+    "B":   { "tier": "mid", "freeze": 6, "shake": 2.0, "shake_ticks": 6 }
+  },
+  "move_overrides": {
+    "lg.i": { "name": "撼世龙锤", "tier": "hammer_impact", "freeze": 12, "shake": 7.0, "shake_y": 10.0, "shake_ticks": 18, "flash_alpha": 0.26, "slow": 10 }
+  },
+  "multihit": {
+    "lg3.si": {
+      "name": "三气归来",
+      "comment": "9 段：前 8 段 3~4 帧快节奏脆顿帧（不白闪，只受击方微抖，4 帧段带 1px 级轻震）防止拖慢；第 9 段终结 = slam_heavy 地震式重砸：11 帧顿帧 + 先下砸后上下左右交替震屏 + 2 帧白闪 + 慢放。hit_frames 供 arena 覆盖 combat-profiles 中的 [23,40,57]。",
+      "ignore_combo_decay": true,
+      "hit_frames": [23, 27, 31, 35, 39, 43, 47, 51, 57],
+      "segments": [
+        { "tier": "light", "freeze": 3, "target_shake": 2 },
+        { "tier": "light", "freeze": 3, "target_shake": 2 },
+        { "tier": "light", "freeze": 4, "shake": 1.0, "shake_ticks": 2, "target_shake": 3, "sfx": "S2_mid" },
+        { "tier": "light", "freeze": 3, "target_shake": 2 },
+        { "tier": "light", "freeze": 3, "target_shake": 2 },
+        { "tier": "light", "freeze": 4, "shake": 1.0, "shake_ticks": 2, "target_shake": 3, "sfx": "S2_mid" },
+        { "tier": "light", "freeze": 3, "target_shake": 2 },
+        { "tier": "light", "freeze": 4, "shake": 1.5, "shake_ticks": 2, "target_shake": 3, "sfx": "S2_mid" },
+        { "tier": "slam_heavy", "freeze": 11, "shake": 8.0, "shake_y": 10.0, "shake_ticks": 16, "flash_ticks": 2, "flash_alpha": 0.24, "tint": 14, "slow": 12, "target_shake": 6, "sfx": "S4_super" }
+      ]
+    },
+    "fy.si": {
+      "name": "万我大手印",
+      "comment": "前 2 掌 heavy 8 帧 + 1 帧白闪；第 3 掌天降巨掌 = slam_heavy 12 帧顿帧 + 下砸震屏。",
+      "ignore_combo_decay": true,
+      "hit_frames": [29, 43, 57],
+      "segments": [
+        { "tier": "heavy", "freeze": 8, "flash_ticks": 1 },
+        { "tier": "heavy", "freeze": 8, "flash_ticks": 1 },
+        { "tier": "slam_heavy", "freeze": 12, "shake": 7.0, "shake_y": 10.0, "slow": 12 }
+      ]
+    },
+    "lg.si": {
+      "name": "气盖山河",
+      "comment": "未给 hit_frames：沿用 combat-profiles 的命中帧；终段 slam_heavy。",
+      "ignore_combo_decay": true,
+      "segments": [
+        { "tier": "heavy", "freeze": 9 },
+        { "tier": "heavy", "freeze": 9 },
+        { "tier": "slam_heavy", "freeze": 12, "shake": 7.0, "shake_y": 9.5, "slow": 12 }
+      ]
+    },
+    "lg2.si": {
+      "name": "气盖山河·龙门镇岳",
+      "comment": "终段镇岳 = hammer_impact（3 帧下砸冲量、垂直更重）。",
+      "ignore_combo_decay": true,
+      "hit_frames": [27, 41, 59],
+      "segments": [
+        { "tier": "heavy", "freeze": 9 },
+        { "tier": "heavy", "freeze": 9 },
+        { "tier": "hammer_impact", "freeze": 12, "shake": 7.5, "shake_y": 11.0, "slow": 12 }
+      ]
+    }
+  },
+  "guard_scale": {
+    "freeze": 0.7,
+    "freeze_add": 0,
+    "shake": 0.45,
+    "shake_y": 0.45,
+    "shake_ticks": 0.5,
+    "flash_ticks": 0.0,
+    "flash_alpha": 0.0,
+    "tint": 0.0,
+    "slow": 0.0,
+    "target_shake": 0.5,
+    "punch_zoom": 0.0
+  },
+  "parry_scale": {
+    "freeze": 1.0,
+    "freeze_add": 3,
+    "shake": 0.8,
+    "shake_y": 0.8,
+    "shake_ticks": 1.0,
+    "flash_ticks": 1.0,
+    "flash_ticks_add": 1,
+    "flash_alpha": 1.0,
+    "flash_alpha_add": 0.1,
+    "tint": 0.0,
+    "slow": 0.0,
+    "target_shake": 0.6,
+    "punch_zoom": 0.0
+  },
+  "combo_decay": {
+    "freeze": 1.0,
+    "freeze_add": 0,
+    "shake": 0.7,
+    "shake_y": 0.7,
+    "shake_ticks": 0.75,
+    "flash_ticks": 1.0,
+    "flash_alpha": 0.6,
+    "tint": 1.0,
+    "slow": 0.5,
+    "target_shake": 0.75,
+    "punch_zoom": 0.0
+  },
+  "flash_uniforms": {
+    "comment": "受击闪光 shader uniform（bvn_fighter_aura.flash_amount）：前 hold_ticks 帧满值 peak，之后按 steps 级阶梯衰减到 0，总时长 = max(顿帧, hold_ticks + 1)。guard / parry 为防御 / 弹反专用色。",
+    "light":      { "peak": 0.55, "hold_ticks": 1, "steps": 3, "color": "#FFFFFF" },
+    "mid":        { "peak": 0.70, "hold_ticks": 1, "steps": 4, "color": "#FFFFFF" },
+    "heavy":      { "peak": 0.90, "hold_ticks": 2, "steps": 4, "color": "#FFFFFF" },
+    "launch":     { "peak": 0.95, "hold_ticks": 2, "steps": 4, "color": "#FFFFFF" },
+    "break":      { "peak": 1.00, "hold_ticks": 2, "steps": 4, "color": "#FFE6B0" },
+    "super":      { "peak": 1.00, "hold_ticks": 3, "steps": 5, "color": "#FFF2D6" },
+    "slam_heavy": { "peak": 1.00, "hold_ticks": 3, "steps": 5, "color": "#FFF2D6" },
+    "clash":      { "peak": 0.85, "hold_ticks": 2, "steps": 3, "color": "#FFE08A" },
+    "guard":      { "peak": 0.30, "hold_ticks": 1, "steps": 2, "color": "#9FD8FF" },
+    "parry":      { "peak": 0.80, "hold_ticks": 2, "steps": 3, "color": "#FFD25A" }
+  },
+  "directional_jitter": {
+    "comment": "受击方抖动轴 = normalize(knockback)；perpendicular > 0 时混入法向分量形成斜向震颤。振幅 = hit_shake_target，时长 = 受击方顿帧。",
+    "perpendicular": 0.0
+  },
+  "limits": {
+    "freeze_min": 2,
+    "freeze_max": 14,
+    "shake_max": 10.0,
+    "shake_y_max": 12.0,
+    "shake_ticks_max": 24,
+    "flash_ticks_min": 0,
+    "flash_ticks_max": 2,
+    "flash_alpha_max": 0.3,
+    "tint_max": 18,
+    "slow_max": 18,
+    "target_shake_max": 8,
+    "punch_zoom_max": 0
+  }
+}

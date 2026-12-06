@@ -1,0 +1,86 @@
+[
+  {
+    "id": "wangting",
+    "name": "王庭福地 · 真阳楼",
+    "seed": 20261125,
+    "left": 0,
+    "right": 3200,
+    "ground": 502,
+    "bottom": 600.15,
+    "spawn": [
+      [
+        1380,
+        555
+      ],
+      [
+        1820,
+        555
+      ]
+    ],
+    "parallax": {
+      "palace": 0.25,
+      "rail": 0.5,
+      "edge": 0.85,
+      "floor": 1
+    },
+    "layers": {
+      "keys": [
+        "stage3a/wangting-far",
+        "stage3a/wangting-mid",
+        "stage3a/wangting-ground"
+      ],
+      "height": 660,
+      "pan_limit": 1200,
+      "ground_parallax": 1,
+      "landmarks": [
+        140,
+        3060
+      ]
+    }
+  },
+  {
+    "id": "tianting",
+    "name": "天庭 · 宿命战场",
+    "seed": 20261127,
+    "left": 0,
+    "right": 3200,
+    "ground": 502,
+    "bottom": 600.15,
+    "spawn": [
+      [
+        1380,
+        555
+      ],
+      [
+        1820,
+        555
+      ]
+    ],
+    "parallax": {
+      "palace": 0.25,
+      "rail": 0.5,
+      "edge": 0.85,
+      "floor": 1
+    },
+    "layers": {
+      "keys": [
+        "stage4/tianting-far",
+        "stage4/tianting-mid",
+        "stage4/tianting-ground"
+      ],
+      "height": 660,
+      "pan_limit": 1200,
+      "parallax": [
+        0.1,
+        0.31,
+        0.5
+      ],
+      "baseline": 0.7800925925925926,
+      "ground_parallax": 1,
+      "landmarks": [
+        140,
+        3060
+      ]
+    }
+  }
+]

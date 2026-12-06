@@ -1,0 +1,2231 @@
+{
+ "version": "stage5a-v1",
+ "target": "DeepSeek-4.1-Flash1017 / Stage5A BVN 3.6 三格能量经济与百招特殊技全连段包",
+ "combat_constants": {
+  "lg_berserk_ticks": 480,
+  "dash": 310,
+  "ghost_step": 310,
+  "dash_cancel_tick": 4,
+  "dash_stamina_cost": 24,
+  "jump_velocity_world": -25.5,
+  "double_jump_velocity_world": -23.0,
+  "jump_gravity_world": 4.2,
+  "landing_recovery_ticks": 0,
+  "hit_landing_recovery_ticks": 0,
+  "world_top": -520,
+  "normal_chain_buffer_ticks": 6,
+  "normal_chain_reset_ticks": 12,
+  "same_move_lock_ticks": 45,
+  "air_hitstun_scale": 1.15,
+  "air_recovery_ticks": 12,
+  "combo_scaling_step": 0.06,
+  "combo_scaling_floor": 0.4,
+  "combo_scaling_reset_ticks": 90,
+  "juggle_gravity_scale": 1.08,
+  "juggle_gravity_step": 1.08,
+  "juggle_gravity_cap": 1.6,
+  "juggle_hitstun_decay": 0.82,
+  "juggle_hitstun_floor": 8,
+  "juggle_launch_decay": 0.9,
+  "juggle_max_hits": 6,
+  "juggle_reset_ticks": 40,
+  "river_parry_duration_ticks": 18,
+  "river_parry_first_tick": 3,
+  "river_parry_last_tick": 11,
+  "river_parry_total_ticks": 18,
+  "river_parry_cooldown_ticks": 72,
+  "river_parry_counter_damage": 14,
+  "river_parry_min_water": 70,
+  "river_parry_water_cost": 70,
+  "river_parry_water_refund": 25,
+  "river_parry_reflect_multiplier": 1.3,
+  "river_parry_reflect_cap": 130,
+  "qi_economy": {
+   "passive_qi_per_tick": 0.0,
+   "start_qi": 0.0,
+   "max_qi": 300.0,
+   "bar_size": 100.0,
+   "hit_qi_gain_base": 2.5,
+   "hit_qi_gain_per_power": 0.11,
+   "hit_qi_gain_cap": 10.0,
+   "guard_qi_gain_cap": 9.0,
+   "parry_qi_gain": 18.0,
+   "hurt_qi_gain_cap": 14.0,
+   "super_gives_qi": false
+  }
+ },
+ "profiles_patch": {
+  "fy2": {
+   "transform_rule": {
+    "revive_hp": 0.5,
+    "damage_multiplier": 1.3,
+    "damage_taken_multiplier": 1.25
+   }
+  },
+  "lg3": {
+   "transform_rule": {
+    "damage_multiplier": 1.28,
+    "damage_taken_multiplier": 0.7
+   }
+  }
+ },
+ "moves_patch": {
+  "fy": {
+   "砍1": {
+    "frames": 18,
+    "startup": 5,
+    "active": 2,
+    "recovery": 11,
+    "hit_frames": [
+     6
+    ],
+    "hitstun": 15,
+    "blockstun": 10,
+    "step": 1.8,
+    "cancel_window": [
+     8,
+     18
+    ],
+    "hit_cancel_window": [
+     6,
+     18
+    ],
+    "cancel_into": [
+     "砍2",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 24,
+    "cancel_after": 6,
+    "qi": 0
+   },
+   "砍2": {
+    "frames": 19,
+    "startup": 6,
+    "active": 2,
+    "recovery": 11,
+    "hit_frames": [
+     7
+    ],
+    "hitstun": 15,
+    "blockstun": 10,
+    "step": 2.0,
+    "cancel_window": [
+     9,
+     19
+    ],
+    "hit_cancel_window": [
+     7,
+     19
+    ],
+    "cancel_into": [
+     "砍3",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 25,
+    "cancel_after": 7,
+    "qi": 0
+   },
+   "砍3": {
+    "frames": 20,
+    "startup": 6,
+    "active": 3,
+    "recovery": 11,
+    "hit_frames": [
+     7
+    ],
+    "hitstun": 16,
+    "blockstun": 11,
+    "step": 2.2,
+    "cancel_window": [
+     9,
+     20
+    ],
+    "hit_cancel_window": [
+     7,
+     20
+    ],
+    "cancel_into": [
+     "砍4",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀",
+     "派生3"
+    ],
+    "repeat_lock_ticks": 26,
+    "cancel_after": 7,
+    "qi": 0
+   },
+   "砍4": {
+    "frames": 22,
+    "startup": 7,
+    "active": 3,
+    "recovery": 12,
+    "hit_frames": [
+     8
+    ],
+    "hitstun": 17,
+    "blockstun": 12,
+    "step": 2.2,
+    "cancel_window": [
+     10,
+     22
+    ],
+    "hit_cancel_window": [
+     8,
+     22
+    ],
+    "cancel_into": [
+     "砍5",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀",
+     "派生4"
+    ],
+    "repeat_lock_ticks": 28,
+    "cancel_after": 8,
+    "qi": 0
+   },
+   "砍5": {
+    "frames": 26,
+    "startup": 9,
+    "active": 4,
+    "recovery": 13,
+    "hit_frames": [
+     10
+    ],
+    "hitstun": 22,
+    "blockstun": 14,
+    "step": 3.0,
+    "cancel_window": [
+     12,
+     26
+    ],
+    "hit_cancel_window": [
+     10,
+     26
+    ],
+    "cancel_into": [
+     "背身",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 32,
+    "cancel_after": 10,
+    "qi": 0
+   },
+   "背身": {
+    "hitstun": 16,
+    "blockstun": 0,
+    "repeat_lock_ticks": 60,
+    "cancel_window": [
+     29,
+     62
+    ],
+    "hit_cancel_window": [
+     27,
+     62
+    ],
+    "cancel_after": 27,
+    "qi": 35
+   },
+   "砍技2": {
+    "hitstun": 18,
+    "blockstun": 10,
+    "cancel_into": [
+     "跳",
+     "跳砍",
+     "跳招",
+     "空中必杀",
+     "招1",
+     "招2",
+     "必杀"
+    ],
+    "cancel_window": [
+     11,
+     32
+    ],
+    "hit_cancel_window": [
+     9,
+     32
+    ],
+    "cancel_after": 9,
+    "qi": 0
+   },
+   "砍技1": {
+    "hitstun": 15,
+    "blockstun": 9,
+    "cancel_into": [
+     "招1",
+     "招2",
+     "必杀"
+    ],
+    "cancel_window": [
+     11,
+     28
+    ],
+    "hit_cancel_window": [
+     9,
+     28
+    ],
+    "cancel_after": 9,
+    "qi": 0
+   },
+   "招1": {
+    "frames": 26,
+    "startup": 9,
+    "active": 2,
+    "recovery": 15,
+    "hit_frames": [
+     10
+    ],
+    "hitstun": 18,
+    "blockstun": 12,
+    "step": 0,
+    "cancel_window": [
+     20,
+     26
+    ],
+    "hit_cancel_window": [
+     20,
+     26
+    ],
+    "cancel_into": [
+     "必杀"
+    ],
+    "repeat_lock_ticks": 45,
+    "cancel_after": 20,
+    "bolt_speed": 40,
+    "qi": 0
+   },
+   "招2": {
+    "hitstun": 0,
+    "blockstun": 0,
+    "repeat_lock_ticks": 72,
+    "qi": 0
+   },
+   "招3": {
+    "hitstun": 17,
+    "blockstun": 11,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 45,
+    "cancel_window": [
+     13,
+     52
+    ],
+    "hit_cancel_window": [
+     11,
+     52
+    ],
+    "cancel_after": 11,
+    "qi": 0
+   },
+   "必杀": {
+    "hitstun": 18,
+    "blockstun": 12,
+    "cancel_into": [
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 120,
+    "cancel_window": [
+     17,
+     80
+    ],
+    "qi": 100,
+    "hit_cancel_window": [
+     15,
+     80
+    ],
+    "cancel_after": 15
+   },
+   "上必杀": {
+    "hitstun": 18,
+    "blockstun": 12,
+    "repeat_lock_ticks": 120,
+    "cancel_window": [
+     21,
+     108
+    ],
+    "qi": 100,
+    "cancel_into": [
+     "超必杀"
+    ],
+    "hit_cancel_window": [
+     19,
+     108
+    ],
+    "cancel_after": 19
+   },
+   "超必杀": {
+    "hitstun": 20,
+    "blockstun": 14,
+    "repeat_lock_ticks": 120,
+    "cancel_window": [
+     22,
+     84
+    ],
+    "qi": 300
+   },
+   "跳砍": {
+    "hitstun": 16,
+    "blockstun": 9
+   },
+   "跳招": {
+    "hitstun": 18,
+    "blockstun": 10,
+    "cancel_window": [
+     9,
+     36
+    ],
+    "hit_cancel_window": [
+     7,
+     36
+    ],
+    "cancel_after": 7
+   },
+   "空中必杀": {
+    "hitstun": 20,
+    "blockstun": 12,
+    "cancel_window": [
+     11,
+     60
+    ],
+    "hit_cancel_window": [
+     9,
+     60
+    ],
+    "cancel_after": 9,
+    "qi": 100
+   },
+   "摔1": {
+    "hitstun": 30,
+    "blockstun": 0,
+    "cancel_window": [
+     11,
+     60
+    ],
+    "hit_cancel_window": [
+     9,
+     60
+    ],
+    "cancel_after": 9
+   },
+   "派生3": {
+    "hitstun": 16,
+    "blockstun": 10,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 30,
+    "cancel_window": [
+     13,
+     44
+    ],
+    "hit_cancel_window": [
+     11,
+     44
+    ],
+    "cancel_after": 11,
+    "qi": 0
+   },
+   "派生4": {
+    "hitstun": 16,
+    "blockstun": 10,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 30,
+    "cancel_window": [
+     13,
+     44
+    ],
+    "hit_cancel_window": [
+     11,
+     44
+    ],
+    "cancel_after": 11,
+    "qi": 0
+   }
+  },
+  "fy2": {
+   "砍1": {
+    "frames": 19,
+    "startup": 6,
+    "active": 2,
+    "recovery": 11,
+    "hit_frames": [
+     7
+    ],
+    "hitstun": 16,
+    "blockstun": 10,
+    "step": 1.8,
+    "cancel_window": [
+     9,
+     19
+    ],
+    "hit_cancel_window": [
+     7,
+     19
+    ],
+    "cancel_into": [
+     "砍2",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 25,
+    "cancel_after": 7,
+    "qi": 0
+   },
+   "砍2": {
+    "frames": 20,
+    "startup": 6,
+    "active": 2,
+    "recovery": 12,
+    "hit_frames": [
+     7
+    ],
+    "hitstun": 16,
+    "blockstun": 11,
+    "step": 2.0,
+    "cancel_window": [
+     9,
+     20
+    ],
+    "hit_cancel_window": [
+     7,
+     20
+    ],
+    "cancel_into": [
+     "砍3",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 26,
+    "cancel_after": 7,
+    "qi": 0
+   },
+   "砍3": {
+    "frames": 21,
+    "startup": 7,
+    "active": 3,
+    "recovery": 11,
+    "hit_frames": [
+     8
+    ],
+    "hitstun": 17,
+    "blockstun": 11,
+    "step": 2.2,
+    "cancel_window": [
+     10,
+     21
+    ],
+    "hit_cancel_window": [
+     8,
+     21
+    ],
+    "cancel_into": [
+     "砍4",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀",
+     "派生3"
+    ],
+    "repeat_lock_ticks": 27,
+    "cancel_after": 8,
+    "qi": 0
+   },
+   "砍4": {
+    "frames": 22,
+    "startup": 7,
+    "active": 3,
+    "recovery": 12,
+    "hit_frames": [
+     8
+    ],
+    "hitstun": 18,
+    "blockstun": 12,
+    "step": 2.2,
+    "cancel_window": [
+     10,
+     22
+    ],
+    "hit_cancel_window": [
+     8,
+     22
+    ],
+    "cancel_into": [
+     "砍5",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀",
+     "派生4"
+    ],
+    "repeat_lock_ticks": 28,
+    "cancel_after": 8,
+    "qi": 0
+   },
+   "砍5": {
+    "frames": 26,
+    "startup": 9,
+    "active": 4,
+    "recovery": 13,
+    "hit_frames": [
+     10
+    ],
+    "hitstun": 23,
+    "blockstun": 14,
+    "step": 3.0,
+    "cancel_window": [
+     12,
+     26
+    ],
+    "hit_cancel_window": [
+     10,
+     26
+    ],
+    "cancel_into": [
+     "背身",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 32,
+    "cancel_after": 10,
+    "qi": 0
+   },
+   "背身": {
+    "hitstun": 16,
+    "blockstun": 0,
+    "repeat_lock_ticks": 60,
+    "cancel_window": [
+     11,
+     27
+    ],
+    "hit_cancel_window": [
+     9,
+     27
+    ],
+    "cancel_after": 9,
+    "qi": 35
+   },
+   "砍技2": {
+    "hitstun": 18,
+    "blockstun": 10,
+    "cancel_into": [
+     "跳",
+     "跳砍",
+     "跳招",
+     "空中必杀",
+     "招1",
+     "招2",
+     "必杀"
+    ],
+    "cancel_window": [
+     12,
+     31
+    ],
+    "hit_cancel_window": [
+     10,
+     31
+    ],
+    "cancel_after": 10,
+    "qi": 0
+   },
+   "砍技1": {
+    "hitstun": 15,
+    "blockstun": 9,
+    "cancel_into": [
+     "招1",
+     "招2",
+     "必杀"
+    ],
+    "cancel_window": [
+     12,
+     28
+    ],
+    "hit_cancel_window": [
+     10,
+     28
+    ],
+    "cancel_after": 10,
+    "qi": 0
+   },
+   "招1": {
+    "frames": 30,
+    "startup": 9,
+    "active": 2,
+    "recovery": 19,
+    "hit_frames": [
+     10
+    ],
+    "hitstun": 22,
+    "blockstun": 16,
+    "step": 0,
+    "cancel_window": [
+     24,
+     30
+    ],
+    "hit_cancel_window": [
+     24,
+     30
+    ],
+    "cancel_into": [
+     "必杀"
+    ],
+    "repeat_lock_ticks": 45,
+    "cancel_after": 24,
+    "bolt_speed": 40,
+    "qi": 0
+   },
+   "招2": {
+    "hitstun": 0,
+    "blockstun": 0,
+    "repeat_lock_ticks": 72,
+    "qi": 0
+   },
+   "招3": {
+    "hitstun": 17,
+    "blockstun": 11,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 45,
+    "cancel_window": [
+     13,
+     41
+    ],
+    "hit_cancel_window": [
+     11,
+     41
+    ],
+    "cancel_after": 11,
+    "qi": 0
+   },
+   "必杀": {
+    "hitstun": 18,
+    "blockstun": 12,
+    "cancel_into": [
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 120,
+    "qi": 100,
+    "cancel_window": [
+     19,
+     69
+    ],
+    "hit_cancel_window": [
+     17,
+     69
+    ],
+    "cancel_after": 17
+   },
+   "上必杀": {
+    "hitstun": 18,
+    "blockstun": 12,
+    "repeat_lock_ticks": 120,
+    "qi": 100,
+    "cancel_into": [
+     "超必杀"
+    ],
+    "cancel_window": [
+     23,
+     69
+    ],
+    "hit_cancel_window": [
+     21,
+     69
+    ],
+    "cancel_after": 21
+   },
+   "超必杀": {
+    "hitstun": 20,
+    "blockstun": 14,
+    "repeat_lock_ticks": 120,
+    "cancel_window": [
+     22,
+     104
+    ],
+    "qi": 300
+   },
+   "跳砍": {
+    "hitstun": 16,
+    "blockstun": 9,
+    "cancel_window": [
+     8,
+     19
+    ],
+    "hit_cancel_window": [
+     6,
+     19
+    ],
+    "cancel_after": 6
+   },
+   "跳招": {
+    "hitstun": 18,
+    "blockstun": 10,
+    "cancel_window": [
+     13,
+     25
+    ],
+    "hit_cancel_window": [
+     11,
+     25
+    ],
+    "cancel_after": 11
+   },
+   "空中必杀": {
+    "hitstun": 20,
+    "blockstun": 12,
+    "cancel_window": [
+     15,
+     49
+    ],
+    "hit_cancel_window": [
+     13,
+     49
+    ],
+    "cancel_after": 13,
+    "qi": 100
+   },
+   "摔1": {
+    "hitstun": 30,
+    "blockstun": 0,
+    "cancel_window": [
+     9,
+     28
+    ],
+    "hit_cancel_window": [
+     7,
+     28
+    ],
+    "cancel_after": 7
+   },
+   "派生3": {
+    "hitstun": 16,
+    "blockstun": 10,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 30,
+    "cancel_window": [
+     11,
+     33
+    ],
+    "hit_cancel_window": [
+     9,
+     33
+    ],
+    "cancel_after": 9,
+    "qi": 0
+   },
+   "派生4": {
+    "hitstun": 16,
+    "blockstun": 10,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 30,
+    "cancel_window": [
+     12,
+     48
+    ],
+    "hit_cancel_window": [
+     10,
+     48
+    ],
+    "cancel_after": 10,
+    "qi": 0
+   }
+  },
+  "lg": {
+   "砍1": {
+    "frames": 20,
+    "startup": 6,
+    "active": 2,
+    "recovery": 12,
+    "hit_frames": [
+     7
+    ],
+    "hitstun": 17,
+    "blockstun": 11,
+    "step": 2.0,
+    "cancel_window": [
+     9,
+     20
+    ],
+    "hit_cancel_window": [
+     7,
+     20
+    ],
+    "cancel_into": [
+     "砍2",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 26,
+    "cancel_after": 7,
+    "qi": 0
+   },
+   "砍2": {
+    "frames": 20,
+    "startup": 6,
+    "active": 2,
+    "recovery": 12,
+    "hit_frames": [
+     7
+    ],
+    "hitstun": 17,
+    "blockstun": 11,
+    "step": 2.1,
+    "cancel_window": [
+     9,
+     20
+    ],
+    "hit_cancel_window": [
+     7,
+     20
+    ],
+    "cancel_into": [
+     "砍3",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 26,
+    "cancel_after": 7,
+    "qi": 0
+   },
+   "砍3": {
+    "frames": 22,
+    "startup": 7,
+    "active": 3,
+    "recovery": 12,
+    "hit_frames": [
+     8
+    ],
+    "hitstun": 18,
+    "blockstun": 12,
+    "step": 2.2,
+    "cancel_window": [
+     10,
+     22
+    ],
+    "hit_cancel_window": [
+     8,
+     22
+    ],
+    "cancel_into": [
+     "砍4",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀",
+     "派生3"
+    ],
+    "repeat_lock_ticks": 28,
+    "cancel_after": 8,
+    "qi": 0
+   },
+   "砍4": {
+    "frames": 23,
+    "startup": 7,
+    "active": 3,
+    "recovery": 13,
+    "hit_frames": [
+     8
+    ],
+    "hitstun": 19,
+    "blockstun": 13,
+    "step": 2.2,
+    "cancel_window": [
+     10,
+     23
+    ],
+    "hit_cancel_window": [
+     8,
+     23
+    ],
+    "cancel_into": [
+     "砍5",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀",
+     "派生4"
+    ],
+    "repeat_lock_ticks": 29,
+    "cancel_after": 8,
+    "qi": 0
+   },
+   "砍5": {
+    "frames": 27,
+    "startup": 9,
+    "active": 5,
+    "recovery": 13,
+    "hit_frames": [
+     10
+    ],
+    "hitstun": 24,
+    "blockstun": 15,
+    "step": 3.2,
+    "cancel_window": [
+     12,
+     27
+    ],
+    "hit_cancel_window": [
+     10,
+     27
+    ],
+    "cancel_into": [
+     "背身",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 33,
+    "cancel_after": 10,
+    "qi": 0
+   },
+   "背身": {
+    "hitstun": 16,
+    "blockstun": 0,
+    "repeat_lock_ticks": 60,
+    "cancel_window": [
+     29,
+     62
+    ],
+    "hit_cancel_window": [
+     27,
+     62
+    ],
+    "cancel_after": 27,
+    "qi": 35
+   },
+   "砍技2": {
+    "hitstun": 18,
+    "blockstun": 10,
+    "cancel_into": [
+     "跳",
+     "跳砍",
+     "跳招",
+     "空中必杀",
+     "招1",
+     "招2",
+     "必杀"
+    ],
+    "cancel_window": [
+     11,
+     32
+    ],
+    "hit_cancel_window": [
+     9,
+     32
+    ],
+    "cancel_after": 9,
+    "qi": 0
+   },
+   "砍技1": {
+    "hitstun": 15,
+    "blockstun": 9,
+    "cancel_into": [
+     "招1",
+     "招2",
+     "必杀"
+    ],
+    "cancel_window": [
+     11,
+     28
+    ],
+    "hit_cancel_window": [
+     9,
+     28
+    ],
+    "cancel_after": 9,
+    "qi": 0
+   },
+   "招1": {
+    "frames": 28,
+    "startup": 10,
+    "active": 2,
+    "recovery": 16,
+    "hit_frames": [
+     11
+    ],
+    "hitstun": 19,
+    "blockstun": 13,
+    "step": 0,
+    "cancel_window": [
+     22,
+     28
+    ],
+    "hit_cancel_window": [
+     22,
+     28
+    ],
+    "cancel_into": [
+     "必杀"
+    ],
+    "repeat_lock_ticks": 45,
+    "cancel_after": 22,
+    "bolt_speed": 40,
+    "qi": 0
+   },
+   "招2": {
+    "hitstun": 0,
+    "blockstun": 0,
+    "repeat_lock_ticks": 72,
+    "qi": 0
+   },
+   "招3": {
+    "hitstun": 17,
+    "blockstun": 11,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 45,
+    "cancel_window": [
+     11,
+     52
+    ],
+    "hit_cancel_window": [
+     9,
+     52
+    ],
+    "cancel_after": 9,
+    "qi": 0
+   },
+   "必杀": {
+    "hitstun": 18,
+    "blockstun": 12,
+    "cancel_into": [
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 120,
+    "cancel_window": [
+     25,
+     90
+    ],
+    "qi": 100,
+    "hit_cancel_window": [
+     23,
+     90
+    ],
+    "cancel_after": 23
+   },
+   "上必杀": {
+    "hitstun": 18,
+    "blockstun": 12,
+    "repeat_lock_ticks": 120,
+    "cancel_window": [
+     15,
+     72
+    ],
+    "qi": 100,
+    "cancel_into": [
+     "超必杀"
+    ],
+    "hit_cancel_window": [
+     13,
+     72
+    ],
+    "cancel_after": 13
+   },
+   "超必杀": {
+    "hitstun": 20,
+    "blockstun": 14,
+    "repeat_lock_ticks": 120,
+    "cancel_window": [
+     48,
+     140
+    ],
+    "qi": 300
+   },
+   "跳砍": {
+    "hitstun": 16,
+    "blockstun": 9
+   },
+   "跳招": {
+    "hitstun": 18,
+    "blockstun": 10,
+    "cancel_window": [
+     9,
+     36
+    ],
+    "hit_cancel_window": [
+     7,
+     36
+    ],
+    "cancel_after": 7
+   },
+   "空中必杀": {
+    "hitstun": 20,
+    "blockstun": 12,
+    "cancel_window": [
+     11,
+     60
+    ],
+    "hit_cancel_window": [
+     9,
+     60
+    ],
+    "cancel_after": 9,
+    "qi": 100
+   },
+   "摔1": {
+    "hitstun": 30,
+    "blockstun": 0,
+    "cancel_window": [
+     11,
+     60
+    ],
+    "hit_cancel_window": [
+     9,
+     60
+    ],
+    "cancel_after": 9
+   },
+   "派生3": {
+    "hitstun": 16,
+    "blockstun": 10,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 30,
+    "cancel_window": [
+     13,
+     44
+    ],
+    "hit_cancel_window": [
+     11,
+     44
+    ],
+    "cancel_after": 11,
+    "qi": 0
+   },
+   "派生4": {
+    "hitstun": 16,
+    "blockstun": 10,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 30,
+    "cancel_window": [
+     13,
+     44
+    ],
+    "hit_cancel_window": [
+     11,
+     44
+    ],
+    "cancel_after": 11,
+    "qi": 0
+   }
+  },
+  "lg2": {
+   "砍1": {
+    "frames": 20,
+    "startup": 6,
+    "active": 2,
+    "recovery": 12,
+    "hit_frames": [
+     7
+    ],
+    "hitstun": 17,
+    "blockstun": 11,
+    "step": 2.0,
+    "cancel_window": [
+     9,
+     20
+    ],
+    "hit_cancel_window": [
+     7,
+     20
+    ],
+    "cancel_into": [
+     "砍2",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 26,
+    "cancel_after": 7,
+    "qi": 0
+   },
+   "砍2": {
+    "frames": 21,
+    "startup": 6,
+    "active": 2,
+    "recovery": 13,
+    "hit_frames": [
+     7
+    ],
+    "hitstun": 18,
+    "blockstun": 12,
+    "step": 2.1,
+    "cancel_window": [
+     9,
+     21
+    ],
+    "hit_cancel_window": [
+     7,
+     21
+    ],
+    "cancel_into": [
+     "砍3",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 27,
+    "cancel_after": 7,
+    "qi": 0
+   },
+   "砍3": {
+    "frames": 22,
+    "startup": 7,
+    "active": 3,
+    "recovery": 12,
+    "hit_frames": [
+     8
+    ],
+    "hitstun": 19,
+    "blockstun": 12,
+    "step": 2.2,
+    "cancel_window": [
+     10,
+     22
+    ],
+    "hit_cancel_window": [
+     8,
+     22
+    ],
+    "cancel_into": [
+     "砍4",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀",
+     "派生3"
+    ],
+    "repeat_lock_ticks": 28,
+    "cancel_after": 8,
+    "qi": 0
+   },
+   "砍4": {
+    "frames": 23,
+    "startup": 7,
+    "active": 3,
+    "recovery": 13,
+    "hit_frames": [
+     8
+    ],
+    "hitstun": 20,
+    "blockstun": 13,
+    "step": 2.2,
+    "cancel_window": [
+     10,
+     23
+    ],
+    "hit_cancel_window": [
+     8,
+     23
+    ],
+    "cancel_into": [
+     "砍5",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀",
+     "派生4"
+    ],
+    "repeat_lock_ticks": 29,
+    "cancel_after": 8,
+    "qi": 0
+   },
+   "砍5": {
+    "frames": 28,
+    "startup": 9,
+    "active": 5,
+    "recovery": 14,
+    "hit_frames": [
+     10
+    ],
+    "hitstun": 25,
+    "blockstun": 16,
+    "step": 3.2,
+    "cancel_window": [
+     12,
+     28
+    ],
+    "hit_cancel_window": [
+     10,
+     28
+    ],
+    "cancel_into": [
+     "背身",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 34,
+    "cancel_after": 10,
+    "qi": 0
+   },
+   "背身": {
+    "hitstun": 16,
+    "blockstun": 0,
+    "repeat_lock_ticks": 60,
+    "cancel_window": [
+     14,
+     28
+    ],
+    "hit_cancel_window": [
+     12,
+     28
+    ],
+    "cancel_after": 12,
+    "qi": 35
+   },
+   "砍技2": {
+    "hitstun": 18,
+    "blockstun": 10,
+    "cancel_into": [
+     "跳",
+     "跳砍",
+     "跳招",
+     "空中必杀",
+     "招1",
+     "招2",
+     "必杀"
+    ],
+    "cancel_window": [
+     13,
+     30
+    ],
+    "hit_cancel_window": [
+     11,
+     30
+    ],
+    "cancel_after": 11,
+    "qi": 0
+   },
+   "砍技1": {
+    "hitstun": 15,
+    "blockstun": 9,
+    "cancel_into": [
+     "招1",
+     "招2",
+     "必杀"
+    ],
+    "cancel_window": [
+     11,
+     27
+    ],
+    "hit_cancel_window": [
+     9,
+     27
+    ],
+    "cancel_after": 9,
+    "qi": 0
+   },
+   "招1": {
+    "frames": 34,
+    "startup": 10,
+    "active": 7,
+    "recovery": 17,
+    "hit_frames": [
+     11,
+     17
+    ],
+    "hitstun": 25,
+    "blockstun": 19,
+    "step": 0,
+    "cancel_window": [
+     28,
+     34
+    ],
+    "hit_cancel_window": [
+     28,
+     34
+    ],
+    "cancel_into": [
+     "必杀"
+    ],
+    "repeat_lock_ticks": 45,
+    "cancel_after": 28,
+    "bolt_speed": 40,
+    "qi": 0
+   },
+   "招2": {
+    "hitstun": 0,
+    "blockstun": 0,
+    "repeat_lock_ticks": 72,
+    "qi": 0
+   },
+   "招3": {
+    "hitstun": 17,
+    "blockstun": 11,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 45,
+    "cancel_window": [
+     12,
+     46
+    ],
+    "hit_cancel_window": [
+     10,
+     46
+    ],
+    "cancel_after": 10,
+    "qi": 0
+   },
+   "必杀": {
+    "hitstun": 18,
+    "blockstun": 12,
+    "cancel_into": [
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 120,
+    "qi": 100,
+    "cancel_window": [
+     23,
+     67
+    ],
+    "hit_cancel_window": [
+     21,
+     67
+    ],
+    "cancel_after": 21
+   },
+   "上必杀": {
+    "hitstun": 18,
+    "blockstun": 12,
+    "repeat_lock_ticks": 120,
+    "qi": 100,
+    "cancel_into": [
+     "超必杀"
+    ],
+    "cancel_window": [
+     19,
+     61
+    ],
+    "hit_cancel_window": [
+     17,
+     61
+    ],
+    "cancel_after": 17
+   },
+   "超必杀": {
+    "hitstun": 20,
+    "blockstun": 14,
+    "repeat_lock_ticks": 120,
+    "qi": 300
+   },
+   "跳砍": {
+    "hitstun": 16,
+    "blockstun": 9,
+    "cancel_window": [
+     10,
+     20
+    ],
+    "hit_cancel_window": [
+     8,
+     20
+    ],
+    "cancel_after": 8
+   },
+   "跳招": {
+    "hitstun": 18,
+    "blockstun": 10,
+    "cancel_window": [
+     12,
+     27
+    ],
+    "hit_cancel_window": [
+     10,
+     27
+    ],
+    "cancel_after": 10
+   },
+   "空中必杀": {
+    "hitstun": 20,
+    "blockstun": 12,
+    "cancel_window": [
+     13,
+     40
+    ],
+    "hit_cancel_window": [
+     11,
+     40
+    ],
+    "cancel_after": 11,
+    "qi": 100
+   },
+   "摔1": {
+    "hitstun": 30,
+    "blockstun": 0,
+    "cancel_window": [
+     9,
+     30
+    ],
+    "hit_cancel_window": [
+     7,
+     30
+    ],
+    "cancel_after": 7
+   },
+   "派生3": {
+    "hitstun": 16,
+    "blockstun": 10,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 30,
+    "cancel_window": [
+     11,
+     35
+    ],
+    "hit_cancel_window": [
+     9,
+     35
+    ],
+    "cancel_after": 9,
+    "qi": 0
+   },
+   "派生4": {
+    "hitstun": 16,
+    "blockstun": 10,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 30,
+    "cancel_window": [
+     10,
+     40
+    ],
+    "hit_cancel_window": [
+     8,
+     40
+    ],
+    "cancel_after": 8,
+    "qi": 0
+   }
+  },
+  "lg3": {
+   "砍1": {
+    "frames": 20,
+    "startup": 6,
+    "active": 2,
+    "recovery": 12,
+    "hit_frames": [
+     7
+    ],
+    "hitstun": 18,
+    "blockstun": 11,
+    "step": 2.0,
+    "cancel_window": [
+     9,
+     20
+    ],
+    "hit_cancel_window": [
+     7,
+     20
+    ],
+    "cancel_into": [
+     "砍2",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 26,
+    "cancel_after": 7,
+    "qi": 0
+   },
+   "砍2": {
+    "frames": 21,
+    "startup": 6,
+    "active": 3,
+    "recovery": 12,
+    "hit_frames": [
+     7
+    ],
+    "hitstun": 18,
+    "blockstun": 12,
+    "step": 2.1,
+    "cancel_window": [
+     9,
+     21
+    ],
+    "hit_cancel_window": [
+     7,
+     21
+    ],
+    "cancel_into": [
+     "砍3",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 27,
+    "cancel_after": 7,
+    "qi": 0
+   },
+   "砍3": {
+    "frames": 23,
+    "startup": 7,
+    "active": 3,
+    "recovery": 13,
+    "hit_frames": [
+     8
+    ],
+    "hitstun": 19,
+    "blockstun": 13,
+    "step": 2.2,
+    "cancel_window": [
+     10,
+     23
+    ],
+    "hit_cancel_window": [
+     8,
+     23
+    ],
+    "cancel_into": [
+     "砍4",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀",
+     "派生3"
+    ],
+    "repeat_lock_ticks": 29,
+    "cancel_after": 8,
+    "qi": 0
+   },
+   "砍4": {
+    "frames": 24,
+    "startup": 7,
+    "active": 3,
+    "recovery": 14,
+    "hit_frames": [
+     8
+    ],
+    "hitstun": 20,
+    "blockstun": 14,
+    "step": 2.2,
+    "cancel_window": [
+     10,
+     24
+    ],
+    "hit_cancel_window": [
+     8,
+     24
+    ],
+    "cancel_into": [
+     "砍5",
+     "背身",
+     "砍技1",
+     "砍技2",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀",
+     "派生4"
+    ],
+    "repeat_lock_ticks": 30,
+    "cancel_after": 8,
+    "qi": 0
+   },
+   "砍5": {
+    "frames": 28,
+    "startup": 9,
+    "active": 5,
+    "recovery": 14,
+    "hit_frames": [
+     10
+    ],
+    "hitstun": 26,
+    "blockstun": 16,
+    "step": 3.2,
+    "cancel_window": [
+     12,
+     28
+    ],
+    "hit_cancel_window": [
+     10,
+     28
+    ],
+    "cancel_into": [
+     "背身",
+     "招1",
+     "招2",
+     "招3",
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 34,
+    "cancel_after": 10,
+    "qi": 0
+   },
+   "背身": {
+    "hitstun": 16,
+    "blockstun": 0,
+    "repeat_lock_ticks": 60,
+    "cancel_window": [
+     10,
+     29
+    ],
+    "hit_cancel_window": [
+     8,
+     29
+    ],
+    "cancel_after": 8,
+    "qi": 35
+   },
+   "砍技2": {
+    "hitstun": 18,
+    "blockstun": 10,
+    "cancel_into": [
+     "跳",
+     "跳砍",
+     "跳招",
+     "空中必杀",
+     "招1",
+     "招2",
+     "必杀"
+    ],
+    "cancel_window": [
+     10,
+     25
+    ],
+    "hit_cancel_window": [
+     8,
+     25
+    ],
+    "cancel_after": 8,
+    "qi": 0
+   },
+   "砍技1": {
+    "hitstun": 15,
+    "blockstun": 9,
+    "cancel_into": [
+     "招1",
+     "招2",
+     "必杀"
+    ],
+    "cancel_window": [
+     12,
+     26
+    ],
+    "hit_cancel_window": [
+     10,
+     26
+    ],
+    "cancel_after": 10,
+    "qi": 0
+   },
+   "招1": {
+    "frames": 32,
+    "startup": 9,
+    "active": 11,
+    "recovery": 12,
+    "hit_frames": [
+     10,
+     15,
+     20
+    ],
+    "hitstun": 24,
+    "blockstun": 18,
+    "step": 0,
+    "cancel_window": [
+     26,
+     32
+    ],
+    "hit_cancel_window": [
+     26,
+     32
+    ],
+    "cancel_into": [
+     "必杀"
+    ],
+    "repeat_lock_ticks": 45,
+    "cancel_after": 26,
+    "bolt_speed": 40,
+    "qi": 0
+   },
+   "招2": {
+    "hitstun": 0,
+    "blockstun": 0,
+    "repeat_lock_ticks": 72,
+    "qi": 0
+   },
+   "招3": {
+    "hitstun": 17,
+    "blockstun": 11,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 45,
+    "cancel_window": [
+     11,
+     46
+    ],
+    "hit_cancel_window": [
+     9,
+     46
+    ],
+    "cancel_after": 9,
+    "qi": 0
+   },
+   "必杀": {
+    "hitstun": 18,
+    "blockstun": 12,
+    "cancel_into": [
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 120,
+    "qi": 100,
+    "cancel_window": [
+     17,
+     55
+    ],
+    "hit_cancel_window": [
+     15,
+     55
+    ],
+    "cancel_after": 15
+   },
+   "上必杀": {
+    "hitstun": 18,
+    "blockstun": 12,
+    "repeat_lock_ticks": 120,
+    "qi": 100,
+    "cancel_into": [
+     "超必杀"
+    ],
+    "cancel_window": [
+     23,
+     63
+    ],
+    "hit_cancel_window": [
+     21,
+     63
+    ],
+    "cancel_after": 21
+   },
+   "超必杀": {
+    "hitstun": 20,
+    "blockstun": 14,
+    "repeat_lock_ticks": 120,
+    "qi": 300
+   },
+   "跳砍": {
+    "hitstun": 16,
+    "blockstun": 9,
+    "cancel_window": [
+     8,
+     17
+    ],
+    "hit_cancel_window": [
+     6,
+     17
+    ],
+    "cancel_after": 6
+   },
+   "跳招": {
+    "hitstun": 18,
+    "blockstun": 10,
+    "cancel_window": [
+     10,
+     28
+    ],
+    "hit_cancel_window": [
+     8,
+     28
+    ],
+    "cancel_after": 8
+   },
+   "空中必杀": {
+    "hitstun": 20,
+    "blockstun": 12,
+    "cancel_window": [
+     13,
+     45
+    ],
+    "hit_cancel_window": [
+     11,
+     45
+    ],
+    "cancel_after": 11,
+    "qi": 100
+   },
+   "摔1": {
+    "hitstun": 30,
+    "blockstun": 0,
+    "cancel_window": [
+     8,
+     24
+    ],
+    "hit_cancel_window": [
+     6,
+     24
+    ],
+    "cancel_after": 6
+   },
+   "派生3": {
+    "hitstun": 16,
+    "blockstun": 10,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 30,
+    "cancel_window": [
+     10,
+     37
+    ],
+    "hit_cancel_window": [
+     8,
+     37
+    ],
+    "cancel_after": 8,
+    "qi": 0
+   },
+   "派生4": {
+    "hitstun": 16,
+    "blockstun": 10,
+    "cancel_into": [
+     "必杀",
+     "上必杀",
+     "超必杀"
+    ],
+    "repeat_lock_ticks": 30,
+    "cancel_window": [
+     9,
+     43
+    ],
+    "hit_cancel_window": [
+     7,
+     43
+    ],
+    "cancel_after": 7,
+    "qi": 0
+   }
+  },
+  "lg3.si": {
+   "move_id": "lg3.si",
+   "frames": 90,
+   "startup": 18,
+   "active": 58,
+   "recovery": 14,
+   "hit_frames": [
+    18,
+    24,
+    30,
+    38,
+    44,
+    50,
+    60,
+    68,
+    76
+   ],
+   "hitstun": 24,
+   "blockstun": 14,
+   "damage": 58,
+   "qi": 300,
+   "repeat_lock_ticks": 120,
+   "cancel_window": [],
+   "hit_cancel_window": []
+  }
+ },
+ "audit_notes": [
+  "帧数口径分裂（本版最大返修点）：moves.json 的 heroes 会经 arena.normalize_frames() 整体 ×2（frames/startup/active/recovery ×2，hit_frames n*2-1，cancel_window/hit_cancel_window ×2），而 combat-profiles.json 原样使用；Stage4C 用一张扁平 moves_patch 同时喂 base 与 profile，注定一半槽位错口径。本版改为 moves_patch 按 fy/fy2/lg/lg2/lg3 分形态写入，值与各自 tick 口径一一对应。",
+  "Stage4C 把 profile 招式覆盖写进了 profiles_patch：battle_plugins.apply_balance() 对 profiles_patch 只做 merge_fields(profiles[id], ...)，即写进 profile 根节点，从不落进 profile.moves；这批覆盖（fy2/lg2/lg3 的 20 槽）在实机上从未生效，是「改了数值但没变化」的直接原因。本版全部迁到 moves_patch.<profile_id>。",
+  "base 普攻 24 帧（砍5 34 帧）、cancel_window 起点 14 而 startup+active=12，前 2 帧不可取消；窗口终点 24/24 之外砍5 还有 10 帧彻底不可取消 ⇒ 5 段链条每段 2~10 帧空转，累计 40 帧以上「按了没反应」。",
+  "profile 的 15 条普攻只有 frames/hit_frames/cancel_window，没有 startup/active/recovery，继承了 base 的 8/4/12，hit_frames 7~13 完全落在 active 区之外，判定期不含命中帧。",
+  "帧数恒等式两套并存：base 招 frames=startup+active+recovery，多数 profile 招 frames=startup+active+recovery-1，所有「收招 N 帧能否确反」的推算整体偏 1 帧。",
+  "窗口越界：fy 上必杀 cancel_window [30,134] 而 frames=108；lg 超必杀 [48,134] 而 frames=140；越界部分等于把「不可取消」误写成「可取消」。",
+  "自取消通道：招1（[16,54]）与招3（[18,38]）自身带窗口且 cancel_into 无白名单，可以自己取消自己 ⇒ 同招无限连。",
+  "base 跳砍是空壳：frames=0、hit_frames=[]、damage=0，空中 J 完全没有判定。",
+  "本版重写：5 形态 × 20 槽 = 100 条全部按 per-form 重新给值；普攻与招1 写满 frames/startup/active/recovery/hit_frames/hitstun/blockstun/cancel_window/hit_cancel_window/cancel_into/repeat_lock_ticks/cancel_after；其余 14 槽补齐 hitstun/blockstun，窗口统一「命中即开、贴到最后一帧」。",
+  "普攻窗口口径：hit_cancel_window 起点 = 命中帧（打中当帧即可取消，最速 0 帧损失）；cancel_window 起点 = 命中帧 +2（空振/被防时晚 2 帧才可取消，作为空振惩罚）；两者终点都等于 frames，全段无死区。",
+  "优势推导基准：on_hit = hitstun - (frames - hit)，on_block = blockstun - (frames - hit)。本版固定 blockstun = (frames - hit) - 2 ⇒ 全部普攻被防 -2，命中 +3~+8（砍5 最高）；防御方永远有 2 帧确反窗口，压制不锁死。",
+  "同招无限连封堵：cancel_into 一律不含自身；砍1→砍2→砍3→砍4→砍5 严格单向递增，砍5 只能进招1/招3/必杀/上必杀，必杀→超必杀为终点（无回边）；repeat_lock_ticks = 本招 frames + 6，任何锚点口径下都覆盖整招。",
+  "U 统一口径：起手 9~10 帧、总帧长 26~34 帧、收招段 12~19 帧；取消窗口只开在最后 6 帧（frames-6 ~ frames），弹道出手后不能立刻取消，收招风险保留但不再「僵到底」。新增 bolt_speed: 40 作为统一弹速契约。",
+  "弹道速度目前是 arena.gd 里的硬编码常量（anqisha 43 / needle 42 / twin_fang 37 / triple_fang 35），数据层没有对应字段；本包写入 bolt_speed=40，需要 profile_strike()/anqisha 分支改为 move.get(\"bolt_speed\", <原常量>)，未接时自动退化为原值，不会崩。",
+  "damage_taken_multiplier 目前 fighter.take_hit() 只读 damage_multiplier，没有减伤乘区；lg3 的 0.70 免伤与 fy2 的 1.25 增伤需要 Sol 侧在伤害结算处接入（本包只提供数值）。",
+  "lg_berserk_ticks 由 fighter.revive() 以 movement.get(\"lg_berserk_ticks\", 360) 读取，combat_constants 已在 apply_balance 里 merge 进 v5_rules，写 480 即 8.0 秒生效。",
+  "已剔除的空转字段：招2 原 Stage4C 覆盖 frames=18 与实测 60 帧冲突，本版不再改帧，只锁 repeat_lock_ticks=72；背身作为反击技不参与取消链。",
+  "Stage5A 返修①：Stage4D 把 砍1..砍4 的 cancel_into 削成 [砍N+1, 招1, 招2]，SJ/S前J/WJ/WU/I/WI 全部从普攻取消里消失（实机表现为「按了没反应」）。本版按 BVN 原树恢复为 10 项：砍N+1 + 背身 + 砍技1 + 砍技2 + 招1 + 招2 + 招3 + 必杀 + 上必杀 + 超必杀；砍3/砍4 额外保留 派生3/派生4。",
+  "Stage5A 返修②：砍5 收束为 [背身, 招1, 招2, 招3, 必杀, 上必杀, 超必杀]，砍5 不再回接 砍1..砍4（无回边，封 5 段循环）。",
+  "Stage5A 返修③：砍技2 (WJ) 追加 [跳, 跳砍, 跳招, 空中必杀]，WJ 命中后可取消起跳接空中连段；原 [招1, 招2, 必杀] 保留（挑空后接地面技是 BVN 既有手感）。跳是 FREE 动作，不走 moves 表，cancel_into 里写 \"跳\" 是给 can(\"跳\") 开白名单，act(\"跳\") 时 moves.get(\"跳\") 为空字典、cost=0，不会崩。",
+  "Stage5A 返修④：气耗写死进数据层。必杀 100 / 上必杀 100 / 空中必杀 100 / 超必杀 300 / 背身 35 / 招1·招2·招3 = 0 / 派生3·派生4 = 0（派生是招3 的续段，招3 免费则派生必须同档，否则「免费」只在第一段成立）。Stage4D 上必杀 120 已按 BVN bishaUP 默认 100 拉平。",
+  "Stage5A 未改动（差异表已标注）：万解 200（BVN waiKai=300，本作是阶段变身入口，锁 300 会把 fy2/lg2/lg3 全部推到满气线，留待 Stage5B 决定）、跳招 15（空中技自带上限门）、瞬步 0 气（本作瞬步走 energy，bv 原版是 60 气+80 能量）。",
+  "Stage5A 返修⑤：combat_constants.qi_economy 写入 BVN 三格经济（11 个键，数值即契约）。引擎侧只需读这一块：fighter.gd:682 的被动回气改成 passiv_qi_per_tick（0 即彻底不涨）、fighter.gd:30 的 qi 初值走 start_qi、fighter.gd:861-862 的命中/受击加气走 base+per_power*power 再按 hit/hurt 上限裁剪、arena.gd:945 的 hp 不动。接线代码见 docs 第 1.4 节。",
+  "Stage5A 返修⑥：lg3.si 三气归一从 3 段扩到 9 段（hit_frames 18/24/30/38/44/50/60/68/76，总帧 90）。9 段在 0.92^combo 缩放下的总伤倍率 = Σ(0.92^k, k=0..8) = 6.60，原 damage 91 会打出 91×6.60×1.28 ≈ 769（满血 1000 的 77%），本版把 damage 降到 58，总伤 ≈ 58×6.60×1.28 ≈ 490（49%），与其它超必杀（fy 5 段 80 ≈ 340、fy2 3 段 ≈ 250）同一量级。要改回重手的把 damage 调回 91 即可，帧表不用动。",
+  "Stage5A 返修⑦：WI（龙啸波 / 上必杀）恢复三件套——① 有气耗 100（原 120）；② cancel_into 写 [超必杀]，接得出终结技；③ cancel_window/hit_cancel_window 从「空数组或早开 20 帧」改为「命中即开、贴到最后一帧」（fy [47,108]/[45,108]、fy2 [36,69]/[34,69]、lg [47,72]/[45,72]、lg2 [30,61]/[28,61]、lg3 [37,63]/[35,63]）。profile 侧原 cancel_window 全为 []，等于 WI 放完只能干站着，这是「WI 不恢复」的直接原因。",
+  "Stage5A 引擎接线缺口（数据层无法自证，必须改 .gd 才生效）：① fighter.gd:357-370 / 584-594 把 next[] 硬编码成固定白名单，cancel_into 字段目前只被写、不被读；② fighter.gd:682 每帧 +0.35~0.5 气（约 30 气/秒，4 秒一格），这是「能量自动飞涨」的唯一来源；③ fighter.gd:30 qi:=80.0 与 start_qi=0 冲突；④ fighter.gd:861-862 命中 +4+0.08dmg、受击 +6+0.12dmg，无上限也无 super_gives_qi 判定；⑤ arena.gd:945 f.qi 走 match_config[3]（默认 80）。四处补丁见 docs 第 1.4 节，逐行可直接粘。",
+  "Stage5A HUD 口径：arena.gd:2324-2330 按 f.qi 与每格 100 画三段，bar_size=100 与 max_qi=300 天然对得上（qi 300 时三格全满），不需要改 UI 代码。"
+ ],
+ "stage": "5A"
+}

@@ -1,0 +1,355 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "D01",
+      "raw": "D01-tianting-far.png",
+      "size": [
+        1536,
+        864
+      ],
+      "alpha_check": "opaque",
+      "outputs": {
+        "tianting-far": [
+          0,
+          0,
+          1536,
+          864
+        ]
+      },
+      "baseline": 674
+    },
+    {
+      "id": "D02",
+      "raw": "D02-tianting-mid.png",
+      "size": [
+        1536,
+        864
+      ],
+      "alpha_check": "open_center",
+      "outputs": {
+        "tianting-mid": [
+          0,
+          0,
+          1536,
+          864
+        ]
+      },
+      "baseline": 674
+    },
+    {
+      "id": "D03",
+      "raw": "D03-tianting-ground.png",
+      "size": [
+        1536,
+        864
+      ],
+      "alpha_check": "ground",
+      "outputs": {
+        "tianting-ground": [
+          0,
+          0,
+          1536,
+          864
+        ]
+      },
+      "baseline": 674
+    },
+    {
+      "id": "D04",
+      "raw": "D04-fy-portraits.png",
+      "size": [
+        1024,
+        512
+      ],
+      "alpha_check": "isolated",
+      "outputs": {
+        "fy-select": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "fy-win": [
+          512,
+          0,
+          512,
+          512
+        ]
+      }
+    },
+    {
+      "id": "D05",
+      "raw": "D05-fy2-portraits.png",
+      "size": [
+        1024,
+        512
+      ],
+      "alpha_check": "isolated",
+      "outputs": {
+        "fy2-select": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "fy2-win": [
+          512,
+          0,
+          512,
+          512
+        ]
+      }
+    },
+    {
+      "id": "D06",
+      "raw": "D06-lg-portraits.png",
+      "size": [
+        1024,
+        512
+      ],
+      "alpha_check": "isolated",
+      "outputs": {
+        "lg-select": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "lg-win": [
+          512,
+          0,
+          512,
+          512
+        ]
+      }
+    },
+    {
+      "id": "D07",
+      "raw": "D07-lg2-portraits.png",
+      "size": [
+        1024,
+        512
+      ],
+      "alpha_check": "isolated",
+      "outputs": {
+        "lg2-select": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "lg2-win": [
+          512,
+          0,
+          512,
+          512
+        ]
+      }
+    },
+    {
+      "id": "D08",
+      "raw": "D08-lg3-portraits.png",
+      "size": [
+        1024,
+        512
+      ],
+      "alpha_check": "isolated",
+      "outputs": {
+        "lg3-select": [
+          0,
+          0,
+          512,
+          512
+        ],
+        "lg3-win": [
+          512,
+          0,
+          512,
+          512
+        ]
+      }
+    },
+    {
+      "id": "D09",
+      "raw": "D09-training-panel.png",
+      "size": [
+        1024,
+        512
+      ],
+      "alpha_check": "frame",
+      "outputs": {
+        "training-panel": [
+          0,
+          0,
+          1024,
+          512
+        ]
+      },
+      "grid": [
+        4,
+        2
+      ],
+      "cell": [
+        256,
+        256
+      ],
+      "indices": {
+        "panel": 0,
+        "focus": 1,
+        "neutral": 2,
+        "accept": 3,
+        "guard": 4,
+        "reject": 5,
+        "pause": 6,
+        "step": 7
+      },
+      "slice": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    {
+      "id": "D10",
+      "raw": "D10-hud-markers.png",
+      "size": [
+        1024,
+        512
+      ],
+      "alpha_check": "isolated",
+      "outputs": {
+        "hud-markers": [
+          0,
+          0,
+          1024,
+          512
+        ]
+      },
+      "grid": [
+        4,
+        2
+      ],
+      "cell": [
+        256,
+        256
+      ],
+      "indices": {
+        "fy": 0,
+        "fy2": 1,
+        "lg": 2,
+        "lg2": 3,
+        "lg3": 4,
+        "parry": 5,
+        "break": 6,
+        "expiry": 7
+      }
+    },
+    {
+      "id": "D11",
+      "raw": "D11-palm-parts.png",
+      "size": [
+        1024,
+        512
+      ],
+      "alpha_check": "isolated",
+      "outputs": {
+        "palm-parts": [
+          0,
+          0,
+          1024,
+          512
+        ]
+      },
+      "grid": [
+        4,
+        2
+      ],
+      "cell": [
+        256,
+        256
+      ],
+      "indices": {
+        "charge": 0,
+        "root": 1,
+        "open": 2,
+        "press": 3,
+        "close": 4,
+        "impact": 5,
+        "fracture": 6,
+        "debris": 7
+      }
+    },
+    {
+      "id": "D12",
+      "raw": "D12-cutin-edges.png",
+      "size": [
+        1024,
+        512
+      ],
+      "alpha_check": "isolated",
+      "outputs": {
+        "cutin-edges": [
+          0,
+          0,
+          1024,
+          512
+        ]
+      },
+      "grid": [
+        4,
+        2
+      ],
+      "cell": [
+        256,
+        256
+      ],
+      "indices": {
+        "start": 0,
+        "middle": 1,
+        "end": 2,
+        "debris": 3,
+        "high_start": 4,
+        "high_middle": 5,
+        "high_end": 6,
+        "high_debris": 7
+      }
+    },
+    {
+      "id": "D13",
+      "raw": "D13-menu-audio.png",
+      "size": [
+        1024,
+        512
+      ],
+      "alpha_check": "isolated",
+      "outputs": {
+        "menu-audio": [
+          0,
+          0,
+          1024,
+          512
+        ]
+      },
+      "grid": [
+        4,
+        2
+      ],
+      "cell": [
+        256,
+        256
+      ],
+      "indices": {
+        "bgm": 0,
+        "sfx": 1,
+        "voice": 2,
+        "mute": 3,
+        "track": 4,
+        "thumb": 5,
+        "key": 6,
+        "pending": 7
+      }
+    }
+  ]
+}

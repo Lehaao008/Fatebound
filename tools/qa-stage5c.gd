@@ -1,0 +1,342 @@
+extends SceneTree
+
+var arena
+var failures: Array[String] = []
+
+func _initialize():
+	call_deferred("run")
+
+func expect(condition: bool, message: String):
+	if not condition:failures.append(message)
+
+func press(keys: Dictionary, held: Dictionary = {}, side: int = 0):
+	arena.taps[side]=keys
+	arena.held[side]=held
+	arena.core_step(1)
+	arena.held[side]={}
+
+func run():
+	arena=load("res://main.tscn").instantiate()
+	root.add_child(arena)
+	arena.set_physics_process(false)
+	arena.mode=1
+	arena.diagnostic_mode=true
+	arena.stage_motion=false
+	check_rhythm()
+	check_mash_rates()
+	check_mobility()
+	check_theater()
+	check_clashes()
+	check_guard_and_wall()
+	check_stages()
+	check_assets()
+	check_skill_pacing()
+	arena.queue_free()
+	await process_frame
+	for message in failures:push_error(message)
+	if failures.is_empty():print("STAGE5C_ENGINE_PASS")
+	quit(int(not failures.is_empty()))
+
+func check_rhythm():
+	for profile in ["fy","fy2","lg","lg2","lg3"]:
+		for contact in [true,false]:
+			arena.chosen=[0 if profile.begins_with("fy") else 1,0]
+			var pair=arena.core_setup(900)
+			var a=pair[0]
+			var b=pair[1]
+			arena.battle_qa.test_profile(a,profile)
+			a.act("砍1")
+			var total=0
+			for index in 6:
+				var action="砍%d"%(index+1)
+				if a.action!=action:
+					expect(false,"%s expected %s, got %s"%[profile,action,a.action])
+					break
+				var hits: Array=a.move.hit_frames
+				for age in 20:
+					if age==int(hits[0]):a.move_clean_contact=contact
+					a.update_input(b,{},{"attack":true})
+					a.advance(b)
+					total+=1
+					if a.action!=action:
+						var expected=18 if index==5 else int(hits[0])+(8 if contact else 10)
+						expect(age+1==expected,"%s %s contact=%s beat=%d expected=%d"%[profile,action,contact,age+1,expected])
+						break
+			expect(total>=84,"%s full chain duration %d"%[profile,total])
+			if contact:print("STAGE5C_CHAIN ",profile," ",total," ticks")
+	var pair=arena.core_setup(1000)
+	var a=pair[0]
+	var other=pair[1]
+	a.act("砍1")
+	a.elapsed=int(a.move.hit_frames[0])+1
+	a.move_clean_contact=true
+	for label in ["招1","招2","招3","背身","砍技2","必杀","上必杀","超必杀","瞬步","跳"]:
+		a.update_move_cancels()
+		expect(not a.next.has(label),"Early cancel "+label)
+	a.elapsed+=1
+	a.update_input(other,{},{"attack":true})
+	for label in ["招1","招2","招3","背身","砍技2","必杀","上必杀","超必杀","瞬步","跳"]:
+		expect(a.next.has(label),"Cancel at hit+2 "+label)
+	expect(a.action=="砍1" and a.queued_normal_slot=="砍2","Early chain should only buffer")
+	arena.chosen=[0,1]
+	pair=arena.core_setup(96)
+	a=pair[0]
+	other=pair[1]
+	for i in 175:
+		press({"attack":true})
+		if a.normal_hits==63:break
+	expect(a.normal_hits==63 and other.hp<other.hp_max,"Six hits through the arena input and collision pipeline")
+
+func check_mash_rates():
+	for profile in ["fy","fy2","lg","lg2","lg3"]:
+		arena.chosen=[0 if profile.begins_with("fy") else 1,0]
+		var results=[]
+		for interval in [1,15]:
+			var pair=arena.core_setup(900)
+			var a=pair[0]
+			var b=pair[1]
+			arena.battle_qa.test_profile(a,profile)
+			a.act("砍1")
+			var intervals=[]
+			var last=0
+			for tick in range(1,121):
+				var previous=a.action
+				a.move_clean_contact=true
+				a.update_input(b,{},{"attack":true} if tick%interval==0 else {})
+				a.advance(b)
+				if a.action!=previous:
+					intervals.append(tick-last)
+					last=tick
+					if a.action=="站立":break
+			results.append(intervals)
+		expect(results[0]==results[1] and results[0].size()==6,
+			"Actual 60Hz vs 4Hz fixed rhythm %s %s"%[profile,results])
+		print("STAGE5C_MASH ",profile," 60Hz=",results[0]," 4Hz=",results[1])
+
+func check_mobility():
+	var pair=arena.core_setup(1050)
+	var a=pair[0]
+	var start=float(a.x)
+	press({},{"left":true})
+	expect(a.face==-1 and a.action=="走" and is_equal_approx(start-a.x,10.56),"Left sprint turns and starts")
+	press({},{"left":true})
+	expect(is_equal_approx(start-a.x,22.56),"Full sprint is 12 world px per tick")
+	press({},{"right":true})
+	expect(a.face==1 and a.vx>0 and a.sprint_pose.move_phase=="start","Right reversal starts immediately")
+	arena.core_step(1)
+	expect(a.sprint_pose.move_phase=="stop","First brake frame")
+	press({"jump":true})
+	expect(a.y<0 or a.jump_windup>0,"Jump cancels brake")
+	for action in ["dash","down"]:
+		pair=arena.core_setup(1100)
+		a=pair[0]
+		press({},{"right":true})
+		press({action:true},{action:true})
+		expect(a.action==("瞬步" if action=="dash" else "防御"),"First-tick sprint cancel "+action)
+	pair=arena.core_setup(1150)
+	a=pair[0]
+	start=a.x
+	press({"dash":true})
+	arena.core_step(3)
+	expect(is_equal_approx(a.x-start,480.0) and a.stamina==80.0 and a.invul==10,"480 px dash, four ticks, cost and immunity")
+	pair=arena.core_setup(1150)
+	a=pair[0]
+	a.y=-160
+	start=a.x
+	press({"dash":true})
+	arena.core_step(3)
+	expect(is_equal_approx(a.x-start,440.0),"440 px air dash")
+	pair=arena.core_setup(1150)
+	a=pair[0]
+	start=a.x
+	press({"dash":true},{"down":true})
+	arena.core_step(3)
+	expect(is_equal_approx(a.x-start,500.0),"500 px ghost step")
+	pair=arena.core_setup(250)
+	a=pair[0]
+	var b=pair[1]
+	press({"dash":true},{"down":true})
+	arena.core_step(3)
+	expect(is_equal_approx(a.x,b.x+135.0),"Cross-up lands 135 px behind")
+	pair=arena.core_setup(1150)
+	a=pair[0]
+	press({"down":true},{"down":true})
+	a.stun=8
+	press({"dash":true})
+	expect(a.action=="瞬步" and a.stun==0 and a.stamina==80.0,"Guard-dash during blockstun")
+	pair=arena.core_setup(1150)
+	a=pair[0]
+	a.play("被打")
+	a.stun=25
+	a.qi=99.99
+	press({"dash":true})
+	expect(a.stun>0 and a.qi<100.0,"Escape rejects insufficient Qi")
+	a.qi=100.0
+	press({"dash":true})
+	expect(a.qi==0.0 and a.stun==0 and a.invul==17 and a.action=="瞬步","Hitstun escape 100 Qi and 18 ticks")
+
+func check_theater():
+	var cases=[[{"super":true},{}, "必杀",28,100.0],
+		[{"super":true},{"up":true},"上必杀",28,100.0],
+		[{"super":true,"jump":true}, {}, "空中必杀",28,100.0],
+		[{"super":true},{"down":true},"超必杀",46,300.0]]
+	for test in cases:
+		var pair=arena.core_setup(350)
+		var a=pair[0]
+		var b=pair[1]
+		var before=int(b.tick)
+		press(test[0],test[1])
+		expect(a.action==test[2] and a.qi==300.0-test[4],"Super command and Qi "+test[2])
+		expect(arena.theater_state.get("duration",0)==test[3],"Theater duration "+test[2])
+		arena.core_step(9)
+		expect(is_equal_approx(arena.theater_state.get("dim_alpha",0.0),0.84 if test[3]==46 else 0.65),"Theater peak dim")
+		expect(is_equal_approx(arena.theater_state.get("camera_zoom_boost",0.0),1.04 if test[3]==46 else 1.02),"Theater peak zoom")
+		print("STAGE5C_FREEZE ",test[4]," Qi ",test[3]," ticks")
+		arena.core_step(test[3]-10)
+		expect(a.elapsed==0 and b.tick==before,"No simulation during "+test[2])
+		arena.core_step(1)
+		expect(a.elapsed==1,"Simulation resumes after "+test[2])
+
+func check_clashes():
+	var pair=arena.core_setup(146)
+	var a=pair[0]
+	var b=pair[1]
+	a.qi=0.0
+	b.qi=0.0
+	a.act("砍1")
+	b.act("砍1")
+	a.elapsed=6
+	b.elapsed=3
+	var ax=float(a.x)
+	var bx=float(b.x)
+	arena.core_step(1)
+	expect(arena.theater_state.get("duration",0)==10 and a.x==ax-96 and b.x==bx+96,"Melee clash within three ticks")
+	expect(a.qi==12.0 and b.qi==12.0 and a.hp==a.hp_max and b.hp==b.hp_max,"Melee clash Qi without damage")
+	arena.core_step(9)
+	expect(not arena.theater.is_freezing(),"Ten ticks of clash freeze")
+	pair=arena.core_setup(800)
+	a=pair[0]
+	b=pair[1]
+	a.qi=0.0
+	b.qi=0.0
+	for side in 2:
+		var direction=1 if side==0 else -1
+		arena.cast_projectile(side,Vector2(1300+side*50,-60),Vector2(direction*65,0),Vector2(20,22),
+			{"power":40,"hitType":1,"slot":"招1"},"test",35)
+	arena.core_step(1)
+	expect(arena.shots.is_empty() and a.qi==12.0 and b.qi==12.0,"Swept projectile clash")
+
+func check_guard_and_wall():
+	var pair=arena.core_setup(120)
+	var a=pair[0]
+	var b=pair[1]
+	var hit={"power":50,"hitType":1,"slot":"砍1"}
+	for index in 5:
+		b.play("防御")
+		b.invul=0
+		b.take_hit(a,hit)
+		expect(b.guard_meter==80.0-index*20.0,"Guard meter hit "+str(index))
+	expect(b.stun==42 and b.clean_hit,"Guard crush has 42 ticks of stun")
+	pair=arena.core_setup(120)
+	a=pair[0]
+	b=pair[1]
+	a.x=2940.0
+	b.x=3075.0
+	a.face=1
+	b.take_hit(a,{"power":50,"hitType":5,"slot":"砍1","knockback":24})
+	b.advance(a)
+	expect(a.wall_bounce_spent and b.x==3080.0 and b.vy==-15.0 and b.vx==-8.0,"Right corner wall bounce")
+	b.x=3075.0
+	b.invul=0
+	b.take_hit(a,{"power":50,"hitType":5,"slot":"砍1","knockback":24})
+	b.advance(a)
+	expect(b.vx>0.0,"Wall bounce only once per combo")
+	a.combo_time=0
+	a.advance(b)
+	b.x=125.0
+	a.x=260.0
+	a.face=-1
+	b.invul=0
+	b.take_hit(a,{"power":50,"hitType":5,"slot":"砍1","knockback":24})
+	b.advance(a)
+	expect(a.wall_bounce_spent and b.x==120.0 and b.vy==-15.0 and b.vx==8.0,"Left corner wall bounce")
+
+func check_stages():
+	for index in 2:
+		var stage:Dictionary=arena.stages[index]
+		expect(stage.left==0 and stage.right==3200 and stage.layers.pan_limit==1200 and stage.layers.ground_parallax==1.0,"Wide stage "+stage.id)
+		expect(Vector2(stage.spawn[0][0],stage.spawn[0][1])==Vector2(1380,555) and Vector2(stage.spawn[1][0],stage.spawn[1][1])==Vector2(1820,555),"Stage spawn "+stage.id)
+	var pair=arena.core_setup(519)
+	for i in 90:arena.update_camera()
+	var first=float(arena.zoom_factor)
+	pair[1].x+=2.0
+	arena.update_camera()
+	expect(absf(first-arena.zoom_factor)<0.001,"No zoom cliff at 520 px")
+	pair[0].x=0.0
+	pair[1].x=3200.0
+	for i in 140:arena.update_camera()
+	expect(is_equal_approx(arena.zoom_factor,0.85),"Wide zoom limit")
+
+func check_assets():
+	var pack_counts=[0,0]
+	var stage5c_native=0
+	for item in arena.stage5c_atlases.values():
+		if int(item.pack) not in [3,4]:continue
+		pack_counts[int(item.pack)-3]+=1
+		if arena.stage5c_loaded.has(item.id):stage5c_native+=1
+	expect(pack_counts==[28,26],"Stage 5C atlas manifest counts")
+	var count=0
+	for item in arena.stage4b_assets:
+		if item.kind not in ["body_16","vfx_mega"]:continue
+		var atlases:Dictionary=arena.pixel_motion if item.kind=="body_16" else arena.pixel_atlases
+		if atlases.has("stage4b/"+item.id):count+=1
+	expect(count==48,"All 48 Stage 5B sheets are usable")
+	if "--require-stage5c-assets" in OS.get_cmdline_user_args():
+		expect(stage5c_native==54,"All 54 Stage 5C PNGs required")
+		for id in arena.stage5c_loaded:
+			expect(not arena.stage5c_loaded[id].is_empty(),"Missing per-frame anchors "+id)
+		for profile in ["fy","fy2","lg","lg2","lg3"]:
+			arena.chosen=[0 if profile.begins_with("fy") else 1,0]
+			var fighter=arena.core_setup(1000)[0]
+			arena.battle_qa.test_profile(fighter,profile)
+			fighter.act("砍6")
+			var sample=arena.actor_pose(fighter)
+			expect(sample.key=="stage5c/E-"+profile+"-j6","Dedicated J6 "+profile)
+			fighter.normal_previous="砍5"
+			sample=arena.actor_pose(fighter)
+			expect(sample.key=="stage5c/E-"+profile+"-link56","Dedicated link56 "+profile)
+		arena.chosen=[0,1]
+	print("STAGE5C_ATLAS_SLOTS 102/102, STAGE5B_NATIVE ",count,"/48, STAGE5C_NATIVE ",stage5c_native,"/54")
+	var a=arena.core_setup(1000)[0]
+	a.act("砍6")
+	expect(not arena.actor_pose(a).is_empty(),"Missing J6 keeps a valid pose")
+	for cue in ["clash","heavy_hit","blade_swing","super_freeze","guard_crush","dash_whoosh"]:
+		var stream=arena.impact_audio.variants[cue][0]
+		expect(stream is AudioStreamWAV and stream.data.size()>1000,"Synthesized "+cue)
+
+func check_skill_pacing():
+	var score=arena.read_data("res://data/config/stage5c-combat.json").major_moves
+	for profile in arena.combat_profiles:
+		for move in arena.combat_profiles[profile].moves.values():
+			if not score.has(move.move_id):continue
+			var spec:Dictionary=score[move.move_id]
+			expect(move.vfx_phases==spec.phases and move.hit_frames==spec.hits,"Three-phase score "+move.move_id)
+	arena.chosen=[0,1]
+	var a=arena.core_setup(1000)[0]
+	press({"skill":true})
+	expect(a.move.startup==16 and a.move.bolt_speed==20.0,"U windup and bolt speed")
+	var release=int(a.move.hit_frames[0])
+	expect(release in range(16,23),"U release within readable 16–22 tick range")
+	arena.core_step(release-2)
+	expect(arena.shots.is_empty(),"U remains in windup")
+	arena.core_step(1)
+	expect(arena.shots.size()==1 and absf(arena.shots[0].v)==20.0,"Readable U projectile release: elapsed=%d hits=%s style=%s shots=%s transition=%s"%[a.elapsed,a.move.hit_frames,a.move.style,arena.shots,arena.theater_state])
+
+	a=arena.core_setup(1300)[0]
+	arena.battle_qa.test_profile(a,"fy2")
+	press({"super":true},{"down":true})
+	arena.core_step(160)
+	var releases=arena.stage3b_events.filter(func(event):return event.get("event","")=="sword_release")
+	var schedule=releases.map(func(event):return int(event.elapsed))
+	expect(schedule==[20,34,48,62,76],"Five distinct sword releases at 14-tick intervals: "+str(schedule))
+	print("STAGE5C_FIVE_SWORDS ",schedule)

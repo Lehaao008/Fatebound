@@ -1,0 +1,2075 @@
+[
+  {
+    "id": "E-fy-idle",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "idle",
+    "title": "黑衣方源全身定标与待机",
+    "layout": "4x2",
+    "spec": "八格为呼吸与护手的微循环；眉线、胸骨、骨盆高度几乎固定，鞋底同线。第一格为本形态定标图。脚底 y=216，标准头顶约 y=40，角和发饰允许高出；前后格禁止改变脸部大小。",
+    "refs": "cal fy ref01",
+    "prior": "",
+    "file": "E-fy-idle.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy-j1",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "strike",
+    "title": "黑衣方源 J1 短探掌",
+    "layout": "5x2",
+    "spec": "本段动作是前掌由胸侧平推出一小段，另一手守中；手掌先停，胸骨仍在骨盆上方，发力轨迹为横向短线。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“拂袖背扫”。",
+    "refs": "fy cal ref03",
+    "prior": "E-fy-idle.png",
+    "file": "E-fy-j1.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy-link12",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "link",
+    "title": "黑衣方源 J1→J2连接",
+    "layout": "4x2",
+    "spec": "前段“短探掌”的作用线为横向短线，后段“拂袖背扫”的作用线为向外半弧。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "fy cal ref03",
+    "prior": "E-fy-j1.png、E-fy-j2.png",
+    "file": "E-fy-link12.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy-j2",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "strike",
+    "title": "黑衣方源 J2 拂袖背扫",
+    "layout": "5x2",
+    "spec": "本段动作是前肘折回、转肩，袖背由内向外短弧扫开；不跨步扑出，发力轨迹为向外半弧。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“低位截腕”。",
+    "refs": "fy cal ref03",
+    "prior": "E-fy-idle.png",
+    "file": "E-fy-j2.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy-link23",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "link",
+    "title": "黑衣方源 J2→J3连接",
+    "layout": "4x2",
+    "spec": "前段“拂袖背扫”的作用线为向外半弧，后段“低位截腕”的作用线为低斜线。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "fy cal ref03",
+    "prior": "E-fy-j2.png、E-fy-j3.png",
+    "file": "E-fy-link23.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy-j3",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "strike",
+    "title": "黑衣方源 J3 低位截腕",
+    "layout": "5x2",
+    "spec": "本段动作是屈膝稍降低，后手沿斜下线截到腰高；头随骨盆少量下降，发力轨迹为低斜线。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“翻掌上撩”。",
+    "refs": "fy cal ref03",
+    "prior": "E-fy-idle.png",
+    "file": "E-fy-j3.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy-link34",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "link",
+    "title": "黑衣方源 J3→J4连接",
+    "layout": "4x2",
+    "spec": "前段“低位截腕”的作用线为低斜线，后段“翻掌上撩”的作用线为由低到高弧。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "fy cal ref03",
+    "prior": "E-fy-j3.png、E-fy-j4.png",
+    "file": "E-fy-link34.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy-j4",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "strike",
+    "title": "黑衣方源 J4 翻掌上撩",
+    "layout": "5x2",
+    "spec": "本段动作是从低位回腕，肘先起、掌沿身体近侧上撩；身体竖直收紧，发力轨迹为由低到高弧。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“回身震掌”。",
+    "refs": "fy cal ref03",
+    "prior": "E-fy-idle.png",
+    "file": "E-fy-j4.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy-link45",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "link",
+    "title": "黑衣方源 J4→J5连接",
+    "layout": "4x2",
+    "spec": "前段“翻掌上撩”的作用线为由低到高弧，后段“回身震掌”的作用线为短宽扇面。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "fy cal ref03",
+    "prior": "E-fy-j4.png、E-fy-j5.png",
+    "file": "E-fy-link45.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy-j5",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "strike",
+    "title": "黑衣方源 J5 回身震掌",
+    "layout": "5x2",
+    "spec": "本段动作是后脚带髋小幅转向，双手先收后合力向前；发力后重心回中，发力轨迹为短宽扇面。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。本段为五连末段，结尾恢复稳定护架。",
+    "refs": "fy cal ref03",
+    "prior": "E-fy-idle.png",
+    "file": "E-fy-j5.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy2-idle",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "idle",
+    "title": "白发方源全身定标与待机",
+    "layout": "4x2",
+    "spec": "八格为呼吸与护手的微循环；眉线、胸骨、骨盆高度几乎固定，鞋底同线。第一格为本形态定标图。脚底 y=216，标准头顶约 y=40，角和发饰允许高出；前后格禁止改变脸部大小。",
+    "refs": "cal fy2 ref01",
+    "prior": "",
+    "file": "E-fy2-idle.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy2-j1",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "strike",
+    "title": "白发方源 J1 点锋",
+    "layout": "5x2",
+    "spec": "本段动作是单手双指从胸边直点，手与目光领先，发力轨迹为窄直线。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“反腕切月”。",
+    "refs": "fy2 cal ref03",
+    "prior": "E-fy2-idle.png",
+    "file": "E-fy2-j1.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy2-link12",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "link",
+    "title": "白发方源 J1→J2连接",
+    "layout": "4x2",
+    "spec": "前段“点锋”的作用线为窄直线，后段“反腕切月”的作用线为反向弧。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "fy2 cal ref03",
+    "prior": "E-fy2-j1.png、E-fy2-j2.png",
+    "file": "E-fy2-link12.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy2-j2",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "strike",
+    "title": "白发方源 J2 反腕切月",
+    "layout": "5x2",
+    "spec": "本段动作是回指转腕向身外划半月，后肩打开，发力轨迹为反向弧。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“退步牵丝”。",
+    "refs": "fy2 cal ref03",
+    "prior": "E-fy2-idle.png",
+    "file": "E-fy2-j2.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy2-link23",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "link",
+    "title": "白发方源 J2→J3连接",
+    "layout": "4x2",
+    "spec": "前段“反腕切月”的作用线为反向弧，后段“退步牵丝”的作用线为向后斜线。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "fy2 cal ref03",
+    "prior": "E-fy2-j2.png、E-fy2-j3.png",
+    "file": "E-fy2-link23.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy2-j3",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "strike",
+    "title": "白发方源 J3 退步牵丝",
+    "layout": "5x2",
+    "spec": "本段动作是后脚接重，前手轻牵向侧后，重心主动回移，发力轨迹为向后斜线。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“旋腰逆挑”。",
+    "refs": "fy2 cal ref03",
+    "prior": "E-fy2-idle.png",
+    "file": "E-fy2-j3.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy2-link34",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "link",
+    "title": "白发方源 J3→J4连接",
+    "layout": "4x2",
+    "spec": "前段“退步牵丝”的作用线为向后斜线，后段“旋腰逆挑”的作用线为上挑弧。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "fy2 cal ref03",
+    "prior": "E-fy2-j3.png、E-fy2-j4.png",
+    "file": "E-fy2-link34.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy2-j4",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "strike",
+    "title": "白发方源 J4 旋腰逆挑",
+    "layout": "5x2",
+    "spec": "本段动作是小幅转髋从身侧向上挑指，保持白发面部可见，发力轨迹为上挑弧。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“并指贯空”。",
+    "refs": "fy2 cal ref03",
+    "prior": "E-fy2-idle.png",
+    "file": "E-fy2-j4.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy2-link45",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "link",
+    "title": "白发方源 J4→J5连接",
+    "layout": "4x2",
+    "spec": "前段“旋腰逆挑”的作用线为上挑弧，后段“并指贯空”的作用线为长直线。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "fy2 cal ref03",
+    "prior": "E-fy2-j4.png、E-fy2-j5.png",
+    "file": "E-fy2-link45.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fy2-j5",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "strike",
+    "title": "白发方源 J5 并指贯空",
+    "layout": "5x2",
+    "spec": "本段动作是双指合拢，后臂沿肩线贯出，收肩回架，发力轨迹为长直线。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。本段为五连末段，结尾恢复稳定护架。",
+    "refs": "fy2 cal ref03",
+    "prior": "E-fy2-idle.png",
+    "file": "E-fy2-j5.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg-idle",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "idle",
+    "title": "龙公常态全身定标与待机",
+    "layout": "4x2",
+    "spec": "八格为呼吸与护手的微循环；眉线、胸骨、骨盆高度几乎固定，鞋底同线。第一格为本形态定标图。脚底 y=216，标准头顶约 y=40，角和发饰允许高出；前后格禁止改变脸部大小。",
+    "refs": "cal lg ref01",
+    "prior": "",
+    "file": "E-lg-idle.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg-j1",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "strike",
+    "title": "龙公常态 J1 龙拳直击",
+    "layout": "5x2",
+    "spec": "本段动作是前臂短推、后肘护身，发力轨迹为中位直线。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“龙拳扫击”。",
+    "refs": "lg cal ref03",
+    "prior": "E-lg-idle.png",
+    "file": "E-lg-j1.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg-link12",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "link",
+    "title": "龙公常态 J1→J2连接",
+    "layout": "4x2",
+    "spec": "前段“龙拳直击”的作用线为中位直线，后段“龙拳扫击”的作用线为水平弧。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "lg cal ref03",
+    "prior": "E-lg-j1.png、E-lg-j2.png",
+    "file": "E-lg-link12.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg-j2",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "strike",
+    "title": "龙公常态 J2 龙拳扫击",
+    "layout": "5x2",
+    "spec": "本段动作是前拳回收，另一肩横向释放，发力轨迹为水平弧。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“沉肘震击”。",
+    "refs": "lg cal ref03",
+    "prior": "E-lg-idle.png",
+    "file": "E-lg-j2.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg-link23",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "link",
+    "title": "龙公常态 J2→J3连接",
+    "layout": "4x2",
+    "spec": "前段“龙拳扫击”的作用线为水平弧，后段“沉肘震击”的作用线为低短折线。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "lg cal ref03",
+    "prior": "E-lg-j2.png、E-lg-j3.png",
+    "file": "E-lg-link23.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg-j3",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "strike",
+    "title": "龙公常态 J3 沉肘震击",
+    "layout": "5x2",
+    "spec": "本段动作是屈膝压髋，肘向侧前震出，发力轨迹为低短折线。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“坠拳”。",
+    "refs": "lg cal ref03",
+    "prior": "E-lg-idle.png",
+    "file": "E-lg-j3.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg-link34",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "link",
+    "title": "龙公常态 J3→J4连接",
+    "layout": "4x2",
+    "spec": "前段“沉肘震击”的作用线为低短折线，后段“坠拳”的作用线为下行弧。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "lg cal ref03",
+    "prior": "E-lg-j3.png、E-lg-j4.png",
+    "file": "E-lg-link34.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg-j4",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "strike",
+    "title": "龙公常态 J4 坠拳",
+    "layout": "5x2",
+    "spec": "本段动作是肩稍提再以拳向下压，支撑脚不漂，发力轨迹为下行弧。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“开掌破山”。",
+    "refs": "lg cal ref03",
+    "prior": "E-lg-idle.png",
+    "file": "E-lg-j4.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg-link45",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "link",
+    "title": "龙公常态 J4→J5连接",
+    "layout": "4x2",
+    "spec": "前段“坠拳”的作用线为下行弧，后段“开掌破山”的作用线为宽扇面。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "lg cal ref03",
+    "prior": "E-lg-j4.png、E-lg-j5.png",
+    "file": "E-lg-link45.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg-j5",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "strike",
+    "title": "龙公常态 J5 开掌破山",
+    "layout": "5x2",
+    "spec": "本段动作是双掌由内向前外展开，站稳后收，发力轨迹为宽扇面。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。本段为五连末段，结尾恢复稳定护架。",
+    "refs": "lg cal ref03",
+    "prior": "E-lg-idle.png",
+    "file": "E-lg-j5.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg2-idle",
+    "runtime_cell": [256, 256],
+    "profile": "lg2",
+    "kind": "idle",
+    "title": "龙御上宾全身定标与待机",
+    "layout": "4x2",
+    "spec": "八格为呼吸与护手的微循环；眉线、胸骨、骨盆高度几乎固定，鞋底同线。第一格为本形态定标图。脚底 y=216，标准头顶约 y=40，角和发饰允许高出；前后格禁止改变脸部大小。",
+    "refs": "cal lg2 ref01",
+    "prior": "",
+    "file": "E-lg2-idle.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg2-j1",
+    "runtime_cell": [256, 256],
+    "profile": "lg2",
+    "kind": "strike",
+    "title": "龙御上宾 J1 扣腕",
+    "layout": "5x2",
+    "spec": "本段动作是开爪收扣，肘留在体侧，发力轨迹为向内短弧。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“折爪”。",
+    "refs": "lg2 cal ref03",
+    "prior": "E-lg2-idle.png",
+    "file": "E-lg2-j1.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg2-link12",
+    "runtime_cell": [256, 256],
+    "profile": "lg2",
+    "kind": "link",
+    "title": "龙御上宾 J1→J2连接",
+    "layout": "4x2",
+    "spec": "前段“扣腕”的作用线为向内短弧，后段“折爪”的作用线为反向折线。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "lg2 cal ref03",
+    "prior": "E-lg2-j1.png、E-lg2-j2.png",
+    "file": "E-lg2-link12.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg2-j2",
+    "runtime_cell": [256, 256],
+    "profile": "lg2",
+    "kind": "strike",
+    "title": "龙御上宾 J2 折爪",
+    "layout": "5x2",
+    "spec": "本段动作是翻腕向外拆开，躯干回正，发力轨迹为反向折线。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“盘肩顶击”。",
+    "refs": "lg2 cal ref03",
+    "prior": "E-lg2-idle.png",
+    "file": "E-lg2-j2.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg2-link23",
+    "runtime_cell": [256, 256],
+    "profile": "lg2",
+    "kind": "link",
+    "title": "龙御上宾 J2→J3连接",
+    "layout": "4x2",
+    "spec": "前段“折爪”的作用线为反向折线，后段“盘肩顶击”的作用线为低平线。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "lg2 cal ref03",
+    "prior": "E-lg2-j2.png、E-lg2-j3.png",
+    "file": "E-lg2-link23.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg2-j3",
+    "runtime_cell": [256, 256],
+    "profile": "lg2",
+    "kind": "strike",
+    "title": "龙御上宾 J3 盘肩顶击",
+    "layout": "5x2",
+    "spec": "本段动作是重心横移少许，以肩领前臂，头不前甩，发力轨迹为低平线。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“开门震掌”。",
+    "refs": "lg2 cal ref03",
+    "prior": "E-lg2-idle.png",
+    "file": "E-lg2-j3.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg2-link34",
+    "runtime_cell": [256, 256],
+    "profile": "lg2",
+    "kind": "link",
+    "title": "龙御上宾 J3→J4连接",
+    "layout": "4x2",
+    "spec": "前段“盘肩顶击”的作用线为低平线，后段“开门震掌”的作用线为双弧。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "lg2 cal ref03",
+    "prior": "E-lg2-j3.png、E-lg2-j4.png",
+    "file": "E-lg2-link34.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg2-j4",
+    "runtime_cell": [256, 256],
+    "profile": "lg2",
+    "kind": "strike",
+    "title": "龙御上宾 J4 开门震掌",
+    "layout": "5x2",
+    "spec": "本段动作是两肘从合到开，掌分至两侧，发力轨迹为双弧。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“盘尾合爪”。",
+    "refs": "lg2 cal ref03",
+    "prior": "E-lg2-idle.png",
+    "file": "E-lg2-j4.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg2-link45",
+    "runtime_cell": [256, 256],
+    "profile": "lg2",
+    "kind": "link",
+    "title": "龙御上宾 J4→J5连接",
+    "layout": "4x2",
+    "spec": "前段“开门震掌”的作用线为双弧，后段“盘尾合爪”的作用线为闭合弧。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "lg2 cal ref03",
+    "prior": "E-lg2-j4.png、E-lg2-j5.png",
+    "file": "E-lg2-link45.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg2-j5",
+    "runtime_cell": [256, 256],
+    "profile": "lg2",
+    "kind": "strike",
+    "title": "龙御上宾 J5 盘尾合爪",
+    "layout": "5x2",
+    "spec": "本段动作是尾根带髋回转，双爪从两侧合击，发力轨迹为闭合弧。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。本段为五连末段，结尾恢复稳定护架。",
+    "refs": "lg2 cal ref03",
+    "prior": "E-lg2-idle.png",
+    "file": "E-lg2-j5.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg3-idle",
+    "runtime_cell": [256, 256],
+    "profile": "lg3",
+    "kind": "idle",
+    "title": "三气归来全身定标与待机",
+    "layout": "4x2",
+    "spec": "八格为呼吸与护手的微循环；眉线、胸骨、骨盆高度几乎固定，鞋底同线。第一格为本形态定标图。脚底 y=216，标准头顶约 y=40，角和发饰允许高出；前后格禁止改变脸部大小。",
+    "refs": "cal lg3 ref01",
+    "prior": "",
+    "file": "E-lg3-idle.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg3-j1",
+    "runtime_cell": [256, 256],
+    "profile": "lg3",
+    "kind": "strike",
+    "title": "三气归来 J1 截掌",
+    "layout": "5x2",
+    "spec": "本段动作是前掌上托后短截，发力轨迹为短竖线。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“托地气”。",
+    "refs": "lg3 cal ref03",
+    "prior": "E-lg3-idle.png",
+    "file": "E-lg3-j1.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg3-link12",
+    "runtime_cell": [256, 256],
+    "profile": "lg3",
+    "kind": "link",
+    "title": "三气归来 J1→J2连接",
+    "layout": "4x2",
+    "spec": "前段“截掌”的作用线为短竖线，后段“托地气”的作用线为上升弧。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "lg3 cal ref03",
+    "prior": "E-lg3-j1.png、E-lg3-j2.png",
+    "file": "E-lg3-link12.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg3-j2",
+    "runtime_cell": [256, 256],
+    "profile": "lg3",
+    "kind": "strike",
+    "title": "三气归来 J2 托地气",
+    "layout": "5x2",
+    "spec": "本段动作是降低骨盆，以另一掌由下向上托起，发力轨迹为上升弧。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“收人气”。",
+    "refs": "lg3 cal ref03",
+    "prior": "E-lg3-idle.png",
+    "file": "E-lg3-j2.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg3-link23",
+    "runtime_cell": [256, 256],
+    "profile": "lg3",
+    "kind": "link",
+    "title": "三气归来 J2→J3连接",
+    "layout": "4x2",
+    "spec": "前段“托地气”的作用线为上升弧，后段“收人气”的作用线为内收折线。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "lg3 cal ref03",
+    "prior": "E-lg3-j2.png、E-lg3-j3.png",
+    "file": "E-lg3-link23.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg3-j3",
+    "runtime_cell": [256, 256],
+    "profile": "lg3",
+    "kind": "strike",
+    "title": "三气归来 J3 收人气",
+    "layout": "5x2",
+    "spec": "本段动作是转肘内收再横震，引力感来自肩胯交替，发力轨迹为内收折线。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“引天气”。",
+    "refs": "lg3 cal ref03",
+    "prior": "E-lg3-idle.png",
+    "file": "E-lg3-j3.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg3-link34",
+    "runtime_cell": [256, 256],
+    "profile": "lg3",
+    "kind": "link",
+    "title": "三气归来 J3→J4连接",
+    "layout": "4x2",
+    "spec": "前段“收人气”的作用线为内收折线，后段“引天气”的作用线为斜升线。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "lg3 cal ref03",
+    "prior": "E-lg3-j3.png、E-lg3-j4.png",
+    "file": "E-lg3-link34.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg3-j4",
+    "runtime_cell": [256, 256],
+    "profile": "lg3",
+    "kind": "strike",
+    "title": "三气归来 J4 引天气",
+    "layout": "5x2",
+    "spec": "本段动作是后肩转到前侧，前掌斜向上举，发力轨迹为斜升线。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。末格预留给下一段“三气合拳”。",
+    "refs": "lg3 cal ref03",
+    "prior": "E-lg3-idle.png",
+    "file": "E-lg3-j4.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg3-link45",
+    "runtime_cell": [256, 256],
+    "profile": "lg3",
+    "kind": "link",
+    "title": "三气归来 J4→J5连接",
+    "layout": "4x2",
+    "spec": "前段“引天气”的作用线为斜升线，后段“三气合拳”的作用线为集中前向爆发。只画两招之间八张独立过渡：0 前手开始卸力、1 手腕回转、2 肘回到躯干侧、3 肩开始换向、4 骨盆接重、5 下一侧肘从护架打开、6 手开始沿新方向移动、7 自然接近下一招预备极姿。不要重播两端相同站姿或另造一次打击。支撑腿以可确认的一只脚为轴。",
+    "refs": "lg3 cal ref03",
+    "prior": "E-lg3-j4.png、E-lg3-j5.png",
+    "file": "E-lg3-link45.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-lg3-j5",
+    "runtime_cell": [256, 256],
+    "profile": "lg3",
+    "kind": "strike",
+    "title": "三气归来 J5 三气合拳",
+    "layout": "5x2",
+    "spec": "本段动作是收双臂，合气后正向释放，尾部延迟回落，发力轨迹为集中前向爆发。十张依次画：0 防守架/接前段，1 视线与手指先动，2 肘离开护架，3 肩髋转到中段，4 手腕沿这条轨迹经过半程，5 临近接触仍见弯肘，6 清楚的接触极姿，7 跟随并制动，8 拳肘回收，9 为下一招留势。0至6含七张逐渐改变的实画；每一格画不同的肢体关系，最后三格也逐步变化。本段为五连末段，结尾恢复稳定护架。",
+    "refs": "lg3 cal ref03",
+    "prior": "E-lg3-idle.png",
+    "file": "E-lg3-j5.png",
+    "columns": 5,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fx-palm",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "fx",
+    "title": "大手印体积与压迫感",
+    "layout": "4x2",
+    "spec": "按行依次绘制：五指聚形、掌根压实、掌心张开、掌面前压、侧缘挤出、真实接触爆纹、大块断裂、残屑。主体从实心大色块分出明暗面，亮芯只占核心的一部分，前中尾能共同构成 60%–80% 战斗区的主要方向跨度。让最厚处至少近似一位角色的躯干宽；保留人物、地面与命中端可读空间。",
+    "refs": "palm fy ref04",
+    "prior": "",
+    "file": "E-fx-palm.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fx-sword",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "fx",
+    "title": "末剑宽刃与余波",
+    "layout": "4x2",
+    "spec": "按行依次绘制：剑柄聚气、发射嘴、白亮剑尖、厚实剑脊、可拼接剑身、局部接触爆芯、远侧溅射、细碎尾波。主体从实心大色块分出明暗面，亮芯只占核心的一部分，前中尾能共同构成 60%–80% 战斗区的主要方向跨度。让最厚处至少近似一位角色的躯干宽；保留人物、地面与命中端可读空间。",
+    "refs": "sw fy2 ref03",
+    "prior": "",
+    "file": "E-fx-sword.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fx-roar",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "fx",
+    "title": "龙首气浪主轮廓",
+    "layout": "4x2",
+    "spec": "按行依次绘制：龙首聚气、近端咆哮口、前推波头、中段翻卷、可拼接厚实波身、接触爆点、分裂鳞纹、残烟。主体从实心大色块分出明暗面，亮芯只占核心的一部分，前中尾能共同构成 60%–80% 战斗区的主要方向跨度。让最厚处至少近似一位角色的躯干宽；保留人物、地面与命中端可读空间。",
+    "refs": "dragon lg ref02",
+    "prior": "",
+    "file": "E-fx-roar.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "id": "E-fx-pillar",
+    "runtime_cell": [256, 256],
+    "profile": "lg3",
+    "kind": "fx",
+    "title": "气柱与终结爆发",
+    "layout": "4x2",
+    "spec": "按行依次绘制：地面预兆、柱底爆核、初段卷气、宽柱体、柱顶外翻、压落冲击环、浓气破散、细屑。主体从实心大色块分出明暗面，亮芯只占核心的一部分，前中尾能共同构成 60%–80% 战斗区的主要方向跨度。让最厚处至少近似一位角色的躯干宽；保留人物、地面与命中端可读空间。",
+    "refs": "ring lg3 ref02 ref04",
+    "prior": "",
+    "file": "E-fx-pillar.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ]
+  },
+  {
+    "number": 55,
+    "id": "E-fx-melee",
+    "runtime_cell": [256, 256],
+    "profile": "shared",
+    "kind": "fx",
+    "title": "普攻近战挥击弧",
+    "layout": "8x1",
+    "file": "E-fx-melee.png",
+    "columns": 8,
+    "rows": 1,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "generate_anchors": true
+  },
+  {
+    "number": 56,
+    "id": "E-fx-aftermath",
+    "runtime_cell": [256, 256],
+    "profile": "shared",
+    "kind": "fx",
+    "title": "技能脱手、命中与余波",
+    "layout": "8x1",
+    "file": "E-fx-aftermath.png",
+    "columns": 8,
+    "rows": 1,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "generate_anchors": true
+  },
+  {
+    "number": 57,
+    "id": "E-fx-fy-u",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "fx",
+    "title": "方源 U 远程特效",
+    "layout": "8x1",
+    "file": "E-fx-fy-u.png",
+    "columns": 8,
+    "rows": 1,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "generate_anchors": true
+  },
+  {
+    "number": 58,
+    "id": "E-fx-lg-u",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "fx",
+    "title": "龙公 U 远程特效",
+    "layout": "8x1",
+    "file": "E-fx-lg-u.png",
+    "columns": 8,
+    "rows": 1,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "generate_anchors": true
+  },
+  {
+    "number": 59,
+    "id": "E-fy-air",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "air",
+    "title": "方源空中移动",
+    "layout": "4x2",
+    "file": "E-fy-air.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy-idle"
+  },
+  {
+    "number": 60,
+    "id": "E-fy-hit",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "hit",
+    "title": "方源受击",
+    "layout": "4x2",
+    "file": "E-fy-hit.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy-idle"
+  },
+  {
+    "number": 61,
+    "id": "E-fy-u",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "cast",
+    "title": "方源 U 施法",
+    "layout": "4x2",
+    "file": "E-fy-u.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true
+  },
+  {
+    "number": 62,
+    "id": "E-fy-i",
+    "runtime_cell": [256, 256],
+    "profile": "fy",
+    "kind": "cast",
+    "title": "方源 I 施法",
+    "layout": "4x2",
+    "file": "E-fy-i.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true
+  },
+  {
+    "number": 63,
+    "id": "E-fy2-air",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "air",
+    "title": "二阶段方源空中移动",
+    "layout": "4x2",
+    "file": "E-fy2-air.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy2-idle"
+  },
+  {
+    "number": 64,
+    "id": "E-fy2-hit",
+    "runtime_cell": [256, 256],
+    "profile": "fy2",
+    "kind": "hit",
+    "title": "二阶段方源受击",
+    "layout": "4x2",
+    "file": "E-fy2-hit.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy2-idle"
+  },
+  {
+    "number": 65,
+    "id": "E-lg-air",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "air",
+    "title": "龙公空中移动",
+    "layout": "4x2",
+    "file": "E-lg-air.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg-idle"
+  },
+  {
+    "number": 66,
+    "id": "E-lg-hit",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "hit",
+    "title": "龙公受击",
+    "layout": "4x2",
+    "file": "E-lg-hit.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg-idle"
+  },
+  {
+    "number": 67,
+    "id": "E-lg-u",
+    "runtime_cell": [256, 256],
+    "profile": "lg",
+    "kind": "cast",
+    "title": "龙公 U 施法",
+    "layout": "4x2",
+    "file": "E-lg-u.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [
+      256,
+      256
+    ],
+    "optional": true
+  },
+  {
+    "number": 68,
+    "id": "E-lg2-air",
+    "runtime_cell": [256, 256],
+    "profile": "lg2",
+    "kind": "air",
+    "title": "二阶段龙公空中移动",
+    "layout": "4x2",
+    "file": "E-lg2-air.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [256, 256],
+    "optional": true,
+    "calibration_ref": "E-lg2-idle"
+  },
+  {
+    "number": 69,
+    "id": "E-lg3-air",
+    "runtime_cell": [256, 256],
+    "profile": "lg3",
+    "kind": "air",
+    "title": "三阶段龙公空中移动",
+    "layout": "4x2",
+    "file": "E-lg3-air.png",
+    "columns": 4,
+    "rows": 2,
+    "cell": [256, 256],
+    "optional": true,
+    "calibration_ref": "E-lg3-idle"
+  },
+  {
+    "id": "E-fy-run",
+    "file": "E-fy-run.png",
+    "profile": "fy",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy-idle"
+  },
+  {
+    "id": "E-fy-move-trans",
+    "file": "E-fy-move-trans.png",
+    "profile": "fy",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy-idle"
+  },
+  {
+    "id": "E-fy-si-body",
+    "file": "E-fy-si-body.png",
+    "profile": "fy",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy-idle"
+  },
+  {
+    "id": "E-fy-wi-body",
+    "file": "E-fy-wi-body.png",
+    "profile": "fy",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy-idle"
+  },
+  {
+    "id": "E-fy-i-body",
+    "file": "E-fy-i-body.png",
+    "profile": "fy",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy-idle"
+  },
+  {
+    "id": "E-fy-guard-body",
+    "file": "E-fy-guard-body.png",
+    "profile": "fy",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy-idle"
+  },
+  {
+    "id": "E-fy2-run",
+    "file": "E-fy2-run.png",
+    "profile": "fy2",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy2-idle"
+  },
+  {
+    "id": "E-fy2-move-trans",
+    "file": "E-fy2-move-trans.png",
+    "profile": "fy2",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy2-idle"
+  },
+  {
+    "id": "E-fy2-si-body",
+    "file": "E-fy2-si-body.png",
+    "profile": "fy2",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy2-idle"
+  },
+  {
+    "id": "E-fy2-wi-body",
+    "file": "E-fy2-wi-body.png",
+    "profile": "fy2",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy2-idle"
+  },
+  {
+    "id": "E-fy2-i-body",
+    "file": "E-fy2-i-body.png",
+    "profile": "fy2",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy2-idle"
+  },
+  {
+    "id": "E-fy2-guard-body",
+    "file": "E-fy2-guard-body.png",
+    "profile": "fy2",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-fy2-idle"
+  },
+  {
+    "id": "E-lg-run",
+    "file": "E-lg-run.png",
+    "profile": "lg",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg-idle"
+  },
+  {
+    "id": "E-lg-move-trans",
+    "file": "E-lg-move-trans.png",
+    "profile": "lg",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg-idle"
+  },
+  {
+    "id": "E-lg-i-body",
+    "file": "E-lg-i-body.png",
+    "profile": "lg",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg-idle"
+  },
+  {
+    "id": "E-lg-si-body",
+    "file": "E-lg-si-body.png",
+    "profile": "lg",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg-idle"
+  },
+  {
+    "id": "E-lg-guard-body",
+    "file": "E-lg-guard-body.png",
+    "profile": "lg",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg-idle"
+  },
+  {
+    "id": "E-lg2-run",
+    "file": "E-lg2-run.png",
+    "profile": "lg2",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg2-idle"
+  },
+  {
+    "id": "E-lg2-move-trans",
+    "file": "E-lg2-move-trans.png",
+    "profile": "lg2",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg2-idle"
+  },
+  {
+    "id": "E-lg2-i-body",
+    "file": "E-lg2-i-body.png",
+    "profile": "lg2",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg2-idle"
+  },
+  {
+    "id": "E-lg2-si-body",
+    "file": "E-lg2-si-body.png",
+    "profile": "lg2",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg2-idle"
+  },
+  {
+    "id": "E-lg3-run",
+    "file": "E-lg3-run.png",
+    "profile": "lg3",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg3-idle"
+  },
+  {
+    "id": "E-lg3-move-trans",
+    "file": "E-lg3-move-trans.png",
+    "profile": "lg3",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg3-idle"
+  },
+  {
+    "id": "E-lg3-wi-body",
+    "file": "E-lg3-wi-body.png",
+    "profile": "lg3",
+    "kind": "body_16",
+    "columns": 4,
+    "rows": 4,
+    "cell": [
+      256,
+      256
+    ],
+    "runtime_cell": [
+      256,
+      256
+    ],
+    "optional": true,
+    "calibration_ref": "E-lg3-idle"
+  },
+  {
+    "id": "E-vfx-fy-myriad-palm",
+    "file": "E-vfx-fy-myriad-palm.png",
+    "profile": "fy",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-fy-wanjiao",
+    "file": "E-vfx-fy-wanjiao.png",
+    "profile": "fy",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-fy-sword-tsunami",
+    "file": "E-vfx-fy-sword-tsunami.png",
+    "profile": "fy",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-fy-reverse-river",
+    "file": "E-vfx-fy-reverse-river.png",
+    "profile": "fy",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-fy-blood-moon-arcs",
+    "file": "E-vfx-fy-blood-moon-arcs.png",
+    "profile": "fy",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-fy-scissors-fan",
+    "file": "E-vfx-fy-scissors-fan.png",
+    "profile": "fy",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-fy-ghost-hand",
+    "file": "E-vfx-fy-ghost-hand.png",
+    "profile": "fy",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-fy-dingxianyou",
+    "file": "E-vfx-fy-dingxianyou.png",
+    "profile": "fy",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-fy-u-darksword",
+    "file": "E-vfx-fy-u-darksword.png",
+    "profile": "fy",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-fy-awakening",
+    "file": "E-vfx-fy-awakening.png",
+    "profile": "fy",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-fy2-five-swords",
+    "file": "E-vfx-fy2-five-swords.png",
+    "profile": "fy2",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-fy2-soul-seal",
+    "file": "E-vfx-fy2-soul-seal.png",
+    "profile": "fy2",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-lg-hammer-smash",
+    "file": "E-vfx-lg-hammer-smash.png",
+    "profile": "lg",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-lg-roar-beam",
+    "file": "E-vfx-lg-roar-beam.png",
+    "profile": "lg",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-lg-qigaishanhe",
+    "file": "E-vfx-lg-qigaishanhe.png",
+    "profile": "lg",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-lg-claw-combos",
+    "file": "E-vfx-lg-claw-combos.png",
+    "profile": "lg",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-lg-frenzy-fists",
+    "file": "E-vfx-lg-frenzy-fists.png",
+    "profile": "lg",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-lg-rising-claw",
+    "file": "E-vfx-lg-rising-claw.png",
+    "profile": "lg",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-lg-nine-dragons",
+    "file": "E-vfx-lg-nine-dragons.png",
+    "profile": "lg",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-lg-sonic-flash",
+    "file": "E-vfx-lg-sonic-flash.png",
+    "profile": "lg",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-lg2-dragon-gate",
+    "file": "E-vfx-lg2-dragon-gate.png",
+    "profile": "lg2",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-lg3-sanqi-storm",
+    "file": "E-vfx-lg3-sanqi-storm.png",
+    "profile": "lg3",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-common-hitsparks",
+    "file": "E-vfx-common-hitsparks.png",
+    "profile": "common",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  },
+  {
+    "id": "E-vfx-common-craters",
+    "file": "E-vfx-common-craters.png",
+    "profile": "common",
+    "kind": "vfx_mega",
+    "columns": 4,
+    "rows": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "runtime_cell": [
+      512,
+      512
+    ],
+    "optional": true
+  }
+]

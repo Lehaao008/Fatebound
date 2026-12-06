@@ -1,0 +1,11 @@
+﻿.godot/
+__pycache__/
+*.tmp
+*.bak
+.fate-stage4-*
+handoff/**/*.png
+handoff/**/*.jpg
+handoff/**/*.avi
+handoff/**/*.mp4
+!assets/**/*.png
+!art/**/*.png

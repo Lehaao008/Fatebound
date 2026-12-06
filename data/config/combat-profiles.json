@@ -1,0 +1,1876 @@
+{
+  "fy": {
+    "title": "方源",
+    "moves": {
+      "砍1": {
+        "name": "探爪",
+        "move_id": "fy.j1"
+      },
+      "砍2": {
+        "name": "拂袖",
+        "move_id": "fy.j2"
+      },
+      "砍3": {
+        "name": "短刺",
+        "move_id": "fy.j3"
+      },
+      "砍4": {
+        "name": "转腕横斩",
+        "move_id": "fy.j4"
+      },
+      "砍5": {
+        "name": "收掌震退",
+        "move_id": "fy.j5"
+      },
+      "背身": {
+        "name": "定仙游",
+        "move_id": "fy.sj"
+      },
+      "砍技2": {
+        "name": "挑空",
+        "move_id": "fy.wj"
+      },
+      "砍技1": {
+        "name": "断膝",
+        "move_id": "fy.sfj"
+      },
+      "招1": {
+        "name": "暗奇杀",
+        "move_id": "fy.u"
+      },
+      "招2": {
+        "name": "逆流护身印",
+        "move_id": "fy.su"
+      },
+      "招3": {
+        "name": "万蛟起",
+        "move_id": "fy.wu"
+      },
+      "必杀": {
+        "name": "剑浪三叠",
+        "move_id": "fy.i"
+      },
+      "上必杀": {
+        "name": "万蛟",
+        "move_id": "fy.wi"
+      },
+      "超必杀": {
+        "name": "万我第一式·大手印",
+        "move_id": "fy.si",
+        "style": "palm_press",
+        "hit_frames": [
+          29,
+          43,
+          57
+        ],
+        "frames": 84,
+        "startup": 29,
+        "active": 29,
+        "recovery": 27,
+        "damage": 67,
+        "hitType": 2
+      },
+      "跳砍": {
+        "name": "空中爪击",
+        "move_id": "fy.kj"
+      },
+      "跳招": {
+        "name": "血漂流",
+        "move_id": "fy.ku"
+      },
+      "空中必杀": {
+        "name": "空中剑浪",
+        "move_id": "fy.ki"
+      },
+      "摔1": {
+        "name": "近身投",
+        "move_id": "fy.lj"
+      },
+      "派生3": {
+        "name": "暗剑突刺连斩",
+        "move_id": "fy.a"
+      },
+      "派生4": {
+        "name": "剑影回旋斩",
+        "move_id": "fy.b"
+      }
+    },
+    "routes": [
+      [
+        "砍3",
+        "招1"
+      ],
+      [
+        "砍4",
+        "必杀"
+      ]
+    ],
+    "base_id": "fy",
+    "transform_rule": {
+      "tracker": "rewind",
+      "phase": 1,
+      "phase_profiles": [
+        "fy",
+        "fy2"
+      ],
+      "pack_index": 0,
+      "manual": "river",
+      "cpu_hp_threshold": 0.0,
+      "revive_hp_threshold": 0.0,
+      "revive_hp": 0.5,
+      "phase_drain_floor": 0.0,
+      "phase_drain_per_second": 0.0,
+      "damage_multiplier": 1.0,
+      "directional_routes": false
+    },
+    "counter_policy": {
+      "kind": "river",
+      "legacy_kind": "river",
+      "reflects_melee": true,
+      "dragon_armor_counter": false,
+      "analyze_special": false,
+      "followup": "",
+      "followup_width": 0,
+      "followup_power": 0
+    },
+    "vfx_palette": {
+      "atlas": "vfx_fy",
+      "ultimate": "vfx_fy_ult",
+      "tint": "#97d6bf",
+      "swing": "#9a3444",
+      "cast": "#ccd8bc",
+      "cinematic": "#d4e2d8",
+      "fallback_cell": 1,
+      "cast_cell": 2,
+      "impact_cell": 4,
+      "dash_sfx": "blood_dash",
+      "dash_style": "blood_dash",
+      "hit_sfx": "",
+      "field_mist": false,
+      "pillar": false,
+      "omit_guard_cast": true,
+      "sweep_atlas": "stage3b/fy-branch-fx",
+      "sweep_cells": [
+        0,
+        4
+      ],
+      "sweep_count": 2,
+      "melee_cells": [
+        0,
+        1,
+        0,
+        1,
+        6
+      ]
+    },
+    "hud_theme": {
+      "title": "方源",
+      "gauge_type": "river",
+      "portrait": "",
+      "torso_height": 110,
+      "quote": "「这条路，我走了五百年。」"
+    },
+    "summon_pool": {
+      "aliases": {
+        "fensheng": "sbs",
+        "lxw": "cbs",
+        "fenshen": "kj23",
+        "fenshen2": "kj24"
+      },
+      "default": "zh1",
+      "enemy_placed": [
+        "fensheng"
+      ],
+      "sword_slots": [
+        "招1"
+      ],
+      "enemy_slots": [
+        "上必杀"
+      ]
+    },
+    "animation": {
+      "normal_j1": "fy-j",
+      "modern_super": "fy-super",
+      "legacy_style": "river",
+      "legacy_super": "fy2.si",
+      "legacy_form": 0,
+      "use_legacy_variant": false
+    },
+    "combat_traits": {
+      "soften_multihit": false,
+      "branch_afterimage": true,
+      "air_skill_heal": 20
+    }
+  },
+  "fy2": {
+    "title": "春秋蝉复生",
+    "moves": {
+      "砍1": {
+        "name": "指剑点喉",
+        "move_id": "fy2.j1",
+        "frames": 22,
+        "hit_frames": [
+          7
+        ],
+        "cancel_window": [
+          12,
+          19
+        ],
+        "hit_cancel_window": [
+          9,
+          15
+        ],
+        "reach": 114,
+        "normal_top": -100,
+        "normal_height": 61,
+        "damage": 37,
+        "step": 4
+      },
+      "砍2": {
+        "name": "反腕划月",
+        "move_id": "fy2.j2",
+        "frames": 25,
+        "hit_frames": [
+          9
+        ],
+        "cancel_window": [
+          14,
+          21
+        ],
+        "hit_cancel_window": [
+          11,
+          17
+        ],
+        "reach": 124,
+        "normal_top": -102,
+        "normal_height": 65,
+        "damage": 41,
+        "step": 7
+      },
+      "砍3": {
+        "name": "撤步剑丝",
+        "move_id": "fy2.j3",
+        "frames": 28,
+        "hit_frames": [
+          8
+        ],
+        "cancel_window": [
+          13,
+          20
+        ],
+        "hit_cancel_window": [
+          10,
+          16
+        ],
+        "reach": 134,
+        "normal_top": -104,
+        "normal_height": 69,
+        "damage": 45,
+        "step": -2
+      },
+      "砍4": {
+        "name": "旋身逆挑",
+        "move_id": "fy2.j4",
+        "frames": 31,
+        "hit_frames": [
+          10
+        ],
+        "cancel_window": [
+          15,
+          22
+        ],
+        "hit_cancel_window": [
+          12,
+          18
+        ],
+        "reach": 144,
+        "normal_top": -106,
+        "normal_height": 73,
+        "damage": 51,
+        "step": 8
+      },
+      "砍5": {
+        "name": "并指贯空",
+        "move_id": "fy2.j5",
+        "frames": 34,
+        "hit_frames": [
+          11
+        ],
+        "cancel_window": [
+          16,
+          23
+        ],
+        "hit_cancel_window": [
+          13,
+          19
+        ],
+        "reach": 154,
+        "normal_top": -108,
+        "normal_height": 77,
+        "damage": 65,
+        "step": 6
+      },
+      "背身": {
+        "name": "回影留刃",
+        "move_id": "fy2.sj",
+        "qi": 35,
+        "style": "profile_action",
+        "behavior": "retreat",
+        "hit_frames": [
+          9
+        ],
+        "frames": 27,
+        "startup": 9,
+        "active": 1,
+        "recovery": 18,
+        "damage": 39,
+        "hitType": 1,
+        "reach": 163,
+        "step": -35,
+        "cancel_window": [],
+        "route_link": true
+      },
+      "砍技2": {
+        "name": "逆挑悬丝",
+        "move_id": "fy2.wj",
+        "style": "profile_action",
+        "behavior": "lift",
+        "hit_frames": [
+          10
+        ],
+        "frames": 31,
+        "startup": 10,
+        "active": 1,
+        "recovery": 21,
+        "damage": 50,
+        "hitType": 3,
+        "reach": 128,
+        "step": 8,
+        "cancel_window": [],
+        "route_link": true
+      },
+      "砍技1": {
+        "name": "折影截足",
+        "move_id": "fy2.sfj",
+        "style": "profile_action",
+        "behavior": "low",
+        "hit_frames": [
+          10
+        ],
+        "frames": 28,
+        "startup": 10,
+        "active": 1,
+        "recovery": 18,
+        "damage": 46,
+        "hitType": 1,
+        "reach": 155,
+        "step": 2,
+        "cancel_window": []
+      },
+      "招1": {
+        "name": "藏锋一线",
+        "move_id": "fy2.u",
+        "style": "profile_action",
+        "behavior": "needle",
+        "hit_frames": [
+          9
+        ],
+        "frames": 29,
+        "startup": 9,
+        "active": 1,
+        "recovery": 20,
+        "damage": 63,
+        "hitType": 2,
+        "reach": 45,
+        "step": 7,
+        "cancel_window": []
+      },
+      "招2": {
+        "name": "逆流还锋",
+        "move_id": "fy2.su",
+        "active": 10,
+        "route_link": true
+      },
+      "招3": {
+        "name": "千丝引空",
+        "move_id": "fy2.wu",
+        "style": "profile_action",
+        "behavior": "silk",
+        "hit_frames": [
+          11,
+          18
+        ],
+        "frames": 41,
+        "startup": 11,
+        "active": 8,
+        "recovery": 23,
+        "damage": 35,
+        "hitType": 3,
+        "reach": 58,
+        "step": 8,
+        "cancel_window": [],
+        "route_link": true
+      },
+      "必杀": {
+        "name": "剑幕合围",
+        "move_id": "fy2.i",
+        "style": "profile_action",
+        "behavior": "converge",
+        "hit_frames": [
+          17,
+          29,
+          40
+        ],
+        "frames": 69,
+        "startup": 17,
+        "active": 24,
+        "recovery": 29,
+        "damage": 42,
+        "hitType": 2,
+        "reach": 80,
+        "step": 0,
+        "cancel_window": []
+      },
+      "上必杀": {
+        "name": "万蛟穿云",
+        "move_id": "fy2.wi",
+        "style": "profile_action",
+        "behavior": "sky_zone",
+        "hit_frames": [
+          21,
+          34
+        ],
+        "frames": 69,
+        "startup": 21,
+        "active": 14,
+        "recovery": 35,
+        "damage": 85,
+        "hitType": 3,
+        "reach": 170,
+        "step": 0,
+        "cancel_window": []
+      },
+      "超必杀": {
+        "name": "五指拳心剑",
+        "move_id": "fy2.si"
+      },
+      "跳砍": {
+        "name": "空折剑",
+        "move_id": "fy2.kj",
+        "qi": 0,
+        "style": "profile_action",
+        "behavior": "arc",
+        "hit_frames": [
+          6
+        ],
+        "frames": 19,
+        "startup": 6,
+        "active": 1,
+        "recovery": 13,
+        "damage": 32,
+        "hitType": 1,
+        "reach": 125,
+        "step": 0,
+        "cancel_window": []
+      },
+      "跳招": {
+        "name": "凌空落丝",
+        "move_id": "fy2.ku",
+        "style": "profile_action",
+        "behavior": "drop_line",
+        "hit_frames": [
+          11
+        ],
+        "frames": 25,
+        "startup": 11,
+        "active": 1,
+        "recovery": 14,
+        "damage": 62,
+        "hitType": 2,
+        "reach": 56,
+        "step": 0,
+        "cancel_window": [],
+        "route_link": true
+      },
+      "空中必杀": {
+        "name": "天隙剑雨",
+        "move_id": "fy2.ki",
+        "style": "profile_action",
+        "behavior": "fan",
+        "hit_frames": [
+          13,
+          21,
+          30
+        ],
+        "frames": 49,
+        "startup": 13,
+        "active": 18,
+        "recovery": 19,
+        "damage": 41,
+        "hitType": 2,
+        "reach": 54,
+        "step": 0,
+        "cancel_window": []
+      },
+      "摔1": {
+        "name": "截脉换位",
+        "move_id": "fy2.lj",
+        "qi": 0,
+        "style": "profile_action",
+        "behavior": "swap_throw",
+        "hit_frames": [
+          7
+        ],
+        "frames": 28,
+        "startup": 7,
+        "active": 1,
+        "recovery": 21,
+        "damage": 85,
+        "hitType": 11,
+        "reach": 99,
+        "step": 0,
+        "cancel_window": []
+      },
+      "派生3": {
+        "name": "折剑返身",
+        "move_id": "fy2.a",
+        "style": "profile_action",
+        "behavior": "retreat",
+        "hit_frames": [
+          9,
+          17
+        ],
+        "frames": 33,
+        "startup": 9,
+        "active": 9,
+        "recovery": 16,
+        "damage": 61,
+        "hitType": 2,
+        "reach": 173,
+        "step": -18,
+        "cancel_window": []
+      },
+      "派生4": {
+        "name": "逆水贯虹",
+        "move_id": "fy2.b",
+        "style": "profile_action",
+        "behavior": "silk",
+        "hit_frames": [
+          10,
+          17,
+          26
+        ],
+        "frames": 48,
+        "startup": 10,
+        "active": 17,
+        "recovery": 22,
+        "damage": 58,
+        "hitType": 3,
+        "reach": 64,
+        "step": 10,
+        "cancel_window": []
+      }
+    },
+    "routes": [
+      [
+        "砍2",
+        "背身",
+        "招1"
+      ],
+      [
+        "砍技2",
+        "K",
+        "跳招",
+        "空中必杀"
+      ]
+    ],
+    "base_id": "fy",
+    "transform_rule": {
+      "tracker": "rewind",
+      "phase": 2,
+      "phase_profiles": [
+        "fy",
+        "fy2"
+      ],
+      "pack_index": 1,
+      "manual": "river",
+      "cpu_hp_threshold": 0.0,
+      "revive_hp_threshold": 0.0,
+      "revive_hp": 0.5,
+      "phase_drain_floor": 0.0,
+      "phase_drain_per_second": 0.0,
+      "damage_multiplier": 1.3,
+      "directional_routes": true,
+      "damage_taken_multiplier": 1.25
+    },
+    "counter_policy": {
+      "kind": "profile",
+      "legacy_kind": "river",
+      "reflects_melee": false,
+      "dragon_armor_counter": false,
+      "analyze_special": false,
+      "followup": "bolt",
+      "followup_width": 0,
+      "followup_power": 45
+    },
+    "vfx_palette": {
+      "atlas": "vfx_fy",
+      "ultimate": "vfx_fy_ult",
+      "tint": "#a8e6eb",
+      "swing": "#7ad8e3",
+      "cast": "#ccd8bc",
+      "cinematic": "#d4e2d8",
+      "fallback_cell": 1,
+      "cast_cell": 2,
+      "impact_cell": 4,
+      "dash_sfx": "blood_dash",
+      "dash_style": "blood_dash",
+      "hit_sfx": "",
+      "field_mist": false,
+      "pillar": false,
+      "omit_guard_cast": true,
+      "sweep_atlas": "stage3b/fy-branch-fx",
+      "sweep_cells": [
+        0,
+        4
+      ],
+      "sweep_count": 2,
+      "melee_cells": [
+        2,
+        2,
+        2,
+        2,
+        6
+      ]
+    },
+    "hud_theme": {
+      "title": "方源",
+      "gauge_type": "river",
+      "portrait": "faces/fy_phase2",
+      "torso_height": 110,
+      "quote": "「这条路，我走了五百年。」"
+    },
+    "summon_pool": {
+      "aliases": {
+        "fensheng": "sbs",
+        "lxw": "cbs",
+        "fenshen": "kj23",
+        "fenshen2": "kj24"
+      },
+      "default": "zh1",
+      "enemy_placed": [
+        "fensheng"
+      ],
+      "sword_slots": [
+        "招1"
+      ],
+      "enemy_slots": [
+        "上必杀"
+      ]
+    },
+    "animation": {
+      "normal_j1": "fy-j",
+      "modern_super": "fy-super",
+      "legacy_style": "river",
+      "legacy_super": "fy2.si",
+      "legacy_form": 1,
+      "use_legacy_variant": false
+    },
+    "combat_traits": {
+      "soften_multihit": false,
+      "branch_afterimage": true,
+      "air_skill_heal": 20
+    }
+  },
+  "lg": {
+    "title": "龙公",
+    "moves": {
+      "砍1": {
+        "name": "短直拳",
+        "move_id": "lg.j1"
+      },
+      "砍2": {
+        "name": "横扫",
+        "move_id": "lg.j2"
+      },
+      "砍3": {
+        "name": "肘震",
+        "move_id": "lg.j3"
+      },
+      "砍4": {
+        "name": "坠拳",
+        "move_id": "lg.j4"
+      },
+      "砍5": {
+        "name": "破山重拳",
+        "move_id": "lg.j5"
+      },
+      "背身": {
+        "name": "龙游天下",
+        "move_id": "lg.sj"
+      },
+      "砍技2": {
+        "name": "龙爪上挑",
+        "move_id": "lg.wj"
+      },
+      "砍技1": {
+        "name": "龙爪下段",
+        "move_id": "lg.sfj"
+      },
+      "招1": {
+        "name": "回旋龙牙",
+        "move_id": "lg.u"
+      },
+      "招2": {
+        "name": "九龙纹护身",
+        "move_id": "lg.su"
+      },
+      "招3": {
+        "name": "乱龙拳",
+        "move_id": "lg.wu"
+      },
+      "必杀": {
+        "name": "撼世龙锤",
+        "move_id": "lg.i"
+      },
+      "上必杀": {
+        "name": "龙啸波",
+        "move_id": "lg.wi"
+      },
+      "超必杀": {
+        "name": "气盖山河",
+        "move_id": "lg.si"
+      },
+      "跳砍": {
+        "name": "空中爪击",
+        "move_id": "lg.kj"
+      },
+      "跳招": {
+        "name": "气流剪",
+        "move_id": "lg.ku"
+      },
+      "空中必杀": {
+        "name": "龙爪击空",
+        "move_id": "lg.ki"
+      },
+      "摔1": {
+        "name": "近身投",
+        "move_id": "lg.lj"
+      },
+      "派生3": {
+        "name": "龙爪碎甲",
+        "move_id": "lg.a"
+      },
+      "派生4": {
+        "name": "紫金裂空击",
+        "move_id": "lg.b"
+      }
+    },
+    "routes": [
+      [
+        "砍3",
+        "招1"
+      ],
+      [
+        "砍4",
+        "必杀"
+      ]
+    ],
+    "base_id": "lg",
+    "transform_rule": {
+      "tracker": "dragon_phase",
+      "phase": 1,
+      "phase_profiles": [
+        "lg",
+        "lg2",
+        "lg3"
+      ],
+      "pack_index": 0,
+      "manual": "dragon",
+      "cpu_hp_threshold": 0.55,
+      "revive_hp_threshold": 0.15,
+      "revive_hp": 0.35,
+      "phase_drain_floor": 0.0,
+      "phase_drain_per_second": 0.0,
+      "damage_multiplier": 1.0,
+      "directional_routes": false
+    },
+    "counter_policy": {
+      "kind": "dragon",
+      "legacy_kind": "dragon",
+      "reflects_melee": true,
+      "dragon_armor_counter": true,
+      "analyze_special": true,
+      "followup": "",
+      "followup_width": 0,
+      "followup_power": 0
+    },
+    "vfx_palette": {
+      "atlas": "vfx_lg",
+      "ultimate": "vfx_lg",
+      "tint": "#dcc697",
+      "swing": "#ba80e6",
+      "cast": "#e8b867",
+      "cinematic": "#e1bd78",
+      "fallback_cell": 3,
+      "cast_cell": 6,
+      "impact_cell": 11,
+      "dash_sfx": "dash",
+      "dash_style": "dragon_trail",
+      "hit_sfx": "dragon_punch",
+      "field_mist": true,
+      "pillar": true,
+      "omit_guard_cast": false,
+      "sweep_atlas": "stage3b/lg-fang-claw-fx",
+      "sweep_cells": [
+        4,
+        5
+      ],
+      "sweep_count": 1,
+      "hit_sfx_tiers": [
+        3,
+        5,
+        8
+      ],
+      "melee_cells": [
+        3,
+        4,
+        3,
+        4,
+        6
+      ]
+    },
+    "hud_theme": {
+      "title": "龙公",
+      "gauge_type": "phase",
+      "portrait": "",
+      "torso_height": 118,
+      "quote": "「宿命天定，魔孽伏诛！」"
+    },
+    "summon_pool": {
+      "aliases": {
+        "fensheng": "sbs",
+        "lxw": "cbs",
+        "fenshen": "kj23",
+        "fenshen2": "kj24"
+      },
+      "default": "zh1",
+      "enemy_placed": [
+        "fensheng"
+      ],
+      "sword_slots": [],
+      "enemy_slots": []
+    },
+    "animation": {
+      "normal_j1": "lg-j",
+      "modern_super": "",
+      "legacy_style": "dragon",
+      "legacy_super": "",
+      "legacy_form": 0,
+      "use_legacy_variant": false
+    },
+    "combat_traits": {
+      "soften_multihit": true,
+      "branch_afterimage": false,
+      "air_skill_heal": 0
+    }
+  },
+  "lg2": {
+    "title": "龙御上宾",
+    "moves": {
+      "砍1": {
+        "name": "扣腕",
+        "move_id": "lg2.j1",
+        "frames": 23,
+        "hit_frames": [
+          8
+        ],
+        "cancel_window": [
+          13,
+          20
+        ],
+        "hit_cancel_window": [
+          10,
+          16
+        ],
+        "reach": 120,
+        "normal_top": -95,
+        "normal_height": 61,
+        "damage": 39,
+        "step": 5
+      },
+      "砍2": {
+        "name": "折爪",
+        "move_id": "lg2.j2",
+        "frames": 26,
+        "hit_frames": [
+          10
+        ],
+        "cancel_window": [
+          15,
+          22
+        ],
+        "hit_cancel_window": [
+          12,
+          18
+        ],
+        "reach": 130,
+        "normal_top": -97,
+        "normal_height": 65,
+        "damage": 43,
+        "step": 8
+      },
+      "砍3": {
+        "name": "肩撞",
+        "move_id": "lg2.j3",
+        "frames": 29,
+        "hit_frames": [
+          9
+        ],
+        "cancel_window": [
+          14,
+          21
+        ],
+        "hit_cancel_window": [
+          11,
+          17
+        ],
+        "reach": 140,
+        "normal_top": -99,
+        "normal_height": 69,
+        "damage": 47,
+        "step": -1
+      },
+      "砍4": {
+        "name": "开门震掌",
+        "move_id": "lg2.j4",
+        "frames": 32,
+        "hit_frames": [
+          11
+        ],
+        "cancel_window": [
+          16,
+          23
+        ],
+        "hit_cancel_window": [
+          13,
+          19
+        ],
+        "reach": 150,
+        "normal_top": -101,
+        "normal_height": 73,
+        "damage": 53,
+        "step": 9
+      },
+      "砍5": {
+        "name": "盘尾破阵",
+        "move_id": "lg2.j5",
+        "frames": 35,
+        "hit_frames": [
+          12
+        ],
+        "cancel_window": [
+          17,
+          24
+        ],
+        "hit_cancel_window": [
+          14,
+          20
+        ],
+        "reach": 160,
+        "normal_top": -103,
+        "normal_height": 77,
+        "damage": 67,
+        "step": 7
+      },
+      "背身": {
+        "name": "龙门移爪",
+        "move_id": "lg2.sj",
+        "qi": 35,
+        "style": "profile_action",
+        "behavior": "gate_claw",
+        "hit_frames": [
+          12
+        ],
+        "frames": 28,
+        "startup": 12,
+        "active": 1,
+        "recovery": 16,
+        "damage": 59,
+        "hitType": 2,
+        "reach": 145,
+        "step": 0,
+        "cancel_window": [],
+        "route_link": true
+      },
+      "砍技2": {
+        "name": "破脊挑爪",
+        "move_id": "lg2.wj",
+        "style": "profile_action",
+        "behavior": "lift",
+        "hit_frames": [
+          11
+        ],
+        "frames": 30,
+        "startup": 11,
+        "active": 1,
+        "recovery": 19,
+        "damage": 63,
+        "hitType": 3,
+        "reach": 142,
+        "step": 6,
+        "cancel_window": [],
+        "route_link": true
+      },
+      "砍技1": {
+        "name": "龙尾绞踝",
+        "move_id": "lg2.sfj",
+        "style": "profile_action",
+        "behavior": "pull_low",
+        "hit_frames": [
+          9
+        ],
+        "frames": 27,
+        "startup": 9,
+        "active": 1,
+        "recovery": 18,
+        "damage": 50,
+        "hitType": 1,
+        "reach": 152,
+        "step": 8,
+        "cancel_window": []
+      },
+      "招1": {
+        "name": "裂牙双环",
+        "move_id": "lg2.u",
+        "style": "profile_action",
+        "behavior": "twin_fang",
+        "hit_frames": [
+          9,
+          15
+        ],
+        "frames": 52,
+        "startup": 9,
+        "active": 7,
+        "recovery": 37,
+        "damage": 51,
+        "hitType": 2,
+        "reach": 54,
+        "step": 0,
+        "cancel_window": []
+      },
+      "招2": {
+        "name": "盘鳞架",
+        "move_id": "lg2.su",
+        "active": 10,
+        "route_link": true
+      },
+      "招3": {
+        "name": "盘龙夺位",
+        "move_id": "lg2.wu",
+        "style": "profile_action",
+        "behavior": "lift",
+        "hit_frames": [
+          10,
+          19
+        ],
+        "frames": 46,
+        "startup": 10,
+        "active": 10,
+        "recovery": 27,
+        "damage": 55,
+        "hitType": 3,
+        "reach": 158,
+        "step": 17,
+        "cancel_window": [],
+        "route_link": true
+      },
+      "必杀": {
+        "name": "开山龙锤",
+        "move_id": "lg2.i",
+        "style": "profile_action",
+        "behavior": "rock_fan",
+        "hit_frames": [
+          21,
+          35
+        ],
+        "frames": 67,
+        "startup": 21,
+        "active": 15,
+        "recovery": 32,
+        "damage": 64,
+        "hitType": 2,
+        "reach": 128,
+        "step": 0,
+        "cancel_window": []
+      },
+      "上必杀": {
+        "name": "贯岩龙吟",
+        "move_id": "lg2.wi",
+        "style": "profile_action",
+        "behavior": "pierce",
+        "hit_frames": [
+          17,
+          28
+        ],
+        "frames": 61,
+        "startup": 17,
+        "active": 12,
+        "recovery": 33,
+        "damage": 84,
+        "hitType": 2,
+        "reach": 58,
+        "step": 0,
+        "cancel_window": []
+      },
+      "超必杀": {
+        "name": "龙门镇岳",
+        "move_id": "lg2.si",
+        "style": "profile_action",
+        "behavior": "gate_crush",
+        "hit_frames": [
+          27,
+          41,
+          59
+        ],
+        "frames": 89,
+        "startup": 27,
+        "active": 33,
+        "recovery": 30,
+        "damage": 74,
+        "hitType": 2,
+        "reach": 203,
+        "step": 0,
+        "cancel_window": []
+      },
+      "跳砍": {
+        "name": "空翻尾扫",
+        "move_id": "lg2.kj",
+        "qi": 0,
+        "style": "profile_action",
+        "behavior": "reverse_arc",
+        "hit_frames": [
+          8
+        ],
+        "frames": 20,
+        "startup": 8,
+        "active": 1,
+        "recovery": 12,
+        "damage": 41,
+        "hitType": 2,
+        "reach": 151,
+        "step": 0,
+        "cancel_window": []
+      },
+      "跳招": {
+        "name": "飞爪罡剪",
+        "move_id": "lg2.ku",
+        "style": "profile_action",
+        "behavior": "cross",
+        "hit_frames": [
+          10,
+          15
+        ],
+        "frames": 27,
+        "startup": 10,
+        "active": 6,
+        "recovery": 12,
+        "damage": 43,
+        "hitType": 2,
+        "reach": 48,
+        "step": 4,
+        "cancel_window": [],
+        "route_link": true
+      },
+      "空中必杀": {
+        "name": "盘龙坠",
+        "move_id": "lg2.ki",
+        "style": "profile_action",
+        "behavior": "plunge",
+        "hit_frames": [
+          11,
+          22
+        ],
+        "frames": 40,
+        "startup": 11,
+        "active": 12,
+        "recovery": 18,
+        "damage": 72,
+        "hitType": 3,
+        "reach": 79,
+        "step": 8,
+        "cancel_window": []
+      },
+      "摔1": {
+        "name": "锁肩摔",
+        "move_id": "lg2.lj",
+        "qi": 0,
+        "style": "profile_action",
+        "behavior": "ground_throw",
+        "hit_frames": [
+          7
+        ],
+        "frames": 30,
+        "startup": 7,
+        "active": 1,
+        "recovery": 23,
+        "damage": 94,
+        "hitType": 11,
+        "reach": 99,
+        "step": 0,
+        "cancel_window": []
+      },
+      "派生3": {
+        "name": "龙门碎步",
+        "move_id": "lg2.a",
+        "style": "profile_action",
+        "behavior": "pull_elbow",
+        "hit_frames": [
+          9,
+          17
+        ],
+        "frames": 35,
+        "startup": 9,
+        "active": 9,
+        "recovery": 18,
+        "damage": 60,
+        "hitType": 2,
+        "reach": 170,
+        "step": 12,
+        "cancel_window": []
+      },
+      "派生4": {
+        "name": "断脊合爪",
+        "move_id": "lg2.b",
+        "style": "profile_action",
+        "behavior": "silk",
+        "hit_frames": [
+          8,
+          19
+        ],
+        "frames": 40,
+        "startup": 8,
+        "active": 12,
+        "recovery": 21,
+        "damage": 67,
+        "hitType": 3,
+        "reach": 64,
+        "step": 0,
+        "cancel_window": []
+      }
+    },
+    "routes": [
+      [
+        "砍技1",
+        "招1"
+      ],
+      [
+        "砍3",
+        "砍技2",
+        "K",
+        "跳招"
+      ]
+    ],
+    "base_id": "lg",
+    "transform_rule": {
+      "tracker": "dragon_phase",
+      "phase": 2,
+      "phase_profiles": [
+        "lg",
+        "lg2",
+        "lg3"
+      ],
+      "pack_index": 1,
+      "manual": "dragon",
+      "cpu_hp_threshold": 0.0,
+      "revive_hp_threshold": 0.15,
+      "revive_hp": 0.35,
+      "phase_drain_floor": 0.16,
+      "phase_drain_per_second": 0.01,
+      "damage_multiplier": 1.0,
+      "directional_routes": true
+    },
+    "counter_policy": {
+      "kind": "profile",
+      "legacy_kind": "dragon",
+      "reflects_melee": false,
+      "dragon_armor_counter": true,
+      "analyze_special": false,
+      "followup": "area",
+      "followup_width": 142,
+      "followup_power": 48
+    },
+    "vfx_palette": {
+      "atlas": "vfx_lg",
+      "ultimate": "vfx_lg",
+      "tint": "#d2a0ec",
+      "swing": "#d68ff0",
+      "cast": "#e8b867",
+      "cinematic": "#e1bd78",
+      "fallback_cell": 3,
+      "cast_cell": 6,
+      "impact_cell": 11,
+      "dash_sfx": "dash",
+      "dash_style": "dragon_trail",
+      "hit_sfx": "dragon_punch",
+      "field_mist": true,
+      "pillar": true,
+      "omit_guard_cast": false,
+      "sweep_atlas": "stage3b/lg-fang-claw-fx",
+      "sweep_cells": [
+        4,
+        5
+      ],
+      "sweep_count": 1,
+      "hit_sfx_tiers": [
+        3,
+        5,
+        8
+      ],
+      "melee_cells": [
+        4,
+        3,
+        4,
+        4,
+        6
+      ]
+    },
+    "hud_theme": {
+      "title": "龙公",
+      "gauge_type": "phase",
+      "portrait": "",
+      "torso_height": 118,
+      "quote": "「宿命天定，魔孽伏诛！」"
+    },
+    "summon_pool": {
+      "aliases": {
+        "fensheng": "sbs",
+        "lxw": "cbs",
+        "fenshen": "kj23",
+        "fenshen2": "kj24"
+      },
+      "default": "zh1",
+      "enemy_placed": [
+        "fensheng"
+      ],
+      "sword_slots": [],
+      "enemy_slots": []
+    },
+    "animation": {
+      "normal_j1": "lg-j",
+      "modern_super": "",
+      "legacy_style": "dragon",
+      "legacy_super": "",
+      "legacy_form": 1,
+      "use_legacy_variant": true
+    },
+    "combat_traits": {
+      "soften_multihit": true,
+      "branch_afterimage": false,
+      "air_skill_heal": 0
+    }
+  },
+  "lg3": {
+    "title": "三气归来",
+    "moves": {
+      "砍1": {
+        "name": "收气截掌",
+        "move_id": "lg3.j1",
+        "frames": 24,
+        "hit_frames": [
+          9
+        ],
+        "cancel_window": [
+          14,
+          21
+        ],
+        "hit_cancel_window": [
+          11,
+          17
+        ],
+        "reach": 126,
+        "normal_top": -90,
+        "normal_height": 61,
+        "damage": 41,
+        "step": 6
+      },
+      "砍2": {
+        "name": "地气托击",
+        "move_id": "lg3.j2",
+        "frames": 27,
+        "hit_frames": [
+          11
+        ],
+        "cancel_window": [
+          16,
+          23
+        ],
+        "hit_cancel_window": [
+          13,
+          19
+        ],
+        "reach": 136,
+        "normal_top": -92,
+        "normal_height": 65,
+        "damage": 45,
+        "step": 9
+      },
+      "砍3": {
+        "name": "人气肘震",
+        "move_id": "lg3.j3",
+        "frames": 30,
+        "hit_frames": [
+          10
+        ],
+        "cancel_window": [
+          15,
+          22
+        ],
+        "hit_cancel_window": [
+          12,
+          18
+        ],
+        "reach": 146,
+        "normal_top": -94,
+        "normal_height": 69,
+        "damage": 49,
+        "step": 0
+      },
+      "砍4": {
+        "name": "天气上撩",
+        "move_id": "lg3.j4",
+        "frames": 33,
+        "hit_frames": [
+          12
+        ],
+        "cancel_window": [
+          17,
+          24
+        ],
+        "hit_cancel_window": [
+          14,
+          20
+        ],
+        "reach": 156,
+        "normal_top": -96,
+        "normal_height": 73,
+        "damage": 55,
+        "step": 10
+      },
+      "砍5": {
+        "name": "三气合拳",
+        "move_id": "lg3.j5",
+        "frames": 36,
+        "hit_frames": [
+          13
+        ],
+        "cancel_window": [
+          18,
+          25
+        ],
+        "hit_cancel_window": [
+          15,
+          21
+        ],
+        "reach": 166,
+        "normal_top": -98,
+        "normal_height": 77,
+        "damage": 69,
+        "step": 8
+      },
+      "背身": {
+        "name": "收人气",
+        "move_id": "lg3.sj",
+        "qi": 35,
+        "style": "profile_action",
+        "behavior": "draw_in",
+        "hit_frames": [
+          8,
+          15
+        ],
+        "frames": 29,
+        "startup": 8,
+        "active": 8,
+        "recovery": 14,
+        "damage": 38,
+        "hitType": 1,
+        "reach": 197,
+        "step": -20,
+        "cancel_window": [],
+        "route_link": true
+      },
+      "砍技2": {
+        "name": "引天气",
+        "move_id": "lg3.wj",
+        "style": "profile_action",
+        "behavior": "lift",
+        "hit_frames": [
+          8
+        ],
+        "frames": 25,
+        "startup": 8,
+        "active": 1,
+        "recovery": 17,
+        "damage": 59,
+        "hitType": 3,
+        "reach": 124,
+        "step": 4,
+        "cancel_window": [],
+        "route_link": true
+      },
+      "砍技1": {
+        "name": "牵地气",
+        "move_id": "lg3.sfj",
+        "style": "profile_action",
+        "behavior": "earth_trip",
+        "hit_frames": [
+          10
+        ],
+        "frames": 26,
+        "startup": 10,
+        "active": 1,
+        "recovery": 16,
+        "damage": 51,
+        "hitType": 2,
+        "reach": 180,
+        "step": 0,
+        "cancel_window": []
+      },
+      "招1": {
+        "name": "三气裂牙",
+        "move_id": "lg3.u",
+        "style": "profile_action",
+        "behavior": "triple_fang",
+        "hit_frames": [
+          9,
+          13,
+          17
+        ],
+        "frames": 42,
+        "startup": 9,
+        "active": 9,
+        "recovery": 25,
+        "damage": 41,
+        "hitType": 2,
+        "reach": 63,
+        "step": 0,
+        "cancel_window": []
+      },
+      "招2": {
+        "name": "归元震",
+        "move_id": "lg3.su",
+        "active": 10,
+        "route_link": true
+      },
+      "招3": {
+        "name": "升龙气柱",
+        "move_id": "lg3.wu",
+        "style": "profile_action",
+        "behavior": "sky_stairs",
+        "hit_frames": [
+          9,
+          16,
+          24
+        ],
+        "frames": 46,
+        "startup": 9,
+        "active": 16,
+        "recovery": 22,
+        "damage": 36,
+        "hitType": 3,
+        "reach": 120,
+        "step": 0,
+        "cancel_window": [],
+        "route_link": true
+      },
+      "必杀": {
+        "name": "天地同震",
+        "move_id": "lg3.i",
+        "style": "profile_action",
+        "behavior": "earth_sky",
+        "hit_frames": [
+          15,
+          29
+        ],
+        "frames": 55,
+        "startup": 15,
+        "active": 15,
+        "recovery": 26,
+        "damage": 72,
+        "hitType": 2,
+        "reach": 168,
+        "step": 0,
+        "cancel_window": []
+      },
+      "上必杀": {
+        "name": "三气龙啸",
+        "move_id": "lg3.wi",
+        "style": "profile_action",
+        "behavior": "tri_breath",
+        "hit_frames": [
+          21,
+          28,
+          35
+        ],
+        "frames": 63,
+        "startup": 21,
+        "active": 15,
+        "recovery": 28,
+        "damage": 83,
+        "hitType": 2,
+        "reach": 95,
+        "step": 0,
+        "cancel_window": []
+      },
+      "超必杀": {
+        "name": "三气归一",
+        "move_id": "lg3.si",
+        "style": "profile_action",
+        "behavior": "tri_union",
+        "hit_frames": [
+          23,
+          40,
+          57
+        ],
+        "frames": 87,
+        "startup": 23,
+        "active": 35,
+        "recovery": 30,
+        "damage": 91,
+        "hitType": 2,
+        "reach": 235,
+        "step": 0,
+        "cancel_window": []
+      },
+      "跳砍": {
+        "name": "逐云掌",
+        "move_id": "lg3.kj",
+        "qi": 0,
+        "style": "profile_action",
+        "behavior": "arc",
+        "hit_frames": [
+          6
+        ],
+        "frames": 17,
+        "startup": 6,
+        "active": 1,
+        "recovery": 11,
+        "damage": 43,
+        "hitType": 2,
+        "reach": 144,
+        "step": 2,
+        "cancel_window": []
+      },
+      "跳招": {
+        "name": "行天气",
+        "move_id": "lg3.ku",
+        "style": "profile_action",
+        "behavior": "turn_jet",
+        "hit_frames": [
+          8,
+          15
+        ],
+        "frames": 28,
+        "startup": 8,
+        "active": 8,
+        "recovery": 13,
+        "damage": 46,
+        "hitType": 2,
+        "reach": 58,
+        "step": 0,
+        "cancel_window": [],
+        "route_link": true
+      },
+      "空中必杀": {
+        "name": "九霄压地",
+        "move_id": "lg3.ki",
+        "style": "profile_action",
+        "behavior": "plunge",
+        "hit_frames": [
+          11,
+          22,
+          31
+        ],
+        "frames": 45,
+        "startup": 11,
+        "active": 21,
+        "recovery": 14,
+        "damage": 58,
+        "hitType": 3,
+        "reach": 99,
+        "step": 0,
+        "cancel_window": []
+      },
+      "摔1": {
+        "name": "聚气翻摔",
+        "move_id": "lg3.lj",
+        "qi": 0,
+        "style": "profile_action",
+        "behavior": "repel_throw",
+        "hit_frames": [
+          6
+        ],
+        "frames": 24,
+        "startup": 6,
+        "active": 1,
+        "recovery": 18,
+        "damage": 89,
+        "hitType": 11,
+        "reach": 99,
+        "step": 0,
+        "cancel_window": []
+      },
+      "派生3": {
+        "name": "人地合流",
+        "move_id": "lg3.a",
+        "style": "profile_action",
+        "behavior": "pull_elbow",
+        "hit_frames": [
+          8,
+          17
+        ],
+        "frames": 37,
+        "startup": 8,
+        "active": 10,
+        "recovery": 20,
+        "damage": 64,
+        "hitType": 3,
+        "reach": 188,
+        "step": 6,
+        "cancel_window": []
+      },
+      "派生4": {
+        "name": "天地归元",
+        "move_id": "lg3.b",
+        "style": "profile_action",
+        "behavior": "air_union",
+        "hit_frames": [
+          7,
+          17,
+          27
+        ],
+        "frames": 43,
+        "startup": 7,
+        "active": 21,
+        "recovery": 16,
+        "damage": 61,
+        "hitType": 3,
+        "reach": 164,
+        "step": 0,
+        "cancel_window": []
+      }
+    },
+    "routes": [
+      [
+        "砍2",
+        "招2",
+        "招3"
+      ],
+      [
+        "砍技2",
+        "K",
+        "跳招",
+        "超必杀"
+      ]
+    ],
+    "base_id": "lg",
+    "transform_rule": {
+      "tracker": "dragon_phase",
+      "phase": 3,
+      "phase_profiles": [
+        "lg",
+        "lg2",
+        "lg3"
+      ],
+      "pack_index": 1,
+      "manual": "dragon",
+      "cpu_hp_threshold": 0.0,
+      "revive_hp_threshold": 0.15,
+      "revive_hp": 0.35,
+      "phase_drain_floor": 0.0,
+      "phase_drain_per_second": 0.0,
+      "damage_multiplier": 1.28,
+      "directional_routes": true,
+      "damage_taken_multiplier": 0.7
+    },
+    "counter_policy": {
+      "kind": "profile",
+      "legacy_kind": "dragon",
+      "reflects_melee": false,
+      "dragon_armor_counter": true,
+      "analyze_special": false,
+      "followup": "area",
+      "followup_width": 214,
+      "followup_power": 56
+    },
+    "vfx_palette": {
+      "atlas": "vfx_lg",
+      "ultimate": "vfx_lg",
+      "tint": "#f0d7a2",
+      "swing": "#f5d089",
+      "cast": "#e8b867",
+      "cinematic": "#e1bd78",
+      "fallback_cell": 3,
+      "cast_cell": 6,
+      "impact_cell": 11,
+      "dash_sfx": "dash",
+      "dash_style": "dragon_trail",
+      "hit_sfx": "dragon_punch",
+      "field_mist": true,
+      "pillar": true,
+      "omit_guard_cast": false,
+      "sweep_atlas": "stage3b/lg-fang-claw-fx",
+      "sweep_cells": [
+        4,
+        5
+      ],
+      "sweep_count": 1,
+      "hit_sfx_tiers": [
+        3,
+        5,
+        8
+      ],
+      "melee_cells": [
+        5,
+        5,
+        5,
+        5,
+        6
+      ]
+    },
+    "hud_theme": {
+      "title": "龙公",
+      "gauge_type": "phase",
+      "portrait": "faces/lg_phase3",
+      "torso_height": 118,
+      "quote": "「宿命天定，魔孽伏诛！」"
+    },
+    "summon_pool": {
+      "aliases": {
+        "fensheng": "sbs",
+        "lxw": "cbs",
+        "fenshen": "kj23",
+        "fenshen2": "kj24"
+      },
+      "default": "zh1",
+      "enemy_placed": [
+        "fensheng"
+      ],
+      "sword_slots": [],
+      "enemy_slots": []
+    },
+    "animation": {
+      "normal_j1": "lg-j",
+      "modern_super": "",
+      "legacy_style": "dragon",
+      "legacy_super": "",
+      "legacy_form": 1,
+      "use_legacy_variant": false
+    },
+    "combat_traits": {
+      "soften_multihit": true,
+      "branch_afterimage": false,
+      "air_skill_heal": 0
+    }
+  }
+}

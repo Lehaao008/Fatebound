@@ -1,0 +1,376 @@
+extends RefCounted
+## BVN Bidirectional Instant-Turn Sprint Controller (`locomotion_controller.gd`) — Stage 5C Issue E
+##   - `dir != 0` (grounded, unlocked, not stunned): fighter IMMEDIATELY faces `dir` (`turn_face`)
+##       `start` (`E-*-move-trans` cells `0..3` over `accel_ticks` = 2, `speed_scale = 0.88`)
+##       -> `run` (`E-*-run` cells `0..15` at `frame_ticks` = 2 => 30Hz sprite cadence, `speed_scale = 1.0`).
+##     Reversing direction re-enters `start` facing the new way. NO slow backward moonwalk:
+##     retreating = turning and sprinting away at full `ground_velocity_world = 24.0`.
+##   - `dir == 0` after `run`: `stop` (`E-*-move-trans` cells `4..7` for 4 ticks), cancelable from its
+##     1st tick by any attack, jump `K`, teleport `L`, or guard `S`.
+##   - `world_vx = turn_face * movement.ground_velocity_world * speed_scale`
+##     (`fighter.gd` integrates `vx * 0.5` => `12.0` world px/tick = `720 px/s`).
+##   - `should_spawn_dash_dust(f)`: `start` tick 0 and every 6th `run` tick.
+
+const PHASE_IDLE := "idle"
+const PHASE_START := "start"
+const PHASE_RUN := "run"
+const PHASE_STOP := "stop"
+
+const STOP_TICKS := 4
+const TRANSITION_TICKS := 4
+const ACCEL_TICKS := 2
+const RUN_FRAMES := 16
+const START_FIRST_CELL := 0
+const START_LAST_CELL := 3
+const STOP_FIRST_CELL := 4
+const START_SPEED_SCALE := 0.88
+const RUN_SPEED_SCALE := 1.0
+const STOP_SPEED_SCALES := [0.55, 0.34, 0.16, 0.05]
+const DEFAULT_GROUND_VELOCITY := 24.0
+const DUST_RUN_INTERVAL := 6
+const CANCEL_INTO := ["attack", "skill", "super", "jump", "dash", "guard"]
+
+var move_phase: String = PHASE_IDLE
+var phase_tick: int = 0
+var run_dir: int = 0
+var cell: int = 0
+var atlas_kind: String = PHASE_IDLE
+var atlas_id: String = ""
+var atlas_key: String = ""
+var speed_scale: float = 0.0
+var world_vx: float = 0.0
+var turn_face: int = 1
+## Legacy (Stage 5B `fighter.gd` / `pose_resolver.gd` / `qa-stage5b.gd`) mirrors.
+var age: int = 0
+var direction: int = 0
+var accel_ticks_last: int = 2
+var frame_ticks_last: int = 2
+
+var _states: Dictionary = {}
+var velocity := 0.0
+var braking := false
+
+func reset(f = null) -> void:
+	velocity = 0.0
+	braking = false
+	if f == null:
+		_states.clear()
+		_apply_snapshot(_blank_state("fy", 1))
+		return
+	var blank := _blank_state(_profile_of(f), _face_of(f))
+	_states[_fighter_key(f)] = blank
+	_sync_to_fighter(f, blank)
+	_apply_snapshot(blank)
+
+func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ticks: int = 2, frame_ticks: int = 2) -> Dictionary:
+	var fid := _fighter_key(f)
+	var pid := _profile_of(f)
+	var face := _face_of(f)
+	var original_face := face
+	var prev: Dictionary = _states.get(fid, _blank_state(pid, face))
+	var prev_phase := str(prev.get("move_phase", PHASE_IDLE))
+	var prev_tick := int(prev.get("phase_tick", 0))
+	var prev_dir := int(prev.get("run_dir", 0))
+	var prev_age := int(prev.get("age", 0))
+	var norm_dir := signi(dir)
+	var stun := int(_num_field(f, "stun", 0.0))
+	var ac_ticks := maxi(1, accel_ticks)
+	var fr_ticks := maxi(1, frame_ticks)
+
+	var next_phase := PHASE_IDLE
+	var next_tick := 0
+	var next_dir := 0
+	var next_face := face
+	var next_age := 0
+
+	if grounded and not locked and stun <= 0:
+		if norm_dir != 0:
+			face = dir
+			next_face = signi(face)
+			next_dir = norm_dir
+			if prev_phase == PHASE_RUN and prev_dir == norm_dir:
+				next_phase = PHASE_RUN
+				next_tick = prev_tick + 1
+				next_age = prev_age + 1
+			elif prev_phase == PHASE_START and prev_dir == norm_dir:
+				next_phase = PHASE_RUN if prev_tick + 2 >= ac_ticks else PHASE_START
+				next_tick = 0 if next_phase == PHASE_RUN else prev_tick + 1
+				next_age = prev_age + 1
+			else:
+				next_phase = PHASE_START
+		elif prev_phase in [PHASE_START, PHASE_RUN] or (prev_phase == PHASE_STOP and prev_tick + 1 < STOP_TICKS):
+			next_phase = PHASE_STOP
+			next_tick = prev_tick + 1 if prev_phase == PHASE_STOP else 0
+			next_dir = prev_dir
+			next_face = prev_dir if prev_dir != 0 else face
+
+	var kind := _compute_atlas_kind(next_phase)
+	var aid := "E-%s-%s" % [pid, kind]
+	var fallback_aid := "E-%s-%s" % [_base_profile(pid), kind]
+	var spd := _compute_speed_scale(next_phase, next_tick)
+	var gv := float(_movement_of(f).get("ground_velocity_world", DEFAULT_GROUND_VELOCITY))
+	var snap := {
+		"move_phase": next_phase,
+		"phase_tick": next_tick,
+		"run_dir": next_dir,
+		"dir": norm_dir,
+		"face": next_face,
+		"turn_face": next_face,
+		"turned": next_face != original_face,
+		"profile": pid,
+		"atlas_kind": kind,
+		"atlas_id": aid,
+		"atlas_key": "stage4b/" + aid,
+		"fallback_atlas_id": fallback_aid,
+		"fallback_atlas_key": "stage4b/" + fallback_aid,
+		"cell": _compute_cell(next_phase, next_tick, ac_ticks, fr_ticks),
+		"accel_ticks": ac_ticks,
+		"frame_ticks": fr_ticks,
+		"cancelable": true,
+		"cancel_into": CANCEL_INTO,
+		"speed_scale": spd,
+		"world_vx": float(next_face) * gv * spd if next_phase != PHASE_IDLE else 0.0,
+		"age": next_age,
+		"dash_dust": _dust_due(next_phase, next_tick),
+	}
+	_states[fid] = snap
+	_sync_to_fighter(f, snap)
+	_apply_snapshot(snap)
+	return snap
+
+func should_spawn_dash_dust(f = null) -> bool:
+	return bool(get_state(f).get("dash_dust", false))
+
+func get_state(f = null) -> Dictionary:
+	if f != null and _states.has(_fighter_key(f)):
+		return (_states[_fighter_key(f)] as Dictionary).duplicate()
+	return {
+		"move_phase": move_phase,
+		"phase_tick": phase_tick,
+		"run_dir": run_dir,
+		"turn_face": turn_face,
+		"cell": cell,
+		"atlas_kind": atlas_kind,
+		"atlas_id": atlas_id,
+		"atlas_key": atlas_key,
+		"speed_scale": speed_scale,
+		"world_vx": world_vx,
+		"age": age,
+		"dash_dust": _dust_due(move_phase, phase_tick),
+	}
+
+func is_moving(f = null) -> bool:
+	return str(get_state(f).get("move_phase", PHASE_IDLE)) in [PHASE_START, PHASE_RUN]
+
+func is_stopping(f = null) -> bool:
+	return str(get_state(f).get("move_phase", PHASE_IDLE)) == PHASE_STOP
+
+func is_cancelable(f = null) -> bool:
+	return str(get_state(f).get("move_phase", PHASE_IDLE)) != PHASE_IDLE
+
+## Maps canonical 16-cell sheet index safely if a fallback sheet has fewer frames (e.g. 8-cell legacy run).
+func resolve_cell_for_count(count: int, f = null) -> int:
+	if count <= 1:
+		return 0
+	var st := get_state(f)
+	var c := int(st.get("cell", 0))
+	if count < 16 and str(st.get("move_phase", PHASE_IDLE)) != PHASE_IDLE:
+		return clampi(int(floor(float(c) * float(count) / 16.0)), 0, count - 1)
+	return clampi(c, 0, count - 1)
+
+# ───────────────────────── Legacy Stage 5B compatibility shims ─────────────────────────
+func can_brake() -> bool:
+	return move_phase in [PHASE_START, PHASE_RUN] or (move_phase == PHASE_STOP and phase_tick + 1 < STOP_TICKS)
+
+func atlas_frame(face: int = 1) -> Array:
+	if move_phase == PHASE_IDLE and (braking or direction != 0):return atlas_frame_legacy(face)
+	if move_phase == PHASE_IDLE and direction != 0:
+		if age < accel_ticks_last:
+			return ["move-trans", _compute_cell(PHASE_START, age, accel_ticks_last, frame_ticks_last)]
+		return ["run", _compute_cell(PHASE_RUN, age - accel_ticks_last, accel_ticks_last, frame_ticks_last)]
+	return [atlas_kind, cell]
+
+func can_brake_legacy() -> bool:
+	return direction!=0 and (not braking or age<TRANSITION_TICKS-1)
+
+func step_legacy(input_direction: int, face: int, rules: Dictionary) -> float:
+	var target := 0.0
+	var braking_now := input_direction==0
+	if not braking_now:
+		var speed_key := "ground_velocity_world" if input_direction==face else "ground_back_velocity_world"
+		target=input_direction*float(rules[speed_key])
+	if braking_now!=braking or (not braking_now and input_direction!=direction):
+		age=0
+	else:
+		age+=1
+	braking=braking_now
+	if braking_now:
+		# Preserve the last facing-relative travel direction until the skid settles.
+		var brake_tick := age+1
+		velocity=move_toward(velocity,0.0,absf(velocity)/maxi(1,ACCEL_TICKS-brake_tick+1))
+		return velocity
+	direction=input_direction
+	velocity=lerpf(velocity,target,1.0 if age>0 else 1.0/ACCEL_TICKS)
+	return velocity
+
+func atlas_frame_legacy(face: int) -> Array:
+	if braking:return ["move-trans",4+clampi(age,0,TRANSITION_TICKS-1)]
+	if direction!=face:return ["move-trans",8+(age/2)%8]
+	if age<TRANSITION_TICKS:return ["move-trans",age]
+	return ["run",((age-TRANSITION_TICKS)/2)%16]
+
+
+# ───────────────────────────── Internal Helpers ─────────────────────────────
+func _compute_cell(phase: String, tick: int, accel_ticks: int, frame_ticks: int) -> int:
+	match phase:
+		PHASE_START:
+			if accel_ticks <= 1:
+				return START_LAST_CELL
+			return clampi(roundi(float(tick) * 3.0 / float(accel_ticks - 1)), START_FIRST_CELL, START_LAST_CELL)
+		PHASE_RUN:
+			return posmod(int(tick / maxi(1, frame_ticks)), RUN_FRAMES)
+		PHASE_STOP:
+			return clampi(STOP_FIRST_CELL + tick, STOP_FIRST_CELL, STOP_FIRST_CELL + STOP_TICKS - 1)
+	return 0
+
+func _compute_atlas_kind(phase: String) -> String:
+	match phase:
+		PHASE_RUN:
+			return "run"
+		PHASE_START, PHASE_STOP:
+			return "move-trans"
+	return "idle"
+
+func _compute_speed_scale(phase: String, tick: int) -> float:
+	match phase:
+		PHASE_START:
+			return START_SPEED_SCALE
+		PHASE_RUN:
+			return RUN_SPEED_SCALE
+		PHASE_STOP:
+			return float(STOP_SPEED_SCALES[clampi(tick, 0, STOP_SPEED_SCALES.size() - 1)])
+	return 0.0
+
+func _dust_due(phase: String, tick: int) -> bool:
+	return (phase == PHASE_START and tick == 0) or (phase == PHASE_RUN and tick > 0 and tick % DUST_RUN_INTERVAL == 0)
+
+func _blank_state(pid: String, face: int) -> Dictionary:
+	var aid := "E-%s-idle" % pid
+	var fallback_aid := "E-%s-idle" % _base_profile(pid)
+	return {
+		"move_phase": PHASE_IDLE,
+		"phase_tick": 0,
+		"run_dir": 0,
+		"dir": 0,
+		"face": face,
+		"turn_face": face,
+		"turned": false,
+		"profile": pid,
+		"atlas_kind": "idle",
+		"atlas_id": aid,
+		"atlas_key": "stage4b/" + aid,
+		"fallback_atlas_id": fallback_aid,
+		"fallback_atlas_key": "stage4b/" + fallback_aid,
+		"cell": 0,
+		"accel_ticks": 2,
+		"frame_ticks": 2,
+		"cancelable": true,
+		"cancel_into": CANCEL_INTO,
+		"speed_scale": 0.0,
+		"world_vx": 0.0,
+		"age": 0,
+		"dash_dust": false,
+	}
+
+func _apply_snapshot(snap: Dictionary) -> void:
+	move_phase = str(snap.get("move_phase", PHASE_IDLE))
+	phase_tick = int(snap.get("phase_tick", 0))
+	run_dir = int(snap.get("run_dir", 0))
+	cell = int(snap.get("cell", 0))
+	atlas_kind = str(snap.get("atlas_kind", PHASE_IDLE))
+	atlas_id = str(snap.get("atlas_id", ""))
+	atlas_key = str(snap.get("atlas_key", ""))
+	speed_scale = float(snap.get("speed_scale", 0.0))
+	world_vx = float(snap.get("world_vx", 0.0))
+	turn_face = int(snap.get("turn_face", 1))
+	age = int(snap.get("age", 0))
+	direction = run_dir
+	accel_ticks_last = int(snap.get("accel_ticks", 2))
+	frame_ticks_last = int(snap.get("frame_ticks", 2))
+
+func _sync_to_fighter(f, snap: Dictionary) -> void:
+	if f == null:
+		return
+	var moving: bool = str(snap["move_phase"]) in [PHASE_START, PHASE_RUN]
+	if f is Dictionary:
+		var d := f as Dictionary
+		for key in ["move_phase", "phase_tick", "run_dir"]:
+			if d.has(key): d[key] = snap[key]
+		if moving and d.has("face"): d["face"] = snap["turn_face"]
+		return
+	if f is Object:
+		var o := f as Object
+		for key in ["move_phase", "phase_tick", "run_dir"]:
+			if key in o: o.set(key, snap[key])
+		if moving and "face" in o: o.set("face", snap["turn_face"])
+		o.set_meta("locomotion", snap)
+
+func _fighter_key(f) -> int:
+	if f == null:
+		return 0
+	if f is Object:
+		return (f as Object).get_instance_id()
+	if f is Dictionary:
+		var d := f as Dictionary
+		if d.has("side"):
+			return 1000 + int(d["side"])
+		if d.has("id"):
+			return 2000 + int(str(d["id"]).hash())
+	return 0
+
+func _face_of(f) -> int:
+	return 1 if _num_field(f, "face", 1.0) >= 0.0 else -1
+
+func _movement_of(f) -> Dictionary:
+	if f is Dictionary:
+		var v = (f as Dictionary).get("movement", {})
+		return v if v is Dictionary else {}
+	if f is Object and "movement" in (f as Object):
+		var v2 = (f as Object).get("movement")
+		return v2 if v2 is Dictionary else {}
+	return {}
+
+func _profile_of(f) -> String:
+	var p := _str_field(f, "profile_id", "")
+	if p == "":
+		p = _str_field(f, "profile", "")
+	if p == "":
+		p = "lg" if int(_num_field(f, "hero", 0.0)) == 1 else "fy"
+	return p
+
+func _base_profile(pid: String) -> String:
+	if pid.begins_with("lg"):
+		return "lg"
+	if pid.begins_with("fy"):
+		return "fy"
+	return pid
+
+func _num_field(f, key: String, def: float) -> float:
+	if f == null:
+		return def
+	var v = null
+	if f is Dictionary:
+		v = (f as Dictionary).get(key, null)
+	elif f is Object and key in (f as Object):
+		v = (f as Object).get(key)
+	return float(v) if v is int or v is float else def
+
+func _str_field(f, key: String, def: String) -> String:
+	if f == null:
+		return def
+	var v = null
+	if f is Dictionary:
+		v = (f as Dictionary).get(key, null)
+	elif f is Object and key in (f as Object):
+		v = (f as Object).get(key)
+	return str(v) if v is String or v is StringName else def

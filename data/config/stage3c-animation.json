@@ -1,0 +1,1111 @@
+{
+  "actor_cell_source": [
+    256,
+    256
+  ],
+  "actor_cell_runtime": [
+    128,
+    128
+  ],
+  "actor_foot_source": [
+    128,
+    216
+  ],
+  "actor_foot_runtime": [
+    64,
+    108
+  ],
+  "assets": [
+    {
+      "id": "C-fy-walk",
+      "kind": "body",
+      "who": "fy",
+      "slots": "走/后退",
+      "layout": "4x2",
+      "file": "C-fy-walk.png",
+      "fallback": "stage3a/fy-run",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy-air",
+      "kind": "body",
+      "who": "fy",
+      "slots": "K/L",
+      "layout": "4x3",
+      "file": "C-fy-air.png",
+      "fallback": "stage3a/fy-air",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy-j1",
+      "kind": "body",
+      "who": "fy",
+      "slots": "J1",
+      "layout": "4x2",
+      "file": "C-fy-j1.png",
+      "fallback": "fy-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy-j2",
+      "kind": "body",
+      "who": "fy",
+      "slots": "J2",
+      "layout": "4x2",
+      "file": "C-fy-j2.png",
+      "fallback": "fy-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy-j3",
+      "kind": "body",
+      "who": "fy",
+      "slots": "J3",
+      "layout": "4x2",
+      "file": "C-fy-j3.png",
+      "fallback": "fy-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy-j4",
+      "kind": "body",
+      "who": "fy",
+      "slots": "J4",
+      "layout": "4x2",
+      "file": "C-fy-j4.png",
+      "fallback": "fy-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy-j5",
+      "kind": "body",
+      "who": "fy",
+      "slots": "J5",
+      "layout": "4x2",
+      "file": "C-fy-j5.png",
+      "fallback": "fy-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg-walk",
+      "kind": "body",
+      "who": "lg",
+      "slots": "走/后退",
+      "layout": "4x2",
+      "file": "C-lg-walk.png",
+      "fallback": "stage3a/lg-run",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg-air",
+      "kind": "body",
+      "who": "lg",
+      "slots": "K/L",
+      "layout": "4x3",
+      "file": "C-lg-air.png",
+      "fallback": "stage3a/lg-air",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg-j1",
+      "kind": "body",
+      "who": "lg",
+      "slots": "J1",
+      "layout": "4x2",
+      "file": "C-lg-j1.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg-j2",
+      "kind": "body",
+      "who": "lg",
+      "slots": "J2",
+      "layout": "4x2",
+      "file": "C-lg-j2.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg-j3",
+      "kind": "body",
+      "who": "lg",
+      "slots": "J3",
+      "layout": "4x2",
+      "file": "C-lg-j3.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg-j4",
+      "kind": "body",
+      "who": "lg",
+      "slots": "J4",
+      "layout": "4x2",
+      "file": "C-lg-j4.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg-j5",
+      "kind": "body",
+      "who": "lg",
+      "slots": "J5",
+      "layout": "4x2",
+      "file": "C-lg-j5.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy2-walk",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "走/后退",
+      "layout": "4x2",
+      "file": "C-fy2-walk.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy2-air",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "K/L",
+      "layout": "4x3",
+      "file": "C-fy2-air.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy2-j1",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "J1",
+      "layout": "4x2",
+      "file": "C-fy2-j1.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy2-j2",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "J2",
+      "layout": "4x2",
+      "file": "C-fy2-j2.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy2-j3",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "J3",
+      "layout": "4x2",
+      "file": "C-fy2-j3.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy2-j4",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "J4",
+      "layout": "4x2",
+      "file": "C-fy2-j4.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy2-j5",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "J5",
+      "layout": "4x2",
+      "file": "C-fy2-j5.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy2-s1",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "SJ/WJ",
+      "layout": "4x2",
+      "file": "C-fy2-s1.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy2-s2",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "S前J/LJ",
+      "layout": "4x2",
+      "file": "C-fy2-s2.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy2-s3",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "U/SU",
+      "layout": "4x2",
+      "file": "C-fy2-s3.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-fy2-s4",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "WU/I",
+      "layout": "4x2",
+      "file": "C-fy2-s4.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-fy2-s5",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "WI/SI",
+      "layout": "4x2",
+      "file": "C-fy2-s5.png",
+      "fallback": "stage3b/fy-awakened-five + stage2-fy-phase2",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "C-fy2-s6",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "KJ/KU",
+      "layout": "4x2",
+      "file": "C-fy2-s6.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-fy2-s7",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "KI/派生甲",
+      "layout": "4x2",
+      "file": "C-fy2-s7.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-fy2-s8",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "派生乙",
+      "layout": "4x2",
+      "file": "C-fy2-s8.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-fy2-states",
+      "kind": "body",
+      "who": "fy2",
+      "slots": "防守/受击/倒地/起身/胜利",
+      "layout": "4x2",
+      "file": "C-fy2-states.png",
+      "fallback": "stage2-fy-phase2",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg2-walk",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "走/后退",
+      "layout": "4x2",
+      "file": "C-lg2-walk.png",
+      "fallback": "stage3a/lg-run",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg2-air",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "K/L",
+      "layout": "4x3",
+      "file": "C-lg2-air.png",
+      "fallback": "stage3a/lg-air",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg2-j1",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "J1",
+      "layout": "4x2",
+      "file": "C-lg2-j1.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg2-j2",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "J2",
+      "layout": "4x2",
+      "file": "C-lg2-j2.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg2-j3",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "J3",
+      "layout": "4x2",
+      "file": "C-lg2-j3.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg2-j4",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "J4",
+      "layout": "4x2",
+      "file": "C-lg2-j4.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg2-j5",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "J5",
+      "layout": "4x2",
+      "file": "C-lg2-j5.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg2-s1",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "SJ/WJ",
+      "layout": "4x2",
+      "file": "C-lg2-s1.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg2-s2",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "S前J/LJ",
+      "layout": "4x2",
+      "file": "C-lg2-s2.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg2-s3",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "U/SU",
+      "layout": "4x2",
+      "file": "C-lg2-s3.png",
+      "fallback": "lg-combat",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-lg2-s4",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "WU/I",
+      "layout": "4x2",
+      "file": "C-lg2-s4.png",
+      "fallback": "lg-combat",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-lg2-s5",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "WI/SI",
+      "layout": "4x2",
+      "file": "C-lg2-s5.png",
+      "fallback": "lg-combat",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-lg2-s6",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "KJ/KU",
+      "layout": "4x2",
+      "file": "C-lg2-s6.png",
+      "fallback": "lg-combat",
+      "anchor_cells": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-lg2-s7",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "KI/派生甲",
+      "layout": "4x2",
+      "file": "C-lg2-s7.png",
+      "fallback": "lg-combat",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-lg2-s8",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "派生乙",
+      "layout": "4x2",
+      "file": "C-lg2-s8.png",
+      "fallback": "lg-combat",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-lg2-states",
+      "kind": "body",
+      "who": "lg2",
+      "slots": "防守/受击/倒地/起身/胜利",
+      "layout": "4x2",
+      "file": "C-lg2-states.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg3-walk",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "走/后退",
+      "layout": "4x2",
+      "file": "C-lg3-walk.png",
+      "fallback": "stage3a/lg-run",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg3-air",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "K/L",
+      "layout": "4x3",
+      "file": "C-lg3-air.png",
+      "fallback": "stage3a/lg-air",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg3-j1",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "J1",
+      "layout": "4x2",
+      "file": "C-lg3-j1.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg3-j2",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "J2",
+      "layout": "4x2",
+      "file": "C-lg3-j2.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg3-j3",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "J3",
+      "layout": "4x2",
+      "file": "C-lg3-j3.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg3-j4",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "J4",
+      "layout": "4x2",
+      "file": "C-lg3-j4.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg3-j5",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "J5",
+      "layout": "4x2",
+      "file": "C-lg3-j5.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg3-s1",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "SJ/WJ",
+      "layout": "4x2",
+      "file": "C-lg3-s1.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg3-s2",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "S前J/LJ",
+      "layout": "4x2",
+      "file": "C-lg3-s2.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-lg3-s3",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "U/SU",
+      "layout": "4x2",
+      "file": "C-lg3-s3.png",
+      "fallback": "lg-combat",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-lg3-s4",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "WU/I",
+      "layout": "4x2",
+      "file": "C-lg3-s4.png",
+      "fallback": "lg-combat",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-lg3-s5",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "WI/SI",
+      "layout": "4x2",
+      "file": "C-lg3-s5.png",
+      "fallback": "lg-combat",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-lg3-s6",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "KJ/KU",
+      "layout": "4x2",
+      "file": "C-lg3-s6.png",
+      "fallback": "lg-combat",
+      "anchor_cells": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-lg3-s7",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "KI/派生甲",
+      "layout": "4x2",
+      "file": "C-lg3-s7.png",
+      "fallback": "lg-combat",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-lg3-s8",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "派生乙",
+      "layout": "4x2",
+      "file": "C-lg3-s8.png",
+      "fallback": "lg-combat",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-lg3-states",
+      "kind": "body",
+      "who": "lg3",
+      "slots": "防守/受击/倒地/起身/胜利",
+      "layout": "4x2",
+      "file": "C-lg3-states.png",
+      "fallback": "lg-combat",
+      "anchor_cells": []
+    },
+    {
+      "id": "C-fy-fx-si",
+      "kind": "effect",
+      "who": "fy",
+      "slots": "SI",
+      "layout": "4x2",
+      "file": "C-fy-fx-si.png",
+      "fallback": "vfx_fy_ult"
+    },
+    {
+      "id": "C-lg-fx-wi",
+      "kind": "effect",
+      "who": "lg",
+      "slots": "WI",
+      "layout": "4x2",
+      "file": "C-lg-fx-wi.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg-fx-si",
+      "kind": "effect",
+      "who": "lg",
+      "slots": "SI",
+      "layout": "4x2",
+      "file": "C-lg-fx-si.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-fy2-fx-u",
+      "kind": "effect",
+      "who": "fy2",
+      "slots": "U",
+      "layout": "4x2",
+      "file": "C-fy2-fx-u.png",
+      "fallback": "vfx_fy_ult"
+    },
+    {
+      "id": "C-fy2-fx-su",
+      "kind": "effect",
+      "who": "fy2",
+      "slots": "SU",
+      "layout": "4x2",
+      "file": "C-fy2-fx-su.png",
+      "fallback": "vfx_fy_ult"
+    },
+    {
+      "id": "C-fy2-fx-wu",
+      "kind": "effect",
+      "who": "fy2",
+      "slots": "WU",
+      "layout": "4x2",
+      "file": "C-fy2-fx-wu.png",
+      "fallback": "vfx_fy_ult"
+    },
+    {
+      "id": "C-fy2-fx-i",
+      "kind": "effect",
+      "who": "fy2",
+      "slots": "I",
+      "layout": "4x2",
+      "file": "C-fy2-fx-i.png",
+      "fallback": "vfx_fy_ult"
+    },
+    {
+      "id": "C-fy2-fx-wi",
+      "kind": "effect",
+      "who": "fy2",
+      "slots": "WI",
+      "layout": "4x2",
+      "file": "C-fy2-fx-wi.png",
+      "fallback": "vfx_fy_ult"
+    },
+    {
+      "id": "C-fy2-fx-si",
+      "kind": "effect",
+      "who": "fy2",
+      "slots": "SI",
+      "layout": "4x2",
+      "file": "C-fy2-fx-si.png",
+      "fallback": "stage3a/five-swords-fx"
+    },
+    {
+      "id": "C-fy2-fx-ku",
+      "kind": "effect",
+      "who": "fy2",
+      "slots": "KU",
+      "layout": "4x2",
+      "file": "C-fy2-fx-ku.png",
+      "fallback": "vfx_fy_ult"
+    },
+    {
+      "id": "C-fy2-fx-ki",
+      "kind": "effect",
+      "who": "fy2",
+      "slots": "KI",
+      "layout": "4x2",
+      "file": "C-fy2-fx-ki.png",
+      "fallback": "vfx_fy_ult"
+    },
+    {
+      "id": "C-fy2-fx-branch1",
+      "kind": "effect",
+      "who": "fy2",
+      "slots": "派生甲",
+      "layout": "4x2",
+      "file": "C-fy2-fx-branch1.png",
+      "fallback": "vfx_fy_ult"
+    },
+    {
+      "id": "C-fy2-fx-branch2",
+      "kind": "effect",
+      "who": "fy2",
+      "slots": "派生乙",
+      "layout": "4x2",
+      "file": "C-fy2-fx-branch2.png",
+      "fallback": "vfx_fy_ult"
+    },
+    {
+      "id": "C-lg2-fx-u",
+      "kind": "effect",
+      "who": "lg2",
+      "slots": "U",
+      "layout": "4x2",
+      "file": "C-lg2-fx-u.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg2-fx-su",
+      "kind": "effect",
+      "who": "lg2",
+      "slots": "SU",
+      "layout": "4x2",
+      "file": "C-lg2-fx-su.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg2-fx-wu",
+      "kind": "effect",
+      "who": "lg2",
+      "slots": "WU",
+      "layout": "4x2",
+      "file": "C-lg2-fx-wu.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg2-fx-i",
+      "kind": "effect",
+      "who": "lg2",
+      "slots": "I",
+      "layout": "4x2",
+      "file": "C-lg2-fx-i.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg2-fx-wi",
+      "kind": "effect",
+      "who": "lg2",
+      "slots": "WI",
+      "layout": "4x2",
+      "file": "C-lg2-fx-wi.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg2-fx-si",
+      "kind": "effect",
+      "who": "lg2",
+      "slots": "SI",
+      "layout": "4x2",
+      "file": "C-lg2-fx-si.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg2-fx-ku",
+      "kind": "effect",
+      "who": "lg2",
+      "slots": "KU",
+      "layout": "4x2",
+      "file": "C-lg2-fx-ku.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg2-fx-ki",
+      "kind": "effect",
+      "who": "lg2",
+      "slots": "KI",
+      "layout": "4x2",
+      "file": "C-lg2-fx-ki.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg2-fx-branch1",
+      "kind": "effect",
+      "who": "lg2",
+      "slots": "派生甲",
+      "layout": "4x2",
+      "file": "C-lg2-fx-branch1.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg2-fx-branch2",
+      "kind": "effect",
+      "who": "lg2",
+      "slots": "派生乙",
+      "layout": "4x2",
+      "file": "C-lg2-fx-branch2.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg3-fx-u",
+      "kind": "effect",
+      "who": "lg3",
+      "slots": "U",
+      "layout": "4x2",
+      "file": "C-lg3-fx-u.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg3-fx-su",
+      "kind": "effect",
+      "who": "lg3",
+      "slots": "SU",
+      "layout": "4x2",
+      "file": "C-lg3-fx-su.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg3-fx-wu",
+      "kind": "effect",
+      "who": "lg3",
+      "slots": "WU",
+      "layout": "4x2",
+      "file": "C-lg3-fx-wu.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg3-fx-i",
+      "kind": "effect",
+      "who": "lg3",
+      "slots": "I",
+      "layout": "4x2",
+      "file": "C-lg3-fx-i.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg3-fx-wi",
+      "kind": "effect",
+      "who": "lg3",
+      "slots": "WI",
+      "layout": "4x2",
+      "file": "C-lg3-fx-wi.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg3-fx-si",
+      "kind": "effect",
+      "who": "lg3",
+      "slots": "SI",
+      "layout": "4x2",
+      "file": "C-lg3-fx-si.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg3-fx-ku",
+      "kind": "effect",
+      "who": "lg3",
+      "slots": "KU",
+      "layout": "4x2",
+      "file": "C-lg3-fx-ku.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg3-fx-ki",
+      "kind": "effect",
+      "who": "lg3",
+      "slots": "KI",
+      "layout": "4x2",
+      "file": "C-lg3-fx-ki.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg3-fx-branch1",
+      "kind": "effect",
+      "who": "lg3",
+      "slots": "派生甲",
+      "layout": "4x2",
+      "file": "C-lg3-fx-branch1.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-lg3-fx-branch2",
+      "kind": "effect",
+      "who": "lg3",
+      "slots": "派生乙",
+      "layout": "4x2",
+      "file": "C-lg3-fx-branch2.png",
+      "fallback": "vfx_lg"
+    },
+    {
+      "id": "C-fy-hand-cast",
+      "kind": "body",
+      "who": "fy",
+      "slots": "SI",
+      "layout": "4x2",
+      "file": "C-fy-hand-cast.png",
+      "fallback": "fy-combat",
+      "anchor_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "C-icons",
+      "kind": "icon",
+      "who": "all",
+      "slots": "U/WI/SI",
+      "layout": "4x2",
+      "file": "C-icons.png",
+      "fallback": "技能文字"
+    }
+  ]
+}

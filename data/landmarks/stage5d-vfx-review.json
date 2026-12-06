@@ -1,0 +1,38 @@
+{
+  "sheets": {
+    "E-vfx-teleport-afterimage": {
+      "sha256": "191d78aefb387838e4a3506b2825e58da2d0dfc886f4c1b546bb76b4ed0cfb32",
+      "character_free_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "E-vfx-parry-counter-flash": {
+      "sha256": "dc2cea1a17e671751d71eafd865b73ebe84b2200772ba0bd4b051b1cd595761b",
+      "character_free_cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    }
+  }
+}

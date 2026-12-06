@@ -1,0 +1,1060 @@
+{
+  "version": "stage4c-v1",
+  "combat_constants": {
+    "river_parry_duration_ticks": 18,
+    "river_parry_counter_damage": 14,
+    "river_parry_cooldown_ticks": 72,
+    "juggle_gravity_scale": 1.08,
+    "river_parry_first_tick": 3,
+    "river_parry_last_tick": 11,
+    "river_parry_total_ticks": 18,
+    "river_parry_min_water": 70,
+    "river_parry_water_cost": 70,
+    "river_parry_water_refund": 25,
+    "river_parry_reflect_multiplier": 1.3,
+    "river_parry_reflect_cap": 130,
+    "juggle_gravity_step": 1.08,
+    "juggle_gravity_cap": 1.6,
+    "juggle_hitstun_decay": 0.82,
+    "juggle_hitstun_floor": 8,
+    "juggle_launch_decay": 0.9,
+    "juggle_max_hits": 6,
+    "juggle_reset_ticks": 40,
+    "air_hitstun_scale": 1.15,
+    "air_recovery_ticks": 12,
+    "combo_scaling_step": 0.06,
+    "combo_scaling_floor": 0.4,
+    "combo_scaling_reset_ticks": 90,
+    "normal_chain_buffer_ticks": 6,
+    "normal_chain_reset_ticks": 12,
+    "same_move_lock_ticks": 45
+  },
+  "moves_patch": {
+    "砍1": {
+      "hitstun": 14,
+      "blockstun": 8,
+      "cancel_window": [
+        6,
+        12
+      ],
+      "hit_cancel_window": [
+        5,
+        12
+      ],
+      "cancel_into": [
+        "砍2",
+        "招1",
+        "招2"
+      ],
+      "repeat_lock_ticks": 0,
+      "cancel_after": 6
+    },
+    "砍2": {
+      "hitstun": 15,
+      "blockstun": 9,
+      "cancel_window": [
+        6,
+        12
+      ],
+      "hit_cancel_window": [
+        5,
+        12
+      ],
+      "cancel_into": [
+        "砍3",
+        "招1",
+        "招2"
+      ],
+      "repeat_lock_ticks": 0,
+      "cancel_after": 6
+    },
+    "砍3": {
+      "hitstun": 16,
+      "blockstun": 9,
+      "cancel_window": [
+        6,
+        12
+      ],
+      "hit_cancel_window": [
+        5,
+        12
+      ],
+      "cancel_into": [
+        "砍4",
+        "招1",
+        "招3",
+        "必杀"
+      ],
+      "repeat_lock_ticks": 0,
+      "cancel_after": 6
+    },
+    "砍4": {
+      "hitstun": 17,
+      "blockstun": 10,
+      "cancel_window": [
+        6,
+        12
+      ],
+      "hit_cancel_window": [
+        5,
+        12
+      ],
+      "cancel_into": [
+        "砍5",
+        "招1",
+        "招3",
+        "必杀"
+      ],
+      "repeat_lock_ticks": 0,
+      "cancel_after": 6
+    },
+    "砍5": {
+      "hitstun": 22,
+      "blockstun": 13,
+      "cancel_window": [
+        6,
+        17
+      ],
+      "hit_cancel_window": [
+        5,
+        17
+      ],
+      "cancel_into": [
+        "招1",
+        "招2",
+        "招3",
+        "必杀",
+        "上必杀",
+        "超必杀"
+      ],
+      "repeat_lock_ticks": 0,
+      "cancel_after": 6
+    },
+    "背身": {
+      "hitstun": 16,
+      "blockstun": 0,
+      "cancel_window": [],
+      "hit_cancel_window": [],
+      "cancel_into": [],
+      "repeat_lock_ticks": 60,
+      "cancel_after": 0
+    },
+    "砍技2": {
+      "hitstun": 18,
+      "blockstun": 10,
+      "cancel_window": [
+        6,
+        16
+      ],
+      "hit_cancel_window": [
+        5,
+        16
+      ],
+      "cancel_into": [
+        "招1",
+        "招2",
+        "必杀"
+      ],
+      "repeat_lock_ticks": 0,
+      "cancel_after": 6
+    },
+    "砍技1": {
+      "hitstun": 15,
+      "blockstun": 9,
+      "cancel_window": [
+        6,
+        14
+      ],
+      "hit_cancel_window": [
+        5,
+        14
+      ],
+      "cancel_into": [
+        "招1",
+        "招2",
+        "必杀"
+      ],
+      "repeat_lock_ticks": 0,
+      "cancel_after": 6
+    },
+    "招1": {
+      "hitstun": 20,
+      "blockstun": 12,
+      "cancel_window": [
+        25,
+        30
+      ],
+      "hit_cancel_window": [
+        25,
+        30
+      ],
+      "cancel_into": [
+        "必杀",
+        "上必杀",
+        "超必杀"
+      ],
+      "repeat_lock_ticks": 45,
+      "cancel_after": 25
+    },
+    "招2": {
+      "startup": 3,
+      "active": 9,
+      "recovery": 6,
+      "frames": 18,
+      "hitstun": 0,
+      "blockstun": 0,
+      "cancel_window": [],
+      "hit_cancel_window": [],
+      "cancel_into": [],
+      "repeat_lock_ticks": 72,
+      "cancel_after": 0
+    },
+    "招3": {
+      "hitstun": 17,
+      "blockstun": 11,
+      "cancel_window": [
+        21,
+        26
+      ],
+      "hit_cancel_window": [
+        21,
+        26
+      ],
+      "cancel_into": [
+        "必杀",
+        "上必杀",
+        "超必杀"
+      ],
+      "repeat_lock_ticks": 45,
+      "cancel_after": 21
+    },
+    "必杀": {
+      "hitstun": 18,
+      "blockstun": 12,
+      "cancel_into": [
+        "超必杀"
+      ],
+      "repeat_lock_ticks": 120
+    },
+    "上必杀": {
+      "hitstun": 18,
+      "blockstun": 12,
+      "cancel_window": [],
+      "hit_cancel_window": [],
+      "cancel_into": [],
+      "repeat_lock_ticks": 120,
+      "cancel_after": 0
+    },
+    "超必杀": {
+      "hitstun": 20,
+      "blockstun": 14,
+      "cancel_window": [],
+      "hit_cancel_window": [],
+      "cancel_into": [],
+      "repeat_lock_ticks": 120,
+      "cancel_after": 0
+    },
+    "跳砍": {
+      "startup": 5,
+      "active": 2,
+      "recovery": 7,
+      "frames": 14,
+      "hitstun": 16,
+      "blockstun": 9,
+      "hit_cancel_window": [],
+      "cancel_into": [],
+      "repeat_lock_ticks": 0,
+      "cancel_after": 0,
+      "damage": 30,
+      "hit_frames": [
+        5
+      ]
+    },
+    "跳招": {
+      "hitstun": 18,
+      "blockstun": 10,
+      "cancel_window": [],
+      "hit_cancel_window": [],
+      "cancel_into": [],
+      "repeat_lock_ticks": 0,
+      "cancel_after": 0
+    },
+    "空中必杀": {
+      "hitstun": 20,
+      "blockstun": 12,
+      "cancel_window": [],
+      "hit_cancel_window": [],
+      "cancel_into": [],
+      "repeat_lock_ticks": 0,
+      "cancel_after": 0
+    },
+    "摔1": {
+      "hitstun": 30,
+      "blockstun": 0,
+      "cancel_window": [],
+      "hit_cancel_window": [],
+      "cancel_into": [],
+      "repeat_lock_ticks": 0,
+      "cancel_after": 0
+    },
+    "派生3": {
+      "hitstun": 16,
+      "blockstun": 10,
+      "cancel_window": [
+        19,
+        22
+      ],
+      "hit_cancel_window": [
+        19,
+        22
+      ],
+      "cancel_into": [
+        "必杀",
+        "上必杀",
+        "超必杀"
+      ],
+      "repeat_lock_ticks": 30,
+      "cancel_after": 19
+    },
+    "派生4": {
+      "hitstun": 16,
+      "blockstun": 10,
+      "cancel_window": [
+        19,
+        22
+      ],
+      "hit_cancel_window": [
+        19,
+        22
+      ],
+      "cancel_into": [
+        "必杀",
+        "上必杀",
+        "超必杀"
+      ],
+      "repeat_lock_ticks": 30,
+      "cancel_after": 19
+    }
+  },
+  "profiles_patch": {
+    "fy": {
+      "必杀": {
+        "cancel_window": [
+          33,
+          40
+        ],
+        "hit_cancel_window": [
+          33,
+          40
+        ],
+        "cancel_after": 33
+      },
+      "上必杀": {
+        "recovery": 7
+      },
+      "超必杀": {
+        "recovery": 26
+      }
+    },
+    "fy2": {
+      "砍1": {
+        "startup": 5,
+        "recovery": 7,
+        "frames": 14,
+        "hitstun": 15,
+        "blockstun": 9,
+        "cancel_window": [
+          7,
+          14
+        ],
+        "hit_cancel_window": [
+          6,
+          14
+        ],
+        "cancel_after": 7,
+        "hit_frames": [
+          5
+        ]
+      },
+      "砍2": {
+        "startup": 6,
+        "recovery": 8,
+        "frames": 16,
+        "hitstun": 16,
+        "blockstun": 10,
+        "cancel_window": [
+          8,
+          16
+        ],
+        "hit_cancel_window": [
+          7,
+          16
+        ],
+        "cancel_after": 8,
+        "hit_frames": [
+          6
+        ]
+      },
+      "砍3": {
+        "startup": 6,
+        "recovery": 9,
+        "frames": 17,
+        "hitstun": 17,
+        "blockstun": 10,
+        "cancel_window": [
+          8,
+          17
+        ],
+        "hit_cancel_window": [
+          7,
+          17
+        ],
+        "cancel_after": 8,
+        "hit_frames": [
+          6
+        ]
+      },
+      "砍4": {
+        "startup": 7,
+        "recovery": 10,
+        "frames": 19,
+        "hitstun": 18,
+        "blockstun": 11,
+        "cancel_window": [
+          9,
+          19
+        ],
+        "hit_cancel_window": [
+          8,
+          19
+        ],
+        "cancel_after": 9,
+        "hit_frames": [
+          7
+        ]
+      },
+      "砍5": {
+        "startup": 8,
+        "active": 3,
+        "recovery": 12,
+        "frames": 23,
+        "cancel_window": [
+          11,
+          23
+        ],
+        "hit_cancel_window": [
+          10,
+          23
+        ],
+        "cancel_after": 11,
+        "hit_frames": [
+          8
+        ]
+      },
+      "背身": {
+        "recovery": 15,
+        "frames": 25,
+        "hitstun": 15
+      },
+      "砍技2": {
+        "startup": 11,
+        "recovery": 11,
+        "frames": 23,
+        "hitstun": 19,
+        "cancel_window": [
+          12,
+          23
+        ],
+        "hit_cancel_window": [
+          11,
+          23
+        ],
+        "cancel_after": 12,
+        "hit_frames": [
+          11
+        ]
+      },
+      "砍技1": {
+        "startup": 9,
+        "recovery": 12,
+        "frames": 22,
+        "hitstun": 16,
+        "cancel_window": [
+          10,
+          22
+        ],
+        "hit_cancel_window": [
+          9,
+          22
+        ],
+        "cancel_after": 10,
+        "hit_frames": [
+          9
+        ]
+      },
+      "招1": {
+        "recovery": 16,
+        "frames": 26,
+        "hitstun": 18,
+        "blockstun": 11,
+        "cancel_window": [
+          21,
+          26
+        ],
+        "hit_cancel_window": [
+          21,
+          26
+        ],
+        "cancel_after": 21
+      },
+      "招2": {
+        "active": 8,
+        "recovery": 8,
+        "frames": 20,
+        "startup": 4
+      },
+      "招3": {
+        "recovery": 15,
+        "frames": 34,
+        "hitstun": 20,
+        "cancel_window": [
+          29,
+          34
+        ],
+        "hit_cancel_window": [
+          29,
+          34
+        ],
+        "cancel_after": 29
+      },
+      "必杀": {
+        "recovery": 15,
+        "frames": 56,
+        "cancel_window": [
+          49,
+          56
+        ],
+        "hit_cancel_window": [
+          49,
+          56
+        ],
+        "cancel_after": 49
+      },
+      "上必杀": {
+        "recovery": 20,
+        "frames": 55
+      },
+      "跳砍": {
+        "recovery": 12,
+        "startup": 6,
+        "active": 1,
+        "frames": 19,
+        "hit_frames": [
+          6
+        ]
+      },
+      "跳招": {
+        "recovery": 13,
+        "hitstun": 19
+      },
+      "空中必杀": {
+        "recovery": 18
+      },
+      "摔1": {
+        "recovery": 20
+      },
+      "派生3": {
+        "recovery": 15,
+        "cancel_window": [
+          30,
+          33
+        ],
+        "hit_cancel_window": [
+          30,
+          33
+        ],
+        "cancel_after": 30
+      },
+      "派生4": {
+        "recovery": 21,
+        "hitstun": 18,
+        "blockstun": 11,
+        "cancel_window": [
+          45,
+          48
+        ],
+        "hit_cancel_window": [
+          45,
+          48
+        ],
+        "cancel_after": 45
+      }
+    },
+    "lg": {
+      "必杀": {
+        "cancel_window": [
+          38,
+          45
+        ],
+        "hit_cancel_window": [
+          38,
+          45
+        ],
+        "cancel_after": 38
+      }
+    },
+    "lg2": {
+      "砍1": {
+        "startup": 5,
+        "recovery": 8,
+        "frames": 15,
+        "hitstun": 16,
+        "blockstun": 10,
+        "cancel_window": [
+          7,
+          15
+        ],
+        "hit_cancel_window": [
+          6,
+          15
+        ],
+        "cancel_after": 7,
+        "hit_frames": [
+          5
+        ]
+      },
+      "砍2": {
+        "startup": 6,
+        "recovery": 9,
+        "frames": 17,
+        "hitstun": 17,
+        "blockstun": 10,
+        "cancel_window": [
+          8,
+          17
+        ],
+        "hit_cancel_window": [
+          7,
+          17
+        ],
+        "cancel_after": 8,
+        "hit_frames": [
+          6
+        ]
+      },
+      "砍3": {
+        "startup": 6,
+        "recovery": 10,
+        "frames": 18,
+        "hitstun": 18,
+        "blockstun": 11,
+        "cancel_window": [
+          8,
+          18
+        ],
+        "hit_cancel_window": [
+          7,
+          18
+        ],
+        "cancel_after": 8,
+        "hit_frames": [
+          6
+        ]
+      },
+      "砍4": {
+        "startup": 7,
+        "recovery": 11,
+        "frames": 20,
+        "hitstun": 19,
+        "blockstun": 11,
+        "cancel_window": [
+          9,
+          20
+        ],
+        "hit_cancel_window": [
+          8,
+          20
+        ],
+        "cancel_after": 9,
+        "hit_frames": [
+          7
+        ]
+      },
+      "砍5": {
+        "startup": 8,
+        "active": 3,
+        "recovery": 13,
+        "frames": 24,
+        "cancel_window": [
+          11,
+          24
+        ],
+        "hit_cancel_window": [
+          10,
+          24
+        ],
+        "cancel_after": 11,
+        "hit_frames": [
+          8
+        ]
+      },
+      "背身": {
+        "recovery": 15
+      },
+      "砍技2": {
+        "recovery": 18,
+        "hitstun": 19,
+        "cancel_window": [
+          12,
+          30
+        ],
+        "hit_cancel_window": [
+          11,
+          30
+        ],
+        "cancel_after": 12
+      },
+      "砍技1": {
+        "recovery": 17,
+        "hitstun": 16,
+        "cancel_window": [
+          10,
+          27
+        ],
+        "hit_cancel_window": [
+          9,
+          27
+        ],
+        "cancel_after": 10
+      },
+      "招1": {
+        "recovery": 36,
+        "hitstun": 19,
+        "blockstun": 11,
+        "cancel_window": [
+          47,
+          52
+        ],
+        "hit_cancel_window": [
+          47,
+          52
+        ],
+        "cancel_after": 47
+      },
+      "招2": {
+        "active": 8,
+        "recovery": 8,
+        "frames": 20,
+        "startup": 4
+      },
+      "招3": {
+        "recovery": 26,
+        "hitstun": 20,
+        "cancel_window": [
+          41,
+          46
+        ],
+        "hit_cancel_window": [
+          41,
+          46
+        ],
+        "cancel_after": 41
+      },
+      "必杀": {
+        "recovery": 31,
+        "cancel_window": [
+          60,
+          67
+        ],
+        "hit_cancel_window": [
+          60,
+          67
+        ],
+        "cancel_after": 60
+      },
+      "上必杀": {
+        "recovery": 32
+      },
+      "超必杀": {
+        "recovery": 29
+      },
+      "跳砍": {
+        "recovery": 11,
+        "startup": 8,
+        "active": 1,
+        "frames": 20,
+        "hit_frames": [
+          8
+        ]
+      },
+      "跳招": {
+        "recovery": 11,
+        "hitstun": 19
+      },
+      "空中必杀": {
+        "recovery": 17
+      },
+      "摔1": {
+        "recovery": 22
+      },
+      "派生3": {
+        "recovery": 17,
+        "cancel_window": [
+          32,
+          35
+        ],
+        "hit_cancel_window": [
+          32,
+          35
+        ],
+        "cancel_after": 32
+      },
+      "派生4": {
+        "recovery": 20,
+        "hitstun": 18,
+        "blockstun": 11,
+        "cancel_window": [
+          37,
+          40
+        ],
+        "hit_cancel_window": [
+          37,
+          40
+        ],
+        "cancel_after": 37
+      }
+    },
+    "lg3": {
+      "砍1": {
+        "startup": 6,
+        "recovery": 8,
+        "frames": 16,
+        "hitstun": 16,
+        "blockstun": 9,
+        "cancel_window": [
+          8,
+          16
+        ],
+        "hit_cancel_window": [
+          7,
+          16
+        ],
+        "cancel_after": 8,
+        "hit_frames": [
+          6
+        ]
+      },
+      "砍2": {
+        "startup": 6,
+        "recovery": 10,
+        "frames": 18,
+        "hitstun": 17,
+        "blockstun": 10,
+        "cancel_window": [
+          8,
+          18
+        ],
+        "hit_cancel_window": [
+          7,
+          18
+        ],
+        "cancel_after": 8,
+        "hit_frames": [
+          6
+        ]
+      },
+      "砍3": {
+        "startup": 7,
+        "recovery": 10,
+        "frames": 19,
+        "hitstun": 18,
+        "blockstun": 10,
+        "cancel_window": [
+          9,
+          19
+        ],
+        "hit_cancel_window": [
+          8,
+          19
+        ],
+        "cancel_after": 9,
+        "hit_frames": [
+          7
+        ]
+      },
+      "砍4": {
+        "startup": 7,
+        "recovery": 12,
+        "frames": 21,
+        "hitstun": 19,
+        "blockstun": 11,
+        "cancel_window": [
+          9,
+          21
+        ],
+        "hit_cancel_window": [
+          8,
+          21
+        ],
+        "cancel_after": 9,
+        "hit_frames": [
+          7
+        ]
+      },
+      "砍5": {
+        "startup": 8,
+        "active": 3,
+        "recovery": 14,
+        "frames": 25,
+        "cancel_window": [
+          11,
+          25
+        ],
+        "hit_cancel_window": [
+          10,
+          25
+        ],
+        "cancel_after": 11,
+        "hit_frames": [
+          8
+        ]
+      },
+      "背身": {
+        "recovery": 13
+      },
+      "砍技2": {
+        "recovery": 16,
+        "hitstun": 19,
+        "cancel_window": [
+          9,
+          25
+        ],
+        "hit_cancel_window": [
+          8,
+          25
+        ],
+        "cancel_after": 9
+      },
+      "砍技1": {
+        "recovery": 15,
+        "hitstun": 16,
+        "cancel_window": [
+          11,
+          26
+        ],
+        "hit_cancel_window": [
+          10,
+          26
+        ],
+        "cancel_after": 11
+      },
+      "招1": {
+        "recovery": 24,
+        "hitstun": 19,
+        "blockstun": 11,
+        "cancel_window": [
+          37,
+          42
+        ],
+        "hit_cancel_window": [
+          37,
+          42
+        ],
+        "cancel_after": 37
+      },
+      "招2": {
+        "active": 8,
+        "recovery": 8,
+        "frames": 20,
+        "startup": 4
+      },
+      "招3": {
+        "recovery": 21,
+        "hitstun": 20,
+        "cancel_window": [
+          41,
+          46
+        ],
+        "hit_cancel_window": [
+          41,
+          46
+        ],
+        "cancel_after": 41
+      },
+      "必杀": {
+        "recovery": 25,
+        "cancel_window": [
+          48,
+          55
+        ],
+        "hit_cancel_window": [
+          48,
+          55
+        ],
+        "cancel_after": 48
+      },
+      "上必杀": {
+        "recovery": 27
+      },
+      "超必杀": {
+        "recovery": 29
+      },
+      "跳砍": {
+        "recovery": 10,
+        "startup": 6,
+        "active": 1,
+        "frames": 17,
+        "hit_frames": [
+          6
+        ]
+      },
+      "跳招": {
+        "recovery": 12,
+        "hitstun": 19
+      },
+      "空中必杀": {
+        "recovery": 13
+      },
+      "摔1": {
+        "recovery": 17
+      },
+      "派生3": {
+        "recovery": 19,
+        "cancel_window": [
+          34,
+          37
+        ],
+        "hit_cancel_window": [
+          34,
+          37
+        ],
+        "cancel_after": 34
+      },
+      "派生4": {
+        "recovery": 15,
+        "hitstun": 18,
+        "blockstun": 11,
+        "cancel_window": [
+          40,
+          43
+        ],
+        "hit_cancel_window": [
+          40,
+          43
+        ],
+        "cancel_after": 40
+      }
+    }
+  },
+  "audit_notes": [
+    "全库 100/100 条 profile 招式缺 hitstun / blockstun，命中优势与防御优势在任何招式上都算不出来（null - tail 直接崩或返回 0），『打中没反馈、连段看运气』的第一根因。",
+    "fy2 / lg2 / lg3 的 砍1~砍5 共 15 条只覆盖了 frames / hit_frames / cancel_window，没覆盖 startup / active / recovery，继承 base 的 4/2/6（砍5 为 4/2/11）：hit_frames 7~13 落在 active 区 [4,5] 之外，判定期根本不含命中帧 ⇒ 普攻后 3 段等于空挥，链条在第 2 段断。",
+    "取消窗口起点晚于收招第一帧：base 砍1~砍5 窗口 [7,12] 而 startup+active=6，每段 1 帧死区；fy2/lg2/lg3 窗口 [12,19] 而收招起点 9/10，每段 3 帧死区，5 段累计 15 帧无法取消 —— 这就是『一卡一卡』的体感来源。",
+    "base 砍5 窗口 [7,12] 但 frames=17，13~17 共 5 帧完全不可取消，5 段链最后一段反而最僵。",
+    "帧数恒等式两套并存：base 招 frames = startup+active+recovery，profile 招 frames = startup+active+recovery-1，系统性差 1 帧，所有优势计算整体偏移。",
+    "真错项：fy/上必杀 10+37+5=52 而 frames=54，且 cancel_window [15,67] 越过 frames 54（旧版 67 帧残留）；fy/超必杀 29+29+27=85 而 frames=84。",
+    "base 跳砍是空壳：frames=0、hit_frames=[]、damage=0（fy 与 lg 同），空中普攻没有任何判定，跳入只能靠跳招。",
+    "招1 / 招3 自身带 cancel_window（[8,27] / [9,19]）且 cancel_into 无白名单，可以自己取消自己 ⇒ 同招无限连通道。",
+    "已按统一口径补齐 100 招 hitstun / blockstun / cancel_window / hit_cancel_window / cancel_into / repeat_lock_ticks，并把 15 条 profile 普攻的 startup / active / recovery 一并覆盖，消除继承错位。"
+  ]
+}

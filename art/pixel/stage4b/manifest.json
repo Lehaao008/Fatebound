@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "assets": {
+    "E-fy-idle": {
+      "raw_sha256": "0f45598b63dfa2cf19fe598145a773ef0d6311e488ec13ab4c3928e71da359bd",
+      "runtime_sha256": {
+        "E-fy-idle": "86ad5f513f3609e93d15765de7e36e072921e64a68a0dc0218a9d40a5892436c"
+      },
+      "landmark_sha256": "01761751b0cb0680ea127fde8857623e2a5e2cbd5fe3e6f6ed19494e60590186"
+    },
+    "E-fy-j1": {
+      "raw_sha256": "e5e044fd672d285ea8a746363811f1da8ef37f038aec2b29b8597a757833a7c5",
+      "runtime_sha256": {
+        "E-fy-j1": "52ddd4a2ed72a3d1f199f8afe40b3cda0b96a7ba03bc7a3d037bbc736620deed"
+      },
+      "landmark_sha256": "e4d9159d09bb295edb91e720b9eef28479a5d71207475e2b01d55abada281cfa"
+    },
+    "E-fy-link12": {
+      "raw_sha256": "1cb7d29119dbd5bdde09859b34ae846fb5d9c1e28e56c62a3b3b2d2ce15244d1",
+      "runtime_sha256": {
+        "E-fy-link12": "15896f5bb2e21b111f5c19feca950c08d5ec17b6d644c8f5b96fb54d400e3ca1"
+      },
+      "landmark_sha256": "9db8e7dbbcee304afd6087672fc96f359ab45fa133b27bb0d562832df7105cca"
+    },
+    "E-fy-j2": {
+      "raw_sha256": "342de3809b5f8fc9fc1880916fced69e4433a7fd720a39e108104da7d2e82c15",
+      "runtime_sha256": {
+        "E-fy-j2": "f86dc73150d97bd7f9eeeddaf6c4572b4d2ee84b3b0c7756a15a7b94b686febc"
+      },
+      "landmark_sha256": "5c4f5142f26f3c9205626454cf4c1474c07c8e47f295a8af89545e949500f659"
+    },
+    "E-fy2-idle": {
+      "raw_sha256": "20945a1e9837590b5c3549362449542fe3c18cc7c04b2473439e86d331ad31c9",
+      "runtime_sha256": {
+        "E-fy2-idle": "03d9f39cc8f696f8baacb05aa57b88b51c14d9c77f7584afb3fd9073b8106fce"
+      },
+      "landmark_sha256": "5980bde170185142cfd94deb9102220d832690cc749622ffa8238d25f54ea1d6"
+    },
+    "E-lg-idle": {
+      "raw_sha256": "cca259ff8de4c9a85f16a015dc4770ae134a82c76bf5d8588b721b92b4b89465",
+      "runtime_sha256": {
+        "E-lg-idle": "fe872d01600c4258f97de29843ff430fa486c1bda3a0c5721483fd19b70290e5"
+      },
+      "landmark_sha256": "0d9e332c70c00176345f8068968d82f1429292d0a87295d2797210ddd16db5a7"
+    },
+    "E-lg2-idle": {
+      "raw_sha256": "a7c554b5965360b1e752ee264dc3f19971fd2cf5b1ea8c06732485a9514e7207",
+      "runtime_sha256": {
+        "E-lg2-idle": "9f82c14be33f093cd343a41a3e9a445d0dd78d90a466bac679f3b6ef42f0bdfc"
+      },
+      "landmark_sha256": "db2512a11a97176d47463e20dc354452a11d32c12ddf50587064cd6b9e45b634"
+    },
+    "E-lg3-idle": {
+      "raw_sha256": "4c882853da6686f7af75f9c0afbd3b37e72b931bbf8c3342b22045bcc8e06fd1",
+      "runtime_sha256": {
+        "E-lg3-idle": "64dc984945db9d0ef1f5868aedce36de73383e1fee3a5e59af40bc7e828b5c68"
+      },
+      "landmark_sha256": "71c1bd43437fec5092136a835b4fbce7138611da75a8884640670ad42de49bf0"
+    }
+  }
+}

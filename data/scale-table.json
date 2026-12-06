@@ -1,0 +1,1549 @@
+{
+  "ally-v2-0-0": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-0-1": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-0-2": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-0-3": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-1-0": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-1-1": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-1-2": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-1-3": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-2-0": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-2-1": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-2-2": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-2-3": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-3-0": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-3-1": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-3-2": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "ally-v2-3-3": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "assist-0-0": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "assist-0-1": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "assist-0-2": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "assist-0-3": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "assist-1-0": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "assist-1-1": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "assist-1-2": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "assist-1-3": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "edge": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fighters": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "floor": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "form-0-0": {
+    "kind": "h",
+    "base": 185,
+    "anchor": "脚底"
+  },
+  "form-0-1": {
+    "kind": "h",
+    "base": 185,
+    "anchor": "脚底"
+  },
+  "form-0-2": {
+    "kind": "h",
+    "base": 185,
+    "anchor": "脚底"
+  },
+  "form-0-3": {
+    "kind": "h",
+    "base": 185,
+    "anchor": "脚底"
+  },
+  "form-1-0": {
+    "kind": "h",
+    "base": 185,
+    "anchor": "脚底"
+  },
+  "form-1-1": {
+    "kind": "h",
+    "base": 185,
+    "anchor": "脚底"
+  },
+  "form-1-2": {
+    "kind": "h",
+    "base": 185,
+    "anchor": "脚底"
+  },
+  "form-1-3": {
+    "kind": "h",
+    "base": 185,
+    "anchor": "脚底"
+  },
+  "form-2-0": {
+    "kind": "h",
+    "base": 200,
+    "anchor": "脚底"
+  },
+  "form-2-1": {
+    "kind": "h",
+    "base": 200,
+    "anchor": "脚底"
+  },
+  "form-2-2": {
+    "kind": "h",
+    "base": 200,
+    "anchor": "脚底"
+  },
+  "form-2-3": {
+    "kind": "h",
+    "base": 200,
+    "anchor": "脚底"
+  },
+  "form-3-0": {
+    "kind": "h",
+    "base": 200,
+    "anchor": "脚底"
+  },
+  "form-3-1": {
+    "kind": "h",
+    "base": 200,
+    "anchor": "脚底"
+  },
+  "form-3-2": {
+    "kind": "h",
+    "base": 200,
+    "anchor": "脚底"
+  },
+  "form-3-3": {
+    "kind": "h",
+    "base": 200,
+    "anchor": "脚底"
+  },
+  "fy-0-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-0-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-0-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-0-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-1-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-1-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-1-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-1-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-2-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-2-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-2-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-2-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-3-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-3-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-3-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-3-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-4-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-4-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-4-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-4-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-5-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-5-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-5-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-5-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-0-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-0-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-0-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-0-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-1-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-1-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-1-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-1-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-2-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-2-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-2-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-2-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-3-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-3-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-3-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-3-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-0-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-0-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-0-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-0-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-1-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-1-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-1-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-1-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-2-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-2-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-2-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-2-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-3-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-3-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-3-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-3-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-4-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-4-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-4-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-4-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-5-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-5-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-5-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-5-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-6-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-6-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-6-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-6-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-7-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-7-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-7-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fyarts-7-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-0-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-0-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-0-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-0-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-1-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-1-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-1-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-1-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-2-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-2-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-2-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-2-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-3-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-3-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-3-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-3-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-4-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-4-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-4-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-4-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-5-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-5-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-5-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-5-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-6-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-6-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-6-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-6-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-7-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-7-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-7-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fybody-7-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "lg-0-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-0-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-0-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-0-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-1-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-1-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-1-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-1-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-2-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-2-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-2-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-2-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-3-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-3-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-3-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-3-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-4-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-4-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-4-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-4-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-5-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-5-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-5-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-5-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-0-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-0-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-0-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-0-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-1-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-1-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-1-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-1-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-2-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-2-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-2-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-2-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-3-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-3-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-3-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-3-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-0-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-0-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-0-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-0-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-1-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-1-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-1-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-1-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-2-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-2-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-2-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-2-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-3-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-3-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-3-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-3-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-4-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-4-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-4-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-4-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-5-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-5-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-5-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-5-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-6-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-6-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-6-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-6-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-7-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-7-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-7-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgarts-7-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-0-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-0-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-0-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-0-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-1-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-1-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-1-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-1-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-2-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-2-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-2-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-2-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-3-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-3-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-3-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-3-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-4-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-4-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-4-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-4-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-5-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-5-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-5-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-5-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-6-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-6-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-6-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-6-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-7-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-7-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-7-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lgbody-7-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "motion-0-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "motion-0-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "motion-0-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "motion-0-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "motion-1-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "motion-1-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "motion-1-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "motion-1-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "motion": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "palace": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "pose-0-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "pose-0-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "pose-0-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "pose-0-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "pose-1-0": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "pose-1-1": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "pose-1-2": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "pose-1-3": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "poster": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "rail": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "vfx-0-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "vfx-0-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "vfx-0-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "vfx-0-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "vfx-1-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "vfx-1-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "vfx-1-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "vfx-1-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "ally-v2-master": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "assist-master": {
+    "kind": "h",
+    "base": 96,
+    "anchor": "脚底"
+  },
+  "form-master": {
+    "kind": "h",
+    "base": 185,
+    "anchor": "脚底"
+  },
+  "fy-arts-master": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-atk-master": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-body-master": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "fy-master": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "lg-arts-master": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-atk-master": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-body-master": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "lg-master": {
+    "kind": "h",
+    "base": 172,
+    "anchor": "脚底"
+  },
+  "vfx-master": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "states": {
+    "站立": {
+      "kind": "h",
+      "base": [
+        155,
+        172
+      ],
+      "anchor": "脚底"
+    },
+    "走": {
+      "kind": "h",
+      "base": [
+        150,
+        166
+      ],
+      "anchor": "脚底"
+    },
+    "防御": {
+      "kind": "h",
+      "base": [
+        118,
+        130
+      ],
+      "anchor": "脚底"
+    },
+    "跳": {
+      "kind": "h",
+      "base": [
+        158,
+        175
+      ],
+      "anchor": "脚底"
+    },
+    "击飞": {
+      "kind": "h",
+      "base": [
+        150,
+        165
+      ],
+      "anchor": "脚底"
+    },
+    "击飞_倒": {
+      "kind": "w",
+      "base": [
+        240,
+        262
+      ],
+      "height": [
+        70,
+        78
+      ],
+      "anchor": "脚底"
+    },
+    "化境": {
+      "kind": "h",
+      "base": [
+        185,
+        200
+      ],
+      "anchor": "脚底"
+    }
+  },
+  "dragon-ink": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "wuzhi-0": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "wuzhi-1": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "wuzhi-2": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "wuzhi-3": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  },
+  "qin-support": {
+    "kind": "h",
+    "base": 155,
+    "anchor": "脚底"
+  }
+}

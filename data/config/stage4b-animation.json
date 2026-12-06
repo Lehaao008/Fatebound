@@ -1,0 +1,808 @@
+{
+  "hz": 60,
+  "runtime_cell": [
+    128,
+    128
+  ],
+  "effect_parts": {
+    "palm": {
+      "id": "E-fx-palm",
+      "span": [
+        530,
+        205
+      ],
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "sword": {
+      "id": "E-fx-sword",
+      "span": [
+        420,
+        128
+      ],
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "roar": {
+      "id": "E-fx-roar",
+      "span": [
+        485,
+        183
+      ],
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "pillar": {
+      "id": "E-fx-pillar",
+      "span": [
+        245,
+        358
+      ],
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "melee": {
+      "id": "E-fx-melee",
+      "span": [
+        140,
+        122
+      ],
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "aftermath": {
+      "id": "E-fx-aftermath",
+      "span": [
+        145,
+        145
+      ],
+      "cells": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  "profiles": {
+    "fy": {
+      "idle": {
+        "id": "E-fy-idle",
+        "fallback": [
+          "fy-motion",
+          0
+        ],
+        "source_root": [
+          128,
+          216
+        ]
+      },
+      "strikes": {
+        "砍1": {
+          "id": "E-fy-j1",
+          "name": "短探掌",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-fy-j1"
+        },
+        "砍2": {
+          "id": "E-fy-j2",
+          "name": "拂袖背扫",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-fy-j2"
+        },
+        "砍3": {
+          "id": "E-fy-j3",
+          "name": "低位截腕",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-fy-j3"
+        },
+        "砍4": {
+          "id": "E-fy-j4",
+          "name": "翻掌上撩",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-fy-j4"
+        },
+        "砍5": {
+          "id": "E-fy-j5",
+          "name": "回身震掌",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-fy-j5"
+        }
+      },
+      "links": {
+        "砍2": {
+          "id": "E-fy-link12",
+          "previous": "砍1",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍3": {
+          "id": "E-fy-link23",
+          "previous": "砍2",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍4": {
+          "id": "E-fy-link34",
+          "previous": "砍3",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍5": {
+          "id": "E-fy-link45",
+          "previous": "砍4",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        }
+      }
+    },
+    "fy2": {
+      "idle": {
+        "id": "E-fy2-idle",
+        "fallback": [
+          "stage2-fy-phase2",
+          0
+        ],
+        "source_root": [
+          128,
+          216
+        ]
+      },
+      "strikes": {
+        "砍1": {
+          "id": "E-fy2-j1",
+          "name": "点锋",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-fy2-j1"
+        },
+        "砍2": {
+          "id": "E-fy2-j2",
+          "name": "反腕切月",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-fy2-j2"
+        },
+        "砍3": {
+          "id": "E-fy2-j3",
+          "name": "退步牵丝",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-fy2-j3"
+        },
+        "砍4": {
+          "id": "E-fy2-j4",
+          "name": "旋腰逆挑",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-fy2-j4"
+        },
+        "砍5": {
+          "id": "E-fy2-j5",
+          "name": "并指贯空",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-fy2-j5"
+        }
+      },
+      "links": {
+        "砍2": {
+          "id": "E-fy2-link12",
+          "previous": "砍1",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍3": {
+          "id": "E-fy2-link23",
+          "previous": "砍2",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍4": {
+          "id": "E-fy2-link34",
+          "previous": "砍3",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍5": {
+          "id": "E-fy2-link45",
+          "previous": "砍4",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        }
+      }
+    },
+    "lg": {
+      "idle": {
+        "id": "E-lg-idle",
+        "fallback": [
+          "lg-motion",
+          0
+        ],
+        "source_root": [
+          128,
+          216
+        ]
+      },
+      "strikes": {
+        "砍1": {
+          "id": "E-lg-j1",
+          "name": "龙拳直击",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg-j1"
+        },
+        "砍2": {
+          "id": "E-lg-j2",
+          "name": "龙拳扫击",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg-j2"
+        },
+        "砍3": {
+          "id": "E-lg-j3",
+          "name": "沉肘震击",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg-j3"
+        },
+        "砍4": {
+          "id": "E-lg-j4",
+          "name": "坠拳",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg-j4"
+        },
+        "砍5": {
+          "id": "E-lg-j5",
+          "name": "开掌破山",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg-j5"
+        }
+      },
+      "links": {
+        "砍2": {
+          "id": "E-lg-link12",
+          "previous": "砍1",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍3": {
+          "id": "E-lg-link23",
+          "previous": "砍2",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍4": {
+          "id": "E-lg-link34",
+          "previous": "砍3",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍5": {
+          "id": "E-lg-link45",
+          "previous": "砍4",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        }
+      }
+    },
+    "lg2": {
+      "idle": {
+        "id": "E-lg2-idle",
+        "fallback": [
+          "stage3c/C-lg2-j1",
+          0
+        ],
+        "source_root": [
+          128,
+          216
+        ]
+      },
+      "strikes": {
+        "砍1": {
+          "id": "E-lg2-j1",
+          "name": "扣腕",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg2-j1"
+        },
+        "砍2": {
+          "id": "E-lg2-j2",
+          "name": "折爪",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg2-j2"
+        },
+        "砍3": {
+          "id": "E-lg2-j3",
+          "name": "盘肩顶击",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg2-j3"
+        },
+        "砍4": {
+          "id": "E-lg2-j4",
+          "name": "开门震掌",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg2-j4"
+        },
+        "砍5": {
+          "id": "E-lg2-j5",
+          "name": "盘尾合爪",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg2-j5"
+        }
+      },
+      "links": {
+        "砍2": {
+          "id": "E-lg2-link12",
+          "previous": "砍1",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍3": {
+          "id": "E-lg2-link23",
+          "previous": "砍2",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍4": {
+          "id": "E-lg2-link34",
+          "previous": "砍3",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍5": {
+          "id": "E-lg2-link45",
+          "previous": "砍4",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        }
+      }
+    },
+    "lg3": {
+      "idle": {
+        "id": "E-lg3-idle",
+        "fallback": [
+          "stage3c/C-lg3-j1",
+          0
+        ],
+        "source_root": [
+          128,
+          216
+        ]
+      },
+      "strikes": {
+        "砍1": {
+          "id": "E-lg3-j1",
+          "name": "截掌",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg3-j1"
+        },
+        "砍2": {
+          "id": "E-lg3-j2",
+          "name": "托地气",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg3-j2"
+        },
+        "砍3": {
+          "id": "E-lg3-j3",
+          "name": "收人气",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg3-j3"
+        },
+        "砍4": {
+          "id": "E-lg3-j4",
+          "name": "引天气",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg3-j4"
+        },
+        "砍5": {
+          "id": "E-lg3-j5",
+          "name": "三气合拳",
+          "contact_cell": 6,
+          "source_root": [
+            128,
+            216
+          ],
+          "fallback": "stage3c/C-lg3-j5"
+        }
+      },
+      "links": {
+        "砍2": {
+          "id": "E-lg3-link12",
+          "previous": "砍1",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍3": {
+          "id": "E-lg3-link23",
+          "previous": "砍2",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍4": {
+          "id": "E-lg3-link34",
+          "previous": "砍3",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        },
+        "砍5": {
+          "id": "E-lg3-link45",
+          "previous": "砍4",
+          "cells": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_root": [
+            128,
+            216
+          ]
+        }
+      }
+    }
+  }
+}

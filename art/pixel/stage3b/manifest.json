@@ -1,0 +1,129 @@
+{
+  "sheets": {
+    "B01": {
+      "source": "B01-fy-directionals.png",
+      "source_sha256": "fa41c20a6f38e0da12fb113b958a54ce1557550da152311a6616373c36adb54f",
+      "runtime": "res://art/pixel/stage3b/fy-directionals.png",
+      "runtime_sha256": "979daa469a3059e8c3b694bd411c7584a223f96bc1ed1dd8fa6b7c3fc2736fe8"
+    },
+    "B02": {
+      "source": "B02-lg-directionals.png",
+      "source_sha256": "0ea47060e486d10fb6275be3a208b9e606622bf75f0cf3ce4a5efe86b38557db",
+      "runtime": "res://art/pixel/stage3b/lg-directionals.png",
+      "runtime_sha256": "c5274d9481a4647d7adec6dda0ead69f3798c9b1ba228fed43e5a893d623ee12"
+    },
+    "B03": {
+      "source": "B03-fy-branches.png",
+      "source_sha256": "9e249fe0853793b0d76066539bf7ecf64892048cb72b463e36132321b13c8e11",
+      "runtime": "res://art/pixel/stage3b/fy-branches.png",
+      "runtime_sha256": "94748dcbff5cc2295fde58cc0581d80b5f7ee5d9a35cf8b7286c5b62d2320ee7"
+    },
+    "B04": {
+      "source": "B04-lg-branches.png",
+      "source_sha256": "938fe7ef3091212691b96c4ccc519fab78e3db3614de2f19b7f7ba367e728f93",
+      "runtime": "res://art/pixel/stage3b/lg-branches.png",
+      "runtime_sha256": "67a5a1eaf8789939624dfca512ba7c2f479c0ace863e1d0cc4fea9923c31dbe6"
+    },
+    "B05": {
+      "source": "B05-fy-awakened-five.png",
+      "source_sha256": "70cb380cd663a10d8c47a4a15362857418a3235ae129e82956725f193024c2cd",
+      "runtime": "res://art/pixel/stage3b/fy-awakened-five.png",
+      "runtime_sha256": "4b516a03730b53a7d7e952e75c5b3bad13c629b2b1284d06dc6d22647630a487"
+    },
+    "B06": {
+      "source": "B06-lg-fang-cast.png",
+      "source_sha256": "cd08327a688d7bfe2e8e3409c677fafb6d8f4a1952ddcdd99ae363ca5a27426e",
+      "runtime": "res://art/pixel/stage3b/lg-fang-cast.png",
+      "runtime_sha256": "1791298bcdeff51f58ae1d4048550a03a73dc760c8c0af665efab2df380f5b1e"
+    },
+    "B07": {
+      "source": "B07-lg-hammer.png",
+      "source_sha256": "c1186a343c391d1d1677c7595418c0673008827994fa5856ea3019d6ac71505c",
+      "runtime": "res://art/pixel/stage3b/lg-hammer.png",
+      "runtime_sha256": "5af4a8f8de1c868e9d1d0a7ec2d1290007aca914328fbf645ee575ac9d74ac35"
+    },
+    "B08": {
+      "source": "B08-impact-common.png",
+      "source_sha256": "1892f726865c93a672860fc2707ddcce7af54324b9797cc19b078209010f9e1e",
+      "runtime": "res://art/pixel/stage3b/impact-common.png",
+      "runtime_sha256": "caf31f2fa3eb6e474a6b2cdb8d3f4f06e4405a9312fac52e33f28419d92ffc54"
+    },
+    "B09": {
+      "source": "B09-fy-branch-fx.png",
+      "source_sha256": "5ab6bbf3b3c610b9b7843d024b68654e27ba221095f13b7451edf0dfeba31025",
+      "runtime": "res://art/pixel/stage3b/fy-branch-fx.png",
+      "runtime_sha256": "63b771f025c2c4692e1f8a53b6902fab18cb1337ff5a124c2cc3f8267c7d3419"
+    },
+    "B10": {
+      "source": "B10-lg-fang-claw-fx.png",
+      "source_sha256": "7a17f1466679cca73c12eea41ee371b54ad075e111070a0e97333ff6e4271de6",
+      "runtime": "res://art/pixel/stage3b/lg-fang-claw-fx.png",
+      "runtime_sha256": "047a85fd69987e16c4a992e90c9ddb1c2c43c25eb786dd375181d14ac4217ba4"
+    },
+    "B11": {
+      "source": "B11-hammer-ground-fx.png",
+      "source_sha256": "f32e9e01e245490353304fcb3fd3f581ceb47a74667a555785a64958a8c1f034",
+      "runtime": "res://art/pixel/stage3b/hammer-ground-fx.png",
+      "runtime_sha256": "0f071b4c6789c078dd2397fc5ae5ce229caefc90818686c56076f081fa778377"
+    },
+    "B12": {
+      "source": "B12-hit-reactions.png",
+      "source_sha256": "715c729de668c83ee2657343e3bb14460e0894dab6cd526c36ee8c4a512969bd",
+      "runtime": "res://art/pixel/stage3b/hit-reactions.png",
+      "runtime_sha256": "a4b67af78b7c0baabf9b54a04a32bcb391f5ce8a18ed9211d7dac2569f4d2ec0"
+    }
+  },
+  "anchors": {
+    "fy-awakened-five": {
+      "0": [
+        84.58,
+        61.76
+      ],
+      "1": [
+        71.56,
+        37.82
+      ],
+      "2": [
+        83.32,
+        26.48
+      ],
+      "3": [
+        90.04,
+        28.58
+      ],
+      "4": [
+        90.46,
+        26.9
+      ],
+      "5": [
+        93.82,
+        26.9
+      ],
+      "6": [
+        88.36,
+        33.2
+      ],
+      "7": [
+        84.16,
+        62.6
+      ]
+    },
+    "lg-fang-cast": {
+      "3": [
+        99.7,
+        40.34
+      ]
+    },
+    "lg-hammer": {
+      "4": [
+        71.56,
+        92.0
+      ]
+    }
+  },
+  "anchor_sha256": {
+    "fy-awakened-five": "176cb68e698114b6642722bb6f4a45b4773c21f75cdc6bf3a79687bf2c0faa5b",
+    "lg-fang-cast": "9e3112e8765329092568e33a81a1f2b51b7bbe979d0ffaf5c20955aa822dd62e",
+    "lg-hammer": "7dc2dbf1b8a6b6f215423dc97931db9170bb177beeabd9d178d3b7be2be7c4a7"
+  }
+}

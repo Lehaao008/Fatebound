@@ -1,0 +1,403 @@
+{
+  "effects": [
+    {
+      "id": "hit_light",
+      "seconds": 0.11,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "hit_light-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -19.12
+        },
+        {
+          "file": "hit_light-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -17.46
+        },
+        {
+          "file": "hit_light-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -18.7
+        }
+      ]
+    },
+    {
+      "id": "hit_mid",
+      "seconds": 0.15,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "hit_mid-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.42
+        },
+        {
+          "file": "hit_mid-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.27
+        },
+        {
+          "file": "hit_mid-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -16.25
+        }
+      ]
+    },
+    {
+      "id": "hit_heavy",
+      "seconds": 0.24,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "hit_heavy-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.41
+        },
+        {
+          "file": "hit_heavy-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.78
+        },
+        {
+          "file": "hit_heavy-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.79
+        }
+      ]
+    },
+    {
+      "id": "hit_launch",
+      "seconds": 0.28,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "hit_launch-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.31
+        },
+        {
+          "file": "hit_launch-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.84
+        },
+        {
+          "file": "hit_launch-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.7
+        }
+      ]
+    },
+    {
+      "id": "hit_break",
+      "seconds": 0.38,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "hit_break-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.49
+        },
+        {
+          "file": "hit_break-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.71
+        },
+        {
+          "file": "hit_break-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.71
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "seconds": 0.1,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "guard-0.wav",
+          "peak_dbfs": -6,
+          "rms_dbfs": -22.39
+        },
+        {
+          "file": "guard-1.wav",
+          "peak_dbfs": -6,
+          "rms_dbfs": -21.92
+        },
+        {
+          "file": "guard-2.wav",
+          "peak_dbfs": -6,
+          "rms_dbfs": -21.87
+        }
+      ]
+    },
+    {
+      "id": "parry",
+      "seconds": 0.26,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "parry-0.wav",
+          "peak_dbfs": -6,
+          "rms_dbfs": -21.94
+        },
+        {
+          "file": "parry-1.wav",
+          "peak_dbfs": -6,
+          "rms_dbfs": -21.77
+        },
+        {
+          "file": "parry-2.wav",
+          "peak_dbfs": -6,
+          "rms_dbfs": -22.12
+        }
+      ]
+    },
+    {
+      "id": "sword_swing",
+      "seconds": 0.16,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "sword_swing-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -21.27
+        },
+        {
+          "file": "sword_swing-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -19.99
+        },
+        {
+          "file": "sword_swing-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -19.05
+        }
+      ]
+    },
+    {
+      "id": "sword_fly",
+      "seconds": 0.24,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "sword_fly-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -20.02
+        },
+        {
+          "file": "sword_fly-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -19.91
+        },
+        {
+          "file": "sword_fly-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -20.49
+        }
+      ]
+    },
+    {
+      "id": "dragon_roar",
+      "seconds": 0.52,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "dragon_roar-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -14.86
+        },
+        {
+          "file": "dragon_roar-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.0
+        },
+        {
+          "file": "dragon_roar-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.11
+        }
+      ]
+    },
+    {
+      "id": "dragon_punch",
+      "seconds": 0.24,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "dragon_punch-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -14.73
+        },
+        {
+          "file": "dragon_punch-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -14.52
+        },
+        {
+          "file": "dragon_punch-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -14.5
+        }
+      ]
+    },
+    {
+      "id": "jump",
+      "seconds": 0.12,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "jump-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -16.35
+        },
+        {
+          "file": "jump-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -16.85
+        },
+        {
+          "file": "jump-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -17.12
+        }
+      ]
+    },
+    {
+      "id": "land",
+      "seconds": 0.14,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "land-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.51
+        },
+        {
+          "file": "land-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.83
+        },
+        {
+          "file": "land-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -15.51
+        }
+      ]
+    },
+    {
+      "id": "ult_charge",
+      "seconds": 0.65,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "ult_charge-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -16.36
+        },
+        {
+          "file": "ult_charge-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -16.45
+        },
+        {
+          "file": "ult_charge-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -16.67
+        }
+      ]
+    },
+    {
+      "id": "water_seal",
+      "seconds": 0.36,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "water_seal-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -18.13
+        },
+        {
+          "file": "water_seal-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -18.62
+        },
+        {
+          "file": "water_seal-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -18.28
+        }
+      ]
+    },
+    {
+      "id": "blood_dash",
+      "seconds": 0.18,
+      "sample_rate": 48000,
+      "bit_depth": 16,
+      "variants": [
+        {
+          "file": "blood_dash-0.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -19.09
+        },
+        {
+          "file": "blood_dash-1.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -20.4
+        },
+        {
+          "file": "blood_dash-2.wav",
+          "peak_dbfs": -5,
+          "rms_dbfs": -19.82
+        }
+      ]
+    }
+  ],
+  "music": {
+    "title": [
+      "fy_theme",
+      -19,
+      0
+    ],
+    "select": [
+      "fy_theme",
+      -15,
+      16
+    ],
+    "fight": [
+      "fy_theme",
+      -9,
+      0
+    ],
+    "fy_phase2": [
+      "fy_phase2",
+      -10,
+      0
+    ],
+    "lg_sanqi": [
+      "lg_sanqi",
+      -10,
+      0
+    ]
+  },
+  "voice": [
+    "fy_phase2",
+    "lg_sanqi"
+  ]
+}

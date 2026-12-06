@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "comment": "fate-v5 ·《蛊真人》原著招式编排。按 combat-profiles.json 的中文槽位键索引；input=规范槽位码（与 hit-feel.json slot_map 一致）；gzr_name=原著杀招/蛊名演出名；profile_name=当前 profile 内部名（保留对照）；hud_callout=HUD 喊招文字；callout_show=是否弹喊招（普攻默认不弹，BVN 习惯）；callout_style=normal/special/bisha/super；melee_arc_kind=交给 Fable 5.2 on_melee_swing(kind, dir, color) 的挥砍弧类型（参数见 arc_kinds）；hit_tier=hit-feel.json 档位；sfx_tier/sfx=打击音效档位与 BVN 音效键。",
+  "callout_styles": {
+    "normal":  { "show_ticks": 0,  "font_scale": 1.0, "color": "#ffffff", "cut_in": false },
+    "special": { "show_ticks": 36, "font_scale": 1.0, "color": "#f2e6c8", "cut_in": false },
+    "bisha":   { "show_ticks": 54, "font_scale": 1.25, "color": "#ffd27a", "cut_in": false, "prefix": "杀招·" },
+    "super":   { "show_ticks": 72, "font_scale": 1.5, "color": "#ff6a5a", "cut_in": true, "prefix": "仙道杀招·" }
+  },
+  "sfx_tiers": {
+    "S1_light": { "blade": "snd_kan1",      "fist": "snd_hit2",      "bvn_ref": "hit_1 / hit_2 / hit_4（50ms）",      "volume_db": -4.0 },
+    "S2_mid":   { "blade": "snd_kan1",      "fist": "snd_hit2",      "bvn_ref": "hit_1 / hit_4 加重混音",            "volume_db": -1.0, "layer": "snd_mfdjx" },
+    "S3_heavy": { "blade": "snd_kan2",      "fist": "snd_hit_heavy", "bvn_ref": "hit_3 / hit_6（400ms + 震屏 + 白闪）", "volume_db": 0.0 },
+    "S4_super": { "blade": "snd_kan2",      "fist": "snd_hit_heavy", "bvn_ref": "hit_5 / hit_6 叠层",                "volume_db": 1.5, "layer": "snd_mfdjx" }
+  },
+  "arc_kinds": {
+    "claw_rake":       { "shape": "claw",    "lines": 3, "sweep_deg": [-60, 25],  "radius": 96,  "frames": 5, "trail": "swing", "note": "血月爪：三道斜下爪痕" },
+    "sleeve_thrust":   { "shape": "thrust",  "lines": 1, "sweep_deg": [0, 0],     "radius": 120, "frames": 4, "trail": "swing", "note": "暗剑袖中直刺，细长剑光" },
+    "scissor_cut":     { "shape": "cross",   "lines": 2, "sweep_deg": [-40, 40],  "radius": 104, "frames": 5, "trail": "swing", "note": "春剪：双刃交剪 X 形" },
+    "fan_spin":        { "shape": "arc",     "lines": 1, "sweep_deg": [-150, 150],"radius": 118, "frames": 7, "trail": "swing", "note": "夏扇：扇形旋刃大横弧" },
+    "ghost_palm":      { "shape": "palm",    "lines": 1, "sweep_deg": [0, 0],     "radius": 130, "frames": 6, "trail": "cast",  "note": "万我鬼手：前推虚影大掌" },
+    "blink_slash":     { "shape": "arc",     "lines": 1, "sweep_deg": [160, 20],  "radius": 110, "frames": 5, "trail": "swing", "note": "定仙游：瞬移至身后反手斩" },
+    "ghost_grab":      { "shape": "hand",    "lines": 1, "sweep_deg": [10, -10],  "radius": 165, "frames": 7, "trail": "cast",  "note": "大盗鬼手：远探鬼手抓取" },
+    "jiao_rise":       { "shape": "arc",     "lines": 2, "sweep_deg": [60, -80],  "radius": 120, "frames": 6, "trail": "swing", "note": "剑蛟腾空：蛟形剑气上挑" },
+    "needle_line":     { "shape": "thrust",  "lines": 1, "sweep_deg": [0, 0],     "radius": 220, "frames": 4, "trail": "swing", "note": "暗剑索命：贯穿长直线" },
+    "barrier_ring":    { "shape": "ring",    "lines": 1, "sweep_deg": [0, 360],   "radius": 90,  "frames": 10,"trail": "cast",  "note": "护身印：环形护罩，反击时外扩" },
+    "jiao_swarm":      { "shape": "stream",  "lines": 5, "sweep_deg": [-20, 20],  "radius": 180, "frames": 9, "trail": "cast",  "note": "万蛟起：多道剑蛟贴地窜出" },
+    "triple_wave":     { "shape": "wave",    "lines": 3, "sweep_deg": [-10, 10],  "radius": 200, "frames": 9, "trail": "swing", "note": "剑浪三叠：三道横向剑浪递进" },
+    "jiao_sky":        { "shape": "rain",    "lines": 8, "sweep_deg": [-100, -80],"radius": 240, "frames": 12,"trail": "cast",  "note": "万蛟：群蛟自天倾泻" },
+    "giant_palm":      { "shape": "palm",    "lines": 1, "sweep_deg": [-90, -90], "radius": 260, "frames": 14,"trail": "cast",  "note": "万我大手印：巨掌自上压下" },
+    "finger_sword":    { "shape": "thrust",  "lines": 1, "sweep_deg": [-5, 5],    "radius": 130, "frames": 3, "trail": "swing", "note": "飞剑点喉：极细点刺" },
+    "sword_scar":      { "shape": "arc",     "lines": 2, "sweep_deg": [-45, 45],  "radius": 120, "frames": 5, "trail": "swing", "note": "剑痕索命：两道交错剑痕" },
+    "ghost_jiao":      { "shape": "spiral",  "lines": 2, "sweep_deg": [-120, 60], "radius": 128, "frames": 6, "trail": "swing", "note": "万剑鬼蛟：螺旋缠绕剑蛟" },
+    "seal_press":      { "shape": "palm",    "lines": 1, "sweep_deg": [-30, -30], "radius": 140, "frames": 6, "trail": "cast",  "note": "落魄印：斜下按印、魂光溃散" },
+    "fist_sword":      { "shape": "burst",   "lines": 5, "sweep_deg": [-25, 25],  "radius": 240, "frames": 12,"trail": "cast",  "note": "五指拳心剑：一拳五道剑气扇射" },
+    "dragon_claw":     { "shape": "claw",    "lines": 3, "sweep_deg": [-30, 30],  "radius": 100, "frames": 4, "trail": "swing", "note": "龙爪击：横抓三道金痕" },
+    "dragon_claw_heavy":{ "shape": "claw",   "lines": 4, "sweep_deg": [-70, 40],  "radius": 120, "frames": 6, "trail": "swing", "note": "龙爪击·终：大幅斜劈" },
+    "rush_barrage":    { "shape": "barrage", "lines": 6, "sweep_deg": [-15, 15],  "radius": 110, "frames": 10,"trail": "swing", "note": "乱龙拳：连拳残影" },
+    "dash_slip":       { "shape": "dash",    "lines": 1, "sweep_deg": [0, 0],     "radius": 140, "frames": 5, "trail": "swing", "note": "随身闪：贴身闪位擦击" },
+    "dragon_uppercut": { "shape": "arc",     "lines": 2, "sweep_deg": [45, -100], "radius": 115, "frames": 6, "trail": "swing", "note": "升龙爪：螺旋上升挑爪" },
+    "spin_fang":       { "shape": "ring",    "lines": 2, "sweep_deg": [0, 360],   "radius": 120, "frames": 8, "trail": "swing", "note": "回旋龙牙：双环旋牙" },
+    "hammer_slam":     { "shape": "slam",    "lines": 1, "sweep_deg": [-120, 90], "radius": 150, "frames": 9, "trail": "cast",  "note": "撼世龙锤：抡臂砸地、碎岩扇射" },
+    "roar_wave":       { "shape": "cone",    "lines": 3, "sweep_deg": [-18, 18],  "radius": 260, "frames": 10,"trail": "cast",  "note": "龙啸波：锥形声浪" },
+    "mountain_crush":  { "shape": "slam",    "lines": 1, "sweep_deg": [-90, -90], "radius": 300, "frames": 14,"trail": "cast",  "note": "气盖山河：气势如山压顶" },
+    "tri_qi_barrage":  { "shape": "barrage", "lines": 9, "sweep_deg": [-30, 30],  "radius": 235, "frames": 34,"trail": "cast",  "note": "三气归来：天/地/人三气 8 连 + 归一终结" }
+  },
+  "profiles": {
+    "fy": {
+      "title": "方源",
+      "weapon": "blade",
+      "moves": {
+        "砍1":   { "input": "J1",  "move_id": "fy.j1",  "profile_name": "探爪",     "gzr_name": "血月爪",       "hud_callout": "血月爪",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "claw_rake",     "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_kan1" },
+        "砍2":   { "input": "J2",  "move_id": "fy.j2",  "profile_name": "拂袖",     "gzr_name": "暗剑袖刺",     "hud_callout": "暗剑袖刺",         "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "sleeve_thrust", "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_kan1" },
+        "砍3":   { "input": "J3",  "move_id": "fy.j3",  "profile_name": "短刺",     "gzr_name": "春剪裁魂",     "hud_callout": "春剪裁魂",         "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "scissor_cut",   "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_kan1" },
+        "砍4":   { "input": "J4",  "move_id": "fy.j4",  "profile_name": "转腕横斩", "gzr_name": "夏扇旋刃",     "hud_callout": "夏扇旋刃",         "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "fan_spin",      "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_kan1" },
+        "砍5":   { "input": "J5",  "move_id": "fy.j5",  "profile_name": "收掌震退", "gzr_name": "万我鬼手",     "hud_callout": "万我鬼手！",       "callout_show": true,  "callout_style": "special", "melee_arc_kind": "ghost_palm",    "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_hit2" },
+        "背身":  { "input": "SJ",  "move_id": "fy.sj",  "profile_name": "定仙游",   "gzr_name": "定仙游",       "hud_callout": "定仙游！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "blink_slash",   "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_kan1" },
+        "砍技1": { "input": "SFJ", "move_id": "fy.sfj", "profile_name": "断膝",     "gzr_name": "大盗鬼手",     "hud_callout": "大盗鬼手！",       "callout_show": true,  "callout_style": "special", "melee_arc_kind": "ghost_grab",    "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_hit2" },
+        "砍技2": { "input": "WJ",  "move_id": "fy.wj",  "profile_name": "挑空",     "gzr_name": "剑蛟腾空",     "hud_callout": "剑蛟腾空！",       "callout_show": true,  "callout_style": "special", "melee_arc_kind": "jiao_rise",     "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_kan1" },
+        "招1":   { "input": "U",   "move_id": "fy.u",   "profile_name": "暗奇杀",   "gzr_name": "暗剑索命",     "hud_callout": "暗剑索命！",       "callout_show": true,  "callout_style": "special", "melee_arc_kind": "needle_line",   "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_kan1" },
+        "招2":   { "input": "SU",  "move_id": "fy.su",  "profile_name": "逆流护身印","gzr_name": "逆流护身印",  "hud_callout": "逆流护身印！",     "callout_show": true,  "callout_style": "special", "melee_arc_kind": "barrier_ring",  "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_mfdjx" },
+        "招3":   { "input": "WU",  "move_id": "fy.wu",  "profile_name": "万蛟起",   "gzr_name": "万蛟起",       "hud_callout": "万蛟起！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "jiao_swarm",    "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_kan1" },
+        "必杀":  { "input": "I",   "move_id": "fy.i",   "profile_name": "剑浪三叠", "gzr_name": "剑浪三叠",     "hud_callout": "剑浪三叠！",       "callout_show": true,  "callout_style": "bisha",   "melee_arc_kind": "triple_wave",   "hit_tier": "heavy",  "sfx_tier": "S3_heavy", "sfx": "snd_kan2" },
+        "上必杀":{ "input": "WI",  "move_id": "fy.wi",  "profile_name": "万蛟",     "gzr_name": "万蛟",         "hud_callout": "万蛟！",           "callout_show": true,  "callout_style": "bisha",   "melee_arc_kind": "jiao_sky",      "hit_tier": "launch", "sfx_tier": "S3_heavy", "sfx": "snd_kan2" },
+        "超必杀":{ "input": "SI",  "move_id": "fy.si",  "profile_name": "万我第一式·大手印", "gzr_name": "万我大手印", "hud_callout": "万我·大手印！", "callout_show": true, "callout_style": "super", "melee_arc_kind": "giant_palm", "hit_tier": "super", "sfx_tier": "S4_super", "sfx": "snd_hit_heavy", "multihit": "fy.si" }
+      }
+    },
+    "fy2": {
+      "title": "方源·春秋蝉复生",
+      "weapon": "blade",
+      "inherit": "fy",
+      "moves": {
+        "砍1":   { "input": "J1",  "move_id": "fy2.j1",  "profile_name": "指剑点喉", "gzr_name": "飞剑点喉",     "hud_callout": "飞剑点喉",         "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "finger_sword",  "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_kan1" },
+        "砍2":   { "input": "J2",  "move_id": "fy2.j2",  "profile_name": "反腕划月", "gzr_name": "剑痕索命",     "hud_callout": "剑痕索命",         "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "sword_scar",    "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_kan1" },
+        "砍3":   { "input": "J3",  "move_id": "fy2.j3",  "profile_name": "撤步剑丝", "gzr_name": "万剑鬼蛟·缠",  "hud_callout": "万剑鬼蛟",         "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "ghost_jiao",    "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_kan1" },
+        "砍4":   { "input": "J4",  "move_id": "fy2.j4",  "profile_name": "旋身逆挑", "gzr_name": "万剑鬼蛟·噬",  "hud_callout": "万剑鬼蛟",         "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "ghost_jiao",    "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_kan1" },
+        "砍5":   { "input": "J5",  "move_id": "fy2.j5",  "profile_name": "并指贯空", "gzr_name": "落魄印",       "hud_callout": "落魄印！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "seal_press",    "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_hit2" },
+        "背身":  { "input": "SJ",  "move_id": "fy2.sj",  "profile_name": "回影留刃", "gzr_name": "定仙游",       "hud_callout": "定仙游！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "blink_slash",   "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_kan1" },
+        "砍技1": { "input": "SFJ", "move_id": "fy2.sfj", "profile_name": "折影截足", "gzr_name": "大盗鬼手",     "hud_callout": "大盗鬼手！",       "callout_show": true,  "callout_style": "special", "melee_arc_kind": "ghost_grab",    "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_hit2" },
+        "砍技2": { "input": "WJ",  "move_id": "fy2.wj",  "profile_name": "逆挑悬丝", "gzr_name": "剑蛟腾空",     "hud_callout": "剑蛟腾空！",       "callout_show": true,  "callout_style": "special", "melee_arc_kind": "jiao_rise",     "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_kan1" },
+        "招1":   { "input": "U",   "move_id": "fy2.u",   "profile_name": "藏锋一线", "gzr_name": "暗剑索命",     "hud_callout": "暗剑索命！",       "callout_show": true,  "callout_style": "special", "melee_arc_kind": "needle_line",   "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_kan1" },
+        "招2":   { "input": "SU",  "move_id": "fy2.su",  "profile_name": "逆流还锋", "gzr_name": "逆流护身印",   "hud_callout": "逆流护身印！",     "callout_show": true,  "callout_style": "special", "melee_arc_kind": "barrier_ring",  "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_mfdjx" },
+        "招3":   { "input": "WU",  "move_id": "fy2.wu",  "profile_name": "千丝引空", "gzr_name": "万蛟起",       "hud_callout": "万蛟起！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "jiao_swarm",    "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_kan1" },
+        "必杀":  { "input": "I",   "move_id": "fy2.i",   "profile_name": "剑幕合围", "gzr_name": "剑浪三叠",     "hud_callout": "剑浪三叠！",       "callout_show": true,  "callout_style": "bisha",   "melee_arc_kind": "triple_wave",   "hit_tier": "heavy",  "sfx_tier": "S3_heavy", "sfx": "snd_kan2" },
+        "上必杀":{ "input": "WI",  "move_id": "fy2.wi",  "profile_name": "万蛟穿云", "gzr_name": "万蛟",         "hud_callout": "万蛟！",           "callout_show": true,  "callout_style": "bisha",   "melee_arc_kind": "jiao_sky",      "hit_tier": "launch", "sfx_tier": "S3_heavy", "sfx": "snd_kan2" },
+        "超必杀":{ "input": "SI",  "move_id": "fy2.si",  "profile_name": "五指拳心剑","gzr_name": "五指拳心剑",  "hud_callout": "五指拳心剑！",     "callout_show": true,  "callout_style": "super",   "melee_arc_kind": "fist_sword",    "hit_tier": "super",  "sfx_tier": "S4_super", "sfx": "snd_kan2" }
+      }
+    },
+    "lg": {
+      "title": "龙公",
+      "weapon": "fist",
+      "moves": {
+        "砍1":   { "input": "J1",  "move_id": "lg.j1",  "profile_name": "短直拳",   "gzr_name": "龙爪击·一",    "hud_callout": "龙爪击",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "dragon_claw",       "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_hit2" },
+        "砍2":   { "input": "J2",  "move_id": "lg.j2",  "profile_name": "横扫",     "gzr_name": "龙爪击·二",    "hud_callout": "龙爪击",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "dragon_claw",       "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_hit2" },
+        "砍3":   { "input": "J3",  "move_id": "lg.j3",  "profile_name": "肘震",     "gzr_name": "龙爪击·三",    "hud_callout": "龙爪击",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "dragon_claw",       "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_hit2" },
+        "砍4":   { "input": "J4",  "move_id": "lg.j4",  "profile_name": "坠拳",     "gzr_name": "龙爪击·四",    "hud_callout": "龙爪击",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "dragon_claw_heavy", "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "砍5":   { "input": "J5",  "move_id": "lg.j5",  "profile_name": "破山重拳", "gzr_name": "龙爪击·破",    "hud_callout": "龙爪击！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "dragon_claw_heavy", "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "背身":  { "input": "SJ",  "move_id": "lg.sj",  "profile_name": "龙游天下", "gzr_name": "随身闪",       "hud_callout": "随身闪！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "dash_slip",         "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_hit2" },
+        "砍技1": { "input": "SFJ", "move_id": "lg.sfj", "profile_name": "龙爪下段", "gzr_name": "龙爪击·下段",  "hud_callout": "龙爪击！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "dragon_claw",       "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "砍技2": { "input": "WJ",  "move_id": "lg.wj",  "profile_name": "龙爪上挑", "gzr_name": "升龙爪",       "hud_callout": "升龙爪！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "dragon_uppercut",   "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "招1":   { "input": "U",   "move_id": "lg.u",   "profile_name": "回旋龙牙", "gzr_name": "回旋龙牙",     "hud_callout": "回旋龙牙！",       "callout_show": true,  "callout_style": "special", "melee_arc_kind": "spin_fang",         "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "招2":   { "input": "SU",  "move_id": "lg.su",  "profile_name": "九龙纹护身","gzr_name": "九龙纹护身",  "hud_callout": "九龙纹护身！",     "callout_show": true,  "callout_style": "special", "melee_arc_kind": "barrier_ring",      "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_mfdjx" },
+        "招3":   { "input": "WU",  "move_id": "lg.wu",  "profile_name": "乱龙拳",   "gzr_name": "乱龙拳",       "hud_callout": "乱龙拳！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "rush_barrage",      "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "必杀":  { "input": "I",   "move_id": "lg.i",   "profile_name": "撼世龙锤", "gzr_name": "撼世龙锤",     "hud_callout": "撼世龙锤！",       "callout_show": true,  "callout_style": "bisha",   "melee_arc_kind": "hammer_slam",       "hit_tier": "heavy",  "sfx_tier": "S3_heavy", "sfx": "snd_hit_heavy" },
+        "上必杀":{ "input": "WI",  "move_id": "lg.wi",  "profile_name": "龙啸波",   "gzr_name": "龙啸波",       "hud_callout": "龙啸波！",         "callout_show": true,  "callout_style": "bisha",   "melee_arc_kind": "roar_wave",         "hit_tier": "launch", "sfx_tier": "S3_heavy", "sfx": "snd_hit_heavy" },
+        "超必杀":{ "input": "SI",  "move_id": "lg.si",  "profile_name": "气盖山河", "gzr_name": "气盖山河",     "hud_callout": "气盖山河！",       "callout_show": true,  "callout_style": "super",   "melee_arc_kind": "mountain_crush",    "hit_tier": "super",  "sfx_tier": "S4_super", "sfx": "snd_hit_heavy" }
+      }
+    },
+    "lg2": {
+      "title": "龙公·龙御上宾",
+      "weapon": "fist",
+      "inherit": "lg",
+      "moves": {
+        "砍1":   { "input": "J1",  "move_id": "lg2.j1",  "profile_name": "扣腕",     "gzr_name": "龙爪击·一",    "hud_callout": "龙爪击",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "dragon_claw",       "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_hit2" },
+        "砍2":   { "input": "J2",  "move_id": "lg2.j2",  "profile_name": "折爪",     "gzr_name": "龙爪击·二",    "hud_callout": "龙爪击",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "dragon_claw",       "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_hit2" },
+        "砍3":   { "input": "J3",  "move_id": "lg2.j3",  "profile_name": "肩撞",     "gzr_name": "龙爪击·三",    "hud_callout": "龙爪击",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "dragon_claw",       "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_hit2" },
+        "砍4":   { "input": "J4",  "move_id": "lg2.j4",  "profile_name": "开门震掌", "gzr_name": "龙爪击·四",    "hud_callout": "龙爪击",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "dragon_claw_heavy", "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "砍5":   { "input": "J5",  "move_id": "lg2.j5",  "profile_name": "盘尾破阵", "gzr_name": "龙爪击·破",    "hud_callout": "龙爪击！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "dragon_claw_heavy", "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "背身":  { "input": "SJ",  "move_id": "lg2.sj",  "profile_name": "龙门移爪", "gzr_name": "随身闪",       "hud_callout": "随身闪！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "dash_slip",         "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_hit2" },
+        "砍技1": { "input": "SFJ", "move_id": "lg2.sfj", "profile_name": "龙尾绞踝", "gzr_name": "龙爪击·下段",  "hud_callout": "龙爪击！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "dragon_claw",       "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "砍技2": { "input": "WJ",  "move_id": "lg2.wj",  "profile_name": "破脊挑爪", "gzr_name": "升龙爪",       "hud_callout": "升龙爪！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "dragon_uppercut",   "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "招1":   { "input": "U",   "move_id": "lg2.u",   "profile_name": "裂牙双环", "gzr_name": "回旋龙牙",     "hud_callout": "回旋龙牙！",       "callout_show": true,  "callout_style": "special", "melee_arc_kind": "spin_fang",         "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "招2":   { "input": "SU",  "move_id": "lg2.su",  "profile_name": "盘鳞架",   "gzr_name": "九龙纹护身",   "hud_callout": "九龙纹护身！",     "callout_show": true,  "callout_style": "special", "melee_arc_kind": "barrier_ring",      "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_mfdjx" },
+        "招3":   { "input": "WU",  "move_id": "lg2.wu",  "profile_name": "盘龙夺位", "gzr_name": "乱龙拳",       "hud_callout": "乱龙拳！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "rush_barrage",      "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "必杀":  { "input": "I",   "move_id": "lg2.i",   "profile_name": "开山龙锤", "gzr_name": "撼世龙锤",     "hud_callout": "撼世龙锤！",       "callout_show": true,  "callout_style": "bisha",   "melee_arc_kind": "hammer_slam",       "hit_tier": "heavy",  "sfx_tier": "S3_heavy", "sfx": "snd_hit_heavy" },
+        "上必杀":{ "input": "WI",  "move_id": "lg2.wi",  "profile_name": "贯岩龙吟", "gzr_name": "龙啸波",       "hud_callout": "龙啸波！",         "callout_show": true,  "callout_style": "bisha",   "melee_arc_kind": "roar_wave",         "hit_tier": "launch", "sfx_tier": "S3_heavy", "sfx": "snd_hit_heavy" },
+        "超必杀":{ "input": "SI",  "move_id": "lg2.si",  "profile_name": "龙门镇岳", "gzr_name": "气盖山河",     "hud_callout": "气盖山河！",       "callout_show": true,  "callout_style": "super",   "melee_arc_kind": "mountain_crush",    "hit_tier": "super",  "sfx_tier": "S4_super", "sfx": "snd_hit_heavy", "multihit": "lg2.si" }
+      }
+    },
+    "lg3": {
+      "title": "龙公·三气归来",
+      "weapon": "fist",
+      "inherit": "lg",
+      "moves": {
+        "砍1":   { "input": "J1",  "move_id": "lg3.j1",  "profile_name": "收气截掌", "gzr_name": "龙爪击·一",    "hud_callout": "龙爪击",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "dragon_claw",       "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_hit2" },
+        "砍2":   { "input": "J2",  "move_id": "lg3.j2",  "profile_name": "地气托击", "gzr_name": "龙爪击·二",    "hud_callout": "龙爪击",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "dragon_claw",       "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_hit2" },
+        "砍3":   { "input": "J3",  "move_id": "lg3.j3",  "profile_name": "人气肘震", "gzr_name": "龙爪击·三",    "hud_callout": "龙爪击",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "dragon_claw",       "hit_tier": "light",  "sfx_tier": "S1_light", "sfx": "snd_hit2" },
+        "砍4":   { "input": "J4",  "move_id": "lg3.j4",  "profile_name": "天气上撩", "gzr_name": "龙爪击·四",    "hud_callout": "龙爪击",           "callout_show": false, "callout_style": "normal",  "melee_arc_kind": "dragon_claw_heavy", "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "砍5":   { "input": "J5",  "move_id": "lg3.j5",  "profile_name": "三气合拳", "gzr_name": "龙爪击·破",    "hud_callout": "龙爪击！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "dragon_claw_heavy", "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "背身":  { "input": "SJ",  "move_id": "lg3.sj",  "profile_name": "收人气",   "gzr_name": "随身闪",       "hud_callout": "随身闪！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "dash_slip",         "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_hit2" },
+        "砍技1": { "input": "SFJ", "move_id": "lg3.sfj", "profile_name": "牵地气",   "gzr_name": "龙爪击·下段",  "hud_callout": "龙爪击！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "dragon_claw",       "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "砍技2": { "input": "WJ",  "move_id": "lg3.wj",  "profile_name": "引天气",   "gzr_name": "升龙爪",       "hud_callout": "升龙爪！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "dragon_uppercut",   "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "招1":   { "input": "U",   "move_id": "lg3.u",   "profile_name": "三气裂牙", "gzr_name": "回旋龙牙",     "hud_callout": "回旋龙牙！",       "callout_show": true,  "callout_style": "special", "melee_arc_kind": "spin_fang",         "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "招2":   { "input": "SU",  "move_id": "lg3.su",  "profile_name": "归元震",   "gzr_name": "九龙纹护身",   "hud_callout": "九龙纹护身！",     "callout_show": true,  "callout_style": "special", "melee_arc_kind": "barrier_ring",      "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "snd_mfdjx" },
+        "招3":   { "input": "WU",  "move_id": "lg3.wu",  "profile_name": "升龙气柱", "gzr_name": "乱龙拳",       "hud_callout": "乱龙拳！",         "callout_show": true,  "callout_style": "special", "melee_arc_kind": "rush_barrage",      "hit_tier": "mid",    "sfx_tier": "S2_mid",   "sfx": "dragon_punch" },
+        "必杀":  { "input": "I",   "move_id": "lg3.i",   "profile_name": "天地同震", "gzr_name": "撼世龙锤",     "hud_callout": "撼世龙锤！",       "callout_show": true,  "callout_style": "bisha",   "melee_arc_kind": "hammer_slam",       "hit_tier": "heavy",  "sfx_tier": "S3_heavy", "sfx": "snd_hit_heavy" },
+        "上必杀":{ "input": "WI",  "move_id": "lg3.wi",  "profile_name": "三气龙啸", "gzr_name": "龙啸波",       "hud_callout": "龙啸波！",         "callout_show": true,  "callout_style": "bisha",   "melee_arc_kind": "roar_wave",         "hit_tier": "launch", "sfx_tier": "S3_heavy", "sfx": "snd_hit_heavy" },
+        "超必杀":{ "input": "SI",  "move_id": "lg3.si",  "profile_name": "三气归一", "gzr_name": "三气归来",     "hud_callout": "三气归来！",       "callout_show": true,  "callout_style": "super",   "melee_arc_kind": "tri_qi_barrage",    "hit_tier": "super",  "sfx_tier": "S4_super", "sfx": "snd_hit_heavy",
+                   "multihit": "lg3.si",
+                   "segment_callouts": ["天气", "天气", "天气", "地气", "地气", "地气", "人气", "人气", "三气归来！"],
+                   "segment_sfx_tiers": ["S1_light", "S1_light", "S2_mid", "S1_light", "S1_light", "S2_mid", "S1_light", "S2_mid", "S4_super"] }
+      }
+    }
+  }
+}

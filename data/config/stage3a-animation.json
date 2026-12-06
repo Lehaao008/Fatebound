@@ -1,0 +1,139 @@
+{
+  "simulation_hz": 60,
+  "actor_cell_px": [
+    128,
+    112
+  ],
+  "actor_foot_atlas_px": [
+    64,
+    92
+  ],
+  "effect_cell_px": [
+    128,
+    96
+  ],
+  "actor_atlases": [
+    "fy-run",
+    "lg-run",
+    "fy-air",
+    "lg-air",
+    "fy-normal-a",
+    "fy-normal-b",
+    "lg-normal-a",
+    "lg-normal-b",
+    "fy-five-swords-body"
+  ],
+  "effect_atlases": [
+    "five-swords-fx",
+    "river-parry-fx"
+  ],
+  "wangting_layers": [
+    "wangting-far",
+    "wangting-mid",
+    "wangting-ground"
+  ],
+  "normal_cells": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      4,
+      5,
+      6,
+      7
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      2,
+      3,
+      4
+    ],
+    [
+      5,
+      6,
+      7
+    ]
+  ],
+  "sword_release_elapsed": [
+    10,
+    18,
+    26,
+    34,
+    46
+  ],
+  "sword_release_cells": [
+    3,
+    4,
+    4,
+    4,
+    5
+  ],
+  "sword_effect_cells": [
+    "charge",
+    "filament",
+    "trail",
+    "hit",
+    "fifth_release",
+    "fifth_body",
+    "fifth_hit",
+    "fade"
+  ],
+  "parry_effect_cells": [
+    "startup",
+    "opening",
+    "open",
+    "recovery",
+    "success",
+    "ripple",
+    "reflection",
+    "decay"
+  ],
+  "wangting_parallax": [
+    0.03,
+    0.07,
+    0.12
+  ],
+  "wangting_ground_baseline_fraction": 0.78,
+  "actor_scale_from_256": 0.42,
+  "reference_received": true,
+  "palms_atlas_px": [
+    [
+      80.8,
+      31.520000000000003
+    ],
+    [
+      79.96,
+      36.980000000000004
+    ],
+    [
+      84.58,
+      27.74000000000001
+    ],
+    [
+      90.03999999999999,
+      31.940000000000005
+    ],
+    [
+      92.14,
+      29.0
+    ],
+    [
+      94.66,
+      28.580000000000005
+    ],
+    [
+      82.06,
+      33.2
+    ],
+    [
+      79.96,
+      31.520000000000003
+    ]
+  ]
+}

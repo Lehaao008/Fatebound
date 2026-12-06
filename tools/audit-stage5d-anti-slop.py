@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""Stage 5D inherits the 12 Stage 5C gates and adds pixel and cut-in checks."""
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+legacy_path = Path(__file__).with_name("audit-stage5c-master-polish.py")
+spec = importlib.util.spec_from_file_location("stage5c_audit", legacy_path)
+legacy = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = legacy
+spec.loader.exec_module(legacy)
+
+HEAD_RATIO_MAX = 0.34
+BODY_ACTIONS = ("run", "move-trans", "link12", "link23", "link34", "link45", "link56", "j6")
+NEW_LINKS = {f"E-{profile}-link{pair}" for profile in ("lg2", "lg3") for pair in ("12", "23", "34", "45")}
+CONTAMINATED_ALPHA = {
+    "E-vfx-teleport-afterimage": "e45ef75e4142ac3be94bb9fa92746a81be052d652c3ce023f88dbf9bea88bdc6",
+    "E-vfx-parry-counter-flash": "668eaf1ff454613a20f0662f426297d6d00973fbe6e2cc8c3bd81711e55ac97c",
+}
+TOTEMS = "E-vfx-stage-corner-totems"
+
+
+def read_sheet(sprites, name, cell, rows):
+    with Image.open(sprites / f"{name}.png") as sheet:
+        if sheet.format != "PNG" or sheet.size != (4 * cell, rows * cell):
+            raise ValueError(f"应为 {4 * cell}×{rows * cell} PNG，实为 {sheet.format} {sheet.size}")
+        rgba = sheet.convert("RGBA")
+        low, high = rgba.getchannel("A").getextrema()
+        if low != 0 or high < 32:
+            raise ValueError("缺少透明底或有效像素")
+        return rgba
+
+
+def each_cell(sheet, cell):
+    for top in range(0, sheet.height, cell):
+        for left in range(0, sheet.width, cell):
+            yield sheet.crop((left, top, left + cell, top + cell))
+
+
+def read_marks(root, name, count):
+    path = root / "data/landmarks" / f"{name}.json"
+    marks = json.loads(legacy.read_text(path))["landmarks"]
+    if len(marks) != count or any(not isinstance(mark, dict) or not mark for mark in marks):
+        raise ValueError(f"{path.name} 需要 {count} 格有效锚点")
+    return marks
+
+
+def reviewed_region(frame, coords):
+    if not (isinstance(coords, list) and len(coords) == 4 and all(type(v) is int for v in coords)):
+        raise ValueError("头部目检区域必须用四个整数坐标标注")
+    left, top, right, bottom = coords
+    if not (0 <= left < right <= frame.width and 0 <= top < bottom <= frame.height):
+        raise ValueError("头部目检区域出格")
+    pixels = frame.crop(coords)
+    if sum(pixels.getchannel("A").histogram()[65:]) < 120:
+        raise ValueError("头部目检区域有效像素不足")
+    return pixels
+
+
+def measure_head(frame, marks, reviewed=None):
+    def anchor(key):
+        x, y = (round(v) for v in marks[key])
+        if not (0 <= x < frame.width and 0 <= y < frame.height):
+            raise ValueError(f"{key} 出格")
+        return x, y
+
+    head_x, head_y = anchor("head_top")
+    _, foot_y = anchor("foot_anchor")
+    body_h = foot_y - head_y + 1
+    if body_h < 115:
+        raise ValueError(f"头脚锚点高度 {body_h}px < 115px")
+    mask = frame.getchannel("A").point(lambda alpha: 255 if alpha > 32 else 0)
+    bounds = mask.getbbox()
+    if bounds is None or bounds[3] - bounds[1] < 115 or mask.histogram()[255] < 200:
+        raise ValueError("有效角色像素高度或面积不足")
+    if mask.crop((max(0, head_x - 9), max(0, head_y - 6), min(256, head_x + 10), min(256, head_y + 9))).getbbox() is None:
+        raise ValueError("头部锚点附近没有有效像素")
+    if reviewed is not None:
+        # Flowing hair, horns and attached effects can share opaque runs with the skull. For reviewed sheets
+        # restrict the width measurement to the visible skull, and check the mane roots separately.
+        skull = reviewed_region(frame, reviewed["skull"])
+        left, _, right, _ = skull.getchannel("A").point(lambda alpha: 255 if alpha > 32 else 0).getbbox()
+        colors = reviewed_region(frame, reviewed["mane_roots"]) if "mane_roots" in reviewed else skull
+        rgba = colors.tobytes()
+        return (right - left) / body_h, zip(rgba[::4], rgba[1::4], rgba[2::4], rgba[3::4])
+    widths = []
+    pixels = []
+    # Measure opaque runs nearest the head anchor over the head, above the shoulders.
+    for y in range(head_y + round(body_h * 0.03), head_y + round(body_h * 0.16)):
+        spans = [(m.start(), m.end()) for m in re.finditer(b"\xff+", mask.crop((0, y, 256, y + 1)).tobytes())]
+        if not spans:
+            continue
+        left, right = min(spans, key=lambda span: max(span[0] - head_x, head_x - span[1] + 1, 0))
+        if max(left - head_x, head_x - right + 1) > body_h * 0.15:
+            continue
+        widths.append(right - left)
+        rgba = frame.crop((left, y, right, y + 1)).tobytes()
+        pixels.extend(zip(rgba[::4], rgba[1::4], rgba[2::4], rgba[3::4]))
+    if len(widths) < 5:
+        raise ValueError("头部有效扫描行不足")
+    # The wider half captures the head width while rejecting stray weapon pixels in isolated rows.
+    widths.sort()
+    return statistics.median(widths[len(widths) // 2:]) / body_h, pixels
+
+
+def gate_13(root, sprites):
+    result = legacy.GateResult(13, "逐格头身比例与龙公紫鬃", False)
+    manifest = json.loads(legacy.read_text(root / "data/config/stage5c-atlases.json"))
+    ids = [entry["id"] for entry in manifest["sheets"]]
+    if len(set(ids)) != len(ids) or not NEW_LINKS.issubset(ids):
+        result.errors.append("图集注册表有重复 ID 或缺少龙公二／三形态专属连段")
+    review_path = root / "tools/stage5d-head-review.json"
+    reviewed = json.loads(legacy.read_text(review_path))["sheets"] if review_path.is_file() else {}
+    worst = 0.0
+    checked = 0
+    reviewed_count = 0
+    for profile in legacy.ALL_PROFILES:
+        for action in BODY_ACTIONS:
+            name = f"E-{profile}-{action}"
+            try:
+                sheet = read_sheet(sprites, name, 256, 4)
+                marks = read_marks(root, name, 16)
+                review = reviewed.get(name)
+                if review is not None:
+                    digest = hashlib.sha256((sprites / f"{name}.png").read_bytes()).hexdigest()
+                    if review["sha256"] != digest or len(review["frames"]) != 16:
+                        raise ValueError("头部目检区域与 16 格图集的 SHA-256 不匹配")
+                    if any(not isinstance(region, dict) or "skull" not in region
+                           or (profile.startswith("lg") and "mane_roots" not in region)
+                           for region in review["frames"]):
+                        raise ValueError("缺少逐格头骨或紫鬃根部目检区域")
+            except (OSError, ValueError, TypeError, KeyError) as exc:
+                result.errors.append(f"{name}: {exc}")
+                continue
+            failures = []
+            for index, frame in enumerate(each_cell(sheet, 256)):
+                try:
+                    ratio, colors = measure_head(frame, marks[index], review["frames"][index] if review else None)
+                    checked += 1
+                    reviewed_count += int(bool(review))
+                    worst = max(worst, ratio)
+                    if ratio > HEAD_RATIO_MAX:
+                        failures.append(f"格 {index} 头宽比 {ratio:.3f}")
+                    if profile.startswith("lg"):
+                        rgb = [(r, g, b) for r, g, b, a in colors if a > 64]
+                        violet = sum(r > 55 and b > 80 and b > g + 12 and r > g + 5 for r, g, b in rgb)
+                        blonde = sum(r > 150 and g > 110 and r > b + 35 and g > b + 22 for r, g, b in rgb)
+                        if violet < max(5, len(rgb) * 0.015) or blonde > max(violet * 2, len(rgb) * 0.15):
+                            failures.append(f"格 {index} 紫鬃缺失或金黄色占优")
+                except (ValueError, TypeError, KeyError) as exc:
+                    failures.append(f"格 {index} {exc}")
+            if failures:
+                result.errors.append(f"{name}: " + "，".join(failures))
+    result.details.append(f"测量 {checked}/640 格，最大头宽比 {worst:.3f}，阈值 {HEAD_RATIO_MAX:.2f}")
+    if reviewed_count:
+        result.details.append(f"{reviewed_count} 格使用与 PNG 哈希绑定的目检头骨区域，龙公在鬃毛根部单独取色")
+    result.passed = not result.errors
+    return result
+
+
+def border_max(alpha, width):
+    w, h = alpha.size
+    return max(alpha.crop(box).getextrema()[1] for box in [
+        (0, 0, w, width), (0, h - width, w, h), (0, 0, width, h), (w - width, 0, w, h),
+    ])
+
+
+def gate_14(sprites, root, review_path):
+    result = legacy.GateResult(14, "无人物特效与图腾透明边缘", False)
+    reviewed = {}
+    if review_path.is_file():
+        try:
+            reviewed = json.loads(legacy.read_text(review_path))["sheets"]
+            if not isinstance(reviewed, dict):
+                raise ValueError("sheets 必须是对象")
+        except (OSError, ValueError, KeyError) as exc:
+            result.errors.append(f"逐格目检记录无效: {exc}")
+    for name in (*CONTAMINATED_ALPHA, TOTEMS):
+        try:
+            sheet = read_sheet(sprites, name, 512, 3)
+            read_marks(root, name, 12)
+            alpha = sheet.getchannel("A")
+            alpha_digest = hashlib.sha256(alpha.tobytes()).hexdigest()
+            for index, cell in enumerate(each_cell(alpha, 512)):
+                if cell.getextrema()[1] < 32 or sum(cell.histogram()[32:]) < 256:
+                    result.errors.append(f"{name} 格 {index}: 有效像素不足")
+                if name == TOTEMS:
+                    max_10, max_12 = border_max(cell, 10), border_max(cell, 12)
+                    if max_10 > 8 or max_12 != 0:
+                        result.errors.append(f"{name} 格 {index}: 外圈 10px 最大 α={max_10}，12px 最大 α={max_12}")
+            if name == TOTEMS:
+                continue
+            if alpha_digest == CONTAMINATED_ALPHA[name]:
+                result.errors.append(f"{name}: 含原 Stage 5C 人物的像素遮罩")
+                continue
+            # Arbitrary newly drawn humanoids require review of the actual visible cells.
+            entry = reviewed.get(name, {})
+            png_digest = hashlib.sha256((sprites / f"{name}.png").read_bytes()).hexdigest()
+            if (not isinstance(entry, dict) or entry.get("sha256") != png_digest
+                    or entry.get("character_free_cells") != list(range(12))):
+                result.errors.append(f"{name}: 缺少与 PNG SHA-256 匹配的 0–11 格无人物目检记录")
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            result.errors.append(f"{name}: {exc}")
+    result.passed = not result.errors
+    if result.passed:
+        result.details.append("24 格无人物逐格目检与 PNG 哈希一致，12 格图腾外圈完全透明")
+    return result
+
+
+def gate_15(root, sprites, godot):
+    result = legacy.GateResult(15, "特写层级与长招名字形边界", False)
+    manifest = json.loads(legacy.read_text(root / "data/config/stage5c-atlases.json"))
+    fy2 = next((item for item in manifest["sheets"] if item["id"] == "E-cutin-fy2-hq"), {})
+    if (fy2.get("cell"), fy2.get("columns"), fy2.get("rows"), fy2.get("profile")) != (512, 4, 3, "fy2"):
+        result.errors.append("白发方源特写图集注册错误")
+    if (sprites / "E-cutin-fy2-hq.png").is_file():
+        try:
+            read_sheet(sprites, "E-cutin-fy2-hq", 512, 3)
+            read_marks(root, "E-cutin-fy2-hq", 12)
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            result.errors.append(f"白发方源特写图集无效: {exc}")
+    elif not result.errors:
+        result.details.append("白发特写素材待合包，运行时核验方源回退路径")
+    sources = {
+        "scripts/battle/combat_theater.gd": [
+            "RenderingServer.canvas_item_set_z_index(_dim_item, SLASH_Z)",
+            "RenderingServer.canvas_item_set_z_index(_slash_item, SLASH_Z)",
+            "RenderingServer.canvas_item_set_z_index(_banner_item, BANNER_Z)",
+        ],
+        "scripts/battle/vfx_renderer.gd": ["RenderingServer.canvas_item_set_z_index(_portrait_item, PORTRAIT_Z)"],
+        "arena.gd": ["theater.draw_front(self,viewport,titlefont", "plugins.vfx.draw_super_portrait(self,viewport,theater_state"],
+    }
+    for name, calls in sources.items():
+        source = "\n".join(legacy.strip_gd_comment_keep_strings(line) for line in legacy.read_text(root / name).splitlines())
+        for call in calls:
+            if source.count(call) != 1:
+                result.errors.append(f"{name}: 特写绘制入口或层级绑定异常: {call}")
+    if not godot:
+        result.errors.append("需要 Godot 可执行文件验证实际字体与输入路径，可用 --godot 指定")
+    else:
+        try:
+            run = subprocess.run(
+                [godot, "--headless", "--path", str(root), "--script", "res://tools/qa-stage5d.gd"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
+            )
+            run_output = run.stdout + run.stderr
+            error_lines = [line for line in run_output.splitlines() if re.search(r"^(SCRIPT ERROR|ERROR):", line)]
+            if run.returncode or error_lines or "STAGE5D_CUTIN_PASS" not in run_output or "STAGE5D_ENGINE_PASS" not in run_output:
+                result.errors.append(f"Godot 运行时核验未通过（exit {run.returncode}）")
+                result.errors.extend(error_lines or run_output.splitlines()[-8:])
+            else:
+                result.details.extend(line for line in run.stdout.splitlines() if line.startswith("STAGE5D_"))
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            result.errors.append(f"Godot 核验失败: {exc}")
+    result.passed = not result.errors
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Stage 5D 十五项门禁")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
+    parser.add_argument("--sprites", type=Path)
+    parser.add_argument("--pck", type=Path)
+    parser.add_argument("--require-pck", action="store_true")
+    parser.add_argument("--stress-report", type=Path)
+    parser.add_argument("--runtime-log", type=Path)
+    parser.add_argument("--scale-log", type=Path)
+    parser.add_argument("--vfx-review", type=Path)
+    parser.add_argument("--godot")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    root = args.root.resolve()
+    sprites = (args.sprites or root / "assets/sprites/enhanced").resolve()
+    godot = args.godot or shutil.which("godot4") or shutil.which("godot")
+    results = legacy.run_all_gates(root, sprites, args.pck, args.stress_report, godot, args.require_pck,
+                                   args.runtime_log, args.scale_log)
+    review = args.vfx_review or root / "data/landmarks/stage5d-vfx-review.json"
+    checks = [("逐格头身比例与龙公紫鬃", lambda: gate_13(root, sprites)),
+              ("无人物特效与图腾透明边缘", lambda: gate_14(sprites, root, review)),
+              ("特写层级与长招名字形边界", lambda: gate_15(root, sprites, godot))]
+    for number, (title, check) in enumerate(checks, start=13):
+        try:
+            results.append(check())
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            results.append(legacy.GateResult(number, title, False, errors=[str(exc)]))
+    count = sum(result.passed for result in results)
+    if args.json:
+        print(json.dumps({"stage": "stage5d", "passed": count == 15, "score": f"{count}/15",
+                          "gates": [{"gate": result.gate_id, "title": result.title, "passed": result.passed,
+                                     "details": result.details, "errors": result.errors} for result in results]},
+                         ensure_ascii=False, indent=2))
+    else:
+        for result in results:
+            print(f"[{result.gate_id:02d}/15] {'PASS' if result.passed else 'FAIL'} {result.title}")
+            for message in result.details:
+                print(f"  + {message}")
+            for message in result.errors:
+                print(f"  ! {message}")
+        print(f"Stage 5D 门禁 {count}/15")
+    return int(count != 15)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
