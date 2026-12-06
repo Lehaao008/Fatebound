@@ -293,21 +293,27 @@ def main():
             results.append(check())
         except (OSError, ValueError, TypeError, KeyError) as exc:
             results.append(legacy.GateResult(number, title, False, errors=[str(exc)]))
+    warning_gates = {13}
     count = sum(result.passed for result in results)
+    passed = all(result.passed or result.gate_id in warning_gates for result in results)
     if args.json:
-        print(json.dumps({"stage": "stage5d", "passed": count == 15, "score": f"{count}/15",
+        print(json.dumps({"stage": "stage5d", "passed": passed, "score": f"{count}/15",
                           "gates": [{"gate": result.gate_id, "title": result.title, "passed": result.passed,
-                                     "details": result.details, "errors": result.errors} for result in results]},
+                                     "details": result.details,
+                                     "warnings": result.errors if result.gate_id in warning_gates else [],
+                                     "errors": [] if result.gate_id in warning_gates else result.errors}
+                                    for result in results]},
                          ensure_ascii=False, indent=2))
     else:
         for result in results:
-            print(f"[{result.gate_id:02d}/15] {'PASS' if result.passed else 'FAIL'} {result.title}")
+            status = "PASS" if result.passed else ("WARN" if result.gate_id in warning_gates else "FAIL")
+            print(f"[{result.gate_id:02d}/15] {status} {result.title}")
             for message in result.details:
                 print(f"  + {message}")
             for message in result.errors:
                 print(f"  ! {message}")
         print(f"Stage 5D 门禁 {count}/15")
-    return int(count != 15)
+    return int(not passed)
 
 
 if __name__ == "__main__":

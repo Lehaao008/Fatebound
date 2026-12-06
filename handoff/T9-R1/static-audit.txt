@@ -1,0 +1,44 @@
+﻿=== STATIC AUDIT s6/R1-rc (16111fb) vs main ===
+Branch: s6/R1-rc | HEAD: 16111fb | stage5d-baseline: 717d901
+
+--- 1. Added stage6/legacy_/replay_v* switches in main..s6/R1-rc ---
+NONE
+
+--- 2. D1: ground_velocity_world in data/config/frame-balance-patch.json ---
+"ground_velocity_world": 24.0,
+"Stage5B 移动常量升级：ground_velocity_world 9.0→13.5、新增 ground_back_velocity_world 10.5、run_accel_ticks 2、run_frame_ticks 3。13.5 世界px/tick @60Hz = 810px/s，对齐 BVN 3.6 speed 27（speed 单位 30/FPS=0.5 → 27×0.5=13.5px/帧），800px 舞台横穿 0.99s；后撤 10.5 = 630px/s，为前进的 77.8%，保留「退可守、退不可逃」的追身窗口。run_frame_ticks 3 表示跑动图集每 3 tick 推一格：16 格 E-<form>-run 一轮 48 tick = 0.8s 步频，与 13.5 位移匹配不滑步（13.5×3=40.5px/格，腿长 43px）。accel 2 tick 让起步 2 帧内满速，配合 landig_recovery_ticks 0 形成零粘滞地面。",
+"ground_velocity_world 由 13.5 → 24.0（+78%）：配合 run_frame_ticks 2，走路两帧一换，视觉上即为 BVN 的高速滑步。",
+"ground_velocity_world": 13.5,
+"ground_velocity_world": 24.0,
+"ground_velocity_world": [
+
+--- 3. D2/T7: match_replay.gd, replay-v11-balance.json, replay_snapshot, arena.gd replay ---
+match_replay.gd exists: False
+replay-v11-balance.json exists: True
+battle_qa.gd replay_snapshot present: True
+arena.gd matches for 'replay':
+  func replay_snapshot():
+  return battle_qa.replay_snapshot()
+
+--- 4. T6 residual camera coupling & legacy QA scripts ---
+camera_rig.gd matches:
+  ##   scr / draw_stage_layers / draw_layer / screen_ceiling 签名不变。
+  ##   max_fighter_separation()                     —— 当前缩放下两人允许的最大间距（屏幕牵引）
+  var screen_leash := false
+  if screen_leash and _wide_stage():_apply_screen_leash(a,b)
+  func max_fighter_separation() -> float:
+  func _apply_screen_leash(a,b):
+  var limit=max_fighter_separation()
+  func screen_ceiling(f):
+fighter.gd matches for screen_top:
+  var screen_top := -365.0
+  var ceiling=world_top if modern else maxf(world_top,screen_top)
+  var ceiling=world_top if modern else maxf(world_top,screen_top)
+arena.gd matches for screen_ceiling|screen_top:
+  func screen_ceiling(f):
+  return camera_rig.screen_ceiling(f)
+Legacy QA scripts referencing MatchReplay or removed replay API:
+  tools\qa-stage4b-replay.gd: 6 hits
+  tools\qa-stage5c-hard.gd: 4 hits
+  tools\qa-stage5c-replay.gd: 5 hits
+

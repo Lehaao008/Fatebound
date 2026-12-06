@@ -2,10 +2,6 @@ extends RefCounted
 
 var arena
 var atlas_scales := {}
-var visible_heights := {}
-var replay_v8_scales := {}
-var replay_v8_presentation := 1.0
-var jump_bounds := {}
 const E_EXTENDED_GRIDS=[Vector2i(12,1),Vector2i(6,2),Vector2i(16,1),Vector2i(8,2),Vector2i(4,4)]
 
 func _init(owner):
@@ -139,7 +135,7 @@ func legacy_actor_pose(f):
 func actor_pose(f,victory=false,include_stage5b=true):
 	var sample={}
 	if not arena.capture_pose.is_empty() and arena.fighters[0]==f and not victory:sample=arena.capture_pose.duplicate()
-	if sample.is_empty() and not victory and arena.legacy_replay_rules in [0,8]:sample=stage4b_pose(f,include_stage5b)
+	if sample.is_empty() and not victory:sample=stage4b_pose(f,include_stage5b)
 	if sample.is_empty() and not victory and f.action=="走" and f.movement.get("stage5b",false):sample=stage3a_pose(f)
 	if sample.is_empty():sample=stage3c_pose(f,true) if victory else legacy_actor_pose(f)
 	if sample.is_empty():
@@ -159,73 +155,17 @@ func actor_pose(f,victory=false,include_stage5b=true):
 		var point=landmarks[landmark]
 		if not sample.has(landmark):sample[landmark]=Vector2(point[0],point[1])
 	sample["profile"]=f.profile_id
-	sample["atlas_scale"]=fighter_pixel_scale(f,sample)
-	if f.movement.get("stage5a",false) and f.y<0 and f.action in ["起跳","跳","跳中","落"]:
-		var record=arena.stage4b_art.get(str(sample.key).get_file(),{})
-		if not record.has("air_transforms"):lock_fallback_jump_height(f,sample)
-	sample["render_scale"]=sample.atlas_scale
-	if f.movement.get("stage5c",false) and not victory and needs_scale_lock(f):
-		var height=visible_height(sample.texture)
-		if height>0:
-			var target=float(arena.fighter_scales[f.profile_id].world_standing_height)
-			var current=height*sample.atlas_scale
-			sample.render_scale=clampf(current,target*0.965,target*1.035)/height
+	var units: float = fighter_pixel_scale(f, sample)
+	sample["atlas_scale"] = units
+	sample["render_scale"] = units
 	return sample
-
-func needs_scale_lock(f) -> bool:
-	return f.stun>0 or f.action in ["站立","被打","起跳","跳","跳中","落"] or f.action in f.NORMAL_SLOTS
-
-func visible_height(texture: Texture2D) -> float:
-	var key=texture.get_instance_id()
-	if not visible_heights.has(key):
-		var image=texture.get_image()
-		visible_heights[key]=float(image.get_used_rect().size.y) if image!=null else 0.0
-	return visible_heights[key]
-
-func lock_fallback_jump_height(f,sample):
-	var texture: Texture2D=sample.texture
-	var key=texture.get_instance_id()
-	if not jump_bounds.has(key):
-		var image=texture.get_image()
-		jump_bounds[key]=Rect2(image.get_used_rect()) if image!=null else Rect2()
-	var bounds: Rect2=jump_bounds[key]
-	var reference=float(arena.fighter_scales[f.profile_id].world_standing_height)
-	var previous=float(sample.atlas_scale)
-	if bounds.size.y<=0 or bounds.size.y*previous>=reference*0.88:return
-	var scaled=reference/bounds.size.y
-	var center=bounds.get_center()
-	sample.foot=center+(sample.foot-center)*previous/scaled
-	sample.atlas_scale=scaled
-
-func replay_v8_anchor_scale(f,sample):
-	# Archived projectile positions used the old landmark projection in v8 packets.
-	var scale=replay_v8_scales[f.profile_id]
-	var registered=scale.landmarks.get(sample.key,{})
-	var marks=registered.get(str(sample.cell),registered.get("0",{}))
-	var crown_y=INF
-	if sample.has("crown"):crown_y=sample.crown.y
-	elif marks.has("crown"):crown_y=marks.crown[1]
-	var height=float(sample.foot.y)-crown_y
-	var family=str(sample.key).get_slice("/",0)
-	var rate=1.0/height if height>0 else float(scale.source_to_world.get(family,scale.source_to_world.legacy))
-	return float(scale.world_standing_height)*rate*replay_v8_presentation
 
 func pose_world_anchor(f,sample,key):
 	var delta=(sample[key]-sample.foot)*fighter_pixel_scale(f,sample)
 	return Vector2(f.x+delta.x*f.face,f.y+delta.y)
 
 func simulation_actor_anchor(f,sample,key):
-	var scale=arena.fighter_scales[f.profile_id]
-	var units=1.38
-	if arena.legacy_replay_rules==7:
-		var legacy=scale.replay_v7
-		units=float(legacy[0])*float(legacy[1].get(str(sample.key).get_slice("/",0),legacy[1].legacy))
-	elif arena.legacy_replay_rules==8:
-		units=replay_v8_anchor_scale(f,sample)
-	elif not arena.legacy_stage4_geometry:
-		units=fighter_pixel_scale(f,sample)
-	var delta=(sample[key]-sample.foot)*units
-	return Vector2(f.x+delta.x*f.face,f.y+delta.y)
+	return pose_world_anchor(f,sample,key)
 
 func hammer_ground_anchor(f):
 	var key="lg-hammer"
@@ -274,12 +214,13 @@ func stage3a_pose(f):
 		sample["palm"]=Vector2(palms[cell][0],palms[cell][1])
 	return sample
 
-func fighter_pixel_scale(f,sample):
-	if sample.has("atlas_scale"):return float(sample.atlas_scale)
-	var scale=arena.fighter_scales[f.profile_id]
-	var key=str(sample.get("key",""))
-	var fallback=scale.v4_atlas_scale if key.begins_with("v4/") else scale.fallback_atlas_scale
-	return float(atlas_scales[f.profile_id].get(key,fallback))
+func fighter_pixel_scale(f: RefCounted, sample: Dictionary) -> float:
+	if sample.has("atlas_scale"):
+		return float(sample.atlas_scale)
+	var key: String = str(sample.get("key", ""))
+	var scale: Dictionary = arena.fighter_scales[f.profile_id]
+	var fallback: float = float(scale.v4_atlas_scale if key.begins_with("v4/") else scale.fallback_atlas_scale)
+	return float(atlas_scales[f.profile_id].get(key, fallback))
 
 func pixel_pose(f,victory=false):
 	return actor_pose(f,victory).get("texture")
@@ -358,9 +299,6 @@ func load_stage3c_art():
 func load_stage4b_art():
 	var scales=arena.read_data("res://data/config/fighter-scale.json")
 	arena.fighter_scales=scales.profiles
-	var archived=arena.read_data("res://data/config/replay-v8-scale.json")
-	replay_v8_scales=archived.profiles
-	replay_v8_presentation=float(archived.get("presentation_scale",1.0))
 	for id in arena.fighter_scales:
 		atlas_scales[id]={}
 		for key in arena.fighter_scales[id].atlases:
@@ -398,7 +336,7 @@ func load_stage4b_art():
 		if item.kind in ["fx","vfx_mega"]:arena.pixel_atlases[key]=frames
 		else:
 			arena.pixel_motion[key]=frames
-			register_stage4b_scale(key,item,source,record,layout.x)
+			register_stage4b_scale(key, item, cell.y)
 		arena.warm_textures.append(source)
 		arena.stage4b_art[item.id]=record
 		if str(record.get("landmark_sha256",""))=="" or arena.stage4b_landmarks.get(item.id,[]).size()!=count:
@@ -419,7 +357,8 @@ func load_enhanced_atlases(enable_stage5c: bool, enable_stage5b: bool):
 		var frames=enhanced_frames(path,int(item.columns),int(item.rows),cell)
 		if not frames.is_empty():
 			atlases[key]=frames
-			arena.stage5b_raw_atlases[item.id]=raw_body_scale(item.profile,frames[0]) if item.kind=="body_16" else 1.0
+			if item.kind == "body_16":
+				arena.stage5b_raw_atlases[item.id] = raw_body_scale(item.profile, cell.y)
 	if not enable_stage5c:return
 	for item in manifest.sheets:
 		var path="res://assets/sprites/enhanced/"+item.file
@@ -435,20 +374,15 @@ func load_enhanced_atlases(enable_stage5c: bool, enable_stage5b: bool):
 			var candidate=record.get("landmarks",[])
 			if candidate is Array and candidate.size()==frames.size():landmarks=candidate
 		arena.stage5c_loaded[item.id]=landmarks
-		if item.kind=="body":
-			var profile=arena.fighter_scales[item.profile]
-			var body_height=169.0
-			for mark in landmarks:
-				if not mark is Dictionary:continue
-				var foot=mark.get("foot_anchor",[])
-				var head=mark.get("head_top",[])
-				if foot is Array and head is Array and foot.size()==2 and head.size()==2:
-					body_height=maxf(body_height,float(foot[1])-float(head[1]))
-			arena.stage5c_body_scale[item.id]=float(profile.world_standing_height)/body_height
+		var older_key: String = "stage4b/" + item.id
+		if item.kind == "body" and arena.stage4b_art.has(item.id) and arena.pixel_motion.has(older_key):
+			var older_frames: Array = arena.pixel_motion[older_key]
+			var older_texture: Texture2D = older_frames[0]
+			atlas_scales[item.profile][older_key] = raw_body_scale(item.profile, older_texture.get_height())
 
-func raw_body_scale(profile_id: String, frame: AtlasTexture) -> float:
-	var height=float(frame.get_image().get_used_rect().size.y)
-	return float(arena.fighter_scales[profile_id].world_standing_height)/clampf(height,128.0,200.0)
+func raw_body_scale(profile_id: String, cell_height: float) -> float:
+	var px_to_world: float = float(arena.fighter_scales[profile_id].px_to_world)
+	return px_to_world * 256.0 / cell_height
 
 func enhanced_frames(path: String, columns: int, rows: int, cell: Vector2) -> Array:
 	if not ResourceLoader.exists(path):return []
@@ -464,8 +398,9 @@ func stage5c_sample(id:String,cell:int) -> Dictionary:
 	if not arena.pixel_motion.has(key):return {}
 	var frames: Array=arena.pixel_motion[key]
 	cell=clampi(cell,0,frames.size()-1)
+	var profile_id: String = arena.stage5c_atlases[id].profile
 	var sample={"key":key,"cell":cell,"texture":frames[cell],"foot":Vector2(128,216),
-		"atlas_scale":arena.stage5c_body_scale[id]}
+		"atlas_scale":float(arena.fighter_scales[profile_id].px_to_world)}
 	var marks: Array=arena.stage5c_loaded.get(id,[])
 	if not marks.is_empty() and marks[cell] is Dictionary:
 		var points: Dictionary=marks[cell]
@@ -498,36 +433,14 @@ func stage5c_pose(f) -> Dictionary:
 	var cell=stage4b_strike_cell(f.elapsed,first,int(f.move.frames),5,f.normal_contact_age,16)
 	return stage5c_sample(id,cell)
 
-func register_stage4b_scale(key,item,source,record,columns):
-	var profile=arena.fighter_scales[item.profile]
-	var ref_id=str(item.get("calibration_ref","E-%s-idle"%item.profile if item.kind=="link" else item.id))
-	var ref_key="stage4b/"+ref_id
-	var runtime=record.get("runtime_cell",arena.stage4b.runtime_cell)
-	var registered=profile.atlases.get(key,{})
-	var current_hash=record.runtime_sha256.get(item.id,"")
-	if ref_key!=key and arena.pixel_motion.has(ref_key):
-		var ref_runtime=arena.stage4b_art.get(ref_id,{}).get("runtime_cell",arena.stage4b.runtime_cell)
-		atlas_scales[item.profile][key]=fighter_pixel_scale_for_key(item.profile,ref_key)*float(ref_runtime[1])/float(runtime[1])
+func register_stage4b_scale(key: String, item: Dictionary, cell_height: float) -> void:
+	var profile_id: String = item.profile
+	var scales: Dictionary = atlas_scales[profile_id]
+	if cell_height == 256.0 or not scales.has(key):
+		scales[key] = raw_body_scale(profile_id, cell_height)
 		return
-	if registered.get("runtime_sha256","") == current_hash and registered.get("reference","")==key:
-		return
-	var image=source.get_image()
-	var cell=int(item.get("standing_cell",0))
-	var width=int(runtime[0])
-	var height=int(runtime[1])
-	var position=Vector2i((cell%columns)*width,(cell/columns)*height)
-	var top=height
-	var bottom=-1
-	for y in height:
-		for x in width:
-			if image.get_pixelv(position+Vector2i(x,y)).a>=128.0/255.0:
-				top=mini(top,y)
-				bottom=maxi(bottom,y)
-	if bottom-top+1>=32:
-		atlas_scales[item.profile][key]=float(profile.world_standing_height)/float(bottom-top+1)
-
-func fighter_pixel_scale_for_key(profile,key):
-	return float(atlas_scales[profile].get(key,arena.fighter_scales[profile].fallback_atlas_scale))
+	var calibration_cell_height: float = float(arena.stage4b.runtime_cell[1])
+	scales[key] = float(scales[key]) * calibration_cell_height / cell_height
 
 func stage4b_move_name(f,slot):
 	var move=f.moves.get(slot,{})
@@ -651,9 +564,8 @@ func stage4b_pose(f,include_stage5b=true):
 	if include_stage5b and f.movement.get("stage5b",false):
 		var stage5b_pose=stage5b_body_pose(f)
 		if not stage5b_pose.is_empty():return stage5b_pose
-	if arena.legacy_replay_rules==0:
-		var new_art=stage4d_pose(f)
-		if not new_art.is_empty():return new_art
+	var new_art: Dictionary = stage4d_pose(f)
+	if not new_art.is_empty():return new_art
 	if f.stun>0 or f.y<0:return {}
 	var profile=arena.stage4b.profiles.get(f.profile_id,{})
 	if profile.is_empty():return {}

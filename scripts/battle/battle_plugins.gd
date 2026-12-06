@@ -20,11 +20,6 @@ var hit_feedback
 var vfx
 var ai
 var hit_config: Dictionary = {}
-var original_moves: Dictionary = {}
-var original_profiles: Dictionary = {}
-var replay_v8_moves: Dictionary = {}
-var replay_v8_profiles: Dictionary = {}
-var replay_v8_combat: Dictionary = {}
 var ai_debug_action := ""
 
 func load_optional() -> void:
@@ -70,22 +65,22 @@ func reset() -> void:
 	ai_debug_action = ""
 
 func hit_response(tier: Array, guard: bool, parry: bool, contact: Dictionary,
-		feedback: Dictionary, legacy_rules: int) -> Dictionary:
+		feedback: Dictionary) -> Dictionary:
 	var soften: bool = contact.has("combo_peak") and not contact.combo_peak and not guard
 	var severity := int(tier[0])
 	var freeze := 3 if severity <= 4 else (5 if severity <= 5 else (7 if severity <= 8 else 9))
 	if guard: freeze = 3
 	if parry: freeze = 9
 	var response := {
-		"freeze_ticks": severity + severity if legacy_rules in [5,6,7] else freeze,
+		"freeze_ticks": freeze,
 		"shake": float(tier[1]) * (float(feedback.combo_shake) if soften else 1.0),
 		"flash_ticks": roundi(float(tier[2]) * (float(feedback.combo_flash) if soften else 1.0)),
 		"flash_alpha": float(tier[3]) * (float(feedback.combo_alpha) if soften else 1.0),
 		"tint_frames": int(tier[4]),
-		"slow_frames": 18 if legacy_rules in [5,6,7] and severity == 18 else 0,
-		"hit_shake_target": 0 if legacy_rules in [5,6,7] else (2 if guard else 3),
+		"slow_frames": 0,
+		"hit_shake_target": 2 if guard else 3,
 	}
-	if hit_feedback != null and legacy_rules in [0,8]:
+	if hit_feedback != null:
 		var override = hit_feedback.compute_hit_response(tier.duplicate(), guard, parry, bool(contact.get("combo_peak", false)))
 		if override is Dictionary:
 			for field in response:
@@ -140,17 +135,6 @@ func make_read_only(value) -> void:
 		value.make_read_only()
 
 func apply_balance(moves: Dictionary, profiles: Dictionary, combat: Dictionary, ids: Array) -> void:
-	original_moves = moves.duplicate(true)
-	original_profiles = profiles.duplicate(true)
-	# v8 used the previous merge rules and the original transformation values.
-	for id in ["fy2", "lg3"]:
-		original_profiles[id].transform_rule.damage_multiplier = 1.08 if id == "lg3" else 1.0
-		original_profiles[id].transform_rule.erase("damage_taken_multiplier")
-	replay_v8_moves = original_moves.duplicate(true)
-	replay_v8_profiles = original_profiles.duplicate(true)
-	replay_v8_combat = combat.duplicate(true)
-	merge_balance(replay_v8_moves, replay_v8_profiles, replay_v8_combat, ids,
-		load_json("res://data/config/replay-v8-balance.json"), false)
 	merge_fields(combat, STAGE4D_MOVEMENT)
 	merge_balance(moves, profiles, combat, ids, load_json(LEGACY_BALANCE_CONFIG), true)
 	combat["stage4d"] = true

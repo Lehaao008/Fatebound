@@ -1,0 +1,170 @@
+"""Bake profile scales from idle frame 0 and report atlas height deviations."""
+
+import argparse
+import json
+from pathlib import Path
+from statistics import median
+
+from PIL import Image
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = ROOT / "data/config"
+STAGE4B_ART = ROOT / "art/pixel/stage4b"
+SPRITES = ROOT / "assets/sprites"
+CANONICAL_CELL = 256
+DEVIATION_LIMIT = 0.04
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def alpha_bounds(path, columns, rows, width, height):
+    with Image.open(path) as image:
+        if image.size != (columns * width, rows * height):
+            raise ValueError(f"{path.name}: unexpected atlas dimensions {image.size}")
+        alpha = image.convert("RGBA").getchannel("A")
+    bounds = []
+    for row in range(rows):
+        for column in range(columns):
+            x, y = column * width, row * height
+            bounds.append(alpha.crop((x, y, x + width, y + height)).getbbox())
+    return bounds
+
+
+def body_height(foot, head, label):
+    height = foot[1] - head[1]
+    if height <= 0:
+        raise ValueError(f"{label}: foot anchor must be below head top")
+    return height
+
+
+def bake_reference(profile_id, profile, idle_id, items, installed, marks, default_cell):
+    item = items[idle_id]
+    record = installed[idle_id]
+    columns = record.get("columns", item["columns"])
+    rows = record.get("rows", item["rows"])
+    width, height = record.get("runtime_cell", default_cell)
+    path = STAGE4B_ART / item["file"]
+    bounds = alpha_bounds(path, columns, rows, width, height)[0]
+    if bounds is None:
+        raise ValueError(f"{idle_id}: idle frame 0 is empty")
+
+    frame = marks[idle_id][0]
+    foot = frame["foot"]
+    head = frame.get("head_top", frame.get("crown"))
+    source = "head_top" if "head_top" in frame else "crown"
+    if head is None:
+        # The two FY idle sheets have no annotated head top.
+        units = CANONICAL_CELL / height
+        head = [(bounds[0] + bounds[2]) * 0.5 * units, bounds[1] * units]
+        source = "idle alpha top"
+    reference_height = body_height(foot, head, idle_id)
+    reference = {
+        "atlas": f"stage4b/{idle_id}",
+        "frame": 0,
+        "cell_height": CANONICAL_CELL,
+        "foot_anchor": foot,
+        "head_top": head,
+        "head_top_source": source,
+        "ref_px_height": reference_height,
+    }
+    print(f"| {profile_id} | {idle_id} | {source} | {reference_height:g} | "
+          f"{profile['world_standing_height'] / reference_height:.9f} |")
+    return reference
+
+
+def report_atlas(profile, atlas, heights, reference, method):
+    if not heights:
+        raise ValueError(f"{atlas}: no measurable body frames")
+    middle = median(heights)
+    deviation = (middle - reference) / reference
+    result = "REPORT" if abs(deviation) > DEVIATION_LIMIT else "OK"
+    print(f"| {profile} | {atlas} | {method} | {len(heights)} | {middle:.2f} | "
+          f"{reference:g} | {deviation:+.2%} | {result} |")
+
+
+def report_atlases(references, enhanced, items, installed):
+    print("\n| Profile | Atlas | Height source | Frames | Median px | Idle ref px | Deviation | > 4% |")
+    print("| --- | --- | --- | ---: | ---: | ---: | ---: | --- |")
+    for item in enhanced:
+        if item["kind"] != "body" or item["cell"] != CANONICAL_CELL:
+            continue
+        atlas = item["id"]
+        profile = item["profile"]
+        count = item["columns"] * item["rows"]
+        expected_size = (item["columns"] * CANONICAL_CELL, item["rows"] * CANONICAL_CELL)
+        with Image.open(SPRITES / "enhanced" / item["file"]) as image:
+            if image.size != expected_size:
+                raise ValueError(f"{atlas}: expected size {expected_size}, got {image.size}")
+        marks = read_json(ROOT / item["landmarks"])["landmarks"]
+        if len(marks) != count:
+            raise ValueError(f"{atlas}: expected {count} landmark frames, got {len(marks)}")
+        heights = [body_height(frame["foot_anchor"], frame["head_top"], f"{atlas}[{index}]")
+                   for index, frame in enumerate(marks)]
+        report_atlas(profile, f"enhanced/{atlas}", heights, references[profile], "body landmarks")
+
+    for item in items.values():
+        atlas = item["id"]
+        if item["kind"] != "body_16" or atlas in installed:
+            continue
+        folder = "stage5b" if atlas.endswith(("-run", "-move-trans")) else "enhanced"
+        path = SPRITES / folder / item["file"]
+        if not path.is_file() or item["cell"][1] != CANONICAL_CELL:
+            continue
+        bounds = alpha_bounds(path, item["columns"], item["rows"], *item["cell"])
+        heights = [box[3] - box[1] for box in bounds if box is not None]
+        profile = item["profile"]
+        report_atlas(profile, f"{folder}/{atlas}", heights, references[profile], "alpha bounds")
+
+
+def bake(write):
+    path = CONFIG / "fighter-scale.json"
+    config = read_json(path)
+    animation = read_json(CONFIG / "stage4b-animation.json")
+    items = {item["id"]: item for item in read_json(CONFIG / "stage4b-assets.json")}
+    installed = read_json(STAGE4B_ART / "manifest.json")["assets"]
+    marks = read_json(STAGE4B_ART / "landmarks.json")
+    enhanced = read_json(CONFIG / "stage5c-atlases.json")["sheets"]
+    print("# Fighter scale bake")
+    print("\n| Profile | Idle frame 0 | Head source | Reference px (256 cell) | px_to_world |")
+    print("| --- | --- | --- | ---: | ---: |")
+    references = {}
+    stale = []
+    for profile_id, profile in config["profiles"].items():
+        idle_id = animation["profiles"][profile_id]["idle"]["id"]
+        reference = bake_reference(profile_id, profile, idle_id, items, installed, marks,
+                                   animation["runtime_cell"])
+        height = reference["ref_px_height"]
+        references[profile_id] = height
+        coefficient = profile["world_standing_height"] / height
+        if profile.get("idle_reference") != reference or profile.get("px_to_world") != coefficient:
+            stale.append(profile_id)
+        profile["idle_reference"] = reference
+        profile["px_to_world"] = coefficient
+    report_atlases(references, enhanced, items, installed)
+
+    if write:
+        config["revision"] = 4
+        temporary = path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n",
+                             encoding="utf-8", newline="\n")
+        temporary.replace(path)
+    elif stale:
+        raise ValueError(f"baked values are out of date for {', '.join(stale)} (run with --write)")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true",
+                        help="update idle references and px_to_world in fighter-scale.json")
+    args = parser.parse_args()
+    try:
+        bake(args.write)
+    except (OSError, ValueError, KeyError) as error:
+        parser.exit(1, f"Scale bake failed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()
