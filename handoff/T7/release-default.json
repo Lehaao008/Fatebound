@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "window_title": "宿命决战 · 王庭之役",
+  "exe_exit_code": 0,
+  "log_flag": false,
+  "user_dir": "C:\\Users\\Lehaao\\AppData\\Local\\Temp\\fate-t7-ui-5aijzoh6\\default\\FateCourtDuel",
+  "files": [
+    "settings.cfg"
+  ],
+  "replay_files": [],
+  "engine_errors": [],
+  "result_screenshot": "release-result-default.png"
+}

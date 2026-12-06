@@ -1,6 +1,6 @@
 extends RefCounted
 ## fate-v5 · Stage5C BVN 宽幅镜头（3200px 无缝舞台 · 1:1 地板像素锁 · 连续阻尼缩放 · 剧场聚焦）
-## 对外接口与 Stage5B 完全兼容：update_camera / update_replay_camera / decay_impact / projection_scale /
+## 对外接口与 Stage5B 完全兼容：update_camera / decay_impact / projection_scale /
 ##   scr / draw_stage_layers / draw_layer / screen_ceiling 签名不变。
 ## 新增（全部可选）：
 ##   set_theater_zoom_boost(boost, focus_x=NAN)  —— CombatTheater.step_theater().camera_zoom_boost（1.0..1.04）
@@ -54,9 +54,6 @@ func _init(owner):
 func update_camera():
 	var a=arena.fighters[0]
 	var b=arena.fighters[1]
-	if arena.legacy_replay_rules>0:
-		update_replay_camera(a,b)
-		return
 	var sep=absf(a.x-b.x)
 	_read_theater_goal()
 	if arena.training and arena.training_camera>0:
@@ -90,7 +87,7 @@ func update_camera():
 
 ## 顿帧 / 暗屏定格期间（arena 的 freeze_ticks 分支）调用：只推进剧场聚焦缩放，人物、相机 x/y 不动。
 func step_freeze_camera():
-	if arena.legacy_replay_rules>0 or (arena.training and arena.training_camera>0):return
+	if arena.training and arena.training_camera>0:return
 	_read_theater_goal()
 	var base=arena.zoom_factor/maxf(theater_zoom_boost,0.001)
 	theater_zoom_boost=lerpf(theater_zoom_boost,_boost_goal,THEATER_BOOST_DAMP)
@@ -150,27 +147,6 @@ func _clamp_camera_x(a,b,midpoint):
 	var low=maxf(a.x,b.x)-margin
 	var high=minf(a.x,b.x)+margin
 	arena.camera=clampf(arena.camera,low,high) if low<=high else midpoint
-
-func update_replay_camera(a,b):
-	if arena.training and arena.training_camera>0:
-		arena.camera_y=0.0
-		arena.zoom_factor=[1.0,0.92,0.88,0.72][arena.training_camera]
-		arena.shake=0.0
-		return
-	var width=absf(a.x-b.x)
-	var height=absf(a.y-b.y)
-	var fit=minf(635.0/maxf(635,width),286.0/maxf(286,height))
-	var normal_zoom=lerpf(0.96,0.84,clampf((width-100.0)/620.0,0,1))
-	var goal=minf(normal_zoom,fit) if arena.legacy_replay_rules==8 else fit
-	arena.zoom_factor=minf(goal,lerpf(arena.zoom_factor,goal,0.08))
-	arena.camera=lerpf(arena.camera,(a.x+b.x)*0.5,0.16)
-	arena.camera=clampf(arena.camera,maxf(a.x,b.x)-350.0/arena.zoom_factor,minf(a.x,b.x)+350.0/arena.zoom_factor)
-	arena.camera_y=clampf(minf(a.y,b.y)+280.0/arena.zoom_factor,-260,0)
-	for f in arena.fighters:
-		var limit=maxf(f.world_top,screen_ceiling(f))
-		if f.y<limit:
-			f.y=limit
-			f.vy=maxf(0,f.vy)
 
 func decay_impact():
 	arena.shake*=0.82

@@ -229,7 +229,7 @@ func self_test():
 	if arena.combat_log:arena.combat_log.flush()
 	for problem in errors:push_error(problem)
 	if errors.is_empty():
-		print("V5_CORE_PASS 第一阶段战斗规则与第二阶段街机、回放")
+		print("V5_CORE_PASS 第一阶段战斗规则与第二阶段街机")
 		if stage3a_missing().is_empty():
 			print("STAGE3A_ART_READY")
 			print("STAGE3A_PASS")
@@ -585,12 +585,6 @@ func stage3a_checks(errors):
 	core_expect(errors,arena.normal_box(challenger).intersects(arena.torso_box(target)),"普攻边缘内应命中")
 	target.x=challenger.x+edge+0.01
 	core_expect(errors,not arena.normal_box(challenger).intersects(arena.torso_box(target)),"普攻边缘外应落空")
-	var old_overlay=arena.last_replay
-	arena.last_replay={"rules_version":2}
-	arena.start_replay()
-	core_expect(errors,not arena.replay_mode and arena.replay_feedback.contains("2"),"旧规则应显示版本原因")
-	arena.last_replay=old_overlay
-	arena.replay_feedback=""
 	var interrupt_pair=core_setup(300)
 	var interrupted=interrupt_pair[0]
 	test_revived(interrupted)
@@ -713,31 +707,8 @@ func stage2_checks(errors):
 		if t%38==0:test_keys(0,["attack"])
 		if t%73==0 and arena.view=="fight":test_keys(0,["dash","right"])
 		core_step(1)
-	core_expect(errors,arena.view=="result" and not arena.last_replay.is_empty(),"一局定胜未生成复盘")
-	if arena.last_replay.is_empty():return
-	var expected=replay_snapshot()
-	core_expect(errors,arena.projectile_serial>0 and not arena.profile_events.is_empty(),"正式回放记录形态和弹体序号")
-	var serialized=JSON.stringify(arena.last_replay)
-	arena.start_replay()
-	core_expect(errors,arena.replay_mode and arena.stage_index==1 and arena.supports[1]==2,"回放未恢复地图和援护")
-	for attempt in 2:
-		for t in 2500:
-			if arena.view!="fight":break
-			core_step(1)
-		if expected!=replay_snapshot() or arena.view!="result":
-			arena.write_log("replay mismatch view=%s expected=%s actual=%s"%[arena.view,expected,replay_snapshot()])
-		core_expect(errors,arena.view=="result" and expected==replay_snapshot() and JSON.stringify(arena.last_replay)==serialized,"实况与第 %d 次回放不一致"%(attempt+1))
-		if attempt==0:arena.start_replay()
-	arena.exit_replay()
-	core_expect(errors,arena.view=="title" and not arena.replay_mode,"退出回放未返回主菜单")
-	var sparse=arena.MatchReplay.new()
-	for i in 180*60:
-		var down=[{"right":i%90<40},{"left":i%90<35}]
-		var pressed=[{"attack":i%21==0},{"jump":i%60==0}]
-		sparse.record(down,pressed)
-	var packet=sparse.packet([1,100,180,80,2,1,2])
-	core_expect(errors,JSON.stringify(packet).to_utf8_buffer().size()<8000 and arena.MatchReplay.decode(packet)!=null,"180 秒稀疏输入回放未达体积目标")
-	print("Stage 2 回放、选人、局制和 V2 动作测试完成")
+	core_expect(errors,arena.view=="result","一局定胜未进入结算")
+	print("Stage 2 选人、局制和 V2 动作测试完成")
 
 func replay_snapshot():
 	var state=[arena.round_wins.duplicate(),arena.match_winner,arena.trace_tick,arena.stage_index]
@@ -1042,11 +1013,6 @@ func stage3a_captures(folder):
 	core_step(380)
 	ok=arena.view=="result" and ok
 	ok=(await save_stage3a_frame(folder,"result")) and ok
-	arena.dispatch("replay")
-	ok=arena.replay_mode and ok
-	core_step(128)
-	ok=(await save_stage3a_frame(folder,"replay")) and ok
-	arena.exit_replay()
 	arena.dispatch("training")
 	arena.begin_match()
 	core_step(1)
@@ -2280,25 +2246,11 @@ func stage4_real_result(folder):
 		push_error("Stage4 实战龙御上宾胜利未复现 "+str(arena.result_profiles)+" "+str(arena.match_winner))
 		return false
 	var ok=await save_stage3a_frame(folder,"result-live-lg2")
-	var snapshot=replay_snapshot()
 	var winning_portrait=arena.result_portrait_key
-	var saved=FileAccess.open(folder+"/stage4-match-replay.json",FileAccess.WRITE)
-	if saved:
-		saved.store_string(JSON.stringify(arena.last_replay))
-		saved.close()
-	arena.dispatch("replay")
-	for step in 520:
-		if arena.view!="fight":break
-		core_step(1)
-	if arena.view!="result" or snapshot!=replay_snapshot() or arena.result_portrait_key!=winning_portrait:
-		push_error("Stage4 实战回放结算未复现")
-		return false
-	ok=(await save_stage3a_frame(folder,"result-replay-lg2")) and ok
-	arena.exit_replay()
 	arena.dispatch("start")
 	core_step(10)
 	ok=(await save_stage3a_frame(folder,"rematch-initial-profile")) and ok
-	print("STAGE4_LIVE_RESULT winner=lg2 profile_key=",winning_portrait," replay_identical=true rematch=",arena.fighters[0].profile_id)
+	print("STAGE4_LIVE_RESULT winner=lg2 profile_key=",winning_portrait," rematch=",arena.fighters[0].profile_id)
 	return ok
 
 func stage4_case(profile,distance):
@@ -2330,7 +2282,8 @@ func stage4_effect_captures(folder):
 	if arena.release_log:arena.release_log.store_line("step,profile,kind,key,cell,face,zoom,offset_px")
 	arena.go("fight")
 	var ok=true
-	for scenario in preload("res://stage4b_capture.gd").EFFECT_CASES:
+	var capture_script: GDScript = load("res://stage4b_capture.gd")
+	for scenario in capture_script.EFFECT_CASES:
 		var pair=stage4_case(scenario[0],scenario[2])
 		var label="%s-%s-%s"%[scenario[0],scenario[1],scenario[3]]
 		pair[0].qi=300.0

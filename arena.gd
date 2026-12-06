@@ -3,29 +3,24 @@ extends Node2D
 const PoseResolver = preload("res://scripts/battle/pose_resolver.gd")
 const CameraRig = preload("res://scripts/battle/camera_rig.gd")
 const FallbackVFX = preload("res://scripts/battle/fallback_vfx.gd")
-const BattleQA = preload("res://scripts/battle/battle_qa.gd")
 var pose = PoseResolver.new(self)
 var camera_rig = CameraRig.new(self)
 var fallback_vfx = FallbackVFX.new(self)
-var battle_qa = BattleQA.new(self)
+var _battle_qa: RefCounted
+var battle_qa: RefCounted:
+	get:
+		if _battle_qa == null:
+			_battle_qa = load("res://scripts/battle/battle_qa.gd").new(self)
+		return _battle_qa
 
 const Fighter=preload("res://fighter.gd")
-const MatchReplay=preload("res://match_replay.gd")
 const BattlePlugins=preload("res://scripts/battle/battle_plugins.gd")
 const SKILL_SLOTS=["招1","招2","招3","必杀","上必杀","超必杀","跳招","空中必杀"]
 const MELEE_SLOTS=Fighter.MELEE_SLOTS
 const TRI_UNION_HITS=[18,24,30,38,44,50,60,68,76]
 var plugins=BattlePlugins.new()
-var unpatched_rules={}
-var unpatched_profiles={}
-var stage4d_rules=[]
-var replay_v9=false
-var replay_v10=false
 var battle_shaders=preload("res://scripts/battle/battle_shaders.gd").new()
-var stage5a_movement={}
-var stage5b_rules: Array = []
 var legacy_stages: Array = []
-var replay_v11=false
 var theater=preload("res://scripts/battle/combat_theater.gd").new()
 var theater_state: Dictionary = {}
 var stage5c_atlases: Dictionary = {}
@@ -103,16 +98,9 @@ var match_winner=-1
 var round_timeout=false
 var match_stats=[]
 var match_seed=0
-var replay_mode=false
 var match_config=[]
-var replay=MatchReplay.new()
-var replay_limit=0
-var last_replay={}
-var replay_return={}
 var settings_from="title"
 var match_from="pause"
-var save_feedback=""
-var replay_feedback=""
 var stage3a={}
 var stage3b={}
 var stage3b_anchors={}
@@ -154,9 +142,8 @@ var round_profiles=[]
 var result_profiles=[]
 var result_portrait_key=""
 var status_frames=[[0,0],[0,0]]
-var legacy_stage3c=false
-var legacy_stage4_geometry=false
-var legacy_replay_rules=0
+const legacy_replay_rules: int = 0
+const legacy_stage4_geometry: bool = false
 var fighter_scales={}
 var stage4b={}
 var stage4b_assets=[]
@@ -173,7 +160,6 @@ var stage4_mask=false
 var capture_pose={}
 var release_log: FileAccess
 const STAGE4_PROFILES=["fy","fy2","lg","lg2","lg3"]
-const LEGACY_3C_SIGNATURE="68d732e8bc3589b7a91697b0887cc5cf0db104442ecf9736599e9926ef271680"
 const SETTINGS_CHANNELS=["bgm","sfx","voice"]
 var profile_events=[]
 var projectile_serial=0
@@ -329,29 +315,23 @@ func _ready():
 	combat_profiles=read_data("res://data/config/combat-profiles.json")
 	ids=read_data("res://data/config/packs.json").fighters
 	v5_rules=read_data("res://data/v5-combat.json")
-	unpatched_profiles=combat_profiles.duplicate(true)
-	for profile in unpatched_profiles.values():
-		for key in profile.keys():
-			if key not in ["title","moves","routes"]:profile.erase(key)
-	unpatched_rules=v5_rules.duplicate(true)
 	plugins.load_optional()
 	for group in move_data.heroes:
 		for move in group.values():normalize_frames(move)
 	for move in move_data.assist:normalize_frames(move)
 	plugins.apply_balance(move_data,combat_profiles,v5_rules,ids)
-	stage4d_rules=[combat_profiles.duplicate(true),move_data.duplicate(true),v5_rules.duplicate(true)]
 	apply_stage5a_rules()
-	stage5a_movement=v5_rules.duplicate(true)
 	v5_rules.merge({"stage5b":true,"ground_velocity_world":13.5,"ground_back_velocity_world":10.5},true)
-	stage5b_rules=[combat_profiles.duplicate(true),move_data.duplicate(true),v5_rules.duplicate(true)]
-	var baseline_qa="--stage5b-regression" in OS.get_cmdline_user_args()
+	var user_args: PackedStringArray = OS.get_cmdline_user_args()
+	var baseline_qa="--stage5b-regression" in user_args
 	if not baseline_qa:
 		plugins.merge_balance(move_data,combat_profiles,v5_rules,ids,plugins.load_json(plugins.BALANCE_CONFIG),true)
 		apply_stage5c_rules()
 	stage3c=read_data("res://data/config/stage3c-animation.json")
 	scales=read_data("res://data/scale-table.json")
-	ai_log=FileAccess.open("user://ai_60s.log",FileAccess.WRITE)
-	combat_log=FileAccess.open("user://combat.log",FileAccess.WRITE)
+	if OS.is_debug_build() or "--log" in user_args or "--log" in OS.get_cmdline_args():
+		ai_log=FileAccess.open("user://ai_60s.log",FileAccess.WRITE)
+		combat_log=FileAccess.open("user://combat.log",FileAccess.WRITE)
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	impact_audio=preload("res://combat_audio.gd").new()
 	add_child(impact_audio)
@@ -410,17 +390,16 @@ func _ready():
 		stage_motion=cfg.get_value("display","motion",true)
 	source_rng.randomize()
 	load_round_config()
-	last_replay=MatchReplay.load_last()
 	build_menu()
 	update_menu_audio()
-	for arg in OS.get_cmdline_user_args():
+	for arg in user_args:
 		if arg.begins_with("--v4-captures="):call_deferred("capture_v4",arg.trim_prefix("--v4-captures="))
 		if arg.begins_with("--v5-captures="):call_deferred("capture_v5",arg.trim_prefix("--v5-captures="))
 		if arg.begins_with("--v5-perf="):call_deferred("perf_v5",arg.trim_prefix("--v5-perf="))
 		if arg.begins_with("--v4-perf="):call_deferred("perf_v5",arg.trim_prefix("--v4-perf="))
-	if "--self-test" in OS.get_cmdline_user_args() or "--self-test" in OS.get_cmdline_args():call_deferred("self_test")
-	if "--bench" in OS.get_cmdline_user_args():call_deferred("benchmark")
-	for arg in OS.get_cmdline_user_args():
+	if "--self-test" in user_args or "--self-test" in OS.get_cmdline_args():call_deferred("self_test")
+	if "--bench" in user_args:call_deferred("benchmark")
+	for arg in user_args:
 		if arg.begins_with("--stage3a-compare="):call_deferred("stage3a_compare",arg.trim_prefix("--stage3a-compare="))
 		if arg.begins_with("--stage3a-captures="):call_deferred("stage3a_captures",arg.trim_prefix("--stage3a-captures="))
 		if arg.begins_with("--stage3b-captures="):call_deferred("stage3b_captures",arg.trim_prefix("--stage3b-captures="))
@@ -675,7 +654,6 @@ func build_menu():
 	match view:
 		"title":
 			var modes=[["人机对决","cpu"],["同屏双人","pvp"],["训练模式","training"]]
-			if not last_replay.is_empty():modes.append(["精彩回放","replay"])
 			modes.append(["设置与改键","settings"])
 			for i in modes.size():item(modes[i][0],52,265+i*53,254,46,modes[i][1])
 		"select":
@@ -714,14 +692,9 @@ func build_menu():
 			item("查看 %dP"%((1-move_list_side)+1),41,476,95,38,"move_side")
 			item("%d / 2"%[move_list_page+1],144,476,95,38,"move_page")
 		"result":
-			if replay_mode:
-				item("重播",428,425,151,50,"replay")
-				item("退出回放",593,425,155,50,"exit_replay")
-			else:
-				item("再战一局",424,420,155,48,"start")
-				item("保存并播放回放",592,420,176,48,"replay")
-				item("返回选人",424,484,155,48,"select")
-				item("返回主菜单",592,484,176,48,"back")
+			item("再战一局",424,420,155,48,"start")
+			item("返回选人",424,484,155,48,"select")
+			item("返回主菜单",592,484,176,48,"back")
 	if menu.is_empty():selected=0
 	else:selected=clampi(selected,0,menu.size()-1)
 
@@ -753,11 +726,6 @@ func dispatch(cmd):
 			match_from=view
 			go("match")
 		"select":go("select")
-		"replay":
-			if view=="result" and not replay_mode and not diagnostic_mode and not last_replay.is_empty():
-				save_feedback="" if MatchReplay.save(last_replay) else "回放暂存于本次运行"
-			start_replay()
-		"exit_replay":exit_replay()
 		"motion":
 			stage_motion=not stage_motion
 			save_settings()
@@ -810,9 +778,6 @@ func dispatch(cmd):
 	queue_redraw()
 
 func _input(e):
-	if replay_mode and view=="fight":
-		if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_ESCAPE:exit_replay()
-		return
 	if e is InputEventMouse and rebinding>=0:return
 	if settings_drag_channel>=0:
 		if e is InputEventMouseMotion:
@@ -894,9 +859,6 @@ func _input(e):
 		match view:
 			"fight":go("pause")
 			"pause":go("fight")
-			"result":
-				if replay_mode:exit_replay()
-				else:dispatch("back")
 			_:dispatch("back")
 	elif view!="fight" and not menu.is_empty():
 		if code in [KEY_ENTER,KEY_SPACE,KEY_KP_ENTER]:dispatch(menu[selected][2])
@@ -910,26 +872,17 @@ func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not diagnostic_mode:
 		held=[{},{}]
 		taps=[{},{}]
-		if view=="fight" and not replay_mode:go("pause")
-func begin_match(playback=false):
-	var seed_rng=RandomNumberGenerator.new()
+		if view=="fight":go("pause")
+func begin_match():
+	var seed_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	seed_rng.randomize()
-	if not playback:
-		legacy_stage3c=false
-		legacy_stage4_geometry=false
-		legacy_replay_rules=0
-		replay_v9=false
-		replay_v10=false
-		replay_v11=false
-		match_seed=seed_rng.randi()
-		chosen=select_heroes.duplicate()
-		for s in 2:
-			if chosen[s]==2:chosen[s]=seed_rng.randi_range(0,1)
-		stage_index=seed_rng.randi_range(0,1) if selected_stage==2 else selected_stage
-		match_config=[1,round_config.hp,round_config.time,0,round_config.get("wins",2),mode,difficulty]
-		replay.reset()
-	var archived_stage=playback and (legacy_replay_rules>0 or replay_v9 or replay_v10 or replay_v11)
-	stage_data=(legacy_stages if archived_stage else stages)[stage_index]
+	match_seed=seed_rng.randi()
+	chosen=select_heroes.duplicate()
+	for s in 2:
+		if chosen[s]==2:chosen[s]=seed_rng.randi_range(0,1)
+	stage_index=seed_rng.randi_range(0,1) if selected_stage==2 else selected_stage
+	match_config=[1,round_config.hp,round_config.time,0,round_config.get("wins",2),mode,difficulty]
+	stage_data=stages[stage_index]
 	round_wins=[0,0]
 	round_index=1
 	match_winner=-1
@@ -967,112 +920,10 @@ func settle_round():
 		result_profiles=round_profiles.duplicate()
 		result_portrait_key="" if match_winner<0 else "stage4/"+result_profiles[match_winner]+"-win"
 		finish="平局" if match_winner<0 else fighters[match_winner].profile.hud_theme.title+" 胜"
-		if not replay_mode:
-			last_replay={"rules_version":MatchReplay.RULES_VERSION,"simulation":replay_rules_hash(),
-				"initial_profiles":[ids[chosen[0]],ids[chosen[1]]],"profile_events":profile_events.duplicate(true),
-				"final_profiles":result_profiles.duplicate(),"winner":match_winner,"portrait":result_portrait_key,
-				"stage3b_geometry":stage3b_geometry(),"seed":match_seed,"chosen":chosen.duplicate(),"supports":supports.duplicate(),"stage":stage_index,"frames":replay.packet(match_config.duplicate())}
-			save_feedback="" if diagnostic_mode or MatchReplay.save(last_replay) else "回放暂存于本次运行"
 		go("result")
 	else:
 		round_index+=1
 		new_round([fighters[0].qi*0.5,fighters[1].qi*0.5])
-
-func start_replay():
-	if last_replay.is_empty():return
-	var rules=int(last_replay.get("rules_version",2))
-	if rules not in [5,6,7,8,9,10,11,MatchReplay.RULES_VERSION]:
-		replay_feedback="规则版本 %d 的回放需使用对应版本播放。"%rules
-		queue_redraw()
-		return
-	replay_feedback=""
-	var frames=MatchReplay.decode(last_replay.frames)
-	if str(last_replay.get("simulation",""))!=replay_rules_hash(rules):
-		replay_feedback="该回放需要录制时使用的 Stage 3C 规则与锚点。"
-		queue_redraw()
-		return
-	if str(last_replay.get("stage3b_geometry",stage3b_geometry()))!=stage3b_geometry():
-		replay_feedback="该回放需要录制时使用的 Stage 3B 图集与锚点。"
-		queue_redraw()
-		return
-	if frames==null:return
-	if not replay_mode:
-		replay_return={"mode":mode,"training":training,"supports":supports.duplicate(),"difficulty":difficulty}
-	legacy_stage3c=rules==5
-	legacy_stage4_geometry=rules<7
-	legacy_replay_rules=rules if rules<9 else 0
-	replay_v9=rules==9
-	replay_v10=rules==10
-	replay_v11=rules==11
-	replay_mode=true
-	training=false
-	match_seed=int(last_replay.seed)
-	stage_index=int(last_replay.stage)
-	chosen=last_replay.chosen.map(func(value):return int(value))
-	supports=last_replay.supports.map(func(value):return int(value))
-	match_config=last_replay.frames[0].map(func(value):return int(value))
-	mode=match_config[5]
-	difficulty=match_config[6]
-	replay_limit=int(last_replay.frames[1])
-	replay.reset(frames)
-	begin_match(true)
-
-func exit_replay():
-	legacy_stage3c=false
-	legacy_stage4_geometry=false
-	legacy_replay_rules=0
-	replay_v9=false
-	replay_v10=false
-	replay_v11=false
-	replay_mode=false
-	arcade_match=false
-	mode=replay_return.get("mode",0)
-	training=replay_return.get("training",false)
-	supports=replay_return.get("supports",[0,1])
-	difficulty=replay_return.get("difficulty",2)
-	held=[{},{}]
-	impact_audio.stop_voice()
-	impact_audio.bgm_player.stop()
-	go("title")
-
-
-func stage3c_rules_hash():
-	var geometry={}
-	for id in stage3c_installed:
-		var anchors=stage3c_installed[id].get("anchors",{})
-		if not anchors.is_empty():geometry[id]=anchors
-	return JSON.stringify([unpatched_rules,unpatched_profiles,stage3c.actor_foot_runtime,geometry]).sha256_text()
-
-func replay_rules_hash(rules=MatchReplay.RULES_VERSION):
-	if rules==5:return LEGACY_3C_SIGNATURE
-	var previous=stage3c_rules_hash()
-	if rules==6:return previous
-	var geometry={}
-	for key in fighter_scales:
-		var scale=fighter_scales[key]
-		geometry[key]=scale.replay_v7
-	if rules==7:return JSON.stringify([previous,geometry]).sha256_text()
-	if rules==8:
-		var landmarks=stage4b_landmarks.duplicate()
-		for item in stage4b_assets:
-			if item.kind in ["body_16","vfx_mega"] or int(item.get("number",0))>=57:landmarks.erase(item.id)
-		return JSON.stringify([previous,pose.replay_v8_scales,landmarks,plugins.replay_v8_profiles,
-			plugins.replay_v8_moves,plugins.replay_v8_combat,plugins.hit_config,plugins.hit_feedback!=null]).sha256_text()
-	if rules in [9,10]:
-		var landmarks=stage4b_landmarks.duplicate()
-		var scales=pose.atlas_scales.duplicate(true)
-		for item in stage4b_assets:
-			if item.kind not in ["body_16","vfx_mega"]:continue
-			landmarks.erase(item.id)
-			if scales.has(item.profile):scales[item.profile].erase("stage4b/"+item.id)
-		var archived=stage4d_rules if rules==9 else [stage5b_rules[0],stage5b_rules[1],stage5a_movement]
-		return JSON.stringify([previous,fighter_scales,scales,landmarks,archived[0],archived[1],archived[2],
-			plugins.hit_config,plugins.hit_feedback!=null]).sha256_text()
-	if rules==11:
-		return JSON.stringify([previous,fighter_scales,pose.atlas_scales,stage4b_landmarks,stage5b_rules[0],stage5b_rules[1],stage5b_rules[2],
-			plugins.hit_config,plugins.hit_feedback!=null]).sha256_text()
-	return JSON.stringify([previous,stages,fighter_scales,pose.atlas_scales,stage4b_landmarks,combat_profiles,move_data,v5_rules,
-		plugins.hit_config,plugins.hit_feedback!=null]).sha256_text()
 
 func new_round(carry=[]):
 	sword_events.clear()
@@ -1090,32 +941,12 @@ func new_round(carry=[]):
 	plugins.reset()
 	for s in 2:
 		var hero_index=int(chosen[s])
-		var rules=move_data
-		var profiles=combat_profiles
-		var movement=v5_rules
-		if legacy_replay_rules==8:
-			rules=plugins.replay_v8_moves
-			profiles=plugins.replay_v8_profiles
-			movement=plugins.replay_v8_combat
-		elif legacy_replay_rules>0:
-			rules=plugins.original_moves
-			profiles=plugins.original_profiles
-			movement=unpatched_rules.duplicate()
-		elif replay_v9:
-			profiles=stage4d_rules[0]
-			rules=stage4d_rules[1]
-			movement=stage4d_rules[2]
-		elif replay_v10 or replay_v11:
-			profiles=stage5b_rules[0]
-			rules=stage5b_rules[1]
-			movement=stage5a_movement if replay_v10 else stage5b_rules[2]
-		var f=Fighter.new(hero_index,databases[hero_index],stage_data.spawn[s][0],rules.heroes[hero_index],profiles,ids[hero_index])
+		var f=Fighter.new(hero_index,databases[hero_index],stage_data.spawn[s][0],move_data.heroes[hero_index],combat_profiles,ids[hero_index])
 		f.hp_max=1000.0*(match_config[1] if arcade_match else round_config.hp)/100.0
 		f.hp=f.hp_max
-		if not movement.get("stage5a",false):
+		if not v5_rules.get("stage5a",false):
 			f.qi=carry[s] if not carry.is_empty() else (match_config[3] if arcade_match else 80.0)
-		f.movement=movement
-		if legacy_stage3c:f.movement.legacy_stage3c=true
+		f.movement=v5_rules
 		f.world_top=f.movement.world_top
 		f.pushbox_half_width=f.movement.pushbox_half_width
 		f.left_edge=stage_data.left
@@ -1138,7 +969,7 @@ func new_round(carry=[]):
 	if training:reset_stage3c_training()
 	camera=(fighters[0].x+fighters[1].x)*0.5
 	camera_y=0.0
-	zoom_factor=1.0 if legacy_replay_rules in [5,6,7] else (0.92 if legacy_replay_rules==8 else 0.94)
+	zoom_factor=0.94
 	fx.clear()
 	front_vfx.clear()
 	phase_scene={}
@@ -1196,7 +1027,7 @@ var ai_defense_opportunities=0
 var ai_defense_responses=0
 var ai_max_repeat=0
 
-func ai_record(action):
+func ai_record(action: String) -> void:
 	ai_repeat=ai_repeat+1 if ai_last==action else 1
 	ai_last=action
 	ai_max_repeat=maxi(ai_max_repeat,ai_repeat)
@@ -1320,7 +1151,7 @@ func advance_match():
 				advance_visuals()
 			queue_redraw()
 			return
-		if (round_config.step or (training and training_step_mode)) and not replay_mode:
+		if round_config.step or (training and training_step_mode):
 			if not step_request:return
 			step_request=false
 		if theater.is_freezing():
@@ -1345,18 +1176,10 @@ func advance_match():
 
 		var input_hold=held.duplicate()
 		var input_taps=taps.duplicate()
-		if replay_mode:
-			if replay.step>=replay_limit:
-				exit_replay()
-				return
-			var input=replay.consume()
-			input_hold=input[0]
-			input_taps=input[1]
-		elif mode==0 and not training:
+		if mode==0 and not training:
 			decide_cpu(fighters[1],fighters[0])
 			input_hold[1]=ai_hold
 			input_taps[1]=pressed_ai
-		if arcade_match and not replay_mode:replay.record(input_hold,input_taps)
 		if training:
 			if training_dummy==1:input_hold[1-training_side]={"down":true}
 			elif training_dummy==2 and trace_tick%100==15:
@@ -1574,16 +1397,10 @@ func strike_hit(a,b,hit):
 		b.vx=0
 	return true
 
-func stage3b_geometry():
-	var landmarks={}
-	for key in ["fy-awakened-five","lg-fang-cast","lg-hammer"]:
-		if pixel_motion.has("stage3b/"+key):landmarks[key]=stage3b_anchors.get(key,{})
-	return JSON.stringify(landmarks).sha256_text()
-
 func stage3b_event(name,fields):
 	var event=fields.duplicate()
 	event.merge({"event":name,"tick":trace_tick})
-	if diagnostic_mode or replay_mode:stage3b_events.append(event)
+	if diagnostic_mode:stage3b_events.append(event)
 	write_log("stage3b "+JSON.stringify(event))
 
 func resolve_strike(a,b):
@@ -1833,7 +1650,7 @@ func effects(side):
 					training_contact="%dP %s  %s  %.1f"%[side+1,"受击" if e[1]=="" else e[1],a.action,e[3]]
 				var contact=e[4] if e.size()>4 else {}
 				contact["tier"]=tier
-				var response=plugins.hit_response(tier,e[1]=="防御",e[1] in ["逆流","九龙","护印"],contact,stage3b.feedback,legacy_replay_rules)
+				var response=plugins.hit_response(tier,e[1]=="防御",e[1] in ["逆流","九龙","护印"],contact,stage3b.feedback)
 				freeze_ticks=maxi(freeze_ticks,response.freeze_ticks)
 				shake=maxf(shake,response.shake)
 				flash=maxi(flash,response.flash_ticks)
@@ -1931,7 +1748,7 @@ func cast_projectile(side,origin,velocity,extent,hit,kind,life,extra={}):
 	hit=hit.duplicate(true)
 	hit["cast"]=extra.get("cast",owner.cast_serial)
 	hit["profile_id"]=extra.get("profile_id",owner.profile_id)
-	if legacy_replay_rules==0 and str(hit.get("slot",""))==owner.move.get("slot",""):
+	if str(hit.get("slot",""))==owner.move.get("slot",""):
 		for field in ["hitstun","blockstun"]:
 			if owner.move.has(field) and not hit.has(field):hit[field]=owner.move[field]
 	if release_log:
@@ -1944,11 +1761,11 @@ func cast_projectile(side,origin,velocity,extent,hit,kind,life,extra={}):
 			release_log.store_line("%d,%s,%s,%s,%d,%d,%.2f,%.3f"%[trace_tick,owner.profile_id,kind,pose.key,pose.cell,owner.face,zoom_factor,drift])
 	var fields={"profile_id":hit.profile_id,"move_id":extra.get("move_id",owner.move.get("move_id","")),"serial":projectile_serial,"vfx_id":owner.move.get("vfx",""),"x":origin.x,"y":origin.y,"v":velocity.x,"vy":velocity.y,"extent":extent,"def":hit,"kind":kind,"life":life,"side":side,"id":"","assist":false,"sword":false,"hits":0,"ax":0,"ay":0,"age":0}
 	fields.merge(extra,true)
-	if legacy_replay_rules==0 and str(fields.move_id) in ["fy.u","fy2.u","lg.u","lg2.u","lg3.u"]:
+	if str(fields.move_id) in ["fy.u","fy2.u","lg.u","lg2.u","lg3.u"]:
 		fields["u_atlas"]="stage4b/E-fx-%s-u"%owner.base_profile_id
 	if owner.movement.get("stage5c",false) and str(fields.move_id).begins_with("fy") and hit.get("slot","")=="招1":
 		fields["stage5c_trail"]=true
-	if not legacy_stage3c and kind=="palm_press":fields["release_origin"]=origin
+	if kind=="palm_press":fields["release_origin"]=origin
 	spawn_pooled(shots,shot_pool,96,fields)
 	release_events+=1
 
@@ -2138,8 +1955,10 @@ func recycle_expired(active,pool,counts_up):
 			record.clear()
 			pool.append(record)
 
-func write_log(message):
-	if combat_log:combat_log.store_line("%06d %s"%[trace_tick,message])
+func write_log(message: String) -> void:
+	if combat_log == null:
+		return
+	combat_log.store_line("%06d %s"%[trace_tick,message])
 func advance_visuals(simulated=false, contact_frozen=false):
 	var stage5c=not fighters.is_empty() and fighters[0].movement.get("stage5c",false)
 	if plugins.vfx!=null and (not stage5c or not contact_frozen):plugins.vfx.step(tick)
@@ -2202,9 +2021,8 @@ func custom_strike(side,move,index):
 		else:strike_hit(a,b,{"power":power,"hitType":6,"slot":"背身"})
 		return
 	var hit={"power":power,"hitType":move.hitType,"slot":move.slot,"move_id":move.get("move_id","")}
-	if legacy_replay_rules==0:
-		for field in ["hitstun","blockstun"]:
-			if move.has(field):hit[field]=move[field]
+	for field in ["hitstun","blockstun"]:
+		if move.has(field):hit[field]=move[field]
 	if style=="profile_action":
 		profile_strike(side,move,index,hit)
 		return
@@ -2212,7 +2030,7 @@ func custom_strike(side,move,index):
 		var palm=emitter(a,move)
 		var height=125+index*21
 		var velocity=Vector2(a.face*(27+index*3),0)
-		if legacy_stage3c or not cast_anchor_sample(a).has("palm"):palm.y=a.y-76
+		if not cast_anchor_sample(a).has("palm"):palm.y=a.y-76
 		hit.hitType=2 if index<2 else 6
 		cast_projectile(side,palm,velocity,Vector2(104,height),hit,"palm_press",35,{"effect_id":"C-fy-fx-si","stage":index,"trail":[],"origin_side":side})
 		impact_audio.play_effect("ult_charge" if index==0 else "sword_fly")
@@ -2248,22 +2066,11 @@ func custom_strike(side,move,index):
 			if Rect2(ox-119,-260,238,260).intersects(torso_box(b)):strike_hit(a,b,hit)
 			return
 		"sword_waves":
-			if legacy_replay_rules==0:
-				var height=113.0+index*41
-				var origin=Vector2(root.x,a.y-height*0.48)
-				hit.power+=index*25
-				cast_projectile(side,origin,Vector2(a.face*(17+index*4),0),Vector2(72+index*15,height),
-					hit,"sword_wave",46,{"stage":index,"wave_hits":{},"height":height,"trail":[]})
-				return
-			if index==0:
-				var dragon=add_front("vfx_fy_ult",4,2,a.x-a.face*150,a.y-158,Vector2(355,174),40,a.face)
-				dragon.sweep=true
-			for wave in index+1:
-				var height=113+index*41
-				var origin=Vector2(root.x-a.face*wave*113,-height*0.48)
-				var wave_hit=hit.duplicate()
-				wave_hit.power+=index*25+wave*7
-				cast_projectile(side,origin,Vector2(a.face*(17+index*4),0),Vector2(72,height),wave_hit,"sword_wave",46,{"wave_hits":{},"height":height,"frame":6+index%2})
+			var height=113.0+index*41
+			var origin=Vector2(root.x,a.y-height*0.48)
+			hit.power+=index*25
+			cast_projectile(side,origin,Vector2(a.face*(17+index*4),0),Vector2(72+index*15,height),
+				hit,"sword_wave",46,{"stage":index,"wave_hits":{},"height":height,"trail":[]})
 			return
 		"boomerang_fang":
 			if index==0:
@@ -2404,7 +2211,7 @@ func advance_allies():
 	allies=allies.filter(func(a):return a.age<124)
 func record_sword(shot,event):
 	var row=[shot.get("origin_side",shot.side),shot.cast,shot.sword_index+1,event,trace_tick,Vector2(shot.x,shot.y),shot.side]
-	if diagnostic_mode or replay_mode:sword_events.append(row)
+	if diagnostic_mode:sword_events.append(row)
 	write_log("wuzhi side=%d cast=%d sword=%d event=%s tick=%d world=%s owner=%d"%row)
 	if event in ["hit","guard","miss"]:shot["resolved"]=true
 
@@ -2734,7 +2541,7 @@ func fight_hud():
 			txt(f.display_name,Vector2(450 if mirror else 21,116+notification_offset),14,PAPER,align,329,true)
 	pixel_tex("ui/timer_frame",Rect2(340,15,120,39))
 	txt(str(ceili(time_left/60.0)),Vector2(340,44),26,RED if time_left<=600 else GOLD,HORIZONTAL_ALIGNMENT_CENTER,120)
-	txt("回放 · Esc 退出" if replay_mode else "暂停 Ⅱ",Vector2(340,73),12,PAPER,HORIZONTAL_ALIGNMENT_CENTER,120)
+	txt("暂停 Ⅱ",Vector2(340,73),12,PAPER,HORIZONTAL_ALIGNMENT_CENTER,120)
 	if training:draw_training_panel()
 	if view=="fight" and round_intro_ticks>0:
 		var label=["第 一 局","第 二 局","决 胜 局"][mini(2,round_index-1)]
@@ -2747,7 +2554,6 @@ func fight_hud():
 
 
 func cast_anchor_sample(caster):
-	if legacy_stage4_geometry:return legacy_actor_pose(caster)
 	var sample=actor_pose(caster)
 	var asset=str(sample.get("key","")).get_file()
 	if not sample.has("palm") and (asset.ends_with("-body") or asset.ends_with("-run") or asset.ends_with("-move-trans")):
@@ -3002,7 +2808,6 @@ func result_shell():
 			var stats=summary[s]
 			var values=[str(stats.combo),str(roundi(stats.damage)),str(stats.parries),"%.1f 秒"%(stats.ticks/60.0)]
 			txt(values[i],Vector2(594+s*77,y),16,GOLD,HORIZONTAL_ALIGNMENT_CENTER,82)
-	if not replay_mode and (replay_feedback!="" or save_feedback!=""):txt(replay_feedback if replay_feedback!="" else save_feedback,Vector2(428,389),12,PAPER)
 
 func _draw():
 	theater.clear_overlay()
@@ -3024,7 +2829,6 @@ func _draw():
 			txt("蛊 真 人",Vector2(55,91),17,GOLD)
 			txt("宿命决战",Vector2(46,170),62,PAPER,HORIZONTAL_ALIGNMENT_LEFT,-1,true)
 			txt("王 庭 之 役",Vector2(55,219),24,GOLD,HORIZONTAL_ALIGNMENT_LEFT,-1,true)
-			if replay_feedback!="":txt(replay_feedback,Vector2(55,562),14,GOLD)
 		"select":select_shell()
 		"settings":settings_shell()
 		"fight":
@@ -3261,8 +3065,8 @@ func profile_strike(side,move,index,hit):
 		"plunge":
 			a.vy=18
 			a.vx=a.face*motion
-			var left=a.x-reach*0.5 if legacy_stage3c else (a.x-22 if a.face>0 else a.x-reach)
-			area=Rect2(left,a.y-22,reach if legacy_stage3c else reach+22,185)
+			var left=a.x-22 if a.face>0 else a.x-reach
+			area=Rect2(left,a.y-22,reach+22,185)
 			hit.dive=true
 		"air_union":
 			area=Rect2(a.x-reach*0.5,a.y-157,reach,173)
