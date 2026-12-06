@@ -5,7 +5,7 @@
     "seed": 20261125,
     "left": 0,
     "right": 3200,
-    "ground": 502,
+    "ground": 514,
     "bottom": 600.15,
     "spawn": [
       [
@@ -29,7 +29,8 @@
         "stage3a/wangting-mid",
         "stage3a/wangting-ground"
       ],
-      "height": 660,
+      "height": 700,
+      "ground_world_height": 468,
       "pan_limit": 1200,
       "ground_parallax": 1,
       "landmarks": [
@@ -44,7 +45,7 @@
     "seed": 20261127,
     "left": 0,
     "right": 3200,
-    "ground": 502,
+    "ground": 514,
     "bottom": 600.15,
     "spawn": [
       [
@@ -68,7 +69,8 @@
         "stage4/tianting-mid",
         "stage4/tianting-ground"
       ],
-      "height": 660,
+      "height": 700,
+      "ground_world_height": 468,
       "pan_limit": 1200,
       "parallax": [
         0.1,

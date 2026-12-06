@@ -81,9 +81,9 @@
     "stage_left_edge": 0,
     "stage_right_edge": 3200,
     "camera_pan_limit": 1200,
-    "camera_zoom_min": 0.85,
-    "camera_zoom_max": 0.94,
-    "camera_zoom_super": 1.04,
+    "camera_zoom_min": 0.68,
+    "camera_zoom_max": 0.78,
+    "camera_zoom_super": 0.90,
     "ground_parallax": 1.0
   },
   "profiles_patch": {
@@ -104,23 +104,23 @@
   "moves_patch": {
     "fy": {
       "砍1": {
-        "frames": 22,
-        "startup": 6,
+        "frames": 28,
+        "startup": 8,
         "active": 3,
-        "recovery": 13,
+        "recovery": 17,
         "hit_frames": [
-          7
+          9
         ],
-        "hitstun": 15,
-        "blockstun": 10,
-        "step": 1.8,
+        "hitstun": 18,
+        "blockstun": 12,
+        "step": 20.0,
         "cancel_window": [
-          9,
-          22
+          11,
+          28
         ],
         "hit_cancel_window": [
-          7,
-          22
+          9,
+          28
         ],
         "cancel_into": [
           "砍2",
@@ -134,36 +134,41 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 24,
-        "cancel_after": 9,
+        "repeat_lock_ticks": 36,
+        "cancel_after": 11,
         "qi": 0,
-        "hitstop": 4,
-        "min_chain_commit_tick": 15,
-        "special_cancel_tick": 9,
+        "hitstop": 6,
+        "min_chain_commit_tick": 19,
+        "special_cancel_tick": 11,
         "chain_buffer_window": [
-          5,
-          22
+          7,
+          28
         ],
-        "queued_normal_slot": "砍2"
+        "queued_normal_slot": "砍2",
+        "knockback": [
+          16,
+          0
+        ],
+        "note": "第 1 拍·一招一式：28t / 起手 8t / 命中 9t / 顿帧 6t / 节拍 19t / 前踏 20px / 硬直 18 / 格挡 12 / 击退 [16,0]"
       },
       "砍2": {
-        "frames": 23,
-        "startup": 6,
+        "frames": 30,
+        "startup": 9,
         "active": 3,
-        "recovery": 14,
+        "recovery": 18,
         "hit_frames": [
-          7
+          10
         ],
-        "hitstun": 15,
-        "blockstun": 10,
-        "step": 2.0,
+        "hitstun": 19,
+        "blockstun": 12,
+        "step": 24.0,
         "cancel_window": [
-          9,
-          23
+          12,
+          30
         ],
         "hit_cancel_window": [
-          7,
-          23
+          10,
+          30
         ],
         "cancel_into": [
           "砍3",
@@ -177,36 +182,41 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 26,
-        "cancel_after": 9,
+        "repeat_lock_ticks": 38,
+        "cancel_after": 12,
         "qi": 0,
-        "hitstop": 5,
-        "min_chain_commit_tick": 15,
-        "special_cancel_tick": 9,
+        "hitstop": 6,
+        "min_chain_commit_tick": 21,
+        "special_cancel_tick": 12,
         "chain_buffer_window": [
-          5,
-          23
+          8,
+          30
         ],
-        "queued_normal_slot": "砍3"
+        "queued_normal_slot": "砍3",
+        "knockback": [
+          20,
+          0
+        ],
+        "note": "第 2 拍·一招一式：30t / 起手 9t / 命中 10t / 顿帧 6t / 节拍 21t / 前踏 24px / 硬直 19 / 格挡 12 / 击退 [20,0]"
       },
       "砍3": {
-        "frames": 24,
-        "startup": 7,
+        "frames": 32,
+        "startup": 10,
         "active": 3,
-        "recovery": 14,
+        "recovery": 19,
         "hit_frames": [
-          8
+          11
         ],
-        "hitstun": 16,
-        "blockstun": 11,
-        "step": 2.2,
+        "hitstun": 20,
+        "blockstun": 13,
+        "step": 28.0,
         "cancel_window": [
-          10,
-          24
+          13,
+          32
         ],
         "hit_cancel_window": [
-          8,
-          24
+          11,
+          32
         ],
         "cancel_into": [
           "砍4",
@@ -221,36 +231,41 @@
           "超必杀",
           "派生3"
         ],
-        "repeat_lock_ticks": 28,
-        "cancel_after": 10,
+        "repeat_lock_ticks": 40,
+        "cancel_after": 13,
         "qi": 0,
-        "hitstop": 6,
-        "min_chain_commit_tick": 16,
-        "special_cancel_tick": 10,
+        "hitstop": 7,
+        "min_chain_commit_tick": 22,
+        "special_cancel_tick": 13,
         "chain_buffer_window": [
-          6,
-          24
+          9,
+          32
         ],
-        "queued_normal_slot": "砍4"
+        "queued_normal_slot": "砍4",
+        "knockback": [
+          24,
+          0
+        ],
+        "note": "第 3 拍·一招一式：32t / 起手 10t / 命中 11t / 顿帧 7t / 节拍 22t / 前踏 28px / 硬直 20 / 格挡 13 / 击退 [24,0]"
       },
       "砍4": {
-        "frames": 25,
-        "startup": 7,
+        "frames": 34,
+        "startup": 11,
         "active": 3,
-        "recovery": 15,
+        "recovery": 20,
         "hit_frames": [
-          8
+          12
         ],
-        "hitstun": 17,
-        "blockstun": 12,
-        "step": 2.2,
+        "hitstun": 22,
+        "blockstun": 14,
+        "step": 34.0,
         "cancel_window": [
-          10,
-          25
+          14,
+          34
         ],
         "hit_cancel_window": [
-          8,
-          25
+          12,
+          34
         ],
         "cancel_into": [
           "砍5",
@@ -265,36 +280,41 @@
           "超必杀",
           "派生4"
         ],
-        "repeat_lock_ticks": 30,
-        "cancel_after": 10,
+        "repeat_lock_ticks": 42,
+        "cancel_after": 14,
         "qi": 0,
-        "hitstop": 7,
-        "min_chain_commit_tick": 16,
-        "special_cancel_tick": 10,
+        "hitstop": 8,
+        "min_chain_commit_tick": 24,
+        "special_cancel_tick": 14,
         "chain_buffer_window": [
-          6,
-          25
+          10,
+          34
         ],
-        "queued_normal_slot": "砍5"
+        "queued_normal_slot": "砍5",
+        "knockback": [
+          30,
+          0
+        ],
+        "note": "第 4 拍·一招一式：34t / 起手 11t / 命中 12t / 顿帧 8t / 节拍 24t / 前踏 34px / 硬直 22 / 格挡 14 / 击退 [30,0]"
       },
       "砍5": {
-        "frames": 26,
-        "startup": 8,
+        "frames": 36,
+        "startup": 12,
         "active": 3,
-        "recovery": 15,
+        "recovery": 21,
         "hit_frames": [
-          9
+          13
         ],
-        "hitstun": 22,
-        "blockstun": 14,
-        "step": 3.0,
+        "hitstun": 25,
+        "blockstun": 16,
+        "step": 42.0,
         "cancel_window": [
-          11,
-          26
+          15,
+          36
         ],
         "hit_cancel_window": [
-          9,
-          26
+          13,
+          36
         ],
         "cancel_into": [
           "砍6",
@@ -308,17 +328,22 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 32,
-        "cancel_after": 11,
+        "repeat_lock_ticks": 44,
+        "cancel_after": 15,
         "qi": 0,
-        "hitstop": 8,
-        "min_chain_commit_tick": 17,
-        "special_cancel_tick": 11,
+        "hitstop": 9,
+        "min_chain_commit_tick": 26,
+        "special_cancel_tick": 15,
         "chain_buffer_window": [
-          7,
-          26
+          11,
+          36
         ],
-        "queued_normal_slot": "砍6"
+        "queued_normal_slot": "砍6",
+        "knockback": [
+          38,
+          -4
+        ],
+        "note": "第 5 拍·一招一式：36t / 起手 12t / 命中 13t / 顿帧 9t / 节拍 26t / 前踏 42px / 硬直 25 / 格挡 16 / 击退 [38,-4]"
       },
       "背身": {
         "hitstun": 16,
@@ -650,28 +675,28 @@
       },
       "砍6": {
         "move_id": "fy.j6",
-        "frames": 34,
-        "startup": 10,
+        "frames": 44,
+        "startup": 14,
         "active": 5,
-        "recovery": 19,
+        "recovery": 25,
         "hit_frames": [
-          11
+          15
         ],
-        "hitstop": 10,
+        "hitstop": 13,
         "cancel_window": [
-          13,
-          34
+          17,
+          44
         ],
         "hit_cancel_window": [
-          11,
-          34
+          15,
+          44
         ],
-        "cancel_after": 13,
-        "min_chain_commit_tick": 19,
-        "special_cancel_tick": 13,
+        "cancel_after": 17,
+        "min_chain_commit_tick": 32,
+        "special_cancel_tick": 17,
         "chain_buffer_window": [
-          9,
-          34
+          13,
+          44
         ],
         "queued_normal_slot": "",
         "cancel_into": [
@@ -683,40 +708,40 @@
           "招3",
           "背身"
         ],
-        "repeat_lock_ticks": 40,
-        "step": 3.6,
-        "hitstun": 30,
-        "blockstun": 18,
+        "repeat_lock_ticks": 52,
+        "step": 54.0,
+        "hitstun": 34,
+        "blockstun": 20,
         "knockback": [
-          18,
-          -10
+          24,
+          -12
         ],
         "hit_type": 2,
         "launcher": true,
         "cost": 0,
         "body_atlas": "enhanced/E-fy-j6",
-        "note": "六段普攻终结段：34t / 命中 11t / 击退 [18,-10] / hitstop 10"
+        "note": "终结重击·一招一式：44t / 起手 14t / 命中 15t / 顿帧 13t / 节拍 32t / 前踏 54px / 硬直 34 / 格挡 20 / 击退 [24,-12]"
       }
     },
     "fy2": {
       "砍1": {
-        "frames": 22,
-        "startup": 6,
+        "frames": 28,
+        "startup": 8,
         "active": 3,
-        "recovery": 13,
+        "recovery": 17,
         "hit_frames": [
-          7
+          9
         ],
-        "hitstun": 16,
-        "blockstun": 10,
-        "step": 1.8,
+        "hitstun": 18,
+        "blockstun": 12,
+        "step": 20.0,
         "cancel_window": [
-          9,
-          22
+          11,
+          28
         ],
         "hit_cancel_window": [
-          7,
-          22
+          9,
+          28
         ],
         "cancel_into": [
           "砍2",
@@ -730,36 +755,41 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 24,
-        "cancel_after": 9,
+        "repeat_lock_ticks": 36,
+        "cancel_after": 11,
         "qi": 0,
-        "hitstop": 4,
-        "min_chain_commit_tick": 15,
-        "special_cancel_tick": 9,
+        "hitstop": 6,
+        "min_chain_commit_tick": 19,
+        "special_cancel_tick": 11,
         "chain_buffer_window": [
-          5,
-          22
+          7,
+          28
         ],
-        "queued_normal_slot": "砍2"
+        "queued_normal_slot": "砍2",
+        "knockback": [
+          16,
+          0
+        ],
+        "note": "第 1 拍·一招一式：28t / 起手 8t / 命中 9t / 顿帧 6t / 节拍 19t / 前踏 20px / 硬直 18 / 格挡 12 / 击退 [16,0]"
       },
       "砍2": {
-        "frames": 23,
-        "startup": 6,
+        "frames": 30,
+        "startup": 9,
         "active": 3,
-        "recovery": 14,
+        "recovery": 18,
         "hit_frames": [
-          7
+          10
         ],
-        "hitstun": 16,
-        "blockstun": 11,
-        "step": 2.0,
+        "hitstun": 19,
+        "blockstun": 12,
+        "step": 24.0,
         "cancel_window": [
-          9,
-          23
+          12,
+          30
         ],
         "hit_cancel_window": [
-          7,
-          23
+          10,
+          30
         ],
         "cancel_into": [
           "砍3",
@@ -773,36 +803,41 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 26,
-        "cancel_after": 9,
+        "repeat_lock_ticks": 38,
+        "cancel_after": 12,
         "qi": 0,
-        "hitstop": 5,
-        "min_chain_commit_tick": 15,
-        "special_cancel_tick": 9,
+        "hitstop": 6,
+        "min_chain_commit_tick": 21,
+        "special_cancel_tick": 12,
         "chain_buffer_window": [
-          5,
-          23
+          8,
+          30
         ],
-        "queued_normal_slot": "砍3"
+        "queued_normal_slot": "砍3",
+        "knockback": [
+          20,
+          0
+        ],
+        "note": "第 2 拍·一招一式：30t / 起手 9t / 命中 10t / 顿帧 6t / 节拍 21t / 前踏 24px / 硬直 19 / 格挡 12 / 击退 [20,0]"
       },
       "砍3": {
-        "frames": 24,
-        "startup": 7,
+        "frames": 32,
+        "startup": 10,
         "active": 3,
-        "recovery": 14,
+        "recovery": 19,
         "hit_frames": [
-          8
+          11
         ],
-        "hitstun": 17,
-        "blockstun": 11,
-        "step": 2.2,
+        "hitstun": 20,
+        "blockstun": 13,
+        "step": 28.0,
         "cancel_window": [
-          10,
-          24
+          13,
+          32
         ],
         "hit_cancel_window": [
-          8,
-          24
+          11,
+          32
         ],
         "cancel_into": [
           "砍4",
@@ -817,36 +852,41 @@
           "超必杀",
           "派生3"
         ],
-        "repeat_lock_ticks": 28,
-        "cancel_after": 10,
+        "repeat_lock_ticks": 40,
+        "cancel_after": 13,
         "qi": 0,
-        "hitstop": 6,
-        "min_chain_commit_tick": 16,
-        "special_cancel_tick": 10,
+        "hitstop": 7,
+        "min_chain_commit_tick": 22,
+        "special_cancel_tick": 13,
         "chain_buffer_window": [
-          6,
-          24
+          9,
+          32
         ],
-        "queued_normal_slot": "砍4"
+        "queued_normal_slot": "砍4",
+        "knockback": [
+          24,
+          0
+        ],
+        "note": "第 3 拍·一招一式：32t / 起手 10t / 命中 11t / 顿帧 7t / 节拍 22t / 前踏 28px / 硬直 20 / 格挡 13 / 击退 [24,0]"
       },
       "砍4": {
-        "frames": 25,
-        "startup": 7,
+        "frames": 34,
+        "startup": 11,
         "active": 3,
-        "recovery": 15,
+        "recovery": 20,
         "hit_frames": [
-          8
+          12
         ],
-        "hitstun": 18,
-        "blockstun": 12,
-        "step": 2.2,
+        "hitstun": 22,
+        "blockstun": 14,
+        "step": 34.0,
         "cancel_window": [
-          10,
-          25
+          14,
+          34
         ],
         "hit_cancel_window": [
-          8,
-          25
+          12,
+          34
         ],
         "cancel_into": [
           "砍5",
@@ -861,36 +901,41 @@
           "超必杀",
           "派生4"
         ],
-        "repeat_lock_ticks": 30,
-        "cancel_after": 10,
+        "repeat_lock_ticks": 42,
+        "cancel_after": 14,
         "qi": 0,
-        "hitstop": 7,
-        "min_chain_commit_tick": 16,
-        "special_cancel_tick": 10,
+        "hitstop": 8,
+        "min_chain_commit_tick": 24,
+        "special_cancel_tick": 14,
         "chain_buffer_window": [
-          6,
-          25
+          10,
+          34
         ],
-        "queued_normal_slot": "砍5"
+        "queued_normal_slot": "砍5",
+        "knockback": [
+          30,
+          0
+        ],
+        "note": "第 4 拍·一招一式：34t / 起手 11t / 命中 12t / 顿帧 8t / 节拍 24t / 前踏 34px / 硬直 22 / 格挡 14 / 击退 [30,0]"
       },
       "砍5": {
-        "frames": 27,
-        "startup": 8,
+        "frames": 36,
+        "startup": 12,
         "active": 3,
-        "recovery": 16,
+        "recovery": 21,
         "hit_frames": [
-          9
+          13
         ],
-        "hitstun": 23,
-        "blockstun": 14,
-        "step": 3.0,
+        "hitstun": 25,
+        "blockstun": 16,
+        "step": 42.0,
         "cancel_window": [
-          11,
-          27
+          15,
+          36
         ],
         "hit_cancel_window": [
-          9,
-          27
+          13,
+          36
         ],
         "cancel_into": [
           "砍6",
@@ -904,17 +949,22 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 32,
-        "cancel_after": 11,
+        "repeat_lock_ticks": 44,
+        "cancel_after": 15,
         "qi": 0,
-        "hitstop": 8,
-        "min_chain_commit_tick": 17,
-        "special_cancel_tick": 11,
+        "hitstop": 9,
+        "min_chain_commit_tick": 26,
+        "special_cancel_tick": 15,
         "chain_buffer_window": [
-          7,
-          27
+          11,
+          36
         ],
-        "queued_normal_slot": "砍6"
+        "queued_normal_slot": "砍6",
+        "knockback": [
+          38,
+          -4
+        ],
+        "note": "第 5 拍·一招一式：36t / 起手 12t / 命中 13t / 顿帧 9t / 节拍 26t / 前踏 42px / 硬直 25 / 格挡 16 / 击退 [38,-4]"
       },
       "背身": {
         "hitstun": 16,
@@ -1233,28 +1283,28 @@
       },
       "砍6": {
         "move_id": "fy2.j6",
-        "frames": 34,
-        "startup": 10,
+        "frames": 44,
+        "startup": 14,
         "active": 5,
-        "recovery": 19,
+        "recovery": 25,
         "hit_frames": [
-          11
+          15
         ],
-        "hitstop": 10,
+        "hitstop": 13,
         "cancel_window": [
-          13,
-          34
+          17,
+          44
         ],
         "hit_cancel_window": [
-          11,
-          34
+          15,
+          44
         ],
-        "cancel_after": 13,
-        "min_chain_commit_tick": 19,
-        "special_cancel_tick": 13,
+        "cancel_after": 17,
+        "min_chain_commit_tick": 32,
+        "special_cancel_tick": 17,
         "chain_buffer_window": [
-          9,
-          34
+          13,
+          44
         ],
         "queued_normal_slot": "",
         "cancel_into": [
@@ -1266,40 +1316,40 @@
           "招3",
           "背身"
         ],
-        "repeat_lock_ticks": 40,
-        "step": 3.6,
-        "hitstun": 30,
-        "blockstun": 18,
+        "repeat_lock_ticks": 52,
+        "step": 54.0,
+        "hitstun": 34,
+        "blockstun": 20,
         "knockback": [
-          18,
-          -10
+          24,
+          -12
         ],
         "hit_type": 2,
         "launcher": true,
         "cost": 0,
         "body_atlas": "enhanced/E-fy2-j6",
-        "note": "六段普攻终结段：34t / 命中 11t / 击退 [18,-10] / hitstop 10"
+        "note": "终结重击·一招一式：44t / 起手 14t / 命中 15t / 顿帧 13t / 节拍 32t / 前踏 54px / 硬直 34 / 格挡 20 / 击退 [24,-12]"
       }
     },
     "lg": {
       "砍1": {
-        "frames": 23,
-        "startup": 6,
+        "frames": 28,
+        "startup": 8,
         "active": 3,
-        "recovery": 14,
+        "recovery": 17,
         "hit_frames": [
-          7
+          9
         ],
-        "hitstun": 17,
-        "blockstun": 11,
-        "step": 2.0,
+        "hitstun": 18,
+        "blockstun": 12,
+        "step": 20.0,
         "cancel_window": [
-          9,
-          23
+          11,
+          28
         ],
         "hit_cancel_window": [
-          7,
-          23
+          9,
+          28
         ],
         "cancel_into": [
           "砍2",
@@ -1313,36 +1363,41 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 24,
-        "cancel_after": 9,
+        "repeat_lock_ticks": 36,
+        "cancel_after": 11,
         "qi": 0,
-        "hitstop": 4,
-        "min_chain_commit_tick": 15,
-        "special_cancel_tick": 9,
+        "hitstop": 6,
+        "min_chain_commit_tick": 19,
+        "special_cancel_tick": 11,
         "chain_buffer_window": [
-          5,
-          23
+          7,
+          28
         ],
-        "queued_normal_slot": "砍2"
+        "queued_normal_slot": "砍2",
+        "knockback": [
+          16,
+          0
+        ],
+        "note": "第 1 拍·一招一式：28t / 起手 8t / 命中 9t / 顿帧 6t / 节拍 19t / 前踏 20px / 硬直 18 / 格挡 12 / 击退 [16,0]"
       },
       "砍2": {
-        "frames": 24,
-        "startup": 6,
+        "frames": 30,
+        "startup": 9,
         "active": 3,
-        "recovery": 15,
+        "recovery": 18,
         "hit_frames": [
-          7
+          10
         ],
-        "hitstun": 17,
-        "blockstun": 11,
-        "step": 2.1,
+        "hitstun": 19,
+        "blockstun": 12,
+        "step": 24.0,
         "cancel_window": [
-          9,
-          24
+          12,
+          30
         ],
         "hit_cancel_window": [
-          7,
-          24
+          10,
+          30
         ],
         "cancel_into": [
           "砍3",
@@ -1356,36 +1411,41 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 26,
-        "cancel_after": 9,
+        "repeat_lock_ticks": 38,
+        "cancel_after": 12,
         "qi": 0,
-        "hitstop": 5,
-        "min_chain_commit_tick": 15,
-        "special_cancel_tick": 9,
+        "hitstop": 6,
+        "min_chain_commit_tick": 21,
+        "special_cancel_tick": 12,
         "chain_buffer_window": [
-          5,
-          24
+          8,
+          30
         ],
-        "queued_normal_slot": "砍3"
+        "queued_normal_slot": "砍3",
+        "knockback": [
+          20,
+          0
+        ],
+        "note": "第 2 拍·一招一式：30t / 起手 9t / 命中 10t / 顿帧 6t / 节拍 21t / 前踏 24px / 硬直 19 / 格挡 12 / 击退 [20,0]"
       },
       "砍3": {
-        "frames": 25,
-        "startup": 7,
+        "frames": 32,
+        "startup": 10,
         "active": 3,
-        "recovery": 15,
+        "recovery": 19,
         "hit_frames": [
-          8
+          11
         ],
-        "hitstun": 18,
-        "blockstun": 12,
-        "step": 2.2,
+        "hitstun": 20,
+        "blockstun": 13,
+        "step": 28.0,
         "cancel_window": [
-          10,
-          25
+          13,
+          32
         ],
         "hit_cancel_window": [
-          8,
-          25
+          11,
+          32
         ],
         "cancel_into": [
           "砍4",
@@ -1400,36 +1460,41 @@
           "超必杀",
           "派生3"
         ],
-        "repeat_lock_ticks": 28,
-        "cancel_after": 10,
+        "repeat_lock_ticks": 40,
+        "cancel_after": 13,
         "qi": 0,
-        "hitstop": 6,
-        "min_chain_commit_tick": 16,
-        "special_cancel_tick": 10,
+        "hitstop": 7,
+        "min_chain_commit_tick": 22,
+        "special_cancel_tick": 13,
         "chain_buffer_window": [
-          6,
-          25
+          9,
+          32
         ],
-        "queued_normal_slot": "砍4"
+        "queued_normal_slot": "砍4",
+        "knockback": [
+          24,
+          0
+        ],
+        "note": "第 3 拍·一招一式：32t / 起手 10t / 命中 11t / 顿帧 7t / 节拍 22t / 前踏 28px / 硬直 20 / 格挡 13 / 击退 [24,0]"
       },
       "砍4": {
-        "frames": 26,
-        "startup": 7,
+        "frames": 34,
+        "startup": 11,
         "active": 3,
-        "recovery": 16,
+        "recovery": 20,
         "hit_frames": [
-          8
+          12
         ],
-        "hitstun": 19,
-        "blockstun": 13,
-        "step": 2.2,
+        "hitstun": 22,
+        "blockstun": 14,
+        "step": 34.0,
         "cancel_window": [
-          10,
-          26
+          14,
+          34
         ],
         "hit_cancel_window": [
-          8,
-          26
+          12,
+          34
         ],
         "cancel_into": [
           "砍5",
@@ -1444,36 +1509,41 @@
           "超必杀",
           "派生4"
         ],
-        "repeat_lock_ticks": 30,
-        "cancel_after": 10,
+        "repeat_lock_ticks": 42,
+        "cancel_after": 14,
         "qi": 0,
-        "hitstop": 7,
-        "min_chain_commit_tick": 16,
-        "special_cancel_tick": 10,
+        "hitstop": 8,
+        "min_chain_commit_tick": 24,
+        "special_cancel_tick": 14,
         "chain_buffer_window": [
-          6,
-          26
+          10,
+          34
         ],
-        "queued_normal_slot": "砍5"
+        "queued_normal_slot": "砍5",
+        "knockback": [
+          30,
+          0
+        ],
+        "note": "第 4 拍·一招一式：34t / 起手 11t / 命中 12t / 顿帧 8t / 节拍 24t / 前踏 34px / 硬直 22 / 格挡 14 / 击退 [30,0]"
       },
       "砍5": {
-        "frames": 28,
-        "startup": 8,
+        "frames": 36,
+        "startup": 12,
         "active": 3,
-        "recovery": 17,
+        "recovery": 21,
         "hit_frames": [
-          9
+          13
         ],
-        "hitstun": 24,
-        "blockstun": 15,
-        "step": 3.2,
+        "hitstun": 25,
+        "blockstun": 16,
+        "step": 42.0,
         "cancel_window": [
-          11,
-          28
+          15,
+          36
         ],
         "hit_cancel_window": [
-          9,
-          28
+          13,
+          36
         ],
         "cancel_into": [
           "砍6",
@@ -1487,17 +1557,22 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 32,
-        "cancel_after": 11,
+        "repeat_lock_ticks": 44,
+        "cancel_after": 15,
         "qi": 0,
-        "hitstop": 8,
-        "min_chain_commit_tick": 17,
-        "special_cancel_tick": 11,
+        "hitstop": 9,
+        "min_chain_commit_tick": 26,
+        "special_cancel_tick": 15,
         "chain_buffer_window": [
-          7,
-          28
+          11,
+          36
         ],
-        "queued_normal_slot": "砍6"
+        "queued_normal_slot": "砍6",
+        "knockback": [
+          38,
+          -4
+        ],
+        "note": "第 5 拍·一招一式：36t / 起手 12t / 命中 13t / 顿帧 9t / 节拍 26t / 前踏 42px / 硬直 25 / 格挡 16 / 击退 [38,-4]"
       },
       "背身": {
         "hitstun": 16,
@@ -1843,28 +1918,28 @@
       },
       "砍6": {
         "move_id": "lg.j6",
-        "frames": 34,
-        "startup": 10,
+        "frames": 44,
+        "startup": 14,
         "active": 5,
-        "recovery": 19,
+        "recovery": 25,
         "hit_frames": [
-          11
+          15
         ],
-        "hitstop": 10,
+        "hitstop": 13,
         "cancel_window": [
-          13,
-          34
+          17,
+          44
         ],
         "hit_cancel_window": [
-          11,
-          34
+          15,
+          44
         ],
-        "cancel_after": 13,
-        "min_chain_commit_tick": 19,
-        "special_cancel_tick": 13,
+        "cancel_after": 17,
+        "min_chain_commit_tick": 32,
+        "special_cancel_tick": 17,
         "chain_buffer_window": [
-          9,
-          34
+          13,
+          44
         ],
         "queued_normal_slot": "",
         "cancel_into": [
@@ -1876,40 +1951,40 @@
           "招3",
           "背身"
         ],
-        "repeat_lock_ticks": 40,
-        "step": 3.6,
-        "hitstun": 30,
-        "blockstun": 18,
+        "repeat_lock_ticks": 52,
+        "step": 54.0,
+        "hitstun": 34,
+        "blockstun": 20,
         "knockback": [
-          18,
-          -10
+          24,
+          -12
         ],
         "hit_type": 2,
         "launcher": true,
         "cost": 0,
         "body_atlas": "enhanced/E-lg-j6",
-        "note": "六段普攻终结段：34t / 命中 11t / 击退 [18,-10] / hitstop 10"
+        "note": "终结重击·一招一式：44t / 起手 14t / 命中 15t / 顿帧 13t / 节拍 32t / 前踏 54px / 硬直 34 / 格挡 20 / 击退 [24,-12]"
       }
     },
     "lg2": {
       "砍1": {
-        "frames": 23,
-        "startup": 6,
+        "frames": 28,
+        "startup": 8,
         "active": 3,
-        "recovery": 14,
+        "recovery": 17,
         "hit_frames": [
-          7
+          9
         ],
-        "hitstun": 17,
-        "blockstun": 11,
-        "step": 2.0,
+        "hitstun": 18,
+        "blockstun": 12,
+        "step": 20.0,
         "cancel_window": [
-          9,
-          23
+          11,
+          28
         ],
         "hit_cancel_window": [
-          7,
-          23
+          9,
+          28
         ],
         "cancel_into": [
           "砍2",
@@ -1923,36 +1998,41 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 24,
-        "cancel_after": 9,
+        "repeat_lock_ticks": 36,
+        "cancel_after": 11,
         "qi": 0,
-        "hitstop": 4,
-        "min_chain_commit_tick": 15,
-        "special_cancel_tick": 9,
+        "hitstop": 6,
+        "min_chain_commit_tick": 19,
+        "special_cancel_tick": 11,
         "chain_buffer_window": [
-          5,
-          23
+          7,
+          28
         ],
-        "queued_normal_slot": "砍2"
+        "queued_normal_slot": "砍2",
+        "knockback": [
+          16,
+          0
+        ],
+        "note": "第 1 拍·一招一式：28t / 起手 8t / 命中 9t / 顿帧 6t / 节拍 19t / 前踏 20px / 硬直 18 / 格挡 12 / 击退 [16,0]"
       },
       "砍2": {
-        "frames": 24,
-        "startup": 6,
+        "frames": 30,
+        "startup": 9,
         "active": 3,
-        "recovery": 15,
+        "recovery": 18,
         "hit_frames": [
-          7
+          10
         ],
-        "hitstun": 18,
+        "hitstun": 19,
         "blockstun": 12,
-        "step": 2.1,
+        "step": 24.0,
         "cancel_window": [
-          9,
-          24
+          12,
+          30
         ],
         "hit_cancel_window": [
-          7,
-          24
+          10,
+          30
         ],
         "cancel_into": [
           "砍3",
@@ -1966,36 +2046,41 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 26,
-        "cancel_after": 9,
+        "repeat_lock_ticks": 38,
+        "cancel_after": 12,
         "qi": 0,
-        "hitstop": 5,
-        "min_chain_commit_tick": 15,
-        "special_cancel_tick": 9,
+        "hitstop": 6,
+        "min_chain_commit_tick": 21,
+        "special_cancel_tick": 12,
         "chain_buffer_window": [
-          5,
-          24
+          8,
+          30
         ],
-        "queued_normal_slot": "砍3"
+        "queued_normal_slot": "砍3",
+        "knockback": [
+          20,
+          0
+        ],
+        "note": "第 2 拍·一招一式：30t / 起手 9t / 命中 10t / 顿帧 6t / 节拍 21t / 前踏 24px / 硬直 19 / 格挡 12 / 击退 [20,0]"
       },
       "砍3": {
-        "frames": 25,
-        "startup": 7,
+        "frames": 32,
+        "startup": 10,
         "active": 3,
-        "recovery": 15,
+        "recovery": 19,
         "hit_frames": [
-          8
+          11
         ],
-        "hitstun": 19,
-        "blockstun": 12,
-        "step": 2.2,
+        "hitstun": 20,
+        "blockstun": 13,
+        "step": 28.0,
         "cancel_window": [
-          10,
-          25
+          13,
+          32
         ],
         "hit_cancel_window": [
-          8,
-          25
+          11,
+          32
         ],
         "cancel_into": [
           "砍4",
@@ -2010,36 +2095,41 @@
           "超必杀",
           "派生3"
         ],
-        "repeat_lock_ticks": 28,
-        "cancel_after": 10,
+        "repeat_lock_ticks": 40,
+        "cancel_after": 13,
         "qi": 0,
-        "hitstop": 6,
-        "min_chain_commit_tick": 16,
-        "special_cancel_tick": 10,
+        "hitstop": 7,
+        "min_chain_commit_tick": 22,
+        "special_cancel_tick": 13,
         "chain_buffer_window": [
-          6,
-          25
+          9,
+          32
         ],
-        "queued_normal_slot": "砍4"
+        "queued_normal_slot": "砍4",
+        "knockback": [
+          24,
+          0
+        ],
+        "note": "第 3 拍·一招一式：32t / 起手 10t / 命中 11t / 顿帧 7t / 节拍 22t / 前踏 28px / 硬直 20 / 格挡 13 / 击退 [24,0]"
       },
       "砍4": {
-        "frames": 27,
-        "startup": 7,
+        "frames": 34,
+        "startup": 11,
         "active": 3,
-        "recovery": 17,
+        "recovery": 20,
         "hit_frames": [
-          8
+          12
         ],
-        "hitstun": 20,
-        "blockstun": 13,
-        "step": 2.2,
+        "hitstun": 22,
+        "blockstun": 14,
+        "step": 34.0,
         "cancel_window": [
-          10,
-          27
+          14,
+          34
         ],
         "hit_cancel_window": [
-          8,
-          27
+          12,
+          34
         ],
         "cancel_into": [
           "砍5",
@@ -2054,36 +2144,41 @@
           "超必杀",
           "派生4"
         ],
-        "repeat_lock_ticks": 30,
-        "cancel_after": 10,
+        "repeat_lock_ticks": 42,
+        "cancel_after": 14,
         "qi": 0,
-        "hitstop": 7,
-        "min_chain_commit_tick": 16,
-        "special_cancel_tick": 10,
+        "hitstop": 8,
+        "min_chain_commit_tick": 24,
+        "special_cancel_tick": 14,
         "chain_buffer_window": [
-          6,
-          27
+          10,
+          34
         ],
-        "queued_normal_slot": "砍5"
+        "queued_normal_slot": "砍5",
+        "knockback": [
+          30,
+          0
+        ],
+        "note": "第 4 拍·一招一式：34t / 起手 11t / 命中 12t / 顿帧 8t / 节拍 24t / 前踏 34px / 硬直 22 / 格挡 14 / 击退 [30,0]"
       },
       "砍5": {
-        "frames": 28,
-        "startup": 8,
+        "frames": 36,
+        "startup": 12,
         "active": 3,
-        "recovery": 17,
+        "recovery": 21,
         "hit_frames": [
-          9
+          13
         ],
         "hitstun": 25,
         "blockstun": 16,
-        "step": 3.2,
+        "step": 42.0,
         "cancel_window": [
-          11,
-          28
+          15,
+          36
         ],
         "hit_cancel_window": [
-          9,
-          28
+          13,
+          36
         ],
         "cancel_into": [
           "砍6",
@@ -2097,17 +2192,22 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 32,
-        "cancel_after": 11,
+        "repeat_lock_ticks": 44,
+        "cancel_after": 15,
         "qi": 0,
-        "hitstop": 8,
-        "min_chain_commit_tick": 17,
-        "special_cancel_tick": 11,
+        "hitstop": 9,
+        "min_chain_commit_tick": 26,
+        "special_cancel_tick": 15,
         "chain_buffer_window": [
-          7,
-          28
+          11,
+          36
         ],
-        "queued_normal_slot": "砍6"
+        "queued_normal_slot": "砍6",
+        "knockback": [
+          38,
+          -4
+        ],
+        "note": "第 5 拍·一招一式：36t / 起手 12t / 命中 13t / 顿帧 9t / 节拍 26t / 前踏 42px / 硬直 25 / 格挡 16 / 击退 [38,-4]"
       },
       "背身": {
         "hitstun": 16,
@@ -2448,28 +2548,28 @@
       },
       "砍6": {
         "move_id": "lg2.j6",
-        "frames": 34,
-        "startup": 10,
+        "frames": 44,
+        "startup": 14,
         "active": 5,
-        "recovery": 19,
+        "recovery": 25,
         "hit_frames": [
-          11
+          15
         ],
-        "hitstop": 10,
+        "hitstop": 13,
         "cancel_window": [
-          13,
-          34
+          17,
+          44
         ],
         "hit_cancel_window": [
-          11,
-          34
+          15,
+          44
         ],
-        "cancel_after": 13,
-        "min_chain_commit_tick": 19,
-        "special_cancel_tick": 13,
+        "cancel_after": 17,
+        "min_chain_commit_tick": 32,
+        "special_cancel_tick": 17,
         "chain_buffer_window": [
-          9,
-          34
+          13,
+          44
         ],
         "queued_normal_slot": "",
         "cancel_into": [
@@ -2481,40 +2581,40 @@
           "招3",
           "背身"
         ],
-        "repeat_lock_ticks": 40,
-        "step": 3.6,
-        "hitstun": 30,
-        "blockstun": 18,
+        "repeat_lock_ticks": 52,
+        "step": 54.0,
+        "hitstun": 34,
+        "blockstun": 20,
         "knockback": [
-          18,
-          -10
+          24,
+          -12
         ],
         "hit_type": 2,
         "launcher": true,
         "cost": 0,
         "body_atlas": "enhanced/E-lg2-j6",
-        "note": "六段普攻终结段：34t / 命中 11t / 击退 [18,-10] / hitstop 10"
+        "note": "终结重击·一招一式：44t / 起手 14t / 命中 15t / 顿帧 13t / 节拍 32t / 前踏 54px / 硬直 34 / 格挡 20 / 击退 [24,-12]"
       }
     },
     "lg3": {
       "砍1": {
-        "frames": 24,
-        "startup": 6,
+        "frames": 28,
+        "startup": 8,
         "active": 3,
-        "recovery": 15,
+        "recovery": 17,
         "hit_frames": [
-          7
+          9
         ],
         "hitstun": 18,
-        "blockstun": 11,
-        "step": 2.0,
+        "blockstun": 12,
+        "step": 20.0,
         "cancel_window": [
-          9,
-          24
+          11,
+          28
         ],
         "hit_cancel_window": [
-          7,
-          24
+          9,
+          28
         ],
         "cancel_into": [
           "砍2",
@@ -2528,36 +2628,41 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 24,
-        "cancel_after": 9,
+        "repeat_lock_ticks": 36,
+        "cancel_after": 11,
         "qi": 0,
-        "hitstop": 4,
-        "min_chain_commit_tick": 15,
-        "special_cancel_tick": 9,
+        "hitstop": 6,
+        "min_chain_commit_tick": 19,
+        "special_cancel_tick": 11,
         "chain_buffer_window": [
-          5,
-          24
+          7,
+          28
         ],
-        "queued_normal_slot": "砍2"
+        "queued_normal_slot": "砍2",
+        "knockback": [
+          16,
+          0
+        ],
+        "note": "第 1 拍·一招一式：28t / 起手 8t / 命中 9t / 顿帧 6t / 节拍 19t / 前踏 20px / 硬直 18 / 格挡 12 / 击退 [16,0]"
       },
       "砍2": {
-        "frames": 25,
-        "startup": 6,
+        "frames": 30,
+        "startup": 9,
         "active": 3,
-        "recovery": 16,
+        "recovery": 18,
         "hit_frames": [
-          7
+          10
         ],
-        "hitstun": 18,
+        "hitstun": 19,
         "blockstun": 12,
-        "step": 2.1,
+        "step": 24.0,
         "cancel_window": [
-          9,
-          25
+          12,
+          30
         ],
         "hit_cancel_window": [
-          7,
-          25
+          10,
+          30
         ],
         "cancel_into": [
           "砍3",
@@ -2571,36 +2676,41 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 26,
-        "cancel_after": 9,
+        "repeat_lock_ticks": 38,
+        "cancel_after": 12,
         "qi": 0,
-        "hitstop": 5,
-        "min_chain_commit_tick": 15,
-        "special_cancel_tick": 9,
+        "hitstop": 6,
+        "min_chain_commit_tick": 21,
+        "special_cancel_tick": 12,
         "chain_buffer_window": [
-          5,
-          25
+          8,
+          30
         ],
-        "queued_normal_slot": "砍3"
+        "queued_normal_slot": "砍3",
+        "knockback": [
+          20,
+          0
+        ],
+        "note": "第 2 拍·一招一式：30t / 起手 9t / 命中 10t / 顿帧 6t / 节拍 21t / 前踏 24px / 硬直 19 / 格挡 12 / 击退 [20,0]"
       },
       "砍3": {
-        "frames": 26,
-        "startup": 7,
+        "frames": 32,
+        "startup": 10,
         "active": 3,
-        "recovery": 16,
+        "recovery": 19,
         "hit_frames": [
-          8
+          11
         ],
-        "hitstun": 19,
+        "hitstun": 20,
         "blockstun": 13,
-        "step": 2.2,
+        "step": 28.0,
         "cancel_window": [
-          10,
-          26
+          13,
+          32
         ],
         "hit_cancel_window": [
-          8,
-          26
+          11,
+          32
         ],
         "cancel_into": [
           "砍4",
@@ -2615,36 +2725,41 @@
           "超必杀",
           "派生3"
         ],
-        "repeat_lock_ticks": 28,
-        "cancel_after": 10,
+        "repeat_lock_ticks": 40,
+        "cancel_after": 13,
         "qi": 0,
-        "hitstop": 6,
-        "min_chain_commit_tick": 16,
-        "special_cancel_tick": 10,
+        "hitstop": 7,
+        "min_chain_commit_tick": 22,
+        "special_cancel_tick": 13,
         "chain_buffer_window": [
-          6,
-          26
+          9,
+          32
         ],
-        "queued_normal_slot": "砍4"
+        "queued_normal_slot": "砍4",
+        "knockback": [
+          24,
+          0
+        ],
+        "note": "第 3 拍·一招一式：32t / 起手 10t / 命中 11t / 顿帧 7t / 节拍 22t / 前踏 28px / 硬直 20 / 格挡 13 / 击退 [24,0]"
       },
       "砍4": {
-        "frames": 27,
-        "startup": 7,
+        "frames": 34,
+        "startup": 11,
         "active": 3,
-        "recovery": 17,
+        "recovery": 20,
         "hit_frames": [
-          8
+          12
         ],
-        "hitstun": 20,
+        "hitstun": 22,
         "blockstun": 14,
-        "step": 2.2,
+        "step": 34.0,
         "cancel_window": [
-          10,
-          27
+          14,
+          34
         ],
         "hit_cancel_window": [
-          8,
-          27
+          12,
+          34
         ],
         "cancel_into": [
           "砍5",
@@ -2659,36 +2774,41 @@
           "超必杀",
           "派生4"
         ],
-        "repeat_lock_ticks": 30,
-        "cancel_after": 10,
+        "repeat_lock_ticks": 42,
+        "cancel_after": 14,
         "qi": 0,
-        "hitstop": 7,
-        "min_chain_commit_tick": 16,
-        "special_cancel_tick": 10,
+        "hitstop": 8,
+        "min_chain_commit_tick": 24,
+        "special_cancel_tick": 14,
         "chain_buffer_window": [
-          6,
-          27
+          10,
+          34
         ],
-        "queued_normal_slot": "砍5"
+        "queued_normal_slot": "砍5",
+        "knockback": [
+          30,
+          0
+        ],
+        "note": "第 4 拍·一招一式：34t / 起手 11t / 命中 12t / 顿帧 8t / 节拍 24t / 前踏 34px / 硬直 22 / 格挡 14 / 击退 [30,0]"
       },
       "砍5": {
-        "frames": 28,
-        "startup": 8,
+        "frames": 36,
+        "startup": 12,
         "active": 3,
-        "recovery": 17,
+        "recovery": 21,
         "hit_frames": [
-          9
+          13
         ],
-        "hitstun": 26,
+        "hitstun": 25,
         "blockstun": 16,
-        "step": 3.2,
+        "step": 42.0,
         "cancel_window": [
-          11,
-          28
+          15,
+          36
         ],
         "hit_cancel_window": [
-          9,
-          28
+          13,
+          36
         ],
         "cancel_into": [
           "砍6",
@@ -2702,17 +2822,22 @@
           "上必杀",
           "超必杀"
         ],
-        "repeat_lock_ticks": 32,
-        "cancel_after": 11,
+        "repeat_lock_ticks": 44,
+        "cancel_after": 15,
         "qi": 0,
-        "hitstop": 8,
-        "min_chain_commit_tick": 17,
-        "special_cancel_tick": 11,
+        "hitstop": 9,
+        "min_chain_commit_tick": 26,
+        "special_cancel_tick": 15,
         "chain_buffer_window": [
-          7,
-          28
+          11,
+          36
         ],
-        "queued_normal_slot": "砍6"
+        "queued_normal_slot": "砍6",
+        "knockback": [
+          38,
+          -4
+        ],
+        "note": "第 5 拍·一招一式：36t / 起手 12t / 命中 13t / 顿帧 9t / 节拍 26t / 前踏 42px / 硬直 25 / 格挡 16 / 击退 [38,-4]"
       },
       "背身": {
         "hitstun": 16,
@@ -3035,28 +3160,28 @@
       },
       "砍6": {
         "move_id": "lg3.j6",
-        "frames": 34,
-        "startup": 10,
+        "frames": 44,
+        "startup": 14,
         "active": 5,
-        "recovery": 19,
+        "recovery": 25,
         "hit_frames": [
-          11
+          15
         ],
-        "hitstop": 10,
+        "hitstop": 13,
         "cancel_window": [
-          13,
-          34
+          17,
+          44
         ],
         "hit_cancel_window": [
-          11,
-          34
+          15,
+          44
         ],
-        "cancel_after": 13,
-        "min_chain_commit_tick": 19,
-        "special_cancel_tick": 13,
+        "cancel_after": 17,
+        "min_chain_commit_tick": 32,
+        "special_cancel_tick": 17,
         "chain_buffer_window": [
-          9,
-          34
+          13,
+          44
         ],
         "queued_normal_slot": "",
         "cancel_into": [
@@ -3068,19 +3193,19 @@
           "招3",
           "背身"
         ],
-        "repeat_lock_ticks": 40,
-        "step": 3.6,
-        "hitstun": 30,
-        "blockstun": 18,
+        "repeat_lock_ticks": 52,
+        "step": 54.0,
+        "hitstun": 34,
+        "blockstun": 20,
         "knockback": [
-          18,
-          -10
+          24,
+          -12
         ],
         "hit_type": 2,
         "launcher": true,
         "cost": 0,
         "body_atlas": "enhanced/E-lg3-j6",
-        "note": "六段普攻终结段：34t / 命中 11t / 击退 [18,-10] / hitstop 10"
+        "note": "终结重击·一招一式：44t / 起手 14t / 命中 15t / 顿帧 13t / 节拍 32t / 前踏 54px / 硬直 34 / 格挡 20 / 击退 [24,-12]"
       }
     },
     "lg3.si": {
@@ -3424,7 +3549,10 @@
     "新键 hitstop / knockback / min_chain_commit_tick / special_cancel_tick / super_freeze_ticks / three_phase_readable 在 5B 引擎中尚无消费方，属 5C 引擎侧新增读取点（另见包 6）。",
     "guzhenren-vfx-timeline.json 全工程无 .gd 读取，定位为设计/审计真值表；运行时真值仍是 frame-balance-patch.json。两者本次已做帧数据同源校验。",
     "图集命名统一 enhanced/ 前缀，对应 assets/sprites/enhanced/；bare_ids 保留裸名以便旧解析器兼容。",
-    "未新增任何图集 PNG 依赖：砍6 复用本形态 砍5 的 vfx_atlas，仅身体图集使用 enhanced/E-{form}-j6。"
+    "未新增任何图集 PNG 依赖：砍6 复用本形态 砍5 的 vfx_atlas，仅身体图集使用 enhanced/E-{form}-j6。",
+    "Stage6/W3（本版）：五形态 砍1..砍6 全部统一为 28/30/32/34/36/44t，命中 9/10/11/12/13/15t，顿帧 6/6/7/8/9/13t，节拍 19/21/22/24/26/32t，前踏 20/24/28/34/42/54px，击退 [16,0]/[20,0]/[24,0]/[30,0]/[38,-4]/[24,-12]。窗口按「命中即开、贴到最后一帧」重推：cancel_window=[hit+2,frames]、hit_cancel_window=[hit,frames]、chain_buffer_window=[max(3,hit-2),frames]；repeat_lock_ticks=frames+8，防止同一段在收招前被重新起手。",
+    "Stage6/W3（运行期提示，需 W4 接线）：arena.apply_stage5c_rules() 仍会把 砍1..砍6 覆盖成 frames=18 / hit_frame=7..8 / min_chain_commit_tick=hit+8，且 hitstop 字段当前没有任何消费点（顿帧实由 hit-feel.json 的 slot_map 决定：J1-J3 light=4、J4=5、J5=6、J6=8）。本表数值要真正落到实机，必须由 arena.gd/fighter.gd/hit-feel.json 的属主处理；W3 无权修改这三处。",
+    "Stage6/W3（门禁冲突）：tools/audit-stage5c-master-polish.py 的 Gate 03 仍以单拍 15..18t 与 hit_frame+8 判分，与本版 19..32t 的稳健节拍直接冲突，需该文件属主把 BEAT_MIN/MAX 与 offset 改为读数据。"
   ],
   "stage": "5C",
   "vfx_timeline_path": "res://data/config/guzhenren-vfx-timeline.json",
@@ -3491,7 +3619,7 @@
     }
   },
   "normal_chain": {
-    "description": "六段普攻节拍网格：命中帧全形态对齐，段长按形态重量微调",
+    "description": "六段普攻节拍网格：全形态统一 BVN 稳健单拍（19/21/22/24/26/32t，一招一式看得清），段长按 28..44t 递进",
     "tick_hz": 60,
     "segments": [
       "砍1",
@@ -3502,24 +3630,24 @@
       "砍6"
     ],
     "hit_frame_grid": [
-      7,
-      7,
-      8,
-      8,
       9,
-      11
+      10,
+      11,
+      12,
+      13,
+      15
     ],
     "hitstop_grid": [
-      4,
-      5,
+      6,
       6,
       7,
       8,
-      10
+      9,
+      13
     ],
     "input_buffer_ticks": 10,
-    "min_commit_offset_hit": 8,
-    "min_commit_offset_whiff": 10,
+    "min_commit_offset_hit": 10,
+    "min_commit_offset_whiff": 12,
     "chain_reset_ticks": 12,
     "cancel_keys": {
       "U": "招1",
@@ -3536,91 +3664,91 @@
     "per_profile": {
       "fy": {
         "frames": [
-          22,
-          23,
-          24,
-          25,
-          26,
-          34
+          28,
+          30,
+          32,
+          34,
+          36,
+          44
         ],
-        "total_frames": 154,
-        "total_seconds": 2.567,
+        "total_frames": 204,
+        "total_seconds": 3.4,
         "beats": [
           {
             "slot": "砍1",
-            "frames": 22,
-            "hit_frame": 7,
-            "hitstop": 4,
-            "min_chain_commit_tick": 15,
-            "special_cancel_tick": 9,
+            "frames": 28,
+            "hit_frame": 9,
+            "hitstop": 6,
+            "min_chain_commit_tick": 19,
+            "special_cancel_tick": 11,
             "buffer_window": [
-              5,
-              22
+              7,
+              28
             ],
             "queued_normal_slot": "砍2"
           },
           {
             "slot": "砍2",
-            "frames": 23,
-            "hit_frame": 7,
-            "hitstop": 5,
-            "min_chain_commit_tick": 15,
-            "special_cancel_tick": 9,
+            "frames": 30,
+            "hit_frame": 10,
+            "hitstop": 6,
+            "min_chain_commit_tick": 21,
+            "special_cancel_tick": 12,
             "buffer_window": [
-              5,
-              23
+              8,
+              30
             ],
             "queued_normal_slot": "砍3"
           },
           {
             "slot": "砍3",
-            "frames": 24,
-            "hit_frame": 8,
-            "hitstop": 6,
-            "min_chain_commit_tick": 16,
-            "special_cancel_tick": 10,
+            "frames": 32,
+            "hit_frame": 11,
+            "hitstop": 7,
+            "min_chain_commit_tick": 22,
+            "special_cancel_tick": 13,
             "buffer_window": [
-              6,
-              24
+              9,
+              32
             ],
             "queued_normal_slot": "砍4"
           },
           {
             "slot": "砍4",
-            "frames": 25,
-            "hit_frame": 8,
-            "hitstop": 7,
-            "min_chain_commit_tick": 16,
-            "special_cancel_tick": 10,
+            "frames": 34,
+            "hit_frame": 12,
+            "hitstop": 8,
+            "min_chain_commit_tick": 24,
+            "special_cancel_tick": 14,
             "buffer_window": [
-              6,
-              25
+              10,
+              34
             ],
             "queued_normal_slot": "砍5"
           },
           {
             "slot": "砍5",
-            "frames": 26,
-            "hit_frame": 9,
-            "hitstop": 8,
-            "min_chain_commit_tick": 17,
-            "special_cancel_tick": 11,
+            "frames": 36,
+            "hit_frame": 13,
+            "hitstop": 9,
+            "min_chain_commit_tick": 26,
+            "special_cancel_tick": 15,
             "buffer_window": [
-              7,
-              26
+              11,
+              36
             ],
             "queued_normal_slot": "砍6"
           },
           {
             "slot": "砍6",
-            "frames": 34,
-            "hit_frame": 11,
-            "hitstop": 10,
-            "min_chain_commit_tick": 19,
-            "special_cancel_tick": 13,
+            "frames": 44,
+            "hit_frame": 15,
+            "hitstop": 13,
+            "min_chain_commit_tick": 32,
+            "special_cancel_tick": 17,
             "buffer_window": [
-              9,
-              34
+              13,
+              44
             ],
             "queued_normal_slot": ""
           }
@@ -3628,91 +3756,91 @@
       },
       "fy2": {
         "frames": [
-          22,
-          23,
-          24,
-          25,
-          27,
-          34
+          28,
+          30,
+          32,
+          34,
+          36,
+          44
         ],
-        "total_frames": 155,
-        "total_seconds": 2.583,
+        "total_frames": 204,
+        "total_seconds": 3.4,
         "beats": [
           {
             "slot": "砍1",
-            "frames": 22,
-            "hit_frame": 7,
-            "hitstop": 4,
-            "min_chain_commit_tick": 15,
-            "special_cancel_tick": 9,
+            "frames": 28,
+            "hit_frame": 9,
+            "hitstop": 6,
+            "min_chain_commit_tick": 19,
+            "special_cancel_tick": 11,
             "buffer_window": [
-              5,
-              22
+              7,
+              28
             ],
             "queued_normal_slot": "砍2"
           },
           {
             "slot": "砍2",
-            "frames": 23,
-            "hit_frame": 7,
-            "hitstop": 5,
-            "min_chain_commit_tick": 15,
-            "special_cancel_tick": 9,
+            "frames": 30,
+            "hit_frame": 10,
+            "hitstop": 6,
+            "min_chain_commit_tick": 21,
+            "special_cancel_tick": 12,
             "buffer_window": [
-              5,
-              23
+              8,
+              30
             ],
             "queued_normal_slot": "砍3"
           },
           {
             "slot": "砍3",
-            "frames": 24,
-            "hit_frame": 8,
-            "hitstop": 6,
-            "min_chain_commit_tick": 16,
-            "special_cancel_tick": 10,
+            "frames": 32,
+            "hit_frame": 11,
+            "hitstop": 7,
+            "min_chain_commit_tick": 22,
+            "special_cancel_tick": 13,
             "buffer_window": [
-              6,
-              24
+              9,
+              32
             ],
             "queued_normal_slot": "砍4"
           },
           {
             "slot": "砍4",
-            "frames": 25,
-            "hit_frame": 8,
-            "hitstop": 7,
-            "min_chain_commit_tick": 16,
-            "special_cancel_tick": 10,
+            "frames": 34,
+            "hit_frame": 12,
+            "hitstop": 8,
+            "min_chain_commit_tick": 24,
+            "special_cancel_tick": 14,
             "buffer_window": [
-              6,
-              25
+              10,
+              34
             ],
             "queued_normal_slot": "砍5"
           },
           {
             "slot": "砍5",
-            "frames": 27,
-            "hit_frame": 9,
-            "hitstop": 8,
-            "min_chain_commit_tick": 17,
-            "special_cancel_tick": 11,
+            "frames": 36,
+            "hit_frame": 13,
+            "hitstop": 9,
+            "min_chain_commit_tick": 26,
+            "special_cancel_tick": 15,
             "buffer_window": [
-              7,
-              27
+              11,
+              36
             ],
             "queued_normal_slot": "砍6"
           },
           {
             "slot": "砍6",
-            "frames": 34,
-            "hit_frame": 11,
-            "hitstop": 10,
-            "min_chain_commit_tick": 19,
-            "special_cancel_tick": 13,
+            "frames": 44,
+            "hit_frame": 15,
+            "hitstop": 13,
+            "min_chain_commit_tick": 32,
+            "special_cancel_tick": 17,
             "buffer_window": [
-              9,
-              34
+              13,
+              44
             ],
             "queued_normal_slot": ""
           }
@@ -3720,91 +3848,91 @@
       },
       "lg": {
         "frames": [
-          23,
-          24,
-          25,
-          26,
           28,
-          34
+          30,
+          32,
+          34,
+          36,
+          44
         ],
-        "total_frames": 160,
-        "total_seconds": 2.667,
+        "total_frames": 204,
+        "total_seconds": 3.4,
         "beats": [
           {
             "slot": "砍1",
-            "frames": 23,
-            "hit_frame": 7,
-            "hitstop": 4,
-            "min_chain_commit_tick": 15,
-            "special_cancel_tick": 9,
-            "buffer_window": [
-              5,
-              23
-            ],
-            "queued_normal_slot": "砍2"
-          },
-          {
-            "slot": "砍2",
-            "frames": 24,
-            "hit_frame": 7,
-            "hitstop": 5,
-            "min_chain_commit_tick": 15,
-            "special_cancel_tick": 9,
-            "buffer_window": [
-              5,
-              24
-            ],
-            "queued_normal_slot": "砍3"
-          },
-          {
-            "slot": "砍3",
-            "frames": 25,
-            "hit_frame": 8,
-            "hitstop": 6,
-            "min_chain_commit_tick": 16,
-            "special_cancel_tick": 10,
-            "buffer_window": [
-              6,
-              25
-            ],
-            "queued_normal_slot": "砍4"
-          },
-          {
-            "slot": "砍4",
-            "frames": 26,
-            "hit_frame": 8,
-            "hitstop": 7,
-            "min_chain_commit_tick": 16,
-            "special_cancel_tick": 10,
-            "buffer_window": [
-              6,
-              26
-            ],
-            "queued_normal_slot": "砍5"
-          },
-          {
-            "slot": "砍5",
             "frames": 28,
             "hit_frame": 9,
-            "hitstop": 8,
-            "min_chain_commit_tick": 17,
+            "hitstop": 6,
+            "min_chain_commit_tick": 19,
             "special_cancel_tick": 11,
             "buffer_window": [
               7,
               28
             ],
+            "queued_normal_slot": "砍2"
+          },
+          {
+            "slot": "砍2",
+            "frames": 30,
+            "hit_frame": 10,
+            "hitstop": 6,
+            "min_chain_commit_tick": 21,
+            "special_cancel_tick": 12,
+            "buffer_window": [
+              8,
+              30
+            ],
+            "queued_normal_slot": "砍3"
+          },
+          {
+            "slot": "砍3",
+            "frames": 32,
+            "hit_frame": 11,
+            "hitstop": 7,
+            "min_chain_commit_tick": 22,
+            "special_cancel_tick": 13,
+            "buffer_window": [
+              9,
+              32
+            ],
+            "queued_normal_slot": "砍4"
+          },
+          {
+            "slot": "砍4",
+            "frames": 34,
+            "hit_frame": 12,
+            "hitstop": 8,
+            "min_chain_commit_tick": 24,
+            "special_cancel_tick": 14,
+            "buffer_window": [
+              10,
+              34
+            ],
+            "queued_normal_slot": "砍5"
+          },
+          {
+            "slot": "砍5",
+            "frames": 36,
+            "hit_frame": 13,
+            "hitstop": 9,
+            "min_chain_commit_tick": 26,
+            "special_cancel_tick": 15,
+            "buffer_window": [
+              11,
+              36
+            ],
             "queued_normal_slot": "砍6"
           },
           {
             "slot": "砍6",
-            "frames": 34,
-            "hit_frame": 11,
-            "hitstop": 10,
-            "min_chain_commit_tick": 19,
-            "special_cancel_tick": 13,
+            "frames": 44,
+            "hit_frame": 15,
+            "hitstop": 13,
+            "min_chain_commit_tick": 32,
+            "special_cancel_tick": 17,
             "buffer_window": [
-              9,
-              34
+              13,
+              44
             ],
             "queued_normal_slot": ""
           }
@@ -3812,91 +3940,91 @@
       },
       "lg2": {
         "frames": [
-          23,
-          24,
-          25,
-          27,
           28,
-          34
+          30,
+          32,
+          34,
+          36,
+          44
         ],
-        "total_frames": 161,
-        "total_seconds": 2.683,
+        "total_frames": 204,
+        "total_seconds": 3.4,
         "beats": [
           {
             "slot": "砍1",
-            "frames": 23,
-            "hit_frame": 7,
-            "hitstop": 4,
-            "min_chain_commit_tick": 15,
-            "special_cancel_tick": 9,
-            "buffer_window": [
-              5,
-              23
-            ],
-            "queued_normal_slot": "砍2"
-          },
-          {
-            "slot": "砍2",
-            "frames": 24,
-            "hit_frame": 7,
-            "hitstop": 5,
-            "min_chain_commit_tick": 15,
-            "special_cancel_tick": 9,
-            "buffer_window": [
-              5,
-              24
-            ],
-            "queued_normal_slot": "砍3"
-          },
-          {
-            "slot": "砍3",
-            "frames": 25,
-            "hit_frame": 8,
-            "hitstop": 6,
-            "min_chain_commit_tick": 16,
-            "special_cancel_tick": 10,
-            "buffer_window": [
-              6,
-              25
-            ],
-            "queued_normal_slot": "砍4"
-          },
-          {
-            "slot": "砍4",
-            "frames": 27,
-            "hit_frame": 8,
-            "hitstop": 7,
-            "min_chain_commit_tick": 16,
-            "special_cancel_tick": 10,
-            "buffer_window": [
-              6,
-              27
-            ],
-            "queued_normal_slot": "砍5"
-          },
-          {
-            "slot": "砍5",
             "frames": 28,
             "hit_frame": 9,
-            "hitstop": 8,
-            "min_chain_commit_tick": 17,
+            "hitstop": 6,
+            "min_chain_commit_tick": 19,
             "special_cancel_tick": 11,
             "buffer_window": [
               7,
               28
             ],
+            "queued_normal_slot": "砍2"
+          },
+          {
+            "slot": "砍2",
+            "frames": 30,
+            "hit_frame": 10,
+            "hitstop": 6,
+            "min_chain_commit_tick": 21,
+            "special_cancel_tick": 12,
+            "buffer_window": [
+              8,
+              30
+            ],
+            "queued_normal_slot": "砍3"
+          },
+          {
+            "slot": "砍3",
+            "frames": 32,
+            "hit_frame": 11,
+            "hitstop": 7,
+            "min_chain_commit_tick": 22,
+            "special_cancel_tick": 13,
+            "buffer_window": [
+              9,
+              32
+            ],
+            "queued_normal_slot": "砍4"
+          },
+          {
+            "slot": "砍4",
+            "frames": 34,
+            "hit_frame": 12,
+            "hitstop": 8,
+            "min_chain_commit_tick": 24,
+            "special_cancel_tick": 14,
+            "buffer_window": [
+              10,
+              34
+            ],
+            "queued_normal_slot": "砍5"
+          },
+          {
+            "slot": "砍5",
+            "frames": 36,
+            "hit_frame": 13,
+            "hitstop": 9,
+            "min_chain_commit_tick": 26,
+            "special_cancel_tick": 15,
+            "buffer_window": [
+              11,
+              36
+            ],
             "queued_normal_slot": "砍6"
           },
           {
             "slot": "砍6",
-            "frames": 34,
-            "hit_frame": 11,
-            "hitstop": 10,
-            "min_chain_commit_tick": 19,
-            "special_cancel_tick": 13,
+            "frames": 44,
+            "hit_frame": 15,
+            "hitstop": 13,
+            "min_chain_commit_tick": 32,
+            "special_cancel_tick": 17,
             "buffer_window": [
-              9,
-              34
+              13,
+              44
             ],
             "queued_normal_slot": ""
           }
@@ -3904,97 +4032,105 @@
       },
       "lg3": {
         "frames": [
-          24,
-          25,
-          26,
-          27,
           28,
-          34
+          30,
+          32,
+          34,
+          36,
+          44
         ],
-        "total_frames": 164,
-        "total_seconds": 2.733,
+        "total_frames": 204,
+        "total_seconds": 3.4,
         "beats": [
           {
             "slot": "砍1",
-            "frames": 24,
-            "hit_frame": 7,
-            "hitstop": 4,
-            "min_chain_commit_tick": 15,
-            "special_cancel_tick": 9,
-            "buffer_window": [
-              5,
-              24
-            ],
-            "queued_normal_slot": "砍2"
-          },
-          {
-            "slot": "砍2",
-            "frames": 25,
-            "hit_frame": 7,
-            "hitstop": 5,
-            "min_chain_commit_tick": 15,
-            "special_cancel_tick": 9,
-            "buffer_window": [
-              5,
-              25
-            ],
-            "queued_normal_slot": "砍3"
-          },
-          {
-            "slot": "砍3",
-            "frames": 26,
-            "hit_frame": 8,
-            "hitstop": 6,
-            "min_chain_commit_tick": 16,
-            "special_cancel_tick": 10,
-            "buffer_window": [
-              6,
-              26
-            ],
-            "queued_normal_slot": "砍4"
-          },
-          {
-            "slot": "砍4",
-            "frames": 27,
-            "hit_frame": 8,
-            "hitstop": 7,
-            "min_chain_commit_tick": 16,
-            "special_cancel_tick": 10,
-            "buffer_window": [
-              6,
-              27
-            ],
-            "queued_normal_slot": "砍5"
-          },
-          {
-            "slot": "砍5",
             "frames": 28,
             "hit_frame": 9,
-            "hitstop": 8,
-            "min_chain_commit_tick": 17,
+            "hitstop": 6,
+            "min_chain_commit_tick": 19,
             "special_cancel_tick": 11,
             "buffer_window": [
               7,
               28
             ],
+            "queued_normal_slot": "砍2"
+          },
+          {
+            "slot": "砍2",
+            "frames": 30,
+            "hit_frame": 10,
+            "hitstop": 6,
+            "min_chain_commit_tick": 21,
+            "special_cancel_tick": 12,
+            "buffer_window": [
+              8,
+              30
+            ],
+            "queued_normal_slot": "砍3"
+          },
+          {
+            "slot": "砍3",
+            "frames": 32,
+            "hit_frame": 11,
+            "hitstop": 7,
+            "min_chain_commit_tick": 22,
+            "special_cancel_tick": 13,
+            "buffer_window": [
+              9,
+              32
+            ],
+            "queued_normal_slot": "砍4"
+          },
+          {
+            "slot": "砍4",
+            "frames": 34,
+            "hit_frame": 12,
+            "hitstop": 8,
+            "min_chain_commit_tick": 24,
+            "special_cancel_tick": 14,
+            "buffer_window": [
+              10,
+              34
+            ],
+            "queued_normal_slot": "砍5"
+          },
+          {
+            "slot": "砍5",
+            "frames": 36,
+            "hit_frame": 13,
+            "hitstop": 9,
+            "min_chain_commit_tick": 26,
+            "special_cancel_tick": 15,
+            "buffer_window": [
+              11,
+              36
+            ],
             "queued_normal_slot": "砍6"
           },
           {
             "slot": "砍6",
-            "frames": 34,
-            "hit_frame": 11,
-            "hitstop": 10,
-            "min_chain_commit_tick": 19,
-            "special_cancel_tick": 13,
+            "frames": 44,
+            "hit_frame": 15,
+            "hitstop": 13,
+            "min_chain_commit_tick": 32,
+            "special_cancel_tick": 17,
             "buffer_window": [
-              9,
-              34
+              13,
+              44
             ],
             "queued_normal_slot": ""
           }
         ]
       }
-    }
+    },
+    "beat_grid": [
+      19,
+      21,
+      22,
+      24,
+      26,
+      32
+    ]
   },
   "new_slots": {
     "description": "Stage5C 新增槽位登记表。battle_plugins.gd:212 的 patch_moves 仅合并已存在槽，故砍6 必须在 apply_balance 前以 duplicate(砍5) + merge 本表的方式注册。",
@@ -4010,28 +4146,28 @@
       "engine_step": "for form in per_profile: group[砍6] = group[砍5].duplicate(true); merge_fields(group[砍6], per_profile[form])",
       "per_profile": {
         "fy": {
-          "frames": 34,
-          "startup": 10,
+          "frames": 44,
+          "startup": 14,
           "active": 5,
-          "recovery": 19,
+          "recovery": 25,
           "hit_frames": [
-            11
+            15
           ],
-          "hitstop": 10,
+          "hitstop": 13,
           "cancel_window": [
-            13,
-            34
+            17,
+            44
           ],
           "hit_cancel_window": [
-            11,
-            34
+            15,
+            44
           ],
-          "cancel_after": 13,
-          "min_chain_commit_tick": 19,
-          "special_cancel_tick": 13,
+          "cancel_after": 17,
+          "min_chain_commit_tick": 32,
+          "special_cancel_tick": 17,
           "chain_buffer_window": [
-            9,
-            34
+            13,
+            44
           ],
           "queued_normal_slot": "",
           "cancel_into": [
@@ -4043,31 +4179,38 @@
             "招3",
             "背身"
           ],
-          "repeat_lock_ticks": 40
+          "repeat_lock_ticks": 52,
+          "step": 54.0,
+          "hitstun": 34,
+          "blockstun": 20,
+          "knockback": [
+            24,
+            -12
+          ]
         },
         "fy2": {
-          "frames": 34,
-          "startup": 10,
+          "frames": 44,
+          "startup": 14,
           "active": 5,
-          "recovery": 19,
+          "recovery": 25,
           "hit_frames": [
-            11
+            15
           ],
-          "hitstop": 10,
+          "hitstop": 13,
           "cancel_window": [
-            13,
-            34
+            17,
+            44
           ],
           "hit_cancel_window": [
-            11,
-            34
+            15,
+            44
           ],
-          "cancel_after": 13,
-          "min_chain_commit_tick": 19,
-          "special_cancel_tick": 13,
+          "cancel_after": 17,
+          "min_chain_commit_tick": 32,
+          "special_cancel_tick": 17,
           "chain_buffer_window": [
-            9,
-            34
+            13,
+            44
           ],
           "queued_normal_slot": "",
           "cancel_into": [
@@ -4079,31 +4222,38 @@
             "招3",
             "背身"
           ],
-          "repeat_lock_ticks": 40
+          "repeat_lock_ticks": 52,
+          "step": 54.0,
+          "hitstun": 34,
+          "blockstun": 20,
+          "knockback": [
+            24,
+            -12
+          ]
         },
         "lg": {
-          "frames": 34,
-          "startup": 10,
+          "frames": 44,
+          "startup": 14,
           "active": 5,
-          "recovery": 19,
+          "recovery": 25,
           "hit_frames": [
-            11
+            15
           ],
-          "hitstop": 10,
+          "hitstop": 13,
           "cancel_window": [
-            13,
-            34
+            17,
+            44
           ],
           "hit_cancel_window": [
-            11,
-            34
+            15,
+            44
           ],
-          "cancel_after": 13,
-          "min_chain_commit_tick": 19,
-          "special_cancel_tick": 13,
+          "cancel_after": 17,
+          "min_chain_commit_tick": 32,
+          "special_cancel_tick": 17,
           "chain_buffer_window": [
-            9,
-            34
+            13,
+            44
           ],
           "queued_normal_slot": "",
           "cancel_into": [
@@ -4115,31 +4265,38 @@
             "招3",
             "背身"
           ],
-          "repeat_lock_ticks": 40
+          "repeat_lock_ticks": 52,
+          "step": 54.0,
+          "hitstun": 34,
+          "blockstun": 20,
+          "knockback": [
+            24,
+            -12
+          ]
         },
         "lg2": {
-          "frames": 34,
-          "startup": 10,
+          "frames": 44,
+          "startup": 14,
           "active": 5,
-          "recovery": 19,
+          "recovery": 25,
           "hit_frames": [
-            11
+            15
           ],
-          "hitstop": 10,
+          "hitstop": 13,
           "cancel_window": [
-            13,
-            34
+            17,
+            44
           ],
           "hit_cancel_window": [
-            11,
-            34
+            15,
+            44
           ],
-          "cancel_after": 13,
-          "min_chain_commit_tick": 19,
-          "special_cancel_tick": 13,
+          "cancel_after": 17,
+          "min_chain_commit_tick": 32,
+          "special_cancel_tick": 17,
           "chain_buffer_window": [
-            9,
-            34
+            13,
+            44
           ],
           "queued_normal_slot": "",
           "cancel_into": [
@@ -4151,31 +4308,38 @@
             "招3",
             "背身"
           ],
-          "repeat_lock_ticks": 40
+          "repeat_lock_ticks": 52,
+          "step": 54.0,
+          "hitstun": 34,
+          "blockstun": 20,
+          "knockback": [
+            24,
+            -12
+          ]
         },
         "lg3": {
-          "frames": 34,
-          "startup": 10,
+          "frames": 44,
+          "startup": 14,
           "active": 5,
-          "recovery": 19,
+          "recovery": 25,
           "hit_frames": [
-            11
+            15
           ],
-          "hitstop": 10,
+          "hitstop": 13,
           "cancel_window": [
-            13,
-            34
+            17,
+            44
           ],
           "hit_cancel_window": [
-            11,
-            34
+            15,
+            44
           ],
-          "cancel_after": 13,
-          "min_chain_commit_tick": 19,
-          "special_cancel_tick": 13,
+          "cancel_after": 17,
+          "min_chain_commit_tick": 32,
+          "special_cancel_tick": 17,
           "chain_buffer_window": [
-            9,
-            34
+            13,
+            44
           ],
           "queued_normal_slot": "",
           "cancel_into": [
@@ -4187,7 +4351,14 @@
             "招3",
             "背身"
           ],
-          "repeat_lock_ticks": 40
+          "repeat_lock_ticks": 52,
+          "step": 54.0,
+          "hitstun": 34,
+          "blockstun": 20,
+          "knockback": [
+            24,
+            -12
+          ]
         }
       },
       "shared": {
@@ -4581,15 +4752,14 @@
       ],
       "frames_per_segment": [
         [
-          18,
-          19,
-          20,
-          22,
-          26
+          28,
+          30,
+          32,
+          34,
+          36
         ],
         [
-          22,
-          28
+          44
         ]
       ],
       "buffer_ticks": [
@@ -4597,11 +4767,11 @@
         10
       ],
       "per_profile_total_frames": {
-        "fy": 154,
-        "fy2": 155,
-        "lg": 160,
-        "lg2": 161,
-        "lg3": 164
+        "fy": 204,
+        "fy2": 204,
+        "lg": 204,
+        "lg2": 204,
+        "lg3": 204
       }
     },
     "finishers": {
