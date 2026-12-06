@@ -1,0 +1,98 @@
+{
+  "baseline_pck_sha256": "3611D50E0B49A09460463DDCF94E7A001497A5F7AE82C52563D31617185C5F4B",
+  "baseline": {
+    "passed": true,
+    "run_cells": [
+      "stage5c/E-fy-move-trans/0",
+      "stage5c/E-fy-run/0",
+      "stage5c/E-fy-run/1",
+      "stage5c/E-fy-run/2",
+      "stage5c/E-fy-run/3",
+      "stage5c/E-fy-run/4",
+      "stage5c/E-fy-run/5",
+      "stage5c/E-fy-run/6",
+      "stage5c/E-fy-run/7",
+      "stage5c/E-fy-run/8",
+      "stage5c/E-fy-run/9",
+      "stage5c/E-fy-run/10",
+      "stage5c/E-fy-run/11",
+      "stage5c/E-fy-run/12",
+      "stage5c/E-fy-run/13",
+      "stage5c/E-fy-run/14",
+      "stage5c/E-fy-run/15",
+      "stage5c/E-fy-move-trans/4",
+      "stage5c/E-fy-move-trans/5",
+      "stage5c/E-fy-move-trans/6",
+      "stage5c/E-fy-move-trans/7"
+    ]
+  },
+  "w6-run": {
+    "passed": true,
+    "run_cells": [
+      "stage5c/E-fy-move-trans/1",
+      "stage5c/E-fy-run/0",
+      "stage5c/E-fy-run/1",
+      "stage5c/E-fy-run/2",
+      "stage5c/E-fy-run/3",
+      "stage5c/E-fy-run/4",
+      "stage5c/E-fy-run/5",
+      "stage5c/E-fy-run/6",
+      "stage5c/E-fy-run/7",
+      "stage5c/E-fy-run/8",
+      "stage5c/E-fy-run/9",
+      "stage5c/E-fy-run/10",
+      "stage5c/E-fy-run/11",
+      "stage5c/E-fy-run/12",
+      "stage5c/E-fy-run/13",
+      "stage5c/E-fy-move-trans/9",
+      "stage5c/E-fy-move-trans/12",
+      "stage5c/E-fy-move-trans/15",
+      "stage5c/E-fy-run/14",
+      "stage5c/E-fy-run/15",
+      "stage5c/E-fy-move-trans/4",
+      "stage5c/E-fy-move-trans/5",
+      "stage5c/E-fy-move-trans/6",
+      "stage5c/E-fy-move-trans/7"
+    ]
+  },
+  "combo": {
+    "damage": 312.2,
+    "hit_mask": 63,
+    "passed": true,
+    "slots": [
+      "砍1",
+      "砍2",
+      "砍3",
+      "砍4",
+      "砍5",
+      "砍6"
+    ]
+  },
+  "stills": {
+    "300": {
+      "floor_y": 480.0,
+      "zoom": 0.775000274181366
+    },
+    "600": {
+      "floor_y": 480.0,
+      "zoom": 0.737500309944153
+    },
+    "900": {
+      "floor_y": 480.0,
+      "zoom": 0.700000286102295
+    },
+    "passed": true
+  },
+  "training": {
+    "final_hp": 1000.0,
+    "final_qi": 300.0,
+    "first_hp_recovery_tick": 139,
+    "hotkeys_changed_in_place": true,
+    "hp_full_tick": 161,
+    "minimum_hp": 1.0,
+    "minimum_qi": 0.0,
+    "passed": true,
+    "qi_full_tick": 277,
+    "single_step": true
+  }
+}

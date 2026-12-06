@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CAMERA_ISOLATION group=near-hard-follow ticks=4800 MATCH
+CAMERA_ISOLATION group=far-soft-lag ticks=4800 MATCH
+CAMERA_ISOLATION group=frozen-deadzone ticks=4800 MATCH
+CAMERA_ISOLATION total_ticks=14400 groups=3 failed=0
+CAMERA_ISOLATION_PASS
