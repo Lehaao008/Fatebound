@@ -3,7 +3,7 @@
 > 基于《蛊真人》世界观的 2D 横版格斗同人小游戏，Godot 4 实现。
 > 引擎内的项目名是「宿命决战 · 王庭之役」，英文代号 **Fatebound**。
 
-状态：**开发中**，当前进度 Stage 5D（主引擎底座收尾）。可以跑通人机对战、训练场、逐帧回放。
+状态：**开发中，暂时还玩不了**。仓库里是可以编译运行的工程源码，但**没有提供下载版** —— 想看效果需要自己装 Godot 4.7.2 打开 `project.godot`。等主要系统收尾后会发布 Windows 试玩版，见下方「发布计划」。
 
 ---
 
@@ -86,6 +86,14 @@ godot --path .
 | Stage 4B / 4C / 4D | 战斗手感、镜头、音效 | `Stage4B.md`、`Stage4C.md`、`Stage4D.md` |
 | Stage 5A / 5B / 5C | 特效覆盖、逐帧回放、回归门禁 | `Stage5A.md`、`Stage5B.md`、`Stage5C.md` |
 | Stage 5D | 主引擎底座与角色投影统一 | `Stage5D.md` |
+
+## 发布计划
+
+- [ ] Stage 5D 收尾，打第一个 tag `v0.1`
+- [ ] `build.ps1` 导出 Windows 版，挂到 GitHub Releases —— 粉丝下载双击就能玩
+- [ ] 之后考虑 Web 版（Godot 4 的 Web 导出需要 COOP/COEP 隔离头，GitHub Pages 不能自定义响应头，要配合 service worker 方案）
+
+在第一个 Release 出来之前，仓库对围观者是「能看不能玩」的状态。
 
 ## 围观与反馈
 
