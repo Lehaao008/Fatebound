@@ -235,7 +235,7 @@ func uses_dragon_parry() -> bool:
 
 func counter_kind() -> String:
 	var policy: Dictionary=profile.counter_policy
-	return str(policy.legacy_kind if movement.get("legacy_stage3c",false) else policy.kind)
+	return str(policy.kind)
 
 func try_command(button: String) -> bool:
 	if not commands.has(button):return false
@@ -1167,10 +1167,8 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 		scaling=maxf(float(movement.get("combo_scaling_floor",0.4)),scaling)
 	elif not guard and source.prior_combo.has(slot) and not source.contact:scaling*=0.85
 	var factor=float(movement.get("defense_hp_chip_rate",0.05)) if guard and not broken else (float(movement.get("steel_hurt_rate",0.65)) if armor else 1.0)
-	if not modern and not guard and not armor and fy_phase2_timer>0 and locked and stun==0 and move.get("damage",0)>0:
-		factor*=0.65 # Historical replay damage.
 	var damage=source.damage_target(self,power*factor*scaling*improved*(1.35 if weakened>0 else 1.0),
-		not guard or broken or movement.get("legacy_stage3c",false))
+		not guard or broken)
 	clean_hit=not guard or broken
 	if movement.get("stage5a",false):
 		if clean_hit:
@@ -1211,7 +1209,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	if analyze:
 		lg_analyze_cd=480
 		signal_fx.append(["notice","四眼·解析"])
-	if profile.counter_policy.dragon_armor_counter and lg_phase>=2 and (armor or (action=="招2" and movement.get("legacy_stage3c",false))):nine_dragon_counter(source)
+	if profile.counter_policy.dragon_armor_counter and lg_phase>=2 and armor:nine_dragon_counter(source)
 	if (armor and not failed and not broken) or analyze:
 		source.combo_time=maxi(source.combo_time,int(movement.get("combo_scaling_reset_ticks",90)) if modern else 24)
 		return true
