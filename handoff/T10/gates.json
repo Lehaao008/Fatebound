@@ -1,0 +1,220 @@
+{
+  "stage": "stage5d",
+  "passed": false,
+  "score": "13/15",
+  "gates": [
+    {
+      "gate": 1,
+      "title": "全部 48 张 Stage 5B PNG + 54 张 Stage 5C PNG（共 102 张）存在且为原生 256x256 / 512x512，0 缺失",
+      "passed": true,
+      "details": [
+        "48/48 张 Stage 5B 和 54/54 张 Stage 5C 原生 PNG、网格与 Stage 5C 逐格锚点全部齐备"
+      ],
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "gate": 2,
+      "title": "E-*-run.png + E-*-move-trans.png（10 张）前倾低重心验证（height 150..168px，步幅起伏 >= 6px，严禁 175px 僵直）",
+      "passed": true,
+      "details": [
+        "E-fy-run.png: 16 有效帧, median_h=159px ∈ [150..168], stride_bob=15px >= 6px",
+        "E-fy2-run.png: 16 有效帧, median_h=160px ∈ [150..168], stride_bob=8px >= 6px",
+        "E-lg-run.png: 16 有效帧, median_h=160px ∈ [150..168], stride_bob=11px >= 6px",
+        "E-lg2-run.png: 16 有效帧, median_h=160px ∈ [150..168], stride_bob=13px >= 6px",
+        "E-lg3-run.png: 16 有效帧, median_h=160px ∈ [150..168], stride_bob=7px >= 6px",
+        "全部 5/5 疾奔表 + 5/5 起停过渡表（共 10 张）前倾与步幅门禁通过"
+      ],
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "gate": 3,
+      "title": "Fixed-Beat Mash Test: 60Hz 狂按 J 与 4Hz 点按 J 产出一致 15..18t 单拍节奏（6 连 >= 84t，0 tick-6 早断）",
+      "passed": true,
+      "details": [
+        "fy: 60Hz==4Hz 单拍 [15, 15, 16, 16, 17, 34], 6 连总长 113t >= 84t",
+        "fy2: 60Hz==4Hz 单拍 [15, 15, 16, 16, 17, 34], 6 连总长 113t >= 84t",
+        "lg: 60Hz==4Hz 单拍 [15, 15, 16, 16, 17, 34], 6 连总长 113t >= 84t",
+        "lg2: 60Hz==4Hz 单拍 [15, 15, 16, 16, 17, 34], 6 连总长 113t >= 84t",
+        "lg3: 60Hz==4Hz 单拍 [15, 15, 16, 16, 17, 34], 6 连总长 113t >= 84t",
+        "Windows PCK 端 Godot 实测五形态 60Hz / 4Hz 六段节拍逐拍相同"
+      ],
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "gate": 4,
+      "title": "Readable Skill & VFX Duration: 100气定帧 >= 28t、300气定帧 >= 46t、SI >= 90t、U bolt_speed <= 22.0",
+      "passed": true,
+      "details": [
+        "scripts\\battle\\combat_theater.gd: 检出 100 气/300 气分级定帧 (>=28t / >=46t)",
+        "fy.si: 总演出时长 98t >= 90t",
+        "fy2.si: 总演出时长 110t >= 90t",
+        "lg.si: 总演出时长 100t >= 90t",
+        "lg2.si: 总演出时长 104t >= 90t",
+        "lg3.si: 总演出时长 120t >= 90t",
+        "U 飞行道具 bolt_speed 全部 <= 22.0（可读弹道通过）"
+      ],
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "gate": 5,
+      "title": "Teleport L Distance: 地面 dash >= 460px、空中 air_dash >= 420px、S+L 绕背落点距对手 >= 110px",
+      "passed": true,
+      "details": [
+        "瞬步配置校验通过: dash=480px, air_dash=440px, S+L 绕背落点间距=135px >= 110px"
+      ],
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "gate": 6,
+      "title": "Horizontal Mobility: A/D 双方向均立即转向 face 并以 >= 11.0 实际世界 px/tick 疾奔",
+      "passed": true,
+      "details": [
+        "双向疾奔移速通过: ground_velocity_world=24.0 -> 12.00 实际世界 px/tick >= 11.0"
+      ],
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "gate": 7,
+      "title": "3200px Stage & Seamless Camera: stages.json right >= 3000, pan_limit >= 1000, 零 520 缩放断崖, ground_parallax == 1.0",
+      "passed": true,
+      "details": [
+        "stages.json.wangting: right=3200, pan_limit=1200",
+        "stages.json.tianting: right=3200, pan_limit=1200",
+        "scripts\\battle\\camera_rig.gd: ground_parallax=1.0 且零 width=520 缩放断崖"
+      ],
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "gate": 8,
+      "title": "Clash (拼刀): 双方攻击判定框 ±3t 内碰撞触发（+12 气、10t 拼刀定帧、互推与冲击波）",
+      "passed": true,
+      "details": [
+        "check_clash 接口、arena 接线与 ±3t/+12气/10t定帧仿真校验全部通过"
+      ],
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "gate": 9,
+      "title": "Guard-Crush & Wall-Bounce: 破防 42t 硬直与单连段一次墙角反弹（x=120 / 3080）确定性验证",
+      "passed": true,
+      "details": [
+        "Guard-Crush (42t stun) 与 Wall-Bounce (x=120/3080, 单连段 1 次, vy=-15) 校验通过"
+      ],
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "gate": 10,
+      "title": "Cast Sigil & HQ Cut-In: 施法法阵与高清切入特写正确渲染于 BlackBackView 且素材非空",
+      "passed": true,
+      "details": [
+        "4 张施法法阵/HQ Cut-In 像素非空且已全部挂接至 scripts/battle & BlackBackView"
+      ],
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "gate": 11,
+      "title": "Zero Size Drift: idle/jump/attack/hit 人物显示高度偏差 <= 5%（疾奔压低姿态豁免）",
+      "passed": false,
+      "details": [],
+      "warnings": [],
+      "errors": [
+        "缺少五形态 45 组 Godot 实际渲染缩放与不透明像素高度",
+        "fy 跳 stage3c/C-fy-air/1: 运行时高度差 15.36%，上限 5%",
+        "fy 被打 stage3b/hit-reactions/0: 运行时高度差 16.57%，上限 5%",
+        "fy 砍3 stage3c/C-fy-j3/0: 运行时高度差 16.33%，上限 5%",
+        "fy 砍4 stage3c/C-fy-j4/0: 运行时高度差 16.33%，上限 5%",
+        "fy 砍5 stage3c/C-fy-j5/0: 运行时高度差 13.28%，上限 5%",
+        "fy 砍6 stage5c/E-fy-j6/0: 运行时高度差 25.28%，上限 5%",
+        "fy2 跳 stage3c/C-fy2-air/1: 运行时高度差 38.89%，上限 5%",
+        "fy2 被打 stage3c/C-fy2-states/1: 运行时高度差 30.11%，上限 5%",
+        "fy2 砍1 stage3c/C-fy2-j1/0: 运行时高度差 38.89%，上限 5%",
+        "fy2 砍2 stage3c/C-fy2-j2/0: 运行时高度差 29.79%，上限 5%",
+        "fy2 砍3 stage3c/C-fy2-j3/0: 运行时高度差 50.00%，上限 5%",
+        "fy2 砍4 stage3c/C-fy2-j4/0: 运行时高度差 35.71%，上限 5%",
+        "fy2 砍5 stage3c/C-fy2-j5/0: 运行时高度差 38.82%，上限 5%",
+        "fy2 砍6 stage5c/E-fy2-j6/0: 运行时高度差 19.89%，上限 5%",
+        "lg 跳 stage3c/C-lg-air/1: 运行时高度差 8.49%，上限 5%",
+        "lg 被打 stage3b/hit-reactions/4: 运行时高度差 12.50%，上限 5%",
+        "lg 砍1 stage3c/C-lg-j1/0: 运行时高度差 10.38%，上限 5%",
+        "lg 砍2 stage3c/C-lg-j2/0: 运行时高度差 12.26%，上限 5%",
+        "lg 砍3 stage3c/C-lg-j3/0: 运行时高度差 12.26%，上限 5%",
+        "lg 砍4 stage3c/C-lg-j4/0: 运行时高度差 10.28%，上限 5%",
+        "lg 砍5 stage3c/C-lg-j5/0: 运行时高度差 12.26%，上限 5%",
+        "lg 砍6 stage5c/E-lg-j6/0: 运行时高度差 28.18%，上限 5%",
+        "lg2 跳 stage3c/C-lg2-air/1: 运行时高度差 10.48%，上限 5%",
+        "lg2 被打 stage3c/C-lg2-states/1: 运行时高度差 11.43%，上限 5%",
+        "lg2 砍1 stage5c/E-lg2-j1/0: 运行时高度差 6.63%，上限 5%",
+        "lg2 砍2 stage5c/E-lg2-j2/0: 运行时高度差 6.63%，上限 5%",
+        "lg2 砍3 stage5c/E-lg2-j3/0: 运行时高度差 6.63%，上限 5%",
+        "lg2 砍4 stage5c/E-lg2-j4/0: 运行时高度差 6.63%，上限 5%",
+        "lg2 砍5 stage5c/E-lg2-j5/0: 运行时高度差 6.63%，上限 5%",
+        "lg2 砍6 stage5c/E-lg2-j6/0: 运行时高度差 6.63%，上限 5%",
+        "lg3 跳 stage3c/C-lg3-air/1: 运行时高度差 11.32%，上限 5%",
+        "lg3 被打 stage3c/C-lg3-states/1: 运行时高度差 10.58%，上限 5%",
+        "lg3 砍1 stage5c/E-lg3-j1/0: 运行时高度差 6.63%，上限 5%",
+        "lg3 砍2 stage5c/E-lg3-j2/0: 运行时高度差 6.63%，上限 5%",
+        "lg3 砍3 stage5c/E-lg3-j3/0: 运行时高度差 6.63%，上限 5%",
+        "lg3 砍4 stage5c/E-lg3-j4/0: 运行时高度差 6.63%，上限 5%",
+        "lg3 砍5 stage5c/E-lg3-j5/0: 运行时高度差 6.63%，上限 5%",
+        "lg3 砍6 stage5c/E-lg3-j6/0: 运行时高度差 6.63%，上限 5%"
+      ]
+    },
+    {
+      "gate": 12,
+      "title": "180s Hard AI vs AI Stress Test + Deterministic Replay Match + Windows .pck <= 150 MiB",
+      "passed": false,
+      "details": [
+        "180s (10800t) 确定性回放双跑一致 sha256=9e44b2cf4638 (clashes=281, teleports=0, 6hit=476)"
+      ],
+      "warnings": [],
+      "errors": [
+        "缺少实际 Godot Hard vs Hard 对打与回放报告，不能用内置简化模拟放行",
+        "开启了 --require-pck，但未找到任何 Windows .pck 导出包"
+      ]
+    },
+    {
+      "gate": 13,
+      "title": "逐格头身比例与龙公紫鬃",
+      "passed": true,
+      "details": [
+        "测量 640/640 格，最大头宽比 0.308，阈值 0.34",
+        "416 格使用与 PNG 哈希绑定的目检头骨区域，龙公在鬃毛根部单独取色"
+      ],
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "gate": 14,
+      "title": "无人物特效与图腾透明边缘",
+      "passed": true,
+      "details": [
+        "24 格无人物逐格目检与 PNG 哈希一致，12 格图腾外圈完全透明"
+      ],
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "gate": 15,
+      "title": "特写层级与长招名字形边界",
+      "passed": true,
+      "details": [
+        "STAGE5D_SHUNPO three real sprites / 10 ticks / 480 px, both directions",
+        "STAGE5D_ATLASES dedicated links loaded=8/8, FY2 loaded=true",
+        "STAGE5D_CUTIN_PASS z=90/91/92, 480/800/1280 px, centered glyph bounds with outline",
+        "STAGE5D_ENGINE_PASS"
+      ],
+      "warnings": [],
+      "errors": []
+    }
+  ]
+}

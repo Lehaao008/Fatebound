@@ -1,0 +1,199 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STAGE5C_HEIGHT fy 站立 frames=8 idle=121.363636396 low=120.000000032 high=121.363636396 drift=0.01123595505618 atlas=stage4b/E-fy-idle/0
+ERROR: fy 跳 height drift 15.36% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy 跳 frames=5 idle=121.363636396 low=138.823529384 high=139.999999972 drift=0.15355805189613 atlas=stage3c/C-fy-air/1
+ERROR: fy 被打 height drift 16.57% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy 被打 frames=1 idle=121.363636396 low=101.25 high=101.25 drift=0.16573033730112 atlas=stage3b/hit-reactions/0
+STAGE5C_HEIGHT fy 砍1 frames=10 idle=121.363636396 low=118.651685416 high=120.000000023 drift=0.02234566349966 atlas=stage4b/E-fy-j1/0
+STAGE5C_HEIGHT fy 砍2 frames=10 idle=121.363636396 low=120.000000032 high=121.363636396 drift=0.01123595505618 atlas=stage4b/E-fy-j2/0
+ERROR: fy 砍3 height drift 16.33% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy 砍3 frames=8 idle=121.363636396 low=129.41176468 high=141.17647056 drift=0.16325181703811 atlas=stage3c/C-fy-j3/0
+ERROR: fy 砍4 height drift 16.33% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy 砍4 frames=8 idle=121.363636396 low=127.058823504 high=141.17647056 drift=0.16325181703811 atlas=stage3c/C-fy-j4/0
+ERROR: fy 砍5 height drift 13.28% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy 砍5 frames=8 idle=121.363636396 low=116.5048544 high=137.475728192 drift=0.13275880877059 atlas=stage3c/C-fy-j5/0
+ERROR: fy 砍6 height drift 25.28% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy 砍6 frames=15 idle=121.363636396 low=126.136363636364 high=152.045454545455 drift=0.25280898842996 atlas=stage5c/E-fy-j6/0
+STAGE5C_HEIGHT fy2 站立 frames=8 idle=120.000000032 low=120.000000032 high=120.000000032 drift=0.0 atlas=stage4b/E-fy2-idle/0
+ERROR: fy2 跳 height drift 38.89% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy2 跳 frames=5 idle=120.000000032 low=159.99999996 high=166.666666625 drift=0.3888888881713 atlas=stage3c/C-fy2-air/1
+ERROR: fy2 被打 height drift 30.11% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy2 被打 frames=1 idle=120.000000032 low=156.129032301 high=156.129032301 drift=0.30107526882805 atlas=stage3c/C-fy2-states/1
+ERROR: fy2 砍1 height drift 38.89% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy2 砍1 frames=8 idle=120.000000032 low=146.66666663 high=166.666666625 drift=0.3888888881713 atlas=stage3c/C-fy2-j1/0
+ERROR: fy2 砍2 height drift 29.79% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy2 砍2 frames=8 idle=120.000000032 low=132.76595748 high=155.74468089 drift=0.2978723404039 atlas=stage3c/C-fy2-j2/0
+ERROR: fy2 砍3 height drift 50.00% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy2 砍3 frames=8 idle=120.000000032 low=169.756097544 high=179.999999982 drift=0.49999999945 atlas=stage3c/C-fy2-j3/0
+ERROR: fy2 砍4 height drift 35.71% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy2 砍4 frames=8 idle=120.000000032 low=144.285714329 high=162.857142906 drift=0.3571428571881 atlas=stage3c/C-fy2-j4/0
+ERROR: fy2 砍5 height drift 38.82% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy2 砍5 frames=8 idle=120.000000032 low=153.882352954 high=166.588235308 drift=0.38823529386314 atlas=stage3c/C-fy2-j5/0
+ERROR: fy2 砍6 height drift 19.89% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT fy2 砍6 frames=15 idle=120.000000032 low=139.772727272727 high=143.863636363636 drift=0.19886363604394 atlas=stage5c/E-fy2-j6/0
+STAGE5C_HEIGHT lg 站立 frames=8 idle=121.999999992 low=121.999999992 high=121.999999992 drift=0.0 atlas=stage4b/E-lg-idle/0
+ERROR: lg 跳 height drift 8.49% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg 跳 frames=5 idle=121.999999992 low=119.698113184 high=132.35849054 drift=0.08490566023508 atlas=stage3c/C-lg-air/1
+ERROR: lg 被打 height drift 12.50% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg 被打 frames=1 idle=121.999999992 low=106.749999972 high=106.749999972 drift=0.12500000017213 atlas=stage3b/hit-reactions/4
+ERROR: lg 砍1 height drift 10.38% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg 砍1 frames=8 idle=121.999999992 low=123.150943372 high=134.660377332 drift=0.1037735847609 atlas=stage3c/C-lg-j1/0
+ERROR: lg 砍2 height drift 12.26% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg 砍2 frames=8 idle=121.999999992 low=125.452830164 high=136.962264124 drift=0.12264150928673 atlas=stage3c/C-lg-j2/0
+ERROR: lg 砍3 height drift 12.26% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg 砍3 frames=8 idle=121.999999992 low=126.60377356 high=136.962264124 drift=0.12264150928673 atlas=stage3c/C-lg-j3/0
+ERROR: lg 砍4 height drift 10.28% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg 砍4 frames=8 idle=121.999999992 low=122.000000012 high=134.542056088 drift=0.10280373849854 atlas=stage3c/C-lg-j4/0
+ERROR: lg 砍5 height drift 12.26% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg 砍5 frames=8 idle=121.999999992 low=127.754716956 high=136.962264124 drift=0.12264150928673 atlas=stage3c/C-lg-j5/0
+ERROR: lg 砍6 height drift 28.18% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg 砍6 frames=15 idle=121.999999992 low=117.281767955801 high=156.375690607735 drift=0.28176795588516 atlas=stage5c/E-lg-j6/0
+STAGE5C_HEIGHT lg2 站立 frames=8 idle=121.999999992 low=120.7920792 high=123.207920784 drift=0.00990099009901 atlas=stage4b/E-lg2-idle/0
+ERROR: lg2 跳 height drift 10.48% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg2 跳 frames=5 idle=121.999999992 low=115.028571438 high=134.780952392 drift=0.1047619049249 atlas=stage3c/C-lg2-air/1
+ERROR: lg2 被打 height drift 11.43% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg2 被打 frames=1 idle=121.999999992 low=135.942857154 high=135.942857154 drift=0.11428571445012 atlas=stage3c/C-lg2-states/1
+ERROR: lg2 砍1 height drift 6.63% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg2 砍1 frames=14 idle=121.999999992 low=113.911602209945 high=113.911602209945 drift=0.06629834248021 atlas=stage5c/E-lg2-j1/0
+ERROR: lg2 砍2 height drift 6.63% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg2 砍2 frames=14 idle=121.999999992 low=113.911602209945 high=113.911602209945 drift=0.06629834248021 atlas=stage5c/E-lg2-j2/0
+ERROR: lg2 砍3 height drift 6.63% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg2 砍3 frames=14 idle=121.999999992 low=113.911602209945 high=113.911602209945 drift=0.06629834248021 atlas=stage5c/E-lg2-j3/0
+ERROR: lg2 砍4 height drift 6.63% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg2 砍4 frames=15 idle=121.999999992 low=113.911602209945 high=113.911602209945 drift=0.06629834248021 atlas=stage5c/E-lg2-j4/0
+ERROR: lg2 砍5 height drift 6.63% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg2 砍5 frames=15 idle=121.999999992 low=113.911602209945 high=113.911602209945 drift=0.06629834248021 atlas=stage5c/E-lg2-j5/0
+ERROR: lg2 砍6 height drift 6.63% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg2 砍6 frames=15 idle=121.999999992 low=113.911602209945 high=113.911602209945 drift=0.06629834248021 atlas=stage5c/E-lg2-j6/0
+STAGE5C_HEIGHT lg3 站立 frames=8 idle=121.999999992 low=120.7920792 high=123.207920784 drift=0.00990099009901 atlas=stage4b/E-lg3-idle/0
+ERROR: lg3 跳 height drift 11.32% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg3 跳 frames=5 idle=121.999999992 low=123.150943372 high=135.811320728 drift=0.11320754702382 atlas=stage3c/C-lg3-air/1
+ERROR: lg3 被打 height drift 10.58% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg3 被打 frames=1 idle=121.999999992 low=134.903846145 high=134.903846145 drift=0.10576923076923 atlas=stage3c/C-lg3-states/1
+ERROR: lg3 砍1 height drift 6.63% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg3 砍1 frames=14 idle=121.999999992 low=113.911602209945 high=113.911602209945 drift=0.06629834248021 atlas=stage5c/E-lg3-j1/0
+ERROR: lg3 砍2 height drift 6.63% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg3 砍2 frames=14 idle=121.999999992 low=113.911602209945 high=113.911602209945 drift=0.06629834248021 atlas=stage5c/E-lg3-j2/0
+ERROR: lg3 砍3 height drift 6.63% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg3 砍3 frames=14 idle=121.999999992 low=113.911602209945 high=113.911602209945 drift=0.06629834248021 atlas=stage5c/E-lg3-j3/0
+ERROR: lg3 砍4 height drift 6.63% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg3 砍4 frames=15 idle=121.999999992 low=113.911602209945 high=113.911602209945 drift=0.06629834248021 atlas=stage5c/E-lg3-j4/0
+ERROR: lg3 砍5 height drift 6.63% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg3 砍5 frames=15 idle=121.999999992 low=113.911602209945 high=113.911602209945 drift=0.06629834248021 atlas=stage5c/E-lg3-j5/0
+ERROR: lg3 砍6 height drift 6.63% exceeds 5%
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5c-scale.gd:39)
+STAGE5C_HEIGHT lg3 砍6 frames=15 idle=121.999999992 low=113.911602209945 high=113.911602209945 drift=0.06629834248021 atlas=stage5c/E-lg3-j6/0
