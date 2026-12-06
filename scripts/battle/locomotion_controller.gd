@@ -1,15 +1,5 @@
 extends RefCounted
-## BVN Bidirectional Instant-Turn Sprint Controller (`locomotion_controller.gd`) — Stage 5C Issue E
-##   - `dir != 0` (grounded, unlocked, not stunned): fighter IMMEDIATELY faces `dir` (`turn_face`)
-##       `start` (`E-*-move-trans` cells `0..3` over `accel_ticks` = 2, `speed_scale = 0.88`)
-##       -> `run` (`E-*-run` cells `0..15` at `frame_ticks` = 2 => 30Hz sprite cadence, `speed_scale = 1.0`).
-##     Reversing direction re-enters `start` facing the new way. NO slow backward moonwalk:
-##     retreating = turning and sprinting away at full `ground_velocity_world = 24.0`.
-##   - `dir == 0` after `run`: `stop` (`E-*-move-trans` cells `4..7` for 4 ticks), cancelable from its
-##     1st tick by any attack, jump `K`, teleport `L`, or guard `S`.
-##   - `world_vx = turn_face * movement.ground_velocity_world * speed_scale`
-##     (`fighter.gd` integrates `vx * 0.5` => `12.0` world px/tick = `720 px/s`).
-##   - `should_spawn_dash_dust(f)`: `start` tick 0 and every 6th `run` tick.
+# The movement phase selects speed. Turning overrides the displayed atlas for three ticks.
 
 const PHASE_IDLE := "idle"
 const PHASE_START := "start"
@@ -20,6 +10,8 @@ const STOP_TICKS := 4
 const TRANSITION_TICKS := 4
 const ACCEL_TICKS := 2
 const RUN_FRAMES := 16
+const RUN_STRIDE_WORLD := 384.0
+const TURN_CELLS := [9, 12, 15]
 const START_FIRST_CELL := 0
 const START_LAST_CELL := 3
 const STOP_FIRST_CELL := 4
@@ -43,8 +35,6 @@ var turn_face: int = 1
 ## Legacy (Stage 5B `fighter.gd` / `pose_resolver.gd` / `qa-stage5b.gd`) mirrors.
 var age: int = 0
 var direction: int = 0
-var accel_ticks_last: int = 2
-var frame_ticks_last: int = 2
 
 var _states: Dictionary = {}
 var velocity := 0.0
@@ -62,7 +52,7 @@ func reset(f = null) -> void:
 	_sync_to_fighter(f, blank)
 	_apply_snapshot(blank)
 
-func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ticks: int = 2, frame_ticks: int = 2) -> Dictionary:
+func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ticks: int = 2) -> Dictionary:
 	var fid := _fighter_key(f)
 	var pid := _profile_of(f)
 	var face := _face_of(f)
@@ -75,7 +65,6 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 	var norm_dir := signi(dir)
 	var stun := int(_num_field(f, "stun", 0.0))
 	var ac_ticks := maxi(1, accel_ticks)
-	var fr_ticks := maxi(1, frame_ticks)
 
 	var next_phase := PHASE_IDLE
 	var next_tick := 0
@@ -104,11 +93,32 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 			next_dir = prev_dir
 			next_face = prev_dir if prev_dir != 0 else face
 
-	var kind := _compute_atlas_kind(next_phase)
-	var aid := "E-%s-%s" % [pid, kind]
-	var fallback_aid := "E-%s-%s" % [_base_profile(pid), kind]
+	var turned: bool = next_face != original_face
+	var turn_tick: int = -1
+	if norm_dir != 0 and next_phase in [PHASE_START, PHASE_RUN]:
+		if turned and prev_phase in [PHASE_START, PHASE_RUN]:
+			turn_tick = 0
+		elif int(prev.turn_tick) in [0, 1]:
+			turn_tick = int(prev.turn_tick) + 1
 	var spd := _compute_speed_scale(next_phase, next_tick)
 	var gv := float(_movement_of(f).get("ground_velocity_world", DEFAULT_GROUND_VELOCITY))
+	var velocity_world: float = float(next_face) * gv * spd
+	var kind: String = "move-trans" if turn_tick >= 0 else _compute_atlas_kind(next_phase)
+	var run_phase: float = float(prev.run_phase)
+	var next_cell: int = _transition_cell(next_phase, next_tick, ac_ticks)
+	if turn_tick >= 0:
+		next_cell = TURN_CELLS[turn_tick]
+		run_phase = 0.0
+	elif next_phase == PHASE_RUN:
+		if prev_phase != PHASE_RUN:
+			run_phase = 0.0
+		var x: float = _num_field(f, "x", 0.0)
+		var dx: float = clampf(x + velocity_world * 0.5,
+			_num_field(f, "left_edge", -INF), _num_field(f, "right_edge", INF)) - x
+		run_phase = fposmod(run_phase + absf(dx) / RUN_STRIDE_WORLD, 1.0)
+		next_cell = floori(run_phase * RUN_FRAMES)
+	var aid := "E-%s-%s" % [pid, kind]
+	var fallback_aid := "E-%s-%s" % [_base_profile(pid), kind]
 	var snap := {
 		"move_phase": next_phase,
 		"phase_tick": next_tick,
@@ -116,20 +126,20 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 		"dir": norm_dir,
 		"face": next_face,
 		"turn_face": next_face,
-		"turned": next_face != original_face,
+		"turned": turned,
+		"turn_tick": turn_tick,
+		"run_phase": run_phase,
 		"profile": pid,
 		"atlas_kind": kind,
 		"atlas_id": aid,
 		"atlas_key": "stage4b/" + aid,
 		"fallback_atlas_id": fallback_aid,
 		"fallback_atlas_key": "stage4b/" + fallback_aid,
-		"cell": _compute_cell(next_phase, next_tick, ac_ticks, fr_ticks),
-		"accel_ticks": ac_ticks,
-		"frame_ticks": fr_ticks,
+		"cell": next_cell,
 		"cancelable": true,
 		"cancel_into": CANCEL_INTO,
 		"speed_scale": spd,
-		"world_vx": float(next_face) * gv * spd if next_phase != PHASE_IDLE else 0.0,
+		"world_vx": velocity_world,
 		"age": next_age,
 		"dash_dust": _dust_due(next_phase, next_tick),
 	}
@@ -184,10 +194,6 @@ func can_brake() -> bool:
 
 func atlas_frame(face: int = 1) -> Array:
 	if move_phase == PHASE_IDLE and (braking or direction != 0):return atlas_frame_legacy(face)
-	if move_phase == PHASE_IDLE and direction != 0:
-		if age < accel_ticks_last:
-			return ["move-trans", _compute_cell(PHASE_START, age, accel_ticks_last, frame_ticks_last)]
-		return ["run", _compute_cell(PHASE_RUN, age - accel_ticks_last, accel_ticks_last, frame_ticks_last)]
 	return [atlas_kind, cell]
 
 func can_brake_legacy() -> bool:
@@ -221,14 +227,10 @@ func atlas_frame_legacy(face: int) -> Array:
 
 
 # ───────────────────────────── Internal Helpers ─────────────────────────────
-func _compute_cell(phase: String, tick: int, accel_ticks: int, frame_ticks: int) -> int:
+func _transition_cell(phase: String, tick: int, accel_ticks: int) -> int:
 	match phase:
 		PHASE_START:
-			if accel_ticks <= 1:
-				return START_LAST_CELL
-			return clampi(roundi(float(tick) * 3.0 / float(accel_ticks - 1)), START_FIRST_CELL, START_LAST_CELL)
-		PHASE_RUN:
-			return posmod(int(tick / maxi(1, frame_ticks)), RUN_FRAMES)
+			return clampi(floori(float(tick + 1) * 4.0 / accel_ticks) - 1, START_FIRST_CELL, START_LAST_CELL)
 		PHASE_STOP:
 			return clampi(STOP_FIRST_CELL + tick, STOP_FIRST_CELL, STOP_FIRST_CELL + STOP_TICKS - 1)
 	return 0
@@ -272,8 +274,8 @@ func _blank_state(pid: String, face: int) -> Dictionary:
 		"fallback_atlas_id": fallback_aid,
 		"fallback_atlas_key": "stage4b/" + fallback_aid,
 		"cell": 0,
-		"accel_ticks": 2,
-		"frame_ticks": 2,
+		"turn_tick": -1,
+		"run_phase": 0.0,
 		"cancelable": true,
 		"cancel_into": CANCEL_INTO,
 		"speed_scale": 0.0,
@@ -295,8 +297,6 @@ func _apply_snapshot(snap: Dictionary) -> void:
 	turn_face = int(snap.get("turn_face", 1))
 	age = int(snap.get("age", 0))
 	direction = run_dir
-	accel_ticks_last = int(snap.get("accel_ticks", 2))
-	frame_ticks_last = int(snap.get("frame_ticks", 2))
 
 func _sync_to_fighter(f, snap: Dictionary) -> void:
 	if f == null:

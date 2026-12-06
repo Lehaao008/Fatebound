@@ -13,7 +13,7 @@
  [switch]$CaptureStage5BEffects,
  [switch]$RequireStage5BArt,
  [switch]$RequireStage5CArt,
- [Alias('Stage3CMaxMiB')][ValidateRange(22,512)][int]$MaxPckMiB=150
+ [Alias('Stage3CMaxMiB')][ValidateRange(22,2048)][int]$MaxPckMiB=2048
 )
 $ErrorActionPreference='Stop'
 if ([string]::IsNullOrWhiteSpace($Godot) -or !(Test-Path -LiteralPath $Godot -PathType Leaf)) {

@@ -23,7 +23,7 @@ var fast_fall := false
 var last_juggle_hit := 0
 var tick := 0
 var commands := {}
-var screen_top := -365.0
+var training_resources: bool = false
 var notice := ""
 var notice_ticks := 0
 var hero: int
@@ -397,8 +397,8 @@ func act(label: String, cost: float=-1.0, route_cancel: bool=false, command_face
 			river_parry_ready=tick+int(movement.get("river_parry_cooldown_ticks",0))
 			river_water=maxf(0,river_water-float(movement.get("river_parry_water_cost",0)))
 		chain_follow=""
-		if segment>=0 and base_profile_id=="fy":vx=0
 	if segment>=0:
+		vx=0.0
 		normal_accept_step=tick+1
 		normal_press_step=last_attack_press_step
 		if segment>0 and previous_action==NORMAL_SLOTS[segment-1]:
@@ -604,14 +604,14 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 		if pending[key]<=0:consume([key])
 func step_sprint(dir: int) -> void:
 	var phase: String = locomotion.move_phase
-	sprint_pose=locomotion.step(self,dir,true,locked,int(movement.run_accel_ticks),int(movement.run_frame_ticks))
+	sprint_pose=locomotion.step(self,dir,true,locked,int(movement.run_accel_ticks))
 	vx=sprint_pose.world_vx
 	if phase!=sprint_pose.move_phase and sprint_pose.move_phase in ["start","stop"]:
 		signal_fx.append(["motion","sprint_start" if dir!=0 else "sprint_stop"])
 
 func start_air_jump(dir):
 	var modern=movement.get("stage4d",false)
-	var ceiling=world_top if modern else maxf(world_top,screen_top)
+	var ceiling=world_top if modern else maxf(world_top,-365.0)
 	if y<0 and y<=ceiling+1.0:return
 	if y<0 and jumps_used>=1+int(movement.get("max_air_jumps",1)) and not movement.get("unlimited_mobility",false):
 		return
@@ -836,11 +836,8 @@ func advance_move(other):
 		qi=maxf(0,qi-spend)
 		unpaid_cost=0
 		if move.style in ["five_swords","sword_waves","pillar","palm_press"] or (move.style=="profile_action" and action in ["上必杀","超必杀"]) or (profile.transform_rule.manual=="dragon" and action=="万解"):signal_fx.append(["cut",action])
-	if normal and not move.hit_frames.is_empty() and elapsed+2==int(move.hit_frames[0]):
-		var step=float(move.get("step",5))
-		if movement.get("stage4d",false) and base_profile_id=="fy":
-			x=clampf(x+face*minf(step,3.2 if action=="砍5" else 2.2),left_edge,right_edge)
-		else:vx=face*step
+	if normal and not move.hit_frames.is_empty():
+		advance_normal_step(other, int(move.hit_frames[0]))
 	var hit_frame=elapsed if move.get("slot")=="背身" and move.style!="profile_action" else elapsed+1
 	if not normal and move.hit_frames.has(hit_frame):
 		signal_fx.append(["strike",move,move.hit_frames.find(hit_frame)])
@@ -860,6 +857,39 @@ func advance_move(other):
 	else:
 		if elapsed%2==0:frame=mini(last,frame+1)
 	return true
+func advance_normal_step(other: RefCounted, hit_frame: int) -> void:
+	var ticks: int = mini(clampi(hit_frame - 3, 6, 8), hit_frame - 2)
+	var step_tick: int = elapsed - 2
+	if step_tick < 0 or step_tick >= ticks:
+		return
+	# Difference of the quadratic ease-out at the two ends of this tick.
+	var dx: float = maxf(0.0, float(move.get("step", 5))) * (2.0 * (ticks - step_tick) - 1.0) / (ticks * ticks)
+	var edge: float = right_edge if face > 0 else left_edge
+	dx = minf(dx, maxf(0.0, (edge - x) * face))
+	var separation: float = (other.x - x) * face
+	var pushbox_height: float = float(movement.get("pushbox_height", 125.0))
+	if separation >= 0.0 and absf(y - other.y) < pushbox_height and pass_through_frames == 0 and other.pass_through_frames == 0:
+		var gap: float = maxf(0.0, separation - pushbox_half_width - other.pushbox_half_width)
+		var free: float = minf(dx, gap)
+		var push: float = (dx - free) * 0.5
+		if y < 0.0 or other.y < 0.0 or other.action in ["击飞_倒", "起身"]:
+			push = 0.0
+		var other_edge: float = other.right_edge if face > 0 else other.left_edge
+		push = minf(push, maxf(0.0, (other_edge - other.x) * face))
+		other.x += face * push
+		dx = free + push
+	x += face * dx
+
+func replenish_training_resources() -> void:
+	qi = minf(300.0, qi + 8.0)
+	stamina = 100.0
+	guard_meter = 100.0
+	guard_recovery_delay = 0
+	river_water = RIVER_MAX
+	river_sealed = false
+	support = 100.0
+	cooldown = 0
+
 func transform_now():
 	if form!=0:return
 	form=1
@@ -875,8 +905,10 @@ func transform_now():
 		banner=36
 
 func advance_phase():
-	fy_phase2_timer=maxi(0,fy_phase2_timer-1)
 	lg_analyze_cd=maxi(0,lg_analyze_cd-1)
+	if training_resources:
+		return
+	fy_phase2_timer=maxi(0,fy_phase2_timer-1)
 	if profile.hud_theme.gauge_type=="river":
 		if river_water>=RIVER_MAX:river_sealed=false
 	elif profile.transform_rule.phase_drain_per_second>0 and hp>hp_max*profile.transform_rule.phase_drain_floor:
@@ -918,7 +950,7 @@ func advance(other):
 	cooldown=maxi(0,cooldown-1)
 	space_lock=maxi(0,space_lock-1)
 	weakened=maxi(0,weakened-1)
-	if not movement.get("training_fixed_qi",false):
+	if not training_resources:
 		var passive_qi_per_tick=PASSIVE_QI_PER_TICK
 		if not movement.get("stage5a",false):
 			passive_qi_per_tick=0.5*(1.0 if action=="防御" else (0.5 if locked and stun==0 else 0.35))
@@ -982,7 +1014,7 @@ func advance(other):
 				accel=2.0*float(movement.jump_descent_accel if fast_fall or vy>4.0 else (movement.jump_ascent_accel if vy< -4.0 else movement.jump_apex_accel))
 		y+=vy*0.5+(accel*0.125 if gravity else 0.0)
 		if gravity:vy+=accel*0.5
-		var ceiling=world_top if modern else maxf(world_top,screen_top)
+		var ceiling=world_top if modern else maxf(world_top,-365.0)
 		if y<ceiling:
 			y=ceiling
 			vy=maxf(vy,0)
@@ -1056,9 +1088,8 @@ func advance(other):
 			"addQi":
 				if not movement.get("stage5a",false) and float(arg)>0:qi=clampf(qi+float(arg),0,300)
 			"movePercent":
-				if not (modern and base_profile_id=="fy" and action in NORMAL_SLOTS):
-					vx=float(ps[0])*6*face
-					if ps.size()>1 and float(ps[1])!=0:vy=float(ps[1])*6
+				vx=float(ps[0])*6*face
+				if ps.size()>1 and float(ps[1])!=0:vy=float(ps[1])*6
 			"stopMove","dashStop":vx=0
 			"isApplyG":gravity=arg=="true"
 			"move":
@@ -1113,7 +1144,8 @@ func damage_taken_multiplier() -> float:
 
 func damage_target(target, power: float, tally: bool=true) -> float:
 	var damage=maxf(0.0,power*target.damage_taken_multiplier())
-	var loss=minf(maxf(0.0,target.hp),damage)
+	var hp_floor: float = 1.0 if target.training_resources else 0.0
+	var loss=minf(maxf(0.0,target.hp-hp_floor),damage)
 	target.hp-=loss
 	if tally:damage_dealt+=loss
 	return damage

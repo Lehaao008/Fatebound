@@ -1,24 +1,18 @@
 class_name ComboRhythmController
 extends RefCounted
-## BVN Fixed-Beat 6-Hit Normal Rhythm Machine (`combo_rhythm_controller.gd`) — Stage 5C Issue A
-## Decouples the Input Pre-Buffer from the Earliest Chain Commit Tick:
-##   - `buffer_start = maxi(3, hit_frame - 2)`: from here on, pressing `J` only stores `queued_slot`.
-##   - `min_commit_hit = clampi(hit_frame + 8, 13, frames - 3)` (contact) /
-##     `min_commit_whiff = clampi(hit_frame + 10, 15, frames - 1)` (whiff).
-##   - `try_consume_chain` returns `""` until `elapsed` reaches the fixed beat tick, then hands back
-##     `砍N+1` exactly once. Mashing `J` at 60Hz or tapping at 4Hz yields the identical cadence:
-##     every swing plays full windup + hitstop + link (`15..18` ticks/beat, `>= 84` ticks for 6 hits).
-##   - Special / Super / Dash / Jump cancels stay open at `hit_frame + 2` on hit (`special_cancel_open`).
-## Shared by all 5 forms (`fy`, `fy2`, `lg`, `lg2`, `lg3`) over `砍1 -> 砍2 -> 砍3 -> 砍4 -> 砍5 -> 砍6`.
+# Buffer a normal input before the fixed contact or whiff commit tick.
 
 const NORMAL_CHAIN := ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"]
 const FORMS := ["fy", "fy2", "lg", "lg2", "lg3"]
 const BUFFER_LEAD := 2
 const BUFFER_FLOOR := 3
-const COMMIT_OFFSET_HIT := 8
-const COMMIT_OFFSET_WHIFF := 10
-const COMMIT_FLOOR_HIT := 13
-const COMMIT_FLOOR_WHIFF := 15
+const COMMIT_OFFSET_HIT := 10
+const COMMIT_FLOOR_HIT := 19
+const WHIFF_DELAY := 2
+const NORMAL_BEATS := [19, 21, 22, 24, 26, 32]
+const NORMAL_STEPS := [20.0, 24.0, 28.0, 34.0, 42.0, 54.0]
+const NORMAL_HIT_FRAMES := [9, 10, 11, 12, 13, 15]
+const NORMAL_FRAMES := [28, 30, 32, 34, 36, 44]
 const SPECIAL_CANCEL_OFFSET := 2
 const DEFAULT_FRAMES := 24
 const MAX_HISTORY := 12
@@ -38,6 +32,9 @@ func on_normal_start(fighter_id: String, slot: String, move_data: Dictionary, hi
 	var chained: bool = index > 0 and str(prev.get("slot", "")) == NORMAL_CHAIN[index - 1] and bool(prev.get("committed", false))
 	var intervals: Array = (prev.get("beat_intervals", []) as Array).duplicate() if chained else []
 	var total := int(prev.get("combo_ticks", 0)) if chained else 0
+	var floor_tick: int = maxi(COMMIT_FLOOR_HIT, hit_frame + COMMIT_OFFSET_HIT)
+	var default_beat: int = maxi(floor_tick, int(NORMAL_BEATS[index])) if index >= 0 else floor_tick
+	var commit: int = maxi(floor_tick, int(move_data.get("min_chain_commit_tick", default_beat)))
 	_states[fighter_id] = {
 		"slot": slot,
 		"slot_index": index,
@@ -45,8 +42,8 @@ func on_normal_start(fighter_id: String, slot: String, move_data: Dictionary, hi
 		"frames": frames,
 		"hit_frame": hit_frame,
 		"buffer_start": maxi(BUFFER_FLOOR, hit_frame - BUFFER_LEAD),
-		"min_commit_hit": mini(frames, hit_frame + COMMIT_OFFSET_HIT),
-		"min_commit_whiff": mini(frames, hit_frame + COMMIT_OFFSET_WHIFF),
+		"min_commit_hit": mini(frames, commit),
+		"min_commit_whiff": mini(frames, commit + WHIFF_DELAY),
 		"special_cancel_tick": hit_frame + SPECIAL_CANCEL_OFFSET,
 		"queued_slot": "",
 		"queued_at": -1,
@@ -95,7 +92,7 @@ func try_consume_chain(fighter_id: String, elapsed: int, contact: bool) -> Strin
 func commit_tick(fighter_id: String, contact: bool) -> int:
 	var st: Dictionary = _states.get(fighter_id, {})
 	if st.is_empty():
-		return COMMIT_FLOOR_WHIFF
+		return COMMIT_FLOOR_HIT + WHIFF_DELAY
 	return int(st.min_commit_hit if (contact or bool(st.contact)) else st.min_commit_whiff)
 
 func special_cancel_open(fighter_id: String, elapsed: int, contact: bool) -> bool:
@@ -153,9 +150,6 @@ func get_beat_metrics(fighter_id: String) -> Dictionary:
 		"max_beat": _reduce(intervals, false),
 		"combo_ticks": st.combo_ticks,
 	}
-
-func _beat_clamp(value: int, lo: int, hi: int) -> int:
-	return maxi(1, hi) if hi < lo else clampi(value, lo, hi)
 
 func _reduce(values: Array, want_min: bool) -> int:
 	if values.is_empty():
