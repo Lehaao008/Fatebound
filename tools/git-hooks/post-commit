@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# 本地兜底：不用 GitHub，直接把提交发到飞书群。
+#
+# 启用：
+#   git config core.hooksPath tools/git-hooks
+#   export FEISHU_WEBHOOK="https://open.feishu.cn/open-apis/bot/v2/hook/xxxx"
+#   export FEISHU_SECRET="..."        # 群机器人开了签名校验才需要
+#
+# 想连推送事件一起发，可把本文件复制成 pre-push 并把 --text 换成 push 文案。
+set -eu
+
+[ -n "${FEISHU_WEBHOOK:-}" ] || exit 0
+
+repo=$(basename "$(git rev-parse --show-toplevel)")
+branch=$(git symbolic-ref --short -q HEAD || echo "detached")
+short=$(git rev-parse --short HEAD)
+subject=$(git log -1 --pretty=%s)
+author=$(git log -1 --pretty=%an)
+files=$(git show --stat --oneline HEAD | tail -n 1)
+
+body="**${author}** 提交到 \`${branch}\`（${short}）"$'\n'"- ${subject}"$'\n'"- ${files}"
+
+printf '%s' "$body" | python3 "$(git rev-parse --show-toplevel)/tools/feishu-notify.py" \
+    --stdin --msg-type card --title "commit · ${repo}/${branch}" || true

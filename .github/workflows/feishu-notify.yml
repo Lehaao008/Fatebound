@@ -1,0 +1,76 @@
+name: 飞书群通知
+
+on:
+  push:
+    branches: [main, 's6/**']
+    tags: ['*']
+  pull_request:
+    types: [opened, reopened, closed]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+
+      - name: 组装消息
+        id: message
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          ACTOR: ${{ github.actor }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          SERVER: ${{ github.server_url }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_ACTION: ${{ github.event.action }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          case "$EVENT_NAME" in
+            push)
+              TITLE="push · ${REF_NAME}"
+              LINK="${SERVER}/${REPO}/commit/${SHA}"
+              BODY="**${ACTOR}** 推送到 \`${REF_NAME}\`（${SHA:0:7}）"
+              COMMITS=$(git log --pretty='- %h %s（%an）' -5)
+              body="${BODY}"$'\n'"最近提交："$'\n'"${COMMITS}"
+              ;;
+            pull_request)
+              TITLE="PR #${PR_NUMBER} ${PR_ACTION}"
+              LINK="${SERVER}/${REPO}/pull/${PR_NUMBER}"
+              body="**${ACTOR}** ${PR_ACTION} PR #${PR_NUMBER}"$'\n'"${PR_TITLE}"
+              ;;
+            *)
+              TITLE="仓库事件 ${EVENT_NAME}"
+              LINK="${SERVER}/${REPO}"
+              body="**${ACTOR}** 触发了 ${EVENT_NAME}"
+              ;;
+          esac
+          {
+            echo 'body<<MESSAGE_EOF'
+            echo "$body"
+            echo 'MESSAGE_EOF'
+            echo "title=$TITLE"
+            echo "link=$LINK"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: 发到飞书
+        env:
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+          TITLE: ${{ steps.message.outputs.title }}
+          LINK: ${{ steps.message.outputs.link }}
+          BODY: ${{ steps.message.outputs.body }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FEISHU_WEBHOOK:-}" ]; then
+            echo "::notice::没有配置 FEISHU_WEBHOOK，跳过通知"
+            exit 0
+          fi
+          printf '%s' "$BODY" | python3 tools/feishu-notify.py --stdin --msg-type card \
+            --title "$TITLE" --link "$LINK"
