@@ -37,6 +37,7 @@ var age: int = 0
 var direction: int = 0
 
 var _states: Dictionary = {}
+var run_strides: Dictionary = {}
 var velocity := 0.0
 var braking := false
 
@@ -115,7 +116,8 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 		var x: float = _num_field(f, "x", 0.0)
 		var dx: float = clampf(x + velocity_world * 0.5,
 			_num_field(f, "left_edge", -INF), _num_field(f, "right_edge", INF)) - x
-		run_phase = fposmod(run_phase + absf(dx) / RUN_STRIDE_WORLD, 1.0)
+		var stride: float = run_strides.get(pid, RUN_STRIDE_WORLD)
+		run_phase = fposmod(run_phase + absf(dx) / stride, 1.0)
 		next_cell = floori(run_phase * RUN_FRAMES)
 	var aid := "E-%s-%s" % [pid, kind]
 	var fallback_aid := "E-%s-%s" % [_base_profile(pid), kind]

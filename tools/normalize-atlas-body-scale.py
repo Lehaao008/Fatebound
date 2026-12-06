@@ -85,6 +85,7 @@ def normalize(sheet, root, output, target):
     transformed = Image.new("RGBA", atlas.size)
     heights = []
     clipped = 0
+    fitted = 0
     for index in range(cols * rows):
         x, y = index % cols * CELL, index // cols * CELL
         frame = atlas.crop((x, y, x + CELL, y + CELL))
@@ -97,6 +98,13 @@ def normalize(sheet, root, output, target):
         if height <= 0:
             raise ValueError(f"{atlas_path}[{index}]: invalid standing height {height}")
         factor = target / height
+        if frames is not None:
+            left, top, right, bottom = frame.getchannel("A").getbbox()
+            fit = (CELL - 4) / max(right - left, bottom - top)
+            if factor > fit:
+                # Keep the entire silhouette. The renderer restores the remaining scale.
+                factor = fit
+                fitted += 1
         result, offset, cropped = raster_frame(frame, origin, factor, frames is not None)
         clipped += int(cropped)
         transformed.paste(result, (x, y))
@@ -111,17 +119,18 @@ def normalize(sheet, root, output, target):
             (output / relative).parent.mkdir(parents=True, exist_ok=True)
         transformed.save(output / atlas_path, optimize=True)
         if record is not None:
-            (output / marks_path).write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n",
+            (output / marks_path).write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n",
                                              encoding="utf-8", newline="\n")
     source = "per-frame landmarks" if frames is not None else "standing cel alpha, uniform sheet scale"
     print(f"{sheet['id']}: {min(heights):g}..{max(heights):g} -> {target:g} px "
-          f"({source}; {clipped}/{cols * rows} cels clipped)")
+          f"({source}; {fitted} fit to cell, {clipped}/{cols * rows} cels clipped)")
     return clipped
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT, help="source project")
+    parser.add_argument("--atlas", nargs="+", metavar="ID", help="limit processing to these atlas IDs")
     destination = parser.add_mutually_exclusive_group()
     destination.add_argument("--output-root", type=Path, help="write an overlay for a separate project tree")
     destination.add_argument("--write", action="store_true", help="normalize the source project in place")
@@ -133,6 +142,12 @@ def main():
     try:
         scales = read_json(root / "data/config/fighter-scale.json")["profiles"]
         sheets = body_sheets(root)
+        if args.atlas:
+            selected = set(args.atlas)
+            missing = selected - {item["id"] for item in sheets}
+            if missing:
+                raise ValueError(f"missing body atlases: {', '.join(sorted(missing))}")
+            sheets = [item for item in sheets if item["id"] in selected]
         clipped = sum(normalize(sheet, root, output, scales[sheet["profile"]]["idle_reference"]["ref_px_height"])
                       for sheet in sheets)
         print(f"{len(sheets)} atlases processed; {clipped} cels intersect a cell boundary after scaling")

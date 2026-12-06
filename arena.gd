@@ -143,6 +143,7 @@ var result_profiles=[]
 var result_portrait_key=""
 var status_frames=[[0,0],[0,0]]
 var fighter_scales={}
+var run_strides={}
 var stage4b={}
 var stage4b_assets=[]
 var stage4b_art={}
@@ -950,6 +951,7 @@ func new_round(carry=[]):
 	for s in 2:
 		var hero_index=int(chosen[s])
 		var f=Fighter.new(hero_index,databases[hero_index],stage_data.spawn[s][0],move_data.heroes[hero_index],combat_profiles,ids[hero_index])
+		f.locomotion.run_strides=run_strides
 		f.hp_max=1000.0*(match_config[1] if arcade_match else round_config.hp)/100.0
 		f.hp=f.hp_max
 		if not v5_rules.get("stage5a",false):

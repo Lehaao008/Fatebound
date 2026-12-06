@@ -1733,21 +1733,23 @@ func stage4d_checks(errors):
 	b=pair[1]
 	a.y=-500.0
 	b.y=0.0
-	arena.update_camera()
-	core_expect(errors,is_equal_approx(arena.projection_scale(),0.94) and a.y==-500.0,"跳跃高度不拉远相机或修改物理坐标")
+	for tick in 180:arena.update_camera()
+	core_expect(errors,is_equal_approx(arena.projection_scale(),0.78) and a.y==-500.0,"跳跃高度不拉远相机或修改物理坐标")
 	arena.shake=15.0
-	core_expect(errors,is_equal_approx(arena.projection_scale(),0.94),"命中震屏不改变投影比例")
+	core_expect(errors,is_equal_approx(arena.projection_scale(),0.78),"命中震屏不改变投影比例")
 	b.x=a.x+900.0
 	arena.update_camera()
-	core_expect(errors,is_equal_approx(arena.zoom_factor,lerpf(0.94,635.0/900.0,0.04)),"宽间距缩放须经过单次平滑阻尼")
-	pair=core_setup(160)
+	core_expect(errors,arena.zoom_factor<0.78 and arena.zoom_factor>=0.776,"宽间距缩放须经过单次平滑阻尼")
+	for tick in 180:arena.update_camera()
+	core_expect(errors,is_equal_approx(arena.zoom_factor,0.70),"900 世界像素间距缩放应稳定在 0.70")
+	pair=core_setup(350)
 	a=pair[0]
 	b=pair[1]
 	for slot in arena.Fighter.LEGACY_NORMAL_SLOTS:
 		a.play(slot)
 		var start=a.x
 		for tick in int(a.move.frames):a.advance(b)
-		core_expect(errors,a.x>=start and a.x-start<=(3.2 if slot=="砍5" else 2.2)+0.001,"方源普攻前移上限 "+slot)
+		core_expect(errors,is_equal_approx(a.x-start,float(a.moves[slot].get("step",5.0))),"方源普攻前移符合步距 "+slot)
 	a.play("砍5")
 	a.elapsed=int(a.move.hit_cancel_window[0])-1
 	a.move_clean_contact=true

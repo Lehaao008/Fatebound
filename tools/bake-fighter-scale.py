@@ -2,8 +2,9 @@
 
 import argparse
 import json
+from itertools import groupby
 from pathlib import Path
-from statistics import median
+from statistics import mean, median
 
 from PIL import Image
 
@@ -18,6 +19,20 @@ DEVIATION_LIMIT = 0.04
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def run_stride(profile, px_to_world):
+    atlas = read_json(ROOT / "data/landmarks" / f"E-{profile}-run.json")
+    advances = []
+    for foot, frames in groupby(atlas["landmarks"], key=lambda frame: frame["contact"]):
+        if foot is None:
+            continue
+        offsets = [frame["contact_foot"][0] - frame["root"][0] for frame in frames]
+        advances.extend(a - b for a, b in zip(offsets, offsets[1:]))
+    if not advances or min(advances) <= 0:
+        raise ValueError(f"{profile}: expected rearward planted foot travel")
+    # One cycle includes the flight frames. Calibrate its pace from planted intervals.
+    return round(mean(advances) * atlas["frames"] * px_to_world, 6)
 
 
 def alpha_bounds(path, columns, rows, width, height):
@@ -144,10 +159,13 @@ def bake(write):
         height = reference["ref_px_height"]
         references[profile_id] = height
         coefficient = profile["world_standing_height"] / height
-        if profile.get("idle_reference") != reference or profile.get("px_to_world") != coefficient:
+        stride = run_stride(profile_id, coefficient)
+        if (profile.get("idle_reference") != reference or profile.get("px_to_world") != coefficient
+                or profile.get("run_stride_world") != stride):
             stale.append(profile_id)
         profile["idle_reference"] = reference
         profile["px_to_world"] = coefficient
+        profile["run_stride_world"] = stride
     report_atlases(references, enhanced, items, installed)
 
     if write:
@@ -163,7 +181,7 @@ def bake(write):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true",
-                        help="update idle references and px_to_world in fighter-scale.json")
+                        help="update idle references, px_to_world and run_stride_world in fighter-scale.json")
     args = parser.parse_args()
     try:
         bake(args.write)

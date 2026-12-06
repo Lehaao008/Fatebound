@@ -109,7 +109,7 @@ with ZipFile(output / "FateCourtDuel.zip", "w", compression=ZIP_DEFLATED) as arc
     for name in ("FateCourtDuel.exe", "FateCourtDuel.pck"):
         archive.write(output / name, arcname=name)
 '@
-& $zipPython.Source -c $archiveCode $dst
+$archiveCode | & $zipPython.Source - $dst
 if ($LASTEXITCODE) { throw "发行 ZIP 打包失败" }
 } finally {
  $env:APPDATA=$priorRoaming

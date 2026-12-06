@@ -196,7 +196,8 @@
         "head_top_source": "idle alpha top",
         "ref_px_height": 176.0
       },
-      "px_to_world": 0.6818181818181818
+      "px_to_world": 0.6818181818181818,
+      "run_stride_world": 305.454545
     },
     "fy2": {
       "world_standing_height": 120.0,
@@ -427,7 +428,8 @@
         "head_top_source": "idle alpha top",
         "ref_px_height": 176.0
       },
-      "px_to_world": 0.6818181818181818
+      "px_to_world": 0.6818181818181818,
+      "run_stride_world": 305.454545
     },
     "lg": {
       "world_standing_height": 122.0,
@@ -598,7 +600,8 @@
         "head_top_source": "crown",
         "ref_px_height": 181
       },
-      "px_to_world": 0.6740331491712708
+      "px_to_world": 0.6740331491712708,
+      "run_stride_world": 301.966851
     },
     "lg2": {
       "world_standing_height": 122.0,
@@ -823,7 +826,8 @@
         "head_top_source": "crown",
         "ref_px_height": 181
       },
-      "px_to_world": 0.6740331491712708
+      "px_to_world": 0.6740331491712708,
+      "run_stride_world": 301.966851
     },
     "lg3": {
       "world_standing_height": 122.0,
@@ -1048,7 +1052,8 @@
         "head_top_source": "crown",
         "ref_px_height": 181
       },
-      "px_to_world": 0.6740331491712708
+      "px_to_world": 0.6740331491712708,
+      "run_stride_world": 301.966851
     }
   }
 }

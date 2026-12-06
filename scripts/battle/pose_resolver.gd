@@ -2,6 +2,7 @@ extends RefCounted
 
 var arena
 var atlas_scales := {}
+var alpha_heights := {}
 const E_EXTENDED_GRIDS=[Vector2i(12,1),Vector2i(6,2),Vector2i(16,1),Vector2i(8,2),Vector2i(4,4)]
 
 func _init(owner):
@@ -157,15 +158,34 @@ func actor_pose(f,victory=false,include_stage5b=true):
 	sample["profile"]=f.profile_id
 	var units: float = fighter_pixel_scale(f, sample)
 	sample["atlas_scale"] = units
+	if f.movement.get("stage5c", false) and not victory:
+		units = calibrated_render_scale(f, sample, units)
 	sample["render_scale"] = units
 	return sample
 
+func calibrated_render_scale(f, sample: Dictionary, units: float) -> float:
+	var height := 0.0
+	if f.action in arena.Fighter.NORMAL_SLOTS or f.action in ["跳砍", "跳招"]:
+		var head: Vector2 = sample.get("head_top", sample.get("head", Vector2.INF))
+		if head.is_finite():
+			var foot: Vector2 = sample.get("foot_anchor", sample.foot)
+			height = foot.y - head.y
+	elif f.action in ["起跳", "跳", "跳中", "落", "落地", "被打"]:
+		var texture: Texture2D = sample.texture
+		var id := texture.get_instance_id()
+		if not alpha_heights.has(id):
+			alpha_heights[id] = texture.get_image().get_used_rect().size.y
+		height = alpha_heights[id]
+	return float(arena.fighter_scales[f.profile_id].world_standing_height) / height if height > 0 else units
+
 func pose_world_anchor(f,sample,key):
-	var delta=(sample[key]-sample.foot)*fighter_pixel_scale(f,sample)
+	var scale: float = sample.get("render_scale", fighter_pixel_scale(f,sample))
+	var delta=(sample[key]-sample.foot)*scale
 	return Vector2(f.x+delta.x*f.face,f.y+delta.y)
 
 func simulation_actor_anchor(f,sample,key):
-	return pose_world_anchor(f,sample,key)
+	var delta=(sample[key]-sample.foot)*fighter_pixel_scale(f,sample)
+	return Vector2(f.x+delta.x*f.face,f.y+delta.y)
 
 func hammer_ground_anchor(f):
 	var key="lg-hammer"
@@ -300,6 +320,8 @@ func load_stage4b_art():
 	var scales=arena.read_data("res://data/config/fighter-scale.json")
 	arena.fighter_scales=scales.profiles
 	for id in arena.fighter_scales:
+		if arena.fighter_scales[id].has("run_stride_world"):
+			arena.run_strides[id]=float(arena.fighter_scales[id].run_stride_world)
 		atlas_scales[id]={}
 		for key in arena.fighter_scales[id].atlases:
 			atlas_scales[id][key]=float(arena.fighter_scales[id].atlases[key].atlas_scale)

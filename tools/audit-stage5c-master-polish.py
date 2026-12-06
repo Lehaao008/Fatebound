@@ -1428,7 +1428,7 @@ def gate_11_zero_size_drift(scale_log: Optional[Path]) -> GateResult:
     res = GateResult(11, title, True)
     try:
         log = read_text(scale_log) if scale_log else ""
-        pattern = r"^STAGE5C_HEIGHT (\w+) (\S+) frames=(\d+) idle=([0-9.]+) low=([0-9.]+) high=([0-9.]+) drift=([0-9.eE+-]+) atlas=(\S+)$"
+        pattern = r"^STAGE5C_HEIGHT (\w+) (\S+) frames=(\d+) idle=([0-9.]+) low=([0-9.]+) high=([0-9.]+) drift=([0-9.eE+-]+) atlas=(\S+)(?: landmark_frames=\d+)?$"
         rows = re.findall(pattern, log, re.M)
         slots = ("站立", "跳", "被打", *NORMAL_6_SLOTS)
         expected = {(name, action) for name in ALL_PROFILES for action in slots}

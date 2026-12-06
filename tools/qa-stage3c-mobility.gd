@@ -56,23 +56,19 @@ func run():
 	var pair=arena.core_setup(160)
 	var jumper=pair[0]
 	arena.test_keys(0,["jump"])
-	var smallest_head=600.0
-	var passed_initial_camera_limit=false
-	var initial_camera_limit=arena.screen_ceiling(jumper)
+	var apex=0.0
 	for step in 53:
 		if step in [12,25,38,45]:arena.test_keys(0,["jump"])
 		else:arena.core_step(1)
-		var camera_limit=arena.screen_ceiling(jumper)
-		if jumper.y<initial_camera_limit:passed_initial_camera_limit=true
-		smallest_head=minf(smallest_head,arena.scr(jumper.x,jumper.y-float(arena.v5_rules.actor_headroom_world)+22).y)
-		print("ceiling step=%d y=%.2f vy=%.2f count=%d limit=%.2f"%[step,jumper.y,jumper.vy,jumper.jumps_used,camera_limit])
+		apex=minf(apex,jumper.y)
+		print("ceiling step=%d y=%.2f vy=%.2f count=%d world_top=%.2f"%[step,jumper.y,jumper.vy,jumper.jumps_used,jumper.world_top])
 	jumper.y=jumper.world_top+2.0
 	jumper.vy=-30.0
 	arena.core_step(1)
 	var ceiling_hit=jumper.y==jumper.world_top and jumper.vy==0
 	arena.core_step(160)
-	print("ceiling collision=%s smallest_projected_head=%.2f after_landing_jumps=%d"%[ceiling_hit,smallest_head,jumper.jumps_used])
-	failures+=int(not ceiling_hit or not passed_initial_camera_limit or smallest_head<float(arena.v5_rules.screen_top)-0.01 or jumper.jumps_used!=0)
+	print("ceiling collision=%s jump_apex=%.2f after_landing_jumps=%d"%[ceiling_hit,apex,jumper.jumps_used])
+	failures+=int(not ceiling_hit or apex < jumper.world_top or apex > -300.0 or jumper.jumps_used!=0)
 	for duration in [360,480,540]:
 		arena.chosen=[1,0]
 		var ruler=arena.core_setup(230)

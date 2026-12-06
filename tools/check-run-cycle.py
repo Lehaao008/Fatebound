@@ -15,10 +15,12 @@ def check(ok, context, message):
         raise ValueError(f"{context}: {message}")
 
 
-def validate(form, action):
+def validate(form, action, root=ROOT, sprites=None, *, verbose=True):
     name = f"E-{form}-{action}"
-    image = Image.open(ROOT / "assets/sprites/enhanced" / f"{name}.png")
-    data = json.loads((ROOT / "data/landmarks" / f"{name}.json").read_text())
+    sprites = sprites or root / "assets/sprites/enhanced"
+    with Image.open(sprites / f"{name}.png") as source:
+        image = source.copy()
+    data = json.loads((root / "data/landmarks" / f"{name}.json").read_text(encoding="utf-8"))
     marks = data["landmarks"]
     check(image.size == (1024, 1024) and "A" in image.getbands(), name, "atlas format")
     check((data["cell"], data["frames"], len(marks)) == (256, 16, 16), name, "grid metadata")
@@ -67,7 +69,8 @@ def validate(form, action):
             offsets = [m["contact_foot"][0] - m["root"][0] for m in group]
             spans.append(max(offsets) - min(offsets))
     check(spans and min(spans) >= 120, name, f"stance sweep {spans}")
-    print(f"{name}: stance={spans} px, pelvis={max(heights)-min(heights)} px, tilt={max(angles):.1f} deg")
+    if verbose:
+        print(f"{name}: stance={spans} px, pelvis={max(heights)-min(heights)} px, tilt={max(angles):.1f} deg")
     return frames
 
 

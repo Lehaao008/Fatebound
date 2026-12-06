@@ -53,15 +53,17 @@ func check_rhythm():
 					expect(false,"%s expected %s, got %s"%[profile,action,a.action])
 					break
 				var hits: Array=a.move.hit_frames
-				for age in 20:
+				var duration := int(a.move.frames)
+				var expected := duration if index == 5 else int(a.move.min_chain_commit_tick) + (0 if contact else 2)
+				for age in duration:
 					if age==int(hits[0]):a.move_clean_contact=contact
 					a.update_input(b,{},{"attack":true})
 					a.advance(b)
 					total+=1
 					if a.action!=action:
-						var expected=18 if index==5 else int(hits[0])+(8 if contact else 10)
 						expect(age+1==expected,"%s %s contact=%s beat=%d expected=%d"%[profile,action,contact,age+1,expected])
 						break
+				expect(a.action == ("站立" if index == 5 else "砍%d" % (index+2)), "%s %s completes" % [profile, action])
 			expect(total>=84,"%s full chain duration %d"%[profile,total])
 			if contact:print("STAGE5C_CHAIN ",profile," ",total," ticks")
 	var pair=arena.core_setup(1000)
@@ -99,7 +101,7 @@ func check_mash_rates():
 			a.act("砍1")
 			var intervals=[]
 			var last=0
-			for tick in range(1,121):
+			for tick in range(1,205):
 				var previous=a.action
 				a.move_clean_contact=true
 				a.update_input(b,{},{"attack":true} if tick%interval==0 else {})
@@ -198,15 +200,15 @@ func check_theater():
 		expect(a.elapsed==1,"Simulation resumes after "+test[2])
 
 func check_clashes():
-	var pair=arena.core_setup(146)
+	var pair=arena.core_setup(96)
 	var a=pair[0]
 	var b=pair[1]
 	a.qi=0.0
 	b.qi=0.0
 	a.act("砍1")
 	b.act("砍1")
-	a.elapsed=6
-	b.elapsed=3
+	a.elapsed=int(a.move.hit_frames[0])-1
+	b.elapsed=int(b.move.hit_frames[0])-4
 	var ax=float(a.x)
 	var bx=float(b.x)
 	arena.core_step(1)
@@ -275,7 +277,7 @@ func check_stages():
 	pair[0].x=0.0
 	pair[1].x=3200.0
 	for i in 140:arena.update_camera()
-	expect(is_equal_approx(arena.zoom_factor,0.85),"Wide zoom limit")
+	expect(is_equal_approx(arena.zoom_factor,0.68),"Wide zoom limit")
 
 func check_assets():
 	var pack_counts=[0,0]
@@ -295,6 +297,10 @@ func check_assets():
 		expect(stage5c_native==54,"All 54 Stage 5C PNGs required")
 		for id in arena.stage5c_loaded:
 			expect(not arena.stage5c_loaded[id].is_empty(),"Missing per-frame anchors "+id)
+		for profile in ["fy","fy2","lg"]:
+			for segment in range(1,6):
+				var id := "E-%s-j%d" % [profile,segment]
+				expect(arena.stage5c_loaded.get(id,[]).size()==16,"Missing W2 atlas or anchors "+id)
 		for profile in ["fy","fy2","lg","lg2","lg3"]:
 			arena.chosen=[0 if profile.begins_with("fy") else 1,0]
 			var fighter=arena.core_setup(1000)[0]

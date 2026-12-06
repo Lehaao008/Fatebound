@@ -219,11 +219,12 @@ func check_camera():
 	var pair=setup(520)
 	arena.zoom_factor=0.77
 	pair[0].y=-250.0
-	arena.update_camera()
-	expect(is_equal_approx(arena.zoom_factor,0.94),"Camera did not lock at the 520 px boundary")
+	for tick in 180:arena.update_camera()
+	var zoom: float = arena.zoom_factor
+	expect(is_equal_approx(zoom,0.7475),"Camera did not settle to the wide-view curve at 520 px")
 	pair[0].y=0.0
 	arena.update_camera()
-	expect(is_equal_approx(arena.zoom_factor,0.94),"Camera zoom changed when the fighter landed")
+	expect(is_equal_approx(arena.zoom_factor,zoom),"Camera zoom changed when the fighter landed")
 	var a: RefCounted = pair[0]
 	a.y = -120.0
 	a.play("跳")

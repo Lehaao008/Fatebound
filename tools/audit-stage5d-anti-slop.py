@@ -14,11 +14,16 @@ from pathlib import Path
 
 from PIL import Image
 
-legacy_path = Path(__file__).with_name("audit-stage5c-master-polish.py")
-spec = importlib.util.spec_from_file_location("stage5c_audit", legacy_path)
-legacy = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = legacy
-spec.loader.exec_module(legacy)
+def load_tool(name, filename):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(filename))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+legacy = load_tool("stage5c_audit", "audit-stage5c-master-polish.py")
+run_cycle = load_tool("run_cycle", "check-run-cycle.py")
 
 HEAD_RATIO_MAX = 0.34
 BODY_ACTIONS = ("run", "move-trans", "link12", "link23", "link34", "link45", "link56", "j6")
@@ -38,6 +43,44 @@ STRESS_REPORT_CANDIDATES = (
     "artifacts/stage5c-stress-180s.json",
     "metrics/stage5c-stress-180s.json",
 )
+
+
+def gate_02_stage6_run(root, sprites):
+    result = legacy.GateResult(2, "五形态跑步与起停转身图集的接地、步幅、骨盆与前倾", True)
+    for profile in run_cycle.FORMS:
+        for action in ("run", "move-trans"):
+            try:
+                run_cycle.validate(profile, action, root, sprites, verbose=False)
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                result.errors.append(f"E-{profile}-{action}: {exc}")
+    result.passed = not result.errors
+    if result.passed:
+        result.details.append("10 张图集共 160 格通过。支撑脚行程 ≥ 120 px，骨盆起伏 ≤ 6 px，前倾 ≤ 20°")
+    return result
+
+
+def gate_03_stage6_rhythm(root, runtime_log):
+    result = legacy.GateResult(3, "五形态 60Hz / 4Hz 六段普攻节拍与 Stage 6 帧表", True)
+    frames = (28, 30, 32, 34, 36, 44)
+    commits = (19, 21, 22, 24, 26, 32)
+    expected = [*commits[:-1], frames[-1]]
+    patch = json.loads(legacy.read_text(root / "data/config/frame-balance-patch.json"))
+    log = legacy.read_text(runtime_log) if runtime_log else ""
+    rows = re.findall(r"^STAGE5C_MASH (\w+) 60Hz=(\[[^\n]+?\]) 4Hz=(\[[^\n]+?\])$", log, re.M)
+    if len(rows) != len(legacy.ALL_PROFILES) or "STAGE5C_ENGINE_PASS" not in log:
+        result.errors.append("缺少五形态发行包 60Hz / 4Hz 实测日志")
+    measurements = {name: (json.loads(mash), json.loads(tap)) for name, mash, tap in rows}
+    for profile in legacy.ALL_PROFILES:
+        for slot, duration, commit in zip(legacy.NORMAL_6_SLOTS, frames, commits):
+            move = patch.get("moves_patch", {}).get(profile, {}).get(slot, {})
+            if (move.get("frames"), move.get("min_chain_commit_tick")) != (duration, commit):
+                result.errors.append(f"{profile}.{slot} 帧表不符，预期 {duration}t / {commit}t")
+        if measurements.get(profile) != (expected, expected):
+            result.errors.append(f"{profile} 实测节拍 {measurements.get(profile)}，预期 {expected}")
+        else:
+            result.details.append(f"{profile} 60Hz / 4Hz 各段均为 {expected}，合计 {sum(expected)}t")
+    result.passed = not result.errors
+    return result
 
 
 def relabel_pck_budget(result):
@@ -307,6 +350,7 @@ def main():
         else legacy.find_project_file(root, STRESS_REPORT_CANDIDATES)
     results = legacy.run_all_gates(root, sprites, args.pck, stress_report, godot, args.require_pck,
                                    args.runtime_log, args.scale_log)
+    results[1:3] = [gate_02_stage6_run(root, sprites), gate_03_stage6_rhythm(root, args.runtime_log)]
     results = [relabel_pck_budget(result) if result.gate_id == 12 else result for result in results]
     review = args.vfx_review or root / "data/landmarks/stage5d-vfx-review.json"
     checks = [("逐格头身比例与龙公紫鬃", lambda: gate_13(root, sprites)),
