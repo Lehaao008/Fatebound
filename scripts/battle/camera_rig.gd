@@ -1,29 +1,32 @@
 extends RefCounted
-## fate-v5 · Stage5C BVN 宽幅镜头（3200px 无缝舞台 · 1:1 地板像素锁 · 连续阻尼缩放 · 剧场聚焦）
-## 对外接口与 Stage5B 完全兼容：update_camera / decay_impact / projection_scale /
-##   scr / draw_stage_layers / draw_layer / screen_ceiling 签名不变。
-## 新增（全部可选）：
-##   set_theater_zoom_boost(boost, focus_x=NAN)  —— CombatTheater.step_theater().camera_zoom_boost（1.0..1.04）
-##   step_freeze_camera()                         —— 顿帧 / 暗屏定格期间每 tick 调用，只推进聚焦缩放，不动人物
-##   target_zoom_for_separation(sep)              —— 连续缩放曲线 [0.85, 0.94]，520px 处零断崖
-##   max_fighter_separation()                     —— 当前缩放下两人允许的最大间距（屏幕牵引）
-##   stage_bounds(index=-1)                       —— [left, right]
+## fate-v5 · 自然宽视野 BVN 镜头（近 0.78 / 远 0.68 · 26px 死区 + 临界阻尼弹簧 · 地板线锁 80% 屏高）
+## 对外接口：update_camera / step_freeze_camera / set_theater_zoom_boost / decay_impact /
+##   projection_scale / scr / draw_stage_layers / draw_layer / target_zoom_for_separation / stage_bounds。
+## 镜头只写 arena.camera / arena.camera_y / arena.zoom_factor，不读写任何角色与判定状态。
 ## 舞台层约定（data/stages.json → layers）：keys=[far, mid, ground]，height ≥ 660，pan_limit=1200，
-##   可选 ground_parallax（缺省 1.0）、anchor_x（缺省舞台中心；旧 2047 舞台为 1005.6）、corner_totems。
+##   可选 ground_world_height（缺省取 height）、ground_parallax（缺省 1.0）、anchor_x（缺省舞台中心）、corner_totems。
+## 缩放与阻尼常量同时暴露为同名实例变量，供 tools/qa-camera-isolation.gd 做三组极端参数隔离压测。
 
 const LEGACY_CENTER := 1005.6
 const VIEW := Vector2(800.0, 600.0)
-const ZOOM_NEAR := 0.94
-const ZOOM_FAR := 0.85
+const TICK := 1.0 / 60.0
+const ZOOM_NEAR := 0.78
+const ZOOM_FAR := 0.68
 const ZOOM_SEP_START := 260.0
-const ZOOM_SEP_SPAN := 860.0
-const ZOOM_DAMP := 0.06
-const THEATER_BOOST_MAX := 1.04
+const ZOOM_SEP_SPAN := 800.0
+const THEATER_BOOST_MAX := 1.15
 const THEATER_BOOST_DAMP := 0.22
 const THEATER_FOCUS_WEIGHT := 0.35
-const CAMERA_FOLLOW := 0.16
-const FIGHTER_MARGIN_SCREEN := 350.0
+const DEADZONE_SCREEN := 26.0
+const OMEGA_X := 12.0
+const OMEGA_Z := 5.0
+const OMEGA_Y := 10.0
 const SCREEN_EDGE_PAD := 40.0
+const ZOOM_STEP_MAX := 0.004
+const FLOOR_SCREEN_Y := 480.0
+const FLOOR_SCR_Y := 22.0
+const SHAKE_MAX := 12.0
+const TRAINING_ZOOMS := [0.0, 0.78, 0.73, 0.68]
 const WIDE_STAGE_MIN := 2400.0
 const MIN_BACKDROP_HEIGHT := 660.0
 const GROUND_PARALLAX = 1.0
@@ -40,113 +43,86 @@ const TOTEM_DEFAULTS := {
 }
 
 var arena
-var screen_leash := false
+var zoom_near: float = ZOOM_NEAR
+var zoom_far: float = ZOOM_FAR
+var zoom_sep_start: float = ZOOM_SEP_START
+var zoom_sep_span: float = ZOOM_SEP_SPAN
+var theater_boost_max: float = THEATER_BOOST_MAX
+var theater_boost_damp: float = THEATER_BOOST_DAMP
+var deadzone_screen: float = DEADZONE_SCREEN
+var omega_x: float = OMEGA_X
+var omega_z: float = OMEGA_Z
+var omega_y: float = OMEGA_Y
+var screen_edge_pad: float = SCREEN_EDGE_PAD
+var zoom_step_max: float = ZOOM_STEP_MAX
 var theater_zoom_boost := 1.0
 var _boost_goal := 1.0
 var _focus_x := NAN
+var _base := NAN
+var _v_z := 0.0
+var _goal_x := NAN
+var _v_x := 0.0
+var _lift := 0.0
+var _v_lift := 0.0
+var _last_zoom := NAN
+var _last_camera := NAN
+var _last_camera_y := NAN
 var _totem_sheet: Texture2D
 var _totem_checked := false
-var _prev_x := [NAN, NAN]
 
 func _init(owner):
 	arena=owner
 
 func update_camera():
+	if arena.theater.is_freezing():
+		step_freeze_camera()
+		return arena.zoom_factor
 	var a=arena.fighters[0]
 	var b=arena.fighters[1]
-	var sep=absf(a.x-b.x)
 	_read_theater_goal()
+	_resync_external_state()
+	var goal: float=target_zoom_for_separation(absf(a.x-b.x))
 	if arena.training and arena.training_camera>0:
-		arena.zoom_factor=[1.0,0.92,0.88,0.72][arena.training_camera]
-		theater_zoom_boost=1.0
-		arena.shake=0.0
-	elif a.movement.get("stage5c",false):
-		var base=arena.zoom_factor/maxf(theater_zoom_boost,0.001)
-		var target=target_zoom_for_separation(sep)
-		base=lerpf(base,target,ZOOM_DAMP)
-		if absf(base-target)<0.0002:base=target
-		theater_zoom_boost=lerpf(theater_zoom_boost,_boost_goal,THEATER_BOOST_DAMP)
-		arena.zoom_factor=base*theater_zoom_boost
-		if screen_leash and _wide_stage():_apply_screen_leash(a,b)
-	else:
-		if a.movement.get("stage5a",false) and sep<=520.0:
-			arena.zoom_factor=0.94
-		else:
-			var zoom_start=520.0 if a.movement.get("stage5a",false) else 460.0
-			var goal=minf(maxf(0.72,0.94-maxf(0,sep-zoom_start)*0.00023),635.0/maxf(635.0,sep))
-			arena.zoom_factor=lerpf(arena.zoom_factor,goal,0.04)
-	var midpoint=(a.x+b.x)*0.5
-	if not is_nan(_focus_x):midpoint=lerpf(midpoint,_focus_x,THEATER_FOCUS_WEIGHT*_boost_progress())
-	arena.camera=lerpf(arena.camera,midpoint,CAMERA_FOLLOW)
-	_clamp_camera_x(a,b,midpoint)
-	var border=178.0 if arena.training else float(a.movement.screen_top)
-	var headroom=float(a.movement.actor_headroom_world)
-	var top=minf(a.y,b.y)-headroom+(arena.stage_data.ground-border)/arena.zoom_factor
-	arena.camera_y=clampf(top,-520.0,0.0)
-	_prev_x=[a.x,b.x]
+		goal=TRAINING_ZOOMS[arena.training_camera]
+	var zoom: Vector2=_spring(_base,_v_z,goal,omega_z)
+	_base=zoom.x
+	_v_z=zoom.y
+	theater_zoom_boost=lerpf(theater_zoom_boost,_boost_goal,theater_boost_damp)
+	_write_zoom()
+	_update_camera_x(a,b)
+	_update_camera_y(a,b)
+	_store_projection()
+	return arena.zoom_factor
 
-## 顿帧 / 暗屏定格期间（arena 的 freeze_ticks 分支）调用：只推进剧场聚焦缩放，人物、相机 x/y 不动。
-func step_freeze_camera():
-	if arena.training and arena.training_camera>0:return
+## 顿帧 / 暗屏定格期间每 tick 调用：只推进聚焦缩放，x / y / 缩放弹簧不积分（速度保留，解冻后无跳变）。
+func step_freeze_camera() -> void:
 	_read_theater_goal()
-	var base=arena.zoom_factor/maxf(theater_zoom_boost,0.001)
-	theater_zoom_boost=lerpf(theater_zoom_boost,_boost_goal,THEATER_BOOST_DAMP)
-	arena.zoom_factor=base*theater_zoom_boost
+	_resync_external_state()
+	theater_zoom_boost=lerpf(theater_zoom_boost,_boost_goal,theater_boost_damp)
+	_write_zoom()
+	_store_projection()
 
-## CombatTheater.step_theater().camera_zoom_boost → 1.0..1.04；focus_x（可选）= 施法者世界 x。
-func set_theater_zoom_boost(boost: float, focus_x: float = NAN):
-	_boost_goal=clampf(boost,1.0,THEATER_BOOST_MAX)
+## 写入缩放时按每 tick ≤ zoom_step_max 限速：弹簧在普通追踪下峰值步进约 0.0031，
+## 只有回合重置继承外部 0.94 时才会超限；限速只约束写入值，不改变弹簧内部状态。
+func _write_zoom() -> void:
+	var target: float=_base*theater_zoom_boost
+	if is_nan(_last_zoom):
+		arena.zoom_factor=target
+		return
+	arena.zoom_factor=clampf(target,_last_zoom-zoom_step_max,_last_zoom+zoom_step_max)
+
+## CombatTheater.step_theater().camera_zoom_boost → 1.0..THEATER_BOOST_MAX；focus_x（可选）= 施法者世界 x。
+func set_theater_zoom_boost(boost: float, focus_x: float = NAN) -> void:
+	_boost_goal=clampf(boost,1.0,theater_boost_max)
 	_focus_x=focus_x if _boost_goal>1.0001 else NAN
 
-## 连续缩放：sep ≤ 260 → 0.94，sep ≥ 1120 → 0.85，中间线性；无任何分段断崖。
+## 连续缩放：sep ≤ 260 → 0.78，sep ≥ 1060 → 0.68，中间线性；无任何分段断崖。
 func target_zoom_for_separation(sep: float) -> float:
-	return clampf(lerpf(ZOOM_NEAR,ZOOM_FAR,(sep-ZOOM_SEP_START)/ZOOM_SEP_SPAN),ZOOM_FAR,ZOOM_NEAR)
-
-func max_fighter_separation() -> float:
-	return (VIEW.x-2.0*SCREEN_EDGE_PAD)/maxf(arena.zoom_factor,0.01)
+	return clampf(lerpf(zoom_near,zoom_far,(sep-zoom_sep_start)/zoom_sep_span),minf(zoom_near,zoom_far),maxf(zoom_near,zoom_far))
 
 func stage_bounds(index: int = -1) -> Array:
 	var stage=arena.stage_data if index<0 else arena.stages[index]
 	return [float(stage.get("left",0.0)),float(stage.get("right",2047.0))]
-
-func _wide_stage() -> bool:
-	var bounds=stage_bounds()
-	return bounds[1]-bounds[0]>=WIDE_STAGE_MIN
-
-func _read_theater_goal():
-	set_theater_zoom_boost(float(arena.theater_state.get("camera_zoom_boost",1.0)),
-		float(arena.theater_state.get("focus_x",NAN)))
-
-func _boost_progress() -> float:
-	return clampf((theater_zoom_boost-1.0)/(THEATER_BOOST_MAX-1.0),0.0,1.0)
-
-## BVN 屏幕牵引：两人间距不超过一屏。谁在往外跑谁被拦住；都没动（被击退等）则对半分摊。
-func _apply_screen_leash(a,b):
-	var limit=max_fighter_separation()
-	var sep=absf(a.x-b.x)
-	if sep<=limit:return
-	var excess=sep-limit
-	var left=a if a.x<=b.x else b
-	var right=b if left==a else a
-	var li=0 if left==a else 1
-	var ri=1-li
-	var away_left=maxf(0.0,float(_prev_x[li])-left.x) if not is_nan(float(_prev_x[li])) else 0.0
-	var away_right=maxf(0.0,right.x-float(_prev_x[ri])) if not is_nan(float(_prev_x[ri])) else 0.0
-	var total=away_left+away_right
-	var share_left=0.5 if total<=0.0001 else away_left/total
-	left.x+=excess*share_left
-	right.x-=excess*(1.0-share_left)
-
-## 先夹舞台边界（不露出 3200 以外），再保证两名角色都在画面内（角色优先）。
-func _clamp_camera_x(a,b,midpoint):
-	var half=VIEW.x*0.5/arena.zoom_factor
-	var bounds=stage_bounds()
-	if bounds[1]-bounds[0]>2.0*half:
-		arena.camera=clampf(arena.camera,bounds[0]+half,bounds[1]-half)
-	var margin=FIGHTER_MARGIN_SCREEN/arena.zoom_factor
-	var low=maxf(a.x,b.x)-margin
-	var high=minf(a.x,b.x)+margin
-	arena.camera=clampf(arena.camera,low,high) if low<=high else midpoint
 
 func decay_impact():
 	arena.shake*=0.82
@@ -154,40 +130,132 @@ func decay_impact():
 func projection_scale():
 	return arena.zoom_factor
 
+## 投影阶段对相机 x 取整（不回写模拟状态），整幅画面按整像素平移，杜绝亚像素漂浮。
 func scr(x,y):
-	var point=Vector2(400+(x-arena.camera)*arena.zoom_factor,arena.stage_data.ground+(y-arena.camera_y-22)*arena.zoom_factor)
-	return point+Vector2(sin(arena.trace_tick*9.5+arena.tick),cos(arena.tick*3.7))*arena.shake
+	var z: float=arena.zoom_factor
+	return Vector2(400.0+(x-roundf(arena.camera))*z,float(arena.stage_data.ground)+(y-arena.camera_y-FLOOR_SCR_Y)*z)+_shake_offset()
+
+## 水平：26px 屏幕死区 + 临界阻尼弹簧（精确闭式解，任意 dt 不过冲），再夹舞台边界与屏缘硬保险。
+func _update_camera_x(a,b) -> void:
+	var z: float=maxf(arena.zoom_factor,0.01)
+	var mid: float=(a.x+b.x)*0.5
+	if not is_nan(_focus_x):
+		mid=lerpf(mid,_focus_x,THEATER_FOCUS_WEIGHT*_boost_progress())
+	var deadzone: float=deadzone_screen/z
+	var error: float=mid-_goal_x
+	if absf(error)>deadzone:
+		_goal_x+=error-signf(error)*deadzone
+	var camera: Vector2=_spring(arena.camera,_v_x,_goal_x,omega_x)
+	arena.camera=camera.x
+	_v_x=camera.y
+	_clamp_camera_x(a,b,z)
+
+## 先夹舞台边界（不露出 3200 以外），再保证两名角色离屏缘至少 SCREEN_EDGE_PAD 屏幕 px（角色优先）。
+func _clamp_camera_x(a,b,z: float) -> void:
+	var half: float=VIEW.x*0.5/z
+	var bounds: Array=stage_bounds()
+	if bounds[1]-bounds[0]>2.0*half:
+		var low: float=bounds[0]+half
+		var high: float=bounds[1]-half
+		if arena.camera<low:
+			arena.camera=low
+			_v_x=0.0
+		elif arena.camera>high:
+			arena.camera=high
+			_v_x=0.0
+	var reach: float=(VIEW.x*0.5-screen_edge_pad)/z
+	arena.camera=clampf(arena.camera,a.x-reach,a.x+reach)
+	arena.camera=clampf(arena.camera,b.x-reach,b.x+reach)
+
+## 垂直：地板线锁 480 屏幕 px，仅跳高时上抬；投影式 G+(y-camera_y-22)*z 等价于 (world_y-top_world)*z。
+func _update_camera_y(a,b) -> void:
+	var z: float=maxf(arena.zoom_factor,0.01)
+	var top_floor: float=_top_floor(z)
+	var headroom: float=float(a.movement.actor_headroom_world)
+	var goal: float=minf(0.0,minf(a.y,b.y)-headroom-screen_edge_pad/z-top_floor)
+	var lift: Vector2=_spring(_lift,_v_lift,goal,omega_y)
+	_lift=lift.x
+	_v_lift=lift.y
+	arena.camera_y=maxf(top_floor+_lift,_backdrop_top_world(z))-FLOOR_SCR_Y+float(arena.stage_data.ground)/z
+
+func _top_floor(z: float) -> float:
+	return FLOOR_SCR_Y-FLOOR_SCREEN_Y/z
+
+## 背景层按固定屏幕高度贴在地平线上，其顶端对应的世界 y 与镜头无关；镜头不得越过它露出黑边。
+func _backdrop_top_world(z: float) -> float:
+	var layers: Dictionary=arena.stage_data.get("layers",{})
+	var height: float=maxf(float(layers.get("height",MIN_BACKDROP_HEIGHT)),MIN_BACKDROP_HEIGHT)
+	return FLOOR_SCR_Y-height*_stage_baseline(layers)/z
+
+func _stage_baseline(layers: Dictionary) -> float:
+	return float(layers.get("baseline",arena.stage3a.get("wangting_ground_baseline_fraction",0.78)))
+
+## 临界阻尼弹簧闭式解：返回 (新位置, 新速度)。
+func _spring(x: float, v: float, goal: float, omega: float) -> Vector2:
+	var y: float=x-goal
+	var t: float=(v+omega*y)*TICK
+	var decay: float=exp(-omega*TICK)
+	return Vector2(goal+(y+t)*decay,(v-omega*t)*decay)
+
+## 回合重置（arena.new_round 写 zoom_factor / camera / camera_y）后把弹簧状态对齐到外部值，避免开场跳变。
+func _resync_external_state() -> void:
+	var z: float=arena.zoom_factor
+	if is_nan(_base) or absf(z-_last_zoom)>0.0001:
+		_base=z/maxf(theater_zoom_boost,0.001)
+		_v_z=0.0
+		_last_zoom=z
+	if is_nan(_goal_x) or absf(arena.camera-_last_camera)>0.5:
+		_goal_x=arena.camera
+		_v_x=0.0
+	if is_nan(_last_camera_y) or absf(arena.camera_y-_last_camera_y)>0.5:
+		_lift=arena.camera_y+FLOOR_SCR_Y-float(arena.stage_data.ground)/maxf(z,0.01)-_top_floor(z)
+		_v_lift=0.0
+
+func _store_projection() -> void:
+	_last_zoom=arena.zoom_factor
+	_last_camera=arena.camera
+	_last_camera_y=arena.camera_y
+
+func _read_theater_goal():
+	set_theater_zoom_boost(float(arena.theater_state.get("camera_zoom_boost",1.0)),
+		float(arena.theater_state.get("focus_x",NAN)))
+
+func _boost_progress() -> float:
+	return clampf((theater_zoom_boost-1.0)/maxf(_boost_goal-1.0,0.0001),0.0,1.0)
+
+func _shake_offset() -> Vector2:
+	return Vector2(sin(arena.trace_tick*9.5+arena.tick),cos(arena.tick*3.7))*arena.shake
 
 ## 舞台三层：far / mid 为背景视差层（高度恒 ≥ 660 满幅、不乘 projection、横向镜像平铺），
-## ground 为 1:1 世界锁定层（parallax = 1.0、宽度随 projection 缩放、与 scr() 同一套投影 → 脚底永不打滑）。
+## ground 为 1:1 世界锁定层（parallax = 1.0、高度取 ground_world_height、与 scr() 同一套投影 → 脚底永不打滑）。
 func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0):
 	var stage=arena.stages[index]
 	var art=stage.layers
 	if not art["keys"].all(func(key):return arena.pics.has(key)):return false
-	var baseline=float(art.get("baseline",arena.stage3a.wangting_ground_baseline_fraction))
-	var parallax=art.get("parallax",arena.stage3a.wangting_parallax)
+	var baseline=_stage_baseline(art)
+	var parallax=art.get("parallax",arena.stage3a.get("wangting_parallax",[]))
 	var scale=destination.size/VIEW
 	var anchor=stage_anchor(stage)
-	if is_equal_approx(float(stage_camera),LEGACY_CENTER):stage_camera=anchor
 	var live=is_equal_approx(float(stage_camera),float(arena.camera)) and is_equal_approx(float(projection),float(arena.zoom_factor))
-	var shake_x=scr(arena.camera,22).x-400.0 if live else 0.0
+	var shake_x=_shake_offset().x if live else 0.0
+	var camera_x=anchor if is_equal_approx(float(stage_camera),LEGACY_CENTER) else roundf(float(stage_camera))
 	var ground_index=int(art.get("ground_index",art["keys"].size()-1))
 	var pan_limit=float(art.get("pan_limit",stage.get("pan_limit",1200.0)))
 	for layer_index in art["keys"].size():
 		var texture=arena.pics[art["keys"][layer_index]]
 		var aspect=float(texture.get_width())/float(texture.get_height())
 		if layer_index==ground_index:
-			draw_corner_totems(stage,destination,float(stage_camera),float(ground),float(projection),shake_x)
+			draw_corner_totems(stage,destination,camera_x,float(ground),float(projection),shake_x)
 			var horizon=float(ground)
-			var locked=float(art.height)*float(projection)
+			var locked=float(art.get("ground_world_height",art.height))*float(projection)
 			var tile_w=locked*aspect
-			var height=maxf(locked,(601.0-horizon)/maxf(1.0-baseline,0.01))
-			var origin_x=400.0+(anchor-float(stage_camera))*float(projection)*float(art.get("ground_parallax",GROUND_PARALLAX))+shake_x-tile_w*0.5
+			var height=maxf(locked,(VIEW.y+SHAKE_MAX-horizon)/maxf(1.0-baseline,0.01))
+			var origin_x=roundf(400.0+(anchor-camera_x)*float(projection)*float(art.get("ground_parallax",GROUND_PARALLAX))+shake_x-tile_w*0.5)
 			var seam_split=stage.id=="wangting"
 			_tile_row(texture,origin_x,tile_w,horizon-height*baseline,height,baseline,horizon,seam_split,destination,scale)
 		else:
 			var horizon=float(stage.ground)
-			var height=maxf(maxf(float(art.height),MIN_BACKDROP_HEIGHT),maxf((horizon+1.0)/baseline,(601.0-horizon)/(1.0-baseline)))
+			var height=maxf(maxf(float(art.height),MIN_BACKDROP_HEIGHT),maxf((horizon+1.0)/baseline,(VIEW.y+1.0-horizon)/(1.0-baseline)))
 			var tile_w=height*aspect
 			var factor=float(parallax[layer_index]) if layer_index<parallax.size() else 0.0
 			var pan=clampf((float(stage_camera)-anchor)*factor,-pan_limit,pan_limit)*float(projection)
@@ -279,9 +347,3 @@ func _corner_totem_sheet() -> Texture2D:
 		if texture!=null and not VfxRenderer.is_stage5c_vfx_placeholder("E-vfx-stage-corner-totems",texture):
 			_totem_sheet=texture
 	return _totem_sheet
-
-func screen_ceiling(f):
-	var rules=f.movement
-	var border=float(rules.screen_top)
-	if arena.training:border=178.0
-	return (border-arena.stage_data.ground)/arena.zoom_factor+arena.camera_y+float(rules.actor_headroom_world)

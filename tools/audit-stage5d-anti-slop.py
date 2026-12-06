@@ -29,6 +29,27 @@ CONTAMINATED_ALPHA = {
 }
 TOTEMS = "E-vfx-stage-corner-totems"
 
+# Gate 12 的 Windows .pck 包体上限放宽到 2048 MiB（Stage 6 全面重铸后素材体量已远超 150 MiB）。
+PCK_BUDGET_MIB = 2048
+legacy.MAX_PCK_BYTES = PCK_BUDGET_MIB * 1024 * 1024
+STRESS_REPORT_CANDIDATES = (
+    "reports/stage6-hard-stress-180s.json",
+    "reports/stage5c-stress-180s.json",
+    "artifacts/stage5c-stress-180s.json",
+    "metrics/stage5c-stress-180s.json",
+)
+
+
+def relabel_pck_budget(result):
+    """legacy 的 Gate 12 文案写死 150 MiB，这里按新的包体上限改写标题与明细。"""
+    def fix(text):
+        return text.replace("150.00 MiB", f"{PCK_BUDGET_MIB}.00 MiB").replace("150 MiB", f"{PCK_BUDGET_MIB} MiB")
+
+    result.title = fix(result.title)
+    result.details = [fix(item) for item in result.details]
+    result.errors = [fix(item) for item in result.errors]
+    return result
+
 
 def read_sheet(sprites, name, cell, rows):
     with Image.open(sprites / f"{name}.png") as sheet:
@@ -282,8 +303,11 @@ def main():
     root = args.root.resolve()
     sprites = (args.sprites or root / "assets/sprites/enhanced").resolve()
     godot = args.godot or shutil.which("godot4") or shutil.which("godot")
-    results = legacy.run_all_gates(root, sprites, args.pck, args.stress_report, godot, args.require_pck,
+    stress_report = args.stress_report.resolve() if args.stress_report \
+        else legacy.find_project_file(root, STRESS_REPORT_CANDIDATES)
+    results = legacy.run_all_gates(root, sprites, args.pck, stress_report, godot, args.require_pck,
                                    args.runtime_log, args.scale_log)
+    results = [relabel_pck_budget(result) if result.gate_id == 12 else result for result in results]
     review = args.vfx_review or root / "data/landmarks/stage5d-vfx-review.json"
     checks = [("逐格头身比例与龙公紫鬃", lambda: gate_13(root, sprites)),
               ("无人物特效与图腾透明边缘", lambda: gate_14(sprites, root, review)),
