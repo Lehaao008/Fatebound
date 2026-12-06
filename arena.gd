@@ -1,6 +1,7 @@
 extends Node2D
 
 const PoseResolver = preload("res://scripts/battle/pose_resolver.gd")
+const ComboRhythm = preload("res://scripts/battle/combo_rhythm_controller.gd")
 const CameraRig = preload("res://scripts/battle/camera_rig.gd")
 const FallbackVFX = preload("res://scripts/battle/fallback_vfx.gd")
 var pose = PoseResolver.new(self)
@@ -251,18 +252,20 @@ func apply_stage5c_rules():
 	for id in combat_profiles:
 		var definitions: Dictionary=combat_profiles[id].moves
 		var base: Dictionary=move_data.heroes[ids.find(combat_profiles[id].base_id)]
-		definitions["砍6"]=base["砍5"].merged(definitions["砍5"],true)
-		definitions["砍6"].merge({"slot":"砍6","move_id":id+".j6","name":"连斩·终式","reach":170.0},true)
 		for index in Fighter.NORMAL_SLOTS.size():
 			var slot=Fighter.NORMAL_SLOTS[index]
 			var move=base.get(slot,{}).merged(definitions[slot],true)
-			var hit_frame=7 if index<3 else 8
-			var cancels=move.get("cancel_into",[]).filter(func(label):return label not in Fighter.NORMAL_SLOTS)
-			if index<5:cancels.append(Fighter.NORMAL_SLOTS[index+1])
-			move.merge({"frames":18,"hit_frames":[hit_frame],"startup":hit_frame-1,"active":4,
-				"recovery":15-hit_frame,"cancel_window":[hit_frame+3,18],"hit_cancel_window":[hit_frame+3,18],
-				"chain_buffer_window":[hit_frame-2,18],"min_chain_commit_tick":hit_frame+8,
-				"cancel_into":cancels,"repeat_lock_ticks":24},true)
+			var beat: int = ComboRhythm.NORMAL_BEATS[index]
+			if int(move.get("min_chain_commit_tick", 0)) < beat:
+				var hit_frame: int = ComboRhythm.NORMAL_HIT_FRAMES[index]
+				var frames: int = ComboRhythm.NORMAL_FRAMES[index]
+				var cancels: Array = move.get("cancel_into", []).filter(func(label): return label not in Fighter.NORMAL_SLOTS)
+				if index + 1 < Fighter.NORMAL_SLOTS.size():
+					cancels.append(Fighter.NORMAL_SLOTS[index + 1])
+				move.merge({"frames": frames, "hit_frames": [hit_frame], "startup": hit_frame - 1, "active": 4,
+					"recovery": frames - hit_frame - 3, "cancel_window": [hit_frame + 2, frames],
+					"hit_cancel_window": [hit_frame, frames], "chain_buffer_window": [hit_frame - 2, frames],
+					"min_chain_commit_tick": beat, "cancel_into": cancels, "step": ComboRhythm.NORMAL_STEPS[index]}, true)
 			definitions[slot]=move
 		for slot in definitions:
 			var move=base.get(slot,{}).merged(definitions[slot],true)
@@ -322,6 +325,11 @@ func _ready():
 	var user_args: PackedStringArray = OS.get_cmdline_user_args()
 	var baseline_qa="--stage5b-regression" in user_args
 	if not baseline_qa:
+		for id in combat_profiles:
+			var definitions: Dictionary = combat_profiles[id].moves
+			var base: Dictionary = move_data.heroes[ids.find(combat_profiles[id].base_id)]
+			definitions["砍6"] = base["砍5"].merged(definitions["砍5"], true)
+			definitions["砍6"].merge({"slot": "砍6", "move_id": id + ".j6", "name": "连斩·终式", "reach": 170.0}, true)
 		plugins.merge_balance(move_data,combat_profiles,v5_rules,ids,plugins.load_json(plugins.BALANCE_CONFIG),true)
 		apply_stage5c_rules()
 	stage3c=read_data("res://data/config/stage3c-animation.json")
@@ -739,7 +747,7 @@ func dispatch(cmd):
 		"side":
 			bind_side=1-bind_side
 			build_menu()
-		"resume":go("fight")
+		"resume":resume_match()
 		"move_side":
 			move_list_side=1-move_list_side
 			build_menu()
@@ -829,13 +837,16 @@ func _input(e):
 		build_menu()
 		queue_redraw()
 		return
-	if code==KEY_F11 and e.pressed:
+	if code==KEY_F11 and e.pressed and not (view=="fight" and training):
 		var window=get_window()
 		window.mode=Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 		return
 	if view=="fight":
 		if e.pressed and code==KEY_ESCAPE:
-			go("pause")
+			if training and training_step_mode:
+				resume_match()
+			else:
+				go("pause")
 			return
 		if training and e.pressed and training_key(code):return
 		for s in 2:
@@ -855,7 +866,7 @@ func _input(e):
 	if code==KEY_ESCAPE:
 		match view:
 			"fight":go("pause")
-			"pause":go("fight")
+			"pause":resume_match()
 			_:dispatch("back")
 	elif view!="fight" and not menu.is_empty():
 		if code in [KEY_ENTER,KEY_SPACE,KEY_KP_ENTER]:dispatch(menu[selected][2])
@@ -1148,7 +1159,8 @@ func advance_match():
 				advance_visuals()
 			queue_redraw()
 			return
-		if round_config.step or (training and training_step_mode):
+		var step_mode: bool = training_step_mode if training else bool(round_config.step)
+		if step_mode:
 			if not step_request:return
 			step_request=false
 		if theater.is_freezing():
@@ -1178,13 +1190,7 @@ func advance_match():
 			input_hold[1]=ai_hold
 			input_taps[1]=pressed_ai
 		if training:
-			if training_dummy==1:input_hold[1-training_side]={"down":true}
-			elif training_dummy==2 and trace_tick%100==15:
-				var dummy=fighters[1-training_side]
-				cast_projectile(1-training_side,Vector2(dummy.x,-13),Vector2(dummy.face*22,0),Vector2(36,34),
-					{"power":45,"hitType":2,"slot":"训练低波"},"ground_wave",34)
-				impact_audio.play_effect("dash")
-			elif training_dummy==3 and trace_tick%75==1:input_taps[1-training_side]={"attack":true}
+			update_training_dummy(input_hold, input_taps)
 			for s in 2:
 				if not input_taps[s].is_empty():training_inputs[s]="+".join(input_taps[s].keys())
 		var super_side=-1
@@ -1227,19 +1233,23 @@ func advance_match():
 		advance_allies()
 		for s in 2:
 			var f=fighters[s]
-			f.revive()
-			var threshold=float(f.profile.transform_rule.cpu_hp_threshold)
-			if s==1 and mode==0 and not training and threshold>0 and f.hp<f.hp_max*threshold:
-				f.transform_now()
-				f.signal_fx.append(["cut","万解"])
+			if training:
+				f.hp = maxf(1.0, f.hp)
+				if f.stun == 0 and f.combo_time == 0 and fighters[1-s].combo_time == 0 and f.elapsed == 0:
+					f.hp = minf(f.hp_max, f.hp + 45.0)
+				f.replenish_training_resources()
+			else:
+				f.revive()
+				var threshold: float = float(f.profile.transform_rule.cpu_hp_threshold)
+				if s==1 and mode==0 and threshold>0 and f.hp<f.hp_max*threshold:
+					f.transform_now()
+					f.signal_fx.append(["cut","万解"])
 			effects(s)
 		solve_pushbox(fighters[0],fighters[1],facing_order)
 		update_camera()
 		advance_visuals(true)
 		if training:
 			time_left=current_time*60
-			for f in fighters:
-				if f.hp<=0:f.hp=f.hp_max
 		elif time_left<=0 or fighters[0].hp<=0 or fighters[1].hp<=0:
 			if arcade_match:finish_round()
 			else:
@@ -1412,6 +1422,8 @@ func resolve_strike(a,b):
 		var finisher=slot==final_slot and a.normal_hits==(1<<(int(final_slot.right(1))-1))-1
 		var hit={"power":a.move.damage,"hitType":a.move.hitType,"slot":slot,"finisher":finisher,"hurtType":int(finisher),
 			"contact_point":strike.intersection(torso_box(b)).get_center(),"combo_peak":slot==final_slot}
+		if a.movement.get("stage5c", false) and a.move.has("hitstop"):
+			hit["hitstop"] = int(a.move.hitstop)
 		var before=a.parry_count+b.parry_count
 		if strike_hit(a,b,hit):
 			var parried=a.parry_count+b.parry_count>before
@@ -1647,6 +1659,8 @@ func effects(side):
 				var contact=e[4] if e.size()>4 else {}
 				contact["tier"]=tier
 				var response=plugins.hit_response(tier,e[1]=="防御",e[1] in ["逆流","九龙","护印"],contact,stage3b.feedback)
+				if e[1] == "" and contact.has("hitstop"):
+					response.freeze_ticks = int(contact.hitstop)
 				freeze_ticks=maxi(freeze_ticks,response.freeze_ticks)
 				shake=maxf(shake,response.shake)
 				flash=maxi(flash,response.flash_ticks)
@@ -2311,7 +2325,6 @@ func draw_fighter(f):
 	var sample=actor_pose(f,winner)
 	if sample.is_empty():return
 	var foot=scr(f.x,f.y+22)
-	foot.y+=float(sample.get("stride_bob",0.0))*projection_scale()
 	var tint=Color.WHITE
 	var color=Color(f.profile.vfx_palette.tint)
 	if f.hit_shake_ticks>0:foot.x+=f.hit_shake_amp*(1 if tick%2==0 else -1)
@@ -2331,7 +2344,7 @@ func draw_sample(sample,foot,face,world_scale,tint):
 	var texture=sample.texture
 	var scale=world_scale*projection_scale()
 	var rect=Rect2(-sample.foot*scale,texture.get_size()*scale)
-	draw_set_transform(foot.round(),float(sample.get("lean",0.0))*face,Vector2(face,1))
+	draw_set_transform(foot.round(),0.0,Vector2(face,1))
 	draw_texture_rect(texture,rect,false,tint)
 	draw_set_transform(Vector2.ZERO)
 
@@ -2901,9 +2914,6 @@ func capture_v4(destination):
 func perf_v5(destination):
 	return await battle_qa.perf_v5(destination)
 
-func screen_ceiling(f):
-	return camera_rig.screen_ceiling(f)
-
 func validate_combat_profiles():
 	for id in ["fy","fy2","lg","lg2","lg3"]:
 		var spec=combat_profiles.get(id,{})
@@ -2921,81 +2931,126 @@ func validate_combat_profiles():
 			return false
 	return true
 
-func apply_training_profile(f,id):
-	match id:
-		"fy2":
-			f.rewound=true
-			f.form=1
-			f.transformed=true
-			f.fy_phase2_timer=1620
-		"lg2","lg3":
-			f.lg_phase=3 if id=="lg3" else 2
-			f.lg_berserk=int(v5_rules.lg_berserk_ticks) if f.lg_phase==3 else 0
-			f.form=1
-			f.transformed=true
+func resume_match() -> void:
+	training_step_mode = false
+	step_request = false
+	go("fight")
+
+func apply_training_profile(f: RefCounted, id: String) -> void:
+	var current: String = f.profile_id if id.is_empty() else id
+	var hero_index: int = 0 if current.begins_with("fy") else 1
+	if not f.move.is_empty():
+		f.signal_fx.append(["interrupt", f.cast_serial, f.move.slot, f.unpaid_cost])
+	f.hero = hero_index
+	f.base_profile_id = ids[hero_index]
+	f.forms = databases[hero_index]
+	f.base_moves = move_data.heroes[hero_index]
+	f.rewound = current == "fy2"
+	f.lg_phase = STAGE4_PROFILES.find(current) - 1 if hero_index == 1 else 1
+	f.lg_exhausted = false
+	f.form = int(f.rewound or f.lg_phase > 1)
+	f.transformed = f.form != 0
+	f.fy_phase2_timer = 1620 if f.rewound else 0
+	f.lg_berserk = int(v5_rules.lg_berserk_ticks) if f.lg_phase == 3 else 0
+	f.river_frames = 0
 	f.refresh_profile()
-	f.play("站立")
+	f.stun = 0
+	f.impact_hold = 0
+	f.flight_age = 0
+	f.juggle_hits = 0
+	f.jump_windup = 0
+	f.landing_frames = 0
+	f.wall_launch_direction = 0
+	f.vx = 0.0
+	f.play("站立" if f.y >= 0.0 else "落")
 
-func reset_stage3c_training():
-	var f=fighters[training_side]
-	var other=fighters[1-training_side]
-	fighters[0].x=stage_data.spawn[0][0]
-	fighters[1].x=fighters[0].x+training_distance
-	f.qi=float(training_qi)
-	other.qi=300.0
-	f.movement=v5_rules.duplicate()
-	f.movement.max_air_jumps=training_jumps-1
-	f.movement.training_fixed_qi=true
-	training_inputs=["",""]
-	training_trace={}
-	training_contact=""
-	apply_training_profile(f,training_profile)
-	apply_training_profile(other,training_opponent_profile)
+func reset_stage3c_training() -> void:
+	fighters[0].x = stage_data.spawn[0][0]
+	fighters[1].x = fighters[0].x + training_distance
+	for side in 2:
+		var f: RefCounted = fighters[side]
+		f.training_resources = true
+		f.movement = v5_rules.duplicate()
+		f.replenish_training_resources()
+		f.qi = float(training_qi) if side == training_side else 300.0
+		f.movement.max_air_jumps = training_jumps - 1 if side == training_side else v5_rules.max_air_jumps
+		apply_training_profile(f, training_profile if side == training_side else training_opponent_profile)
+	training_inputs = ["", ""]
+	training_trace = {}
+	training_contact = ""
 
-func training_key(code):
+func update_training_dummy(input_hold: Array, input_taps: Array) -> void:
+	var side: int = 1 - training_side
+	var dummy: RefCounted = fighters[side]
+	var player: RefCounted = fighters[training_side]
+	var hit_frames: Array = player.move.get("hit_frames", [])
+	match training_dummy:
+		1:
+			input_hold[side] = {"down": true}
+		2:
+			if trace_tick % 100 == 15:
+				cast_projectile(side, Vector2(dummy.x, -13), Vector2(dummy.face * 22, 0), Vector2(36, 34),
+					{"power": 45, "hitType": 2, "slot": "训练低波"}, "ground_wave", 34)
+				impact_audio.play_effect("dash")
+		3:
+			if dummy.stun == 0 and not dummy.locked and player.locked and not hit_frames.is_empty() \
+					and player.elapsed > int(hit_frames.back()) and absf(player.x - dummy.x) <= float(dummy.movement.normal_ranges[0]):
+				input_taps[side] = {"attack": true}
+		4:
+			var incoming: bool = not hit_frames.is_empty() and absf(player.x - dummy.x) <= float(player.move.get("reach", 170.0)) + 30.0
+			incoming = incoming or shots.any(func(shot: Dictionary) -> bool:
+				return int(shot.side) != side and absf(float(shot.x) - dummy.x) < 160.0)
+			input_hold[side] = {"down": incoming}
+
+func training_key(code: Key) -> bool:
+	var f: RefCounted = fighters[training_side]
 	match code:
 		KEY_F2:
-			training_step_mode=true
-			training_diagnostics=true
-			step_request=true
-			return true
-		KEY_F8:
-			training_panel_open=not training_panel_open
-			queue_redraw()
-			return true
-		KEY_F9:
-			training_diagnostics=not training_diagnostics
-			if not training_diagnostics:training_step_mode=false
-			queue_redraw()
-			return true
+			training_step_mode = not training_step_mode
+			step_request = false
+		KEY_PERIOD:
+			if not training_step_mode:
+				return false
+			step_request = true
 		KEY_F3:
-			var options=STAGE4_PROFILES
-			var current=fighters[training_side].profile_id
-			training_profile=options[(options.find(current)+1)%options.size()]
-			chosen[training_side]=0 if training_profile.begins_with("fy") else 1
-		KEY_F10:
-			training_camera=(training_camera+1)%4
-			camera=(fighters[0].x+fighters[1].x)*0.5
-			update_camera()
-			queue_redraw()
-			return true
-		KEY_F11:
-			var distances=[92.0,160.0,320.0,650.0]
-			training_distance=distances[(distances.find(training_distance)+1)%distances.size()]
-		KEY_F12:
-			var previous_profile=fighters[training_side].profile_id
-			training_side=1-training_side
-			training_profile=fighters[training_side].profile_id
-			training_opponent_profile=previous_profile
-		KEY_F4:pass
-		KEY_F5:training_jumps=6 if training_jumps==4 else 4
+			training_profile = STAGE4_PROFILES[(STAGE4_PROFILES.find(f.profile_id) + 1) % STAGE4_PROFILES.size()]
+			chosen[training_side] = 0 if training_profile.begins_with("fy") else 1
+			apply_training_profile(f, training_profile)
+		KEY_F4:
+			new_round()
+			taps = [{}, {}]
+		KEY_F5:
+			training_jumps = 6 if training_jumps == 4 else 4
+			f.movement.max_air_jumps = training_jumps - 1
 		KEY_F6:
-			var quantities=[300,299,120,119,0]
-			training_qi=quantities[(quantities.find(training_qi)+1)%quantities.size()]
-		KEY_F7:training_dummy=(training_dummy+1)%4
-		_:return false
-	new_round()
-	taps=[{},{}]
+			var quantities: Array[int] = [300, 299, 120, 119, 0]
+			training_qi = quantities[(quantities.find(training_qi) + 1) % quantities.size()]
+			f.qi = float(training_qi)
+		KEY_F7:
+			training_dummy = (training_dummy + 1) % 5
+		KEY_F8:
+			training_panel_open = not training_panel_open
+		KEY_F9:
+			training_diagnostics = not training_diagnostics
+		KEY_F10:
+			training_camera = (training_camera + 1) % 4
+			camera = (fighters[0].x + fighters[1].x) * 0.5
+			update_camera()
+		KEY_F11:
+			var distances: Array[float] = [92.0, 160.0, 320.0, 650.0]
+			training_distance = distances[(distances.find(training_distance) + 1) % distances.size()]
+			fighters[0].x = stage_data.spawn[0][0]
+			fighters[1].x = fighters[0].x + training_distance
+			update_camera()
+		KEY_F12:
+			training_opponent_profile = f.profile_id
+			f.movement.max_air_jumps = v5_rules.max_air_jumps
+			training_side = 1 - training_side
+			training_profile = fighters[training_side].profile_id
+			fighters[training_side].movement.max_air_jumps = training_jumps - 1
+		_:
+			return false
+	queue_redraw()
 	return true
 
 func stage3c_impact(id, fallback, frame, center, size, life, direction):
@@ -3286,8 +3341,8 @@ func draw_training_panel():
 	if "防御" in contact:stage4_frame(Rect2(18,229,274,20),"guard")
 	txt("上次命中  "+contact,Vector2(22,244),fit_label(contact,12,220),PAPER)
 	txt("F3 形态  F4 重置  F5 %d跳  F6 %d气"%[training_jumps,training_qi],Vector2(22,265),12,GOLD)
-	if round_config.step or training_step_mode:stage4_frame(Rect2(21,270,59,19),"step")
-	txt("F2 步进  F7 %s  F9 判定"%[["静止","防御","低波","攻击"][training_dummy]],Vector2(22,283),12,GOLD)
+	if training_step_mode:stage4_frame(Rect2(21,270,59,19),"step")
+	txt("F2 步进(.推帧)  F7 %s  F9 判定"%[["静止","防御","低波","反击","自动防御"][training_dummy]],Vector2(22,283),12,GOLD)
 	txt("F10 %s  F11 %d距  F12 %dP"%[["自动","近","中","远"][training_camera],training_distance,training_side+1],Vector2(22,301),12,GOLD)
 
 func load_stage3c_art():

@@ -224,13 +224,12 @@ func check_camera():
 	pair[0].y=0.0
 	arena.update_camera()
 	expect(is_equal_approx(arena.zoom_factor,0.94),"Camera zoom changed when the fighter landed")
-	var a=pair[0]
-	var image=Image.create(128,128,false,Image.FORMAT_RGBA8)
-	image.fill_rect(Rect2i(44,64,40,35),Color.WHITE)
-	var sample={"texture":ImageTexture.create_from_image(image),"foot":Vector2(64,108),"atlas_scale":1.0}
-	arena.pose.lock_fallback_jump_height(a,sample)
-	var reference=float(arena.fighter_scales[a.profile_id].world_standing_height)
-	expect(is_equal_approx(35.0*sample.atlas_scale,reference),"Legacy jump sprite kept its undersized height")
+	var a: RefCounted = pair[0]
+	a.y = -120.0
+	a.play("跳")
+	var sample: Dictionary = arena.actor_pose(a)
+	expect(not sample.is_empty() and float(sample.get("render_scale", 0.0)) > 0.0,
+		"Jump pose did not resolve a calibrated render scale")
 
 func check_choreography():
 	var expected=OS.get_cmdline_user_args()

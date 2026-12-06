@@ -404,34 +404,35 @@ func stage5c_sample(id:String,cell:int) -> Dictionary:
 	var marks: Array=arena.stage5c_loaded.get(id,[])
 	if not marks.is_empty() and marks[cell] is Dictionary:
 		var points: Dictionary=marks[cell]
-		for pair in [["foot","foot_anchor"],["head","head_top"],["palm","palm"],["weapon","weapon_tip"]]:
+		for pair in [["foot", "foot_anchor"], ["head", "head_top"], ["root", "root"], ["palm", "palm"], ["weapon", "weapon_tip"]]:
 			var xy=points.get(pair[1],[])
 			if xy is Array and xy.size()==2:sample[pair[0]]=Vector2(xy[0],xy[1])
+	if id.ends_with("-run") or id.ends_with("-move-trans"):
+		var root: Vector2 = sample.get("root", Vector2(128, 240))
+		sample["foot"] = Vector2(root.x, 240.0)
 	return sample
 
 func stage5c_pose(f) -> Dictionary:
 	if f.stun>0:return {}
 	if f.action=="走" and not f.sprint_pose.is_empty():
-		var cell=int(f.sprint_pose.cell)
-		var sample=stage5c_sample(f.sprint_pose.atlas_id,cell)
-		if sample.is_empty() and f.sprint_pose.move_phase=="run":
-			var old_id="E-%s-run"%f.profile_id
-			if arena.pixel_motion.has("stage4b/"+old_id):
-				sample=stage4b_sample({"id":old_id,"source_root":[128,216]},cell)
-				sample["lean"]=0.22
-		if not sample.is_empty():sample["stride_bob"]=sin(TAU*cell/8.0)*4.0
-		return sample
+		return stage5c_sample(f.sprint_pose.atlas_id, int(f.sprint_pose.cell))
 	if f.action not in arena.Fighter.NORMAL_SLOTS or f.move.get("hit_frames",[]).is_empty():return {}
 	var segment=int(f.action.right(1))
 	var first=int(f.move.hit_frames[0])
+	var id: String = "E-%s-j%d" % [f.profile_id, segment]
+	var pose_end: int = int(f.move.frames)
+	if segment < arena.Fighter.NORMAL_SLOTS.size() and f.uses_rhythm():
+		pose_end = mini(pose_end, f.rhythm.commit_tick(f.rhythm_id, true))
+	var strike_cell: int = stage4b_strike_cell(f.elapsed, first, pose_end, 5, f.normal_contact_age, 16)
+	var sample: Dictionary = stage5c_sample(id, strike_cell)
+	if not sample.is_empty() and bool(arena.stage5c_atlases[id].get("prefer_strike", false)):
+		return sample
 	if segment>1 and f.normal_previous=="砍%d"%(segment-1) and f.elapsed<first:
 		var link="E-%s-link%d%d"%[f.profile_id,segment-1,segment]
 		var cell=roundi(15.0*float(f.elapsed)/maxi(1,first-1))
-		var sample=stage5c_sample(link,cell)
-		if not sample.is_empty():return sample
-	var id="E-%s-j%d"%[f.profile_id,segment]
-	var cell=stage4b_strike_cell(f.elapsed,first,int(f.move.frames),5,f.normal_contact_age,16)
-	return stage5c_sample(id,cell)
+		var transition: Dictionary = stage5c_sample(link, cell)
+		if not transition.is_empty(): return transition
+	return sample
 
 func register_stage4b_scale(key: String, item: Dictionary, cell_height: float) -> void:
 	var profile_id: String = item.profile

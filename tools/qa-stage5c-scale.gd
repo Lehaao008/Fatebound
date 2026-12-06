@@ -20,15 +20,24 @@ func run():
 			f.stun=12 if slot=="被打" else 0
 			f.play(slot)
 			var samples={}
-			for tick in 80 if slot=="站立" else 18:
+			var frames: int = 80 if slot == "站立" else int(f.move.get("frames", 18))
+			var landmark_samples: Dictionary = {}
+			for tick in frames:
 				f.frame=tick/2
 				f.elapsed=tick
 				f.animation_step=tick
 				f.vy=-25+tick*2.0
 				f.jump_age=tick
 				var sample=arena.actor_pose(f)
-				var image=sample.texture.get_image()
-				samples[str(sample.key)+"/"+str(sample.cell)]=image.get_used_rect().size.y*sample.render_scale
+				var key: String = "%s/%s" % [sample.key, sample.cell]
+				var head: Vector2 = sample.get("head_top", sample.get("head", Vector2.INF))
+				if head.is_finite():
+					var foot: Vector2 = sample.get("foot_anchor", sample.foot)
+					samples[key] = (foot.y - head.y) * float(sample.render_scale)
+					landmark_samples[key] = true
+				else:
+					var image: Image = sample.texture.get_image()
+					samples[key] = image.get_used_rect().size.y * float(sample.render_scale)
 			var heights=samples.values()
 			heights.sort()
 			var median=float(heights[heights.size()/2])
@@ -38,7 +47,8 @@ func run():
 				passed=false
 				push_error("%s %s height drift %.2f%% exceeds 5%%"%[profile,slot,drift*100])
 			print("STAGE5C_HEIGHT ",profile," ",slot," frames=",heights.size()," idle=",baseline,
-				" low=",heights.front()," high=",heights.back()," drift=",drift," atlas=",samples.keys()[0])
+				" low=",heights.front()," high=",heights.back()," drift=",drift," atlas=",samples.keys()[0],
+				" landmark_frames=", landmark_samples.size())
 	arena.queue_free()
 	await process_frame
 	if passed:print("STAGE5C_SCALE_PASS 45/45")

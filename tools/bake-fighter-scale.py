@@ -95,7 +95,12 @@ def report_atlases(references, enhanced, items, installed):
         profile = item["profile"]
         count = item["columns"] * item["rows"]
         expected_size = (item["columns"] * CANONICAL_CELL, item["rows"] * CANONICAL_CELL)
-        with Image.open(SPRITES / "enhanced" / item["file"]) as image:
+        path = SPRITES / "enhanced" / item["file"]
+        if not path.is_file() and item.get("prefer_strike"):
+            print(f"| {profile} | enhanced/{atlas} | pending art | 0 | — | "
+                  f"{references[profile]:g} | — | — |")
+            continue
+        with Image.open(path) as image:
             if image.size != expected_size:
                 raise ValueError(f"{atlas}: expected size {expected_size}, got {image.size}")
         marks = read_json(ROOT / item["landmarks"])["landmarks"]
