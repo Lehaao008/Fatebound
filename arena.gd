@@ -1191,7 +1191,6 @@ func advance_match():
 		var super_tier=0
 		var stage5c=fighters[0].movement.get("stage5c",false)
 		for s in 2:
-			fighters[s].screen_top=screen_ceiling(fighters[s])
 			var f=fighters[s]
 			var cast_before=f.cast_serial
 			var action_before=f.action
