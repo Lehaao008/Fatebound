@@ -1,0 +1,2188 @@
+{
+  "t1_official_baseline": "aa117e7f2702b7f2971e306860940d0c94bc1aad",
+  "t1_baseline_retest": "e466fefd2c39ebb63120e32a0e3cb8327313d129",
+  "supplemental_baseline": "429c45a82fc958e3432b2094eab6a8a764ebe101",
+  "t2_implementation": "d32870fcd91ae54568ab13a227aab1ec06a3f5b6",
+  "profiles": {
+    "fy": {
+      "baseline": {
+        "standing_world_px": 120.000000032,
+        "moving_world_px": 112.89940828402366,
+        "standing_vs_moving_pct": 5.9171597884023726,
+        "S1": {
+          "idle→start": {
+            "percent": 2.7777778037037018,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 0,
+              "visible_height": 210.0,
+              "render_scale": 0.5555555555555556
+            }
+          },
+          "start→run": {
+            "percent": 1.4032121724429567,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 0,
+              "visible_height": 210.0,
+              "render_scale": 0.5555555555555556
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-fy-run",
+              "cell": 0,
+              "visible_height": 162.0,
+              "render_scale": 0.7100591715976331
+            }
+          },
+          "run→stop": {
+            "percent": 11.40237920039245,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-fy-run",
+              "cell": 11,
+              "visible_height": 151.0,
+              "render_scale": 0.7100591715976331
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 4,
+              "visible_height": 215.0,
+              "render_scale": 0.5555555555555556
+            }
+          },
+          "stop→idle": {
+            "percent": 2.857142884571427,
+            "from": {
+              "tick": 183,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 7,
+              "visible_height": 210.0,
+              "render_scale": 0.5555555555555556
+            },
+            "to": {
+              "tick": 184,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            }
+          }
+        },
+        "S2": {
+          "idle→J1": {
+            "percent": 7.500003579147513e-09,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage4b/E-fy-j1",
+              "cell": 0,
+              "visible_height": 89.0,
+              "render_scale": 1.348314607
+            }
+          }
+        },
+        "standalone_J1": {
+          "idle→J1": {
+            "percent": 7.500003579147513e-09,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage4b/E-fy-j1",
+              "cell": 0,
+              "visible_height": 89.0,
+              "render_scale": 1.348314607
+            }
+          },
+          "J1→idle": {
+            "percent": 7.500003579710014e-09,
+            "from": {
+              "tick": 28,
+              "key": "stage4b/E-fy-j1",
+              "cell": 9,
+              "visible_height": 89.0,
+              "render_scale": 1.348314607
+            },
+            "to": {
+              "tick": 29,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            }
+          }
+        },
+        "stop_cancel": {
+          "idle→start": {
+            "percent": 2.7777778037037018,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 0,
+              "visible_height": 210.0,
+              "render_scale": 0.5555555555555556
+            }
+          },
+          "start→run": {
+            "percent": 1.4032121724429567,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 0,
+              "visible_height": 210.0,
+              "render_scale": 0.5555555555555556
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-fy-run",
+              "cell": 0,
+              "visible_height": 162.0,
+              "render_scale": 0.7100591715976331
+            }
+          },
+          "run→stop": {
+            "percent": 11.40237920039245,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-fy-run",
+              "cell": 11,
+              "visible_height": 151.0,
+              "render_scale": 0.7100591715976331
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 4,
+              "visible_height": 215.0,
+              "render_scale": 0.5555555555555556
+            }
+          },
+          "stop→start": {
+            "percent": 0.0,
+            "from": {
+              "tick": 181,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 5,
+              "visible_height": 210.0,
+              "render_scale": 0.5555555555555556
+            },
+            "to": {
+              "tick": 182,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 0,
+              "visible_height": 210.0,
+              "render_scale": 0.5555555555555556
+            }
+          },
+          "stop→idle": {
+            "percent": 2.857142884571427,
+            "from": {
+              "tick": 213,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 7,
+              "visible_height": 210.0,
+              "render_scale": 0.5555555555555556
+            },
+            "to": {
+              "tick": 214,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            }
+          }
+        }
+      },
+      "after": {
+        "standing_world_px": 120.000000032,
+        "moving_world_px": 108.4090909090909,
+        "standing_vs_moving_pct": 9.659090933181822,
+        "S1": {
+          "idle→start": {
+            "percent": 19.318181786363613,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 0,
+              "visible_height": 210.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "start→run": {
+            "percent": 22.857142857142847,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 0,
+              "visible_height": 210.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-fy-run",
+              "cell": 0,
+              "visible_height": 162.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "run→stop": {
+            "percent": 42.384105960264904,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-fy-run",
+              "cell": 11,
+              "visible_height": 151.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 4,
+              "visible_height": 215.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "stop→idle": {
+            "percent": 16.190476168126967,
+            "from": {
+              "tick": 183,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 7,
+              "visible_height": 210.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 184,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            }
+          }
+        },
+        "S2": {
+          "idle→J1": {
+            "percent": 7.500003579147513e-09,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage4b/E-fy-j1",
+              "cell": 0,
+              "visible_height": 89.0,
+              "render_scale": 1.348314607
+            }
+          }
+        },
+        "standalone_J1": {
+          "idle→J1": {
+            "percent": 7.500003579147513e-09,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage4b/E-fy-j1",
+              "cell": 0,
+              "visible_height": 89.0,
+              "render_scale": 1.348314607
+            }
+          },
+          "J1→idle": {
+            "percent": 7.500003579710014e-09,
+            "from": {
+              "tick": 28,
+              "key": "stage4b/E-fy-j1",
+              "cell": 9,
+              "visible_height": 89.0,
+              "render_scale": 1.348314607
+            },
+            "to": {
+              "tick": 29,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            }
+          }
+        },
+        "stop_cancel": {
+          "idle→start": {
+            "percent": 19.318181786363613,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 0,
+              "visible_height": 210.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "start→run": {
+            "percent": 22.857142857142847,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 0,
+              "visible_height": 210.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-fy-run",
+              "cell": 0,
+              "visible_height": 162.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "run→stop": {
+            "percent": 42.384105960264904,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-fy-run",
+              "cell": 11,
+              "visible_height": 151.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 4,
+              "visible_height": 215.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "stop→start": {
+            "percent": 0.0,
+            "from": {
+              "tick": 181,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 5,
+              "visible_height": 210.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 182,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 0,
+              "visible_height": 210.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "stop→idle": {
+            "percent": 16.190476168126967,
+            "from": {
+              "tick": 213,
+              "key": "stage5c/E-fy-move-trans",
+              "cell": 7,
+              "visible_height": 210.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 214,
+              "key": "stage4b/E-fy-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            }
+          }
+        }
+      }
+    },
+    "fy2": {
+      "baseline": {
+        "standing_world_px": 120.000000032,
+        "moving_world_px": 112.89940828402366,
+        "standing_vs_moving_pct": 5.9171597884023726,
+        "S1": {
+          "idle→start": {
+            "percent": 0.896860959641253,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 0,
+              "visible_height": 225.0,
+              "render_scale": 0.5381165919282511
+            }
+          },
+          "start→run": {
+            "percent": 6.753451676528603,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 0,
+              "visible_height": 225.0,
+              "render_scale": 0.5381165919282511
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-fy2-run",
+              "cell": 0,
+              "visible_height": 159.0,
+              "render_scale": 0.7100591715976331
+            }
+          },
+          "run→stop": {
+            "percent": 3.5038854691808443,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-fy2-run",
+              "cell": 11,
+              "visible_height": 161.0,
+              "render_scale": 0.7100591715976331
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 4,
+              "visible_height": 205.0,
+              "render_scale": 0.5381165919282511
+            }
+          },
+          "stop→idle": {
+            "percent": 5.1886792733333404,
+            "from": {
+              "tick": 183,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 7,
+              "visible_height": 212.0,
+              "render_scale": 0.5381165919282511
+            },
+            "to": {
+              "tick": 184,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            }
+          }
+        },
+        "S2": {
+          "idle→J1": {
+            "percent": 3.4999999723999884,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage3c/C-fy2-j1",
+              "cell": 0,
+              "visible_height": 119.0,
+              "render_scale": 1.0436974789915965
+            }
+          }
+        },
+        "standalone_J1": {
+          "idle→J1": {
+            "percent": 3.4999999723999884,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage3c/C-fy2-j1",
+              "cell": 0,
+              "visible_height": 119.0,
+              "render_scale": 1.0436974789915965
+            }
+          },
+          "J1→idle": {
+            "percent": 3.3816424863123884,
+            "from": {
+              "tick": 28,
+              "key": "stage3c/C-fy2-j1",
+              "cell": 7,
+              "visible_height": 124.0,
+              "render_scale": 1.0016129032258063
+            },
+            "to": {
+              "tick": 29,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            }
+          }
+        },
+        "stop_cancel": {
+          "idle→start": {
+            "percent": 0.896860959641253,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 0,
+              "visible_height": 225.0,
+              "render_scale": 0.5381165919282511
+            }
+          },
+          "start→run": {
+            "percent": 6.753451676528603,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 0,
+              "visible_height": 225.0,
+              "render_scale": 0.5381165919282511
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-fy2-run",
+              "cell": 0,
+              "visible_height": 159.0,
+              "render_scale": 0.7100591715976331
+            }
+          },
+          "run→stop": {
+            "percent": 3.5038854691808443,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-fy2-run",
+              "cell": 11,
+              "visible_height": 161.0,
+              "render_scale": 0.7100591715976331
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 4,
+              "visible_height": 205.0,
+              "render_scale": 0.5381165919282511
+            }
+          },
+          "stop→start": {
+            "percent": 7.142857142857146,
+            "from": {
+              "tick": 181,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 5,
+              "visible_height": 210.0,
+              "render_scale": 0.5381165919282511
+            },
+            "to": {
+              "tick": 182,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 0,
+              "visible_height": 225.0,
+              "render_scale": 0.5381165919282511
+            }
+          },
+          "stop→idle": {
+            "percent": 5.1886792733333404,
+            "from": {
+              "tick": 213,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 7,
+              "visible_height": 212.0,
+              "render_scale": 0.5381165919282511
+            },
+            "to": {
+              "tick": 214,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            }
+          }
+        }
+      },
+      "after": {
+        "standing_world_px": 120.000000032,
+        "moving_world_px": 108.75,
+        "standing_vs_moving_pct": 9.375000024166669,
+        "S1": {
+          "idle→start": {
+            "percent": 27.840909056818177,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 0,
+              "visible_height": 225.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "start→run": {
+            "percent": 29.333333333333332,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 0,
+              "visible_height": 225.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-fy2-run",
+              "cell": 0,
+              "visible_height": 159.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "run→stop": {
+            "percent": 27.32919254658384,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-fy2-run",
+              "cell": 11,
+              "visible_height": 161.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 4,
+              "visible_height": 205.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "stop→idle": {
+            "percent": 16.981132053333322,
+            "from": {
+              "tick": 183,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 7,
+              "visible_height": 212.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 184,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            }
+          }
+        },
+        "S2": {
+          "idle→J1": {
+            "percent": 32.22222215390739,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage3c/C-fy2-j1",
+              "cell": 0,
+              "visible_height": 119.0,
+              "render_scale": 1.333333333
+            }
+          }
+        },
+        "standalone_J1": {
+          "idle→J1": {
+            "percent": 32.22222215390739,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage3c/C-fy2-j1",
+              "cell": 0,
+              "visible_height": 119.0,
+              "render_scale": 1.333333333
+            }
+          },
+          "J1→idle": {
+            "percent": 27.41935480120967,
+            "from": {
+              "tick": 28,
+              "key": "stage3c/C-fy2-j1",
+              "cell": 7,
+              "visible_height": 124.0,
+              "render_scale": 1.333333333
+            },
+            "to": {
+              "tick": 29,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            }
+          }
+        },
+        "stop_cancel": {
+          "idle→start": {
+            "percent": 27.840909056818177,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 0,
+              "visible_height": 225.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "start→run": {
+            "percent": 29.333333333333332,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 0,
+              "visible_height": 225.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-fy2-run",
+              "cell": 0,
+              "visible_height": 159.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "run→stop": {
+            "percent": 28.930817610062878,
+            "from": {
+              "tick": 209,
+              "key": "stage5c/E-fy2-run",
+              "cell": 13,
+              "visible_height": 159.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 210,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 4,
+              "visible_height": 205.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "stop→start": {
+            "percent": 7.142857142857158,
+            "from": {
+              "tick": 181,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 5,
+              "visible_height": 210.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 182,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 0,
+              "visible_height": 225.0,
+              "render_scale": 0.6818181818181818
+            }
+          },
+          "stop→idle": {
+            "percent": 16.981132053333322,
+            "from": {
+              "tick": 213,
+              "key": "stage5c/E-fy2-move-trans",
+              "cell": 7,
+              "visible_height": 212.0,
+              "render_scale": 0.6818181818181818
+            },
+            "to": {
+              "tick": 214,
+              "key": "stage4b/E-fy2-idle",
+              "cell": 0,
+              "visible_height": 88.0,
+              "render_scale": 1.363636364
+            }
+          }
+        }
+      }
+    },
+    "lg": {
+      "baseline": {
+        "standing_world_px": 121.99999999199999,
+        "moving_world_px": 115.50295857988166,
+        "standing_vs_moving_pct": 5.325443780774064,
+        "S1": {
+          "idle→start": {
+            "percent": 13.000000007409838,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 0,
+              "visible_height": 226.0,
+              "render_scale": 0.61
+            }
+          },
+          "start→run": {
+            "percent": 17.26449180499554,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 0,
+              "visible_height": 226.0,
+              "render_scale": 0.61
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-lg-run",
+              "cell": 0,
+              "visible_height": 158.0,
+              "render_scale": 0.7218934911242604
+            }
+          },
+          "run→stop": {
+            "percent": 3.3944099378881916,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-lg-run",
+              "cell": 11,
+              "visible_height": 161.0,
+              "render_scale": 0.7218934911242604
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 4,
+              "visible_height": 197.0,
+              "render_scale": 0.61
+            }
+          },
+          "stop→idle": {
+            "percent": 4.712041877950385,
+            "from": {
+              "tick": 183,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 7,
+              "visible_height": 191.0,
+              "render_scale": 0.61
+            },
+            "to": {
+              "tick": 184,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        },
+        "S2": {
+          "idle→J1": {
+            "percent": 3.5000000067868946,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage3c/C-lg-j1",
+              "cell": 0,
+              "visible_height": 117.0,
+              "render_scale": 1.0792307692307692
+            }
+          }
+        },
+        "standalone_J1": {
+          "idle→J1": {
+            "percent": 3.5000000067868946,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage3c/C-lg-j1",
+              "cell": 0,
+              "visible_height": 117.0,
+              "render_scale": 1.0792307692307692
+            }
+          },
+          "J1→idle": {
+            "percent": 1.8518518389799665,
+            "from": {
+              "tick": 28,
+              "key": "stage3c/C-lg-j1",
+              "cell": 7,
+              "visible_height": 108.0,
+              "render_scale": 1.150943396
+            },
+            "to": {
+              "tick": 29,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        },
+        "stop_cancel": {
+          "idle→start": {
+            "percent": 13.000000007409838,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 0,
+              "visible_height": 226.0,
+              "render_scale": 0.61
+            }
+          },
+          "start→run": {
+            "percent": 17.26449180499554,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 0,
+              "visible_height": 226.0,
+              "render_scale": 0.61
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-lg-run",
+              "cell": 0,
+              "visible_height": 158.0,
+              "render_scale": 0.7218934911242604
+            }
+          },
+          "run→stop": {
+            "percent": 6.028662420382166,
+            "from": {
+              "tick": 209,
+              "key": "stage5c/E-lg-run",
+              "cell": 13,
+              "visible_height": 157.0,
+              "render_scale": 0.7218934911242604
+            },
+            "to": {
+              "tick": 210,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 4,
+              "visible_height": 197.0,
+              "render_scale": 0.61
+            }
+          },
+          "stop→start": {
+            "percent": 24.175824175824168,
+            "from": {
+              "tick": 181,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 5,
+              "visible_height": 182.0,
+              "render_scale": 0.61
+            },
+            "to": {
+              "tick": 182,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 0,
+              "visible_height": 226.0,
+              "render_scale": 0.61
+            }
+          },
+          "stop→idle": {
+            "percent": 4.712041877950385,
+            "from": {
+              "tick": 213,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 7,
+              "visible_height": 191.0,
+              "render_scale": 0.61
+            },
+            "to": {
+              "tick": 214,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        }
+      },
+      "after": {
+        "standing_world_px": 121.99999999199999,
+        "moving_world_px": 107.84530386740332,
+        "standing_vs_moving_pct": 11.602209938954793,
+        "S1": {
+          "idle→start": {
+            "percent": 24.861878461226357,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 0,
+              "visible_height": 226.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "start→run": {
+            "percent": 30.088495575221234,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 0,
+              "visible_height": 226.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-lg-run",
+              "cell": 0,
+              "visible_height": 158.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "run→stop": {
+            "percent": 22.360248447204956,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-lg-run",
+              "cell": 11,
+              "visible_height": 161.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 4,
+              "visible_height": 197.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "stop→idle": {
+            "percent": 5.23560210045491,
+            "from": {
+              "tick": 183,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 7,
+              "visible_height": 191.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 184,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        },
+        "S2": {
+          "idle→J1": {
+            "percent": 10.377358476090329,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage3c/C-lg-j1",
+              "cell": 0,
+              "visible_height": 117.0,
+              "render_scale": 1.150943396
+            }
+          }
+        },
+        "standalone_J1": {
+          "idle→J1": {
+            "percent": 10.377358476090329,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage3c/C-lg-j1",
+              "cell": 0,
+              "visible_height": 117.0,
+              "render_scale": 1.150943396
+            }
+          },
+          "J1→idle": {
+            "percent": 1.8518518389799665,
+            "from": {
+              "tick": 28,
+              "key": "stage3c/C-lg-j1",
+              "cell": 7,
+              "visible_height": 108.0,
+              "render_scale": 1.150943396
+            },
+            "to": {
+              "tick": 29,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        },
+        "stop_cancel": {
+          "idle→start": {
+            "percent": 24.861878461226357,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 0,
+              "visible_height": 226.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "start→run": {
+            "percent": 30.088495575221234,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 0,
+              "visible_height": 226.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-lg-run",
+              "cell": 0,
+              "visible_height": 158.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "run→stop": {
+            "percent": 25.47770700636942,
+            "from": {
+              "tick": 209,
+              "key": "stage5c/E-lg-run",
+              "cell": 13,
+              "visible_height": 157.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 210,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 4,
+              "visible_height": 197.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "stop→start": {
+            "percent": 24.175824175824175,
+            "from": {
+              "tick": 181,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 5,
+              "visible_height": 182.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 182,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 0,
+              "visible_height": 226.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "stop→idle": {
+            "percent": 5.23560210045491,
+            "from": {
+              "tick": 213,
+              "key": "stage5c/E-lg-move-trans",
+              "cell": 7,
+              "visible_height": 191.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 214,
+              "key": "stage4b/E-lg-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        }
+      }
+    },
+    "lg2": {
+      "baseline": {
+        "standing_world_px": 121.99999999199999,
+        "moving_world_px": 115.14201183431953,
+        "standing_vs_moving_pct": 5.621301768959145,
+        "S1": {
+          "idle→start": {
+            "percent": 5.789473691147546,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 0,
+              "visible_height": 201.0,
+              "render_scale": 0.6421052631578947
+            }
+          },
+          "start→run": {
+            "percent": 12.743972445464976,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 0,
+              "visible_height": 201.0,
+              "render_scale": 0.6421052631578947
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-lg2-run",
+              "cell": 0,
+              "visible_height": 156.0,
+              "render_scale": 0.7218934911242604
+            }
+          },
+          "run→stop": {
+            "percent": 2.6738141650422316,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-lg2-run",
+              "cell": 11,
+              "visible_height": 162.0,
+              "render_scale": 0.7218934911242604
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 4,
+              "visible_height": 187.0,
+              "render_scale": 0.6421052631578947
+            }
+          },
+          "stop→idle": {
+            "percent": 13.095238087821993,
+            "from": {
+              "tick": 183,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 7,
+              "visible_height": 168.0,
+              "render_scale": 0.6421052631578947
+            },
+            "to": {
+              "tick": 184,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        },
+        "S2": {
+          "idle→J1": {
+            "percent": 6.557389240411701e-09,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage5c/E-lg2-j1",
+              "cell": 0,
+              "visible_height": 169.0,
+              "render_scale": 0.7218934911242604
+            }
+          }
+        },
+        "standalone_J1": {
+          "idle→J1": {
+            "percent": 6.557389240411701e-09,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage5c/E-lg2-j1",
+              "cell": 0,
+              "visible_height": 169.0,
+              "render_scale": 0.7218934911242604
+            }
+          },
+          "J1→idle": {
+            "percent": 6.5573892399817075e-09,
+            "from": {
+              "tick": 28,
+              "key": "stage5c/E-lg2-j1",
+              "cell": 15,
+              "visible_height": 169.0,
+              "render_scale": 0.7218934911242604
+            },
+            "to": {
+              "tick": 29,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        },
+        "stop_cancel": {
+          "idle→start": {
+            "percent": 5.789473691147546,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 0,
+              "visible_height": 201.0,
+              "render_scale": 0.6421052631578947
+            }
+          },
+          "start→run": {
+            "percent": 12.743972445464976,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 0,
+              "visible_height": 201.0,
+              "render_scale": 0.6421052631578947
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-lg2-run",
+              "cell": 0,
+              "visible_height": 156.0,
+              "render_scale": 0.7218934911242604
+            }
+          },
+          "run→stop": {
+            "percent": 2.6738141650422316,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-lg2-run",
+              "cell": 11,
+              "visible_height": 162.0,
+              "render_scale": 0.7218934911242604
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 4,
+              "visible_height": 187.0,
+              "render_scale": 0.6421052631578947
+            }
+          },
+          "stop→start": {
+            "percent": 10.43956043956043,
+            "from": {
+              "tick": 181,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 5,
+              "visible_height": 182.0,
+              "render_scale": 0.6421052631578947
+            },
+            "to": {
+              "tick": 182,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 0,
+              "visible_height": 201.0,
+              "render_scale": 0.6421052631578947
+            }
+          },
+          "stop→idle": {
+            "percent": 13.095238087821993,
+            "from": {
+              "tick": 213,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 7,
+              "visible_height": 168.0,
+              "render_scale": 0.6421052631578947
+            },
+            "to": {
+              "tick": 214,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        }
+      },
+      "after": {
+        "standing_world_px": 121.99999999199999,
+        "moving_world_px": 107.84530386740332,
+        "standing_vs_moving_pct": 11.602209938954793,
+        "S1": {
+          "idle→start": {
+            "percent": 11.049723764188043,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 0,
+              "visible_height": 201.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "start→run": {
+            "percent": 22.38805970149253,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 0,
+              "visible_height": 201.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-lg2-run",
+              "cell": 0,
+              "visible_height": 156.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "run→stop": {
+            "percent": 15.432098765432102,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-lg2-run",
+              "cell": 11,
+              "visible_height": 162.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 4,
+              "visible_height": 187.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "stop→idle": {
+            "percent": 7.738095231030418,
+            "from": {
+              "tick": 183,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 7,
+              "visible_height": 168.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 184,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        },
+        "S2": {
+          "idle→J1": {
+            "percent": 6.629834248020993,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage5c/E-lg2-j1",
+              "cell": 0,
+              "visible_height": 169.0,
+              "render_scale": 0.6740331491712708
+            }
+          }
+        },
+        "standalone_J1": {
+          "idle→J1": {
+            "percent": 6.629834248020993,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage5c/E-lg2-j1",
+              "cell": 0,
+              "visible_height": 169.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "J1→idle": {
+            "percent": 7.10059170895332,
+            "from": {
+              "tick": 28,
+              "key": "stage5c/E-lg2-j1",
+              "cell": 15,
+              "visible_height": 169.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 29,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        },
+        "stop_cancel": {
+          "idle→start": {
+            "percent": 11.049723764188043,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 0,
+              "visible_height": 201.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "start→run": {
+            "percent": 22.38805970149253,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 0,
+              "visible_height": 201.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-lg2-run",
+              "cell": 0,
+              "visible_height": 156.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "run→stop": {
+            "percent": 15.432098765432102,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-lg2-run",
+              "cell": 11,
+              "visible_height": 162.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 4,
+              "visible_height": 187.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "stop→start": {
+            "percent": 10.439560439560434,
+            "from": {
+              "tick": 181,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 5,
+              "visible_height": 182.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 182,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 0,
+              "visible_height": 201.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "stop→idle": {
+            "percent": 7.738095231030418,
+            "from": {
+              "tick": 213,
+              "key": "stage5c/E-lg2-move-trans",
+              "cell": 7,
+              "visible_height": 168.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 214,
+              "key": "stage4b/E-lg2-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        }
+      }
+    },
+    "lg3": {
+      "baseline": {
+        "standing_world_px": 121.99999999199999,
+        "moving_world_px": 115.50295857988166,
+        "standing_vs_moving_pct": 5.325443780774064,
+        "S1": {
+          "idle→start": {
+            "percent": 5.617977535015677,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 0,
+              "visible_height": 188.0,
+              "render_scale": 0.6853932584269663
+            }
+          },
+          "start→run": {
+            "percent": 10.921566158882035,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 0,
+              "visible_height": 188.0,
+              "render_scale": 0.6853932584269663
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-lg3-run",
+              "cell": 0,
+              "visible_height": 159.0,
+              "render_scale": 0.7218934911242604
+            }
+          },
+          "run→stop": {
+            "percent": 2.5160267457089738,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-lg3-run",
+              "cell": 11,
+              "visible_height": 163.0,
+              "render_scale": 0.7218934911242604
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 4,
+              "visible_height": 176.0,
+              "render_scale": 0.6853932584269663
+            }
+          },
+          "stop→idle": {
+            "percent": 8.536585358736488,
+            "from": {
+              "tick": 183,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 7,
+              "visible_height": 164.0,
+              "render_scale": 0.6853932584269663
+            },
+            "to": {
+              "tick": 184,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        },
+        "S2": {
+          "idle→J1": {
+            "percent": 6.557389240411701e-09,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage5c/E-lg3-j1",
+              "cell": 0,
+              "visible_height": 169.0,
+              "render_scale": 0.7218934911242604
+            }
+          }
+        },
+        "standalone_J1": {
+          "idle→J1": {
+            "percent": 6.557389240411701e-09,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage5c/E-lg3-j1",
+              "cell": 0,
+              "visible_height": 169.0,
+              "render_scale": 0.7218934911242604
+            }
+          },
+          "J1→idle": {
+            "percent": 6.5573892399817075e-09,
+            "from": {
+              "tick": 28,
+              "key": "stage5c/E-lg3-j1",
+              "cell": 15,
+              "visible_height": 169.0,
+              "render_scale": 0.7218934911242604
+            },
+            "to": {
+              "tick": 29,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        },
+        "stop_cancel": {
+          "idle→start": {
+            "percent": 5.617977535015677,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 0,
+              "visible_height": 188.0,
+              "render_scale": 0.6853932584269663
+            }
+          },
+          "start→run": {
+            "percent": 10.921566158882035,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 0,
+              "visible_height": 188.0,
+              "render_scale": 0.6853932584269663
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-lg3-run",
+              "cell": 0,
+              "visible_height": 159.0,
+              "render_scale": 0.7218934911242604
+            }
+          },
+          "run→stop": {
+            "percent": 4.43820224719101,
+            "from": {
+              "tick": 209,
+              "key": "stage5c/E-lg3-run",
+              "cell": 13,
+              "visible_height": 160.0,
+              "render_scale": 0.7218934911242604
+            },
+            "to": {
+              "tick": 210,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 4,
+              "visible_height": 176.0,
+              "render_scale": 0.6853932584269663
+            }
+          },
+          "stop→start": {
+            "percent": 13.939393939393952,
+            "from": {
+              "tick": 181,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 5,
+              "visible_height": 165.0,
+              "render_scale": 0.6853932584269663
+            },
+            "to": {
+              "tick": 182,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 0,
+              "visible_height": 188.0,
+              "render_scale": 0.6853932584269663
+            }
+          },
+          "stop→idle": {
+            "percent": 8.536585358736488,
+            "from": {
+              "tick": 213,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 7,
+              "visible_height": 164.0,
+              "render_scale": 0.6853932584269663
+            },
+            "to": {
+              "tick": 214,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        }
+      },
+      "after": {
+        "standing_world_px": 121.99999999199999,
+        "moving_world_px": 107.84530386740332,
+        "standing_vs_moving_pct": 11.602209938954793,
+        "S1": {
+          "idle→start": {
+            "percent": 3.8674033217281205,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 0,
+              "visible_height": 188.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "start→run": {
+            "percent": 15.425531914893615,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 0,
+              "visible_height": 188.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-lg3-run",
+              "cell": 0,
+              "visible_height": 159.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "run→stop": {
+            "percent": 7.975460122699386,
+            "from": {
+              "tick": 179,
+              "key": "stage5c/E-lg3-run",
+              "cell": 11,
+              "visible_height": 163.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 180,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 4,
+              "visible_height": 176.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "stop→idle": {
+            "percent": 10.365853651299458,
+            "from": {
+              "tick": 183,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 7,
+              "visible_height": 164.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 184,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        },
+        "S2": {
+          "idle→J1": {
+            "percent": 6.629834248020993,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage5c/E-lg3-j1",
+              "cell": 0,
+              "visible_height": 169.0,
+              "render_scale": 0.6740331491712708
+            }
+          }
+        },
+        "standalone_J1": {
+          "idle→J1": {
+            "percent": 6.629834248020993,
+            "from": {
+              "tick": 7,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 8,
+              "key": "stage5c/E-lg3-j1",
+              "cell": 0,
+              "visible_height": 169.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "J1→idle": {
+            "percent": 7.10059170895332,
+            "from": {
+              "tick": 28,
+              "key": "stage5c/E-lg3-j1",
+              "cell": 15,
+              "visible_height": 169.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 29,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        },
+        "stop_cancel": {
+          "idle→start": {
+            "percent": 3.8674033217281205,
+            "from": {
+              "tick": 59,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            },
+            "to": {
+              "tick": 60,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 0,
+              "visible_height": 188.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "start→run": {
+            "percent": 15.425531914893615,
+            "from": {
+              "tick": 60,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 0,
+              "visible_height": 188.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 61,
+              "key": "stage5c/E-lg3-run",
+              "cell": 0,
+              "visible_height": 159.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "run→stop": {
+            "percent": 10.00000000000001,
+            "from": {
+              "tick": 209,
+              "key": "stage5c/E-lg3-run",
+              "cell": 13,
+              "visible_height": 160.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 210,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 4,
+              "visible_height": 176.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "stop→start": {
+            "percent": 13.939393939393941,
+            "from": {
+              "tick": 181,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 5,
+              "visible_height": 165.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 182,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 0,
+              "visible_height": 188.0,
+              "render_scale": 0.6740331491712708
+            }
+          },
+          "stop→idle": {
+            "percent": 10.365853651299458,
+            "from": {
+              "tick": 213,
+              "key": "stage5c/E-lg3-move-trans",
+              "cell": 7,
+              "visible_height": 164.0,
+              "render_scale": 0.6740331491712708
+            },
+            "to": {
+              "tick": 214,
+              "key": "stage4b/E-lg3-idle",
+              "cell": 0,
+              "visible_height": 101.0,
+              "render_scale": 1.207920792
+            }
+          }
+        }
+      }
+    }
+  }
+}

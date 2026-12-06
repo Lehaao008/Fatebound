@@ -1,5 +1,5 @@
 {
-  "revision": 3,
+  "revision": 4,
   "profiles": {
     "fy": {
       "world_standing_height": 120.0,
@@ -173,13 +173,6 @@
           "reference_cell": 0,
           "runtime_sha256": "52ddd4a2ed72a3d1f199f8afe40b3cda0b96a7ba03bc7a3d037bbc736620deed"
         },
-        "stage4b/E-fy-link12": {
-          "height_with_hair_horns": 88,
-          "atlas_scale": 1.363636364,
-          "reference": "stage4b/E-fy-idle",
-          "reference_cell": 0,
-          "runtime_sha256": "15896f5bb2e21b111f5c19feca950c08d5ec17b6d644c8f5b96fb54d400e3ca1"
-        },
         "stage4b/E-fy-j2": {
           "height_with_hair_horns": 88,
           "atlas_scale": 1.363636364,
@@ -187,7 +180,23 @@
           "reference_cell": 0,
           "runtime_sha256": "f86dc73150d97bd7f9eeeddaf6c4572b4d2ee84b3b0c7756a15a7b94b686febc"
         }
-      }
+      },
+      "idle_reference": {
+        "atlas": "stage4b/E-fy-idle",
+        "frame": 0,
+        "cell_height": 256,
+        "foot_anchor": [
+          128,
+          216
+        ],
+        "head_top": [
+          121.0,
+          40.0
+        ],
+        "head_top_source": "idle alpha top",
+        "ref_px_height": 176.0
+      },
+      "px_to_world": 0.6818181818181818
     },
     "fy2": {
       "world_standing_height": 120.0,
@@ -402,7 +411,23 @@
           "reference_cell": 0,
           "runtime_sha256": "03d9f39cc8f696f8baacb05aa57b88b51c14d9c77f7584afb3fd9073b8106fce"
         }
-      }
+      },
+      "idle_reference": {
+        "atlas": "stage4b/E-fy2-idle",
+        "frame": 0,
+        "cell_height": 256,
+        "foot_anchor": [
+          128,
+          216
+        ],
+        "head_top": [
+          117.0,
+          40.0
+        ],
+        "head_top_source": "idle alpha top",
+        "ref_px_height": 176.0
+      },
+      "px_to_world": 0.6818181818181818
     },
     "lg": {
       "world_standing_height": 122.0,
@@ -557,7 +582,23 @@
           "reference_cell": 0,
           "runtime_sha256": "fe872d01600c4258f97de29843ff430fa486c1bda3a0c5721483fd19b70290e5"
         }
-      }
+      },
+      "idle_reference": {
+        "atlas": "stage4b/E-lg-idle",
+        "frame": 0,
+        "cell_height": 256,
+        "foot_anchor": [
+          128,
+          216
+        ],
+        "head_top": [
+          142,
+          35
+        ],
+        "head_top_source": "crown",
+        "ref_px_height": 181
+      },
+      "px_to_world": 0.6740331491712708
     },
     "lg2": {
       "world_standing_height": 122.0,
@@ -766,7 +807,23 @@
           "reference_cell": 0,
           "runtime_sha256": "9f82c14be33f093cd343a41a3e9a445d0dd78d90a466bac679f3b6ef42f0bdfc"
         }
-      }
+      },
+      "idle_reference": {
+        "atlas": "stage4b/E-lg2-idle",
+        "frame": 0,
+        "cell_height": 256,
+        "foot_anchor": [
+          128,
+          216
+        ],
+        "head_top": [
+          142,
+          35
+        ],
+        "head_top_source": "crown",
+        "ref_px_height": 181
+      },
+      "px_to_world": 0.6740331491712708
     },
     "lg3": {
       "world_standing_height": 122.0,
@@ -975,7 +1032,23 @@
           "reference_cell": 0,
           "runtime_sha256": "64dc984945db9d0ef1f5868aedce36de73383e1fee3a5e59af40bc7e828b5c68"
         }
-      }
+      },
+      "idle_reference": {
+        "atlas": "stage4b/E-lg3-idle",
+        "frame": 0,
+        "cell_height": 256,
+        "foot_anchor": [
+          128,
+          216
+        ],
+        "head_top": [
+          142,
+          35
+        ],
+        "head_top_source": "crown",
+        "ref_px_height": 181
+      },
+      "px_to_world": 0.6740331491712708
     }
   }
 }
