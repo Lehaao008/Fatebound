@@ -1,0 +1,310 @@
+{
+  "cell": 256,
+  "frames": 16,
+  "landmarks": [
+    {
+      "index": 0,
+      "head_top": [
+        136,
+        65
+      ],
+      "foot_anchor": [
+        155,
+        240
+      ],
+      "palm": [
+        176,
+        102
+      ],
+      "weapon_tip": [
+        176,
+        102
+      ]
+    },
+    {
+      "index": 1,
+      "head_top": [
+        152,
+        65
+      ],
+      "foot_anchor": [
+        170,
+        240
+      ],
+      "palm": [
+        178,
+        133
+      ],
+      "weapon_tip": [
+        178,
+        133
+      ]
+    },
+    {
+      "index": 2,
+      "head_top": [
+        144,
+        65
+      ],
+      "foot_anchor": [
+        182,
+        240
+      ],
+      "palm": [
+        181,
+        140
+      ],
+      "weapon_tip": [
+        181,
+        140
+      ]
+    },
+    {
+      "index": 3,
+      "head_top": [
+        159,
+        71
+      ],
+      "foot_anchor": [
+        177,
+        240
+      ],
+      "palm": [
+        178,
+        220
+      ],
+      "weapon_tip": [
+        178,
+        220
+      ]
+    },
+    {
+      "index": 4,
+      "head_top": [
+        151,
+        85
+      ],
+      "foot_anchor": [
+        172,
+        240
+      ],
+      "palm": [
+        172,
+        215
+      ],
+      "weapon_tip": [
+        172,
+        215
+      ]
+    },
+    {
+      "index": 5,
+      "head_top": [
+        147,
+        65
+      ],
+      "foot_anchor": [
+        206,
+        240
+      ],
+      "palm": [
+        196,
+        161
+      ],
+      "weapon_tip": [
+        211,
+        153
+      ]
+    },
+    {
+      "index": 6,
+      "head_top": [
+        142,
+        65
+      ],
+      "foot_anchor": [
+        203,
+        240
+      ],
+      "palm": [
+        198,
+        101
+      ],
+      "weapon_tip": [
+        215,
+        109
+      ]
+    },
+    {
+      "index": 7,
+      "head_top": [
+        133,
+        65
+      ],
+      "foot_anchor": [
+        199,
+        240
+      ],
+      "palm": [
+        202,
+        74
+      ],
+      "weapon_tip": [
+        221,
+        85
+      ]
+    },
+    {
+      "index": 8,
+      "head_top": [
+        126,
+        64
+      ],
+      "foot_anchor": [
+        195,
+        240
+      ],
+      "palm": [
+        183,
+        52
+      ],
+      "weapon_tip": [
+        222,
+        124
+      ]
+    },
+    {
+      "index": 9,
+      "head_top": [
+        125,
+        73
+      ],
+      "foot_anchor": [
+        51,
+        240
+      ],
+      "palm": [
+        175,
+        63
+      ],
+      "weapon_tip": [
+        229,
+        140
+      ]
+    },
+    {
+      "index": 10,
+      "head_top": [
+        116,
+        62
+      ],
+      "foot_anchor": [
+        51,
+        240
+      ],
+      "palm": [
+        165,
+        82
+      ],
+      "weapon_tip": [
+        231,
+        104
+      ]
+    },
+    {
+      "index": 11,
+      "head_top": [
+        106,
+        65
+      ],
+      "foot_anchor": [
+        44,
+        240
+      ],
+      "palm": [
+        160,
+        85
+      ],
+      "weapon_tip": [
+        236,
+        74
+      ]
+    },
+    {
+      "index": 12,
+      "head_top": [
+        102,
+        65
+      ],
+      "foot_anchor": [
+        45,
+        240
+      ],
+      "palm": [
+        156,
+        113
+      ],
+      "weapon_tip": [
+        156,
+        113
+      ]
+    },
+    {
+      "index": 13,
+      "head_top": [
+        129,
+        65
+      ],
+      "foot_anchor": [
+        88,
+        240
+      ],
+      "palm": [
+        175,
+        133
+      ],
+      "weapon_tip": [
+        175,
+        133
+      ]
+    },
+    {
+      "index": 14,
+      "head_top": [
+        139,
+        65
+      ],
+      "foot_anchor": [
+        89,
+        240
+      ],
+      "palm": [
+        166,
+        106
+      ],
+      "weapon_tip": [
+        166,
+        106
+      ]
+    },
+    {
+      "index": 15,
+      "head_top": [
+        139,
+        65
+      ],
+      "foot_anchor": [
+        156,
+        240
+      ],
+      "palm": [
+        161,
+        104
+      ],
+      "weapon_tip": [
+        161,
+        104
+      ]
+    }
+  ]
+}
