@@ -1,1 +1,474 @@
-{"cell":256,"frames":16,"landmarks":[{"index":0,"foot_anchor":[98,239],"head_top":[164,81]},{"index":1,"foot_anchor":[95,238],"head_top":[167,80]},{"index":2,"foot_anchor":[77,236],"head_top":[170,77]},{"index":3,"foot_anchor":[67,234],"head_top":[169,78]},{"index":4,"foot_anchor":[150,233],"head_top":[169,74]},{"index":5,"foot_anchor":[129,234],"head_top":[169,76]},{"index":6,"foot_anchor":[117,236],"head_top":[179,80]},{"index":7,"foot_anchor":[108,238],"head_top":[176,83]},{"index":8,"foot_anchor":[86,239],"head_top":[173,82]},{"index":9,"foot_anchor":[70,238],"head_top":[172,78]},{"index":10,"foot_anchor":[58,236],"head_top":[175,75]},{"index":11,"foot_anchor":[156,234],"head_top":[172,73]},{"index":12,"foot_anchor":[125,233],"head_top":[177,74]},{"index":13,"foot_anchor":[108,234],"head_top":[173,76]},{"index":14,"foot_anchor":[96,236],"head_top":[171,77]},{"index":15,"foot_anchor":[73,238],"head_top":[172,78]}]}
+{
+  "cell": 256,
+  "frames": 16,
+  "landmarks": [
+    {
+      "index": 0,
+      "phase": "contact",
+      "root": [
+        128,
+        151
+      ],
+      "contact": "R",
+      "contact_foot": [
+        210,
+        240
+      ],
+      "head_top": [
+        133,
+        64
+      ],
+      "foot_anchor": [
+        210,
+        240
+      ],
+      "palm": [
+        165,
+        115
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        105
+      ]
+    },
+    {
+      "index": 1,
+      "phase": "loading",
+      "root": [
+        128,
+        153
+      ],
+      "contact": "R",
+      "contact_foot": [
+        183,
+        240
+      ],
+      "head_top": [
+        133,
+        66
+      ],
+      "foot_anchor": [
+        183,
+        240
+      ],
+      "palm": [
+        167,
+        117
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        107
+      ]
+    },
+    {
+      "index": 2,
+      "phase": "down",
+      "root": [
+        128,
+        155
+      ],
+      "contact": "R",
+      "contact_foot": [
+        154,
+        240
+      ],
+      "head_top": [
+        133,
+        68
+      ],
+      "foot_anchor": [
+        154,
+        240
+      ],
+      "palm": [
+        169,
+        119
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        109
+      ]
+    },
+    {
+      "index": 3,
+      "phase": "support",
+      "root": [
+        128,
+        154
+      ],
+      "contact": "R",
+      "contact_foot": [
+        126,
+        240
+      ],
+      "head_top": [
+        134,
+        67
+      ],
+      "foot_anchor": [
+        126,
+        240
+      ],
+      "palm": [
+        171,
+        118
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        108
+      ]
+    },
+    {
+      "index": 4,
+      "phase": "passing",
+      "root": [
+        128,
+        152
+      ],
+      "contact": "R",
+      "contact_foot": [
+        98,
+        240
+      ],
+      "head_top": [
+        134,
+        65
+      ],
+      "foot_anchor": [
+        98,
+        240
+      ],
+      "palm": [
+        171,
+        116
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        106
+      ]
+    },
+    {
+      "index": 5,
+      "phase": "push",
+      "root": [
+        128,
+        151
+      ],
+      "contact": "R",
+      "contact_foot": [
+        70,
+        240
+      ],
+      "head_top": [
+        133,
+        64
+      ],
+      "foot_anchor": [
+        70,
+        240
+      ],
+      "palm": [
+        170,
+        115
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        105
+      ]
+    },
+    {
+      "index": 6,
+      "phase": "flight",
+      "root": [
+        128,
+        150
+      ],
+      "contact": null,
+      "contact_foot": null,
+      "head_top": [
+        133,
+        63
+      ],
+      "foot_anchor": [
+        61,
+        226
+      ],
+      "palm": [
+        168,
+        114
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        104
+      ]
+    },
+    {
+      "index": 7,
+      "phase": "flight",
+      "root": [
+        128,
+        149
+      ],
+      "contact": null,
+      "contact_foot": null,
+      "head_top": [
+        133,
+        62
+      ],
+      "foot_anchor": [
+        95,
+        222
+      ],
+      "palm": [
+        165,
+        113
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        103
+      ]
+    },
+    {
+      "index": 8,
+      "phase": "contact",
+      "root": [
+        128,
+        151
+      ],
+      "contact": "L",
+      "contact_foot": [
+        210,
+        240
+      ],
+      "head_top": [
+        133,
+        64
+      ],
+      "foot_anchor": [
+        210,
+        240
+      ],
+      "palm": [
+        162,
+        115
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        105
+      ]
+    },
+    {
+      "index": 9,
+      "phase": "loading",
+      "root": [
+        128,
+        153
+      ],
+      "contact": "L",
+      "contact_foot": [
+        183,
+        240
+      ],
+      "head_top": [
+        133,
+        66
+      ],
+      "foot_anchor": [
+        183,
+        240
+      ],
+      "palm": [
+        160,
+        117
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        107
+      ]
+    },
+    {
+      "index": 10,
+      "phase": "down",
+      "root": [
+        128,
+        155
+      ],
+      "contact": "L",
+      "contact_foot": [
+        154,
+        240
+      ],
+      "head_top": [
+        132,
+        68
+      ],
+      "foot_anchor": [
+        154,
+        240
+      ],
+      "palm": [
+        158,
+        119
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        109
+      ]
+    },
+    {
+      "index": 11,
+      "phase": "support",
+      "root": [
+        128,
+        154
+      ],
+      "contact": "L",
+      "contact_foot": [
+        126,
+        240
+      ],
+      "head_top": [
+        132,
+        67
+      ],
+      "foot_anchor": [
+        126,
+        240
+      ],
+      "palm": [
+        157,
+        118
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        108
+      ]
+    },
+    {
+      "index": 12,
+      "phase": "passing",
+      "root": [
+        128,
+        152
+      ],
+      "contact": "L",
+      "contact_foot": [
+        98,
+        240
+      ],
+      "head_top": [
+        132,
+        65
+      ],
+      "foot_anchor": [
+        98,
+        240
+      ],
+      "palm": [
+        156,
+        116
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        106
+      ]
+    },
+    {
+      "index": 13,
+      "phase": "push",
+      "root": [
+        128,
+        151
+      ],
+      "contact": "L",
+      "contact_foot": [
+        70,
+        240
+      ],
+      "head_top": [
+        132,
+        64
+      ],
+      "foot_anchor": [
+        70,
+        240
+      ],
+      "palm": [
+        157,
+        115
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        105
+      ]
+    },
+    {
+      "index": 14,
+      "phase": "flight",
+      "root": [
+        128,
+        150
+      ],
+      "contact": null,
+      "contact_foot": null,
+      "head_top": [
+        133,
+        63
+      ],
+      "foot_anchor": [
+        61,
+        226
+      ],
+      "palm": [
+        159,
+        114
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        104
+      ]
+    },
+    {
+      "index": 15,
+      "phase": "flight",
+      "root": [
+        128,
+        149
+      ],
+      "contact": null,
+      "contact_foot": null,
+      "head_top": [
+        133,
+        62
+      ],
+      "foot_anchor": [
+        95,
+        222
+      ],
+      "palm": [
+        162,
+        113
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        103
+      ]
+    }
+  ]
+}
