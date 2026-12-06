@@ -1,0 +1,24 @@
+﻿{
+    "default":  {
+                    "has_ai_60s_log":  false,
+                    "has_combat_log":  false,
+                    "has_last_replay":  false,
+                    "files":  [
+                                  "logs",
+                                  "shader_cache"
+                              ],
+                    "exit_code":  0
+                },
+    "log":  {
+                "has_ai_60s_log":  true,
+                "has_combat_log":  true,
+                "has_last_replay":  false,
+                "files":  [
+                              "logs",
+                              "shader_cache",
+                              "ai_60s.log",
+                              "combat.log"
+                          ],
+                "exit_code":  0
+            }
+}
