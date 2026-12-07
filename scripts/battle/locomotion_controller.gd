@@ -126,12 +126,12 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 		if prev_phase != PHASE_RUN:
 			run_phase = next_lead_phase
 			next_lead_phase = 0.5 if run_phase < 0.25 else 0.0
-		var x: float = _num_field(f, "x", 0.0)
-		var dx: float = clampf(x + velocity_world * 0.5,
-			_num_field(f, "left_edge", -INF), _num_field(f, "right_edge", INF)) - x
-		var stride: float = run_strides.get(pid, RUN_STRIDE_WORLD)
-		var full_speed_dx := gv * 0.5
-		if full_speed_dx > 0.0:
+		elif int(prev.turn_tick) < 0 and gv > 0.0:
+			var x: float = _num_field(f, "x", 0.0)
+			var dx: float = clampf(x + velocity_world * 0.5,
+				_num_field(f, "left_edge", -INF), _num_field(f, "right_edge", INF)) - x
+			var stride: float = run_strides.get(pid, RUN_STRIDE_WORLD)
+			var full_speed_dx := gv * 0.5
 			var ticks_per_cell := maxi(1, roundi(stride / (full_speed_dx * RUN_FRAMES)))
 			var timed_stride := full_speed_dx * ticks_per_cell * RUN_FRAMES
 			run_phase = fposmod(run_phase + absf(dx) / timed_stride, 1.0)

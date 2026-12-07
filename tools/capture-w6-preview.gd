@@ -12,6 +12,9 @@ var slots: Array[String] = []
 var run_cells: Dictionary = {}
 var turn_cells: Array[int] = []
 var micro_leads: Array[int] = []
+var cadence: Array[int] = []
+var last_run_cell := -1
+var last_cell_change := 0
 var contacts: Array[Dictionary] = []
 var neutral_between_hits := false
 var qi_levels: Array[int] = []
@@ -115,6 +118,11 @@ func step_run(player) -> void:
 		var pose: Dictionary = arena.actor_pose(player)
 		if str(pose.key).ends_with("-run"):
 			run_cells[int(pose.cell)] = true
+			if tick < 75 and int(pose.cell) != last_run_cell:
+				if last_cell_change > 0:
+					cadence.append(tick - last_cell_change)
+				last_run_cell = int(pose.cell)
+				last_cell_change = tick
 			if tick >= 149 and (tick - 149) % 18 == 1:
 				micro_leads.append(int(pose.cell))
 		if tick in [76, 77, 78] and str(pose.key).ends_with("-move-trans"):
@@ -122,7 +130,9 @@ func step_run(player) -> void:
 	if tick == 239:
 		var alternating := micro_leads in [[0, 8, 0, 8], [8, 0, 8, 0]]
 		finish({"profile": profile, "run_cells": run_cells.keys(), "turn_cells": turn_cells,
-			"micro_leads": micro_leads}, run_cells.size() == 16 and turn_cells == [9, 12, 15] and alternating)
+			"micro_leads": micro_leads, "run_ticks_per_cell": cadence},
+			run_cells.size() == 16 and turn_cells == [9, 12, 15] and alternating
+			and cadence.size() >= 16 and cadence.min() == 2 and cadence.max() == 2)
 
 
 func step_combo(player, dummy) -> void:
