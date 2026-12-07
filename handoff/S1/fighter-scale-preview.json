@@ -1,0 +1,1059 @@
+{
+  "revision": 4,
+  "profiles": {
+    "fy": {
+      "world_standing_height": 120.0,
+      "legacy_root": [
+        64,
+        105
+      ],
+      "replay_v7": [
+        96,
+        {
+          "legacy": 0.010416666666666666,
+          "stage3a": 0.010101010101010102,
+          "stage3b": 0.010101010101010102,
+          "stage3c": 0.008620689655172414,
+          "stage4b": 0.011363636363636364,
+          "v4": 0.005208333333333333
+        }
+      ],
+      "fallback_atlas_scale": 1.25,
+      "v4_atlas_scale": 1.0,
+      "atlases": {
+        "fy-motion": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.25,
+          "reference": "stage1-fy-motion",
+          "reference_cell": 0
+        },
+        "fy-combat": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.25,
+          "reference": "stage1-fy-motion",
+          "reference_cell": 0
+        },
+        "stage2-fy-phase2": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage2-fy-phase2",
+          "reference_cell": 0
+        },
+        "stage2-air-throw": {
+          "height_with_hair_horns": 93,
+          "atlas_scale": 1.290322581,
+          "reference": "stage2-air-throw",
+          "reference_cell": 5
+        },
+        "fy-j": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.25,
+          "reference": "stage1-fy-motion",
+          "reference_cell": 0
+        },
+        "fy-super": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.25,
+          "reference": "stage1-fy-motion",
+          "reference_cell": 0
+        },
+        "stage3a/fy-run": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.395348837,
+          "reference": "stage3a/fy-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/fy-air": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.395348837,
+          "reference": "stage3a/fy-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/fy-normal-a": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.395348837,
+          "reference": "stage3a/fy-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/fy-normal-b": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.395348837,
+          "reference": "stage3a/fy-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/fy-five-swords-body": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.395348837,
+          "reference": "stage3a/fy-normal-a",
+          "reference_cell": 0
+        },
+        "stage3b/fy-directionals": {
+          "height_with_hair_horns": 85,
+          "atlas_scale": 1.411764706,
+          "reference": "stage3b/fy-directionals",
+          "reference_cell": 0
+        },
+        "stage3b/fy-branches": {
+          "height_with_hair_horns": 76,
+          "atlas_scale": 1.578947368,
+          "reference": "stage3b/fy-branches",
+          "reference_cell": 0
+        },
+        "stage3b/fy-awakened-five": {
+          "height_with_hair_horns": 88,
+          "atlas_scale": 1.363636364,
+          "reference": "stage3b/fy-awakened-five",
+          "reference_cell": 0
+        },
+        "stage3b/hit-reactions": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.25,
+          "reference": "stage1-fy-motion",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy-walk": {
+          "height_with_hair_horns": 104,
+          "atlas_scale": 1.153846154,
+          "reference": "stage3c/C-fy-walk",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy-air": {
+          "height_with_hair_horns": 102,
+          "atlas_scale": 1.176470588,
+          "reference": "stage3c/C-fy-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy-j1": {
+          "height_with_hair_horns": 102,
+          "atlas_scale": 1.176470588,
+          "reference": "stage3c/C-fy-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy-j2": {
+          "height_with_hair_horns": 102,
+          "atlas_scale": 1.176470588,
+          "reference": "stage3c/C-fy-j2",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy-j3": {
+          "height_with_hair_horns": 102,
+          "atlas_scale": 1.176470588,
+          "reference": "stage3c/C-fy-j3",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy-j4": {
+          "height_with_hair_horns": 102,
+          "atlas_scale": 1.176470588,
+          "reference": "stage3c/C-fy-j4",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy-j5": {
+          "height_with_hair_horns": 103,
+          "atlas_scale": 1.165048544,
+          "reference": "stage3c/C-fy-j5",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy-hand-cast": {
+          "height_with_hair_horns": 101,
+          "atlas_scale": 1.188118812,
+          "reference": "stage3c/C-fy-hand-cast",
+          "reference_cell": 0
+        },
+        "stage4b/E-fy-idle": {
+          "height_with_hair_horns": 88,
+          "atlas_scale": 1.363636364,
+          "reference": "stage4b/E-fy-idle",
+          "reference_cell": 0,
+          "runtime_sha256": "86ad5f513f3609e93d15765de7e36e072921e64a68a0dc0218a9d40a5892436c"
+        },
+        "stage4b/E-fy-j1": {
+          "height_with_hair_horns": 89,
+          "atlas_scale": 1.348314607,
+          "reference": "stage4b/E-fy-j1",
+          "reference_cell": 0,
+          "runtime_sha256": "52ddd4a2ed72a3d1f199f8afe40b3cda0b96a7ba03bc7a3d037bbc736620deed"
+        },
+        "stage4b/E-fy-j2": {
+          "height_with_hair_horns": 88,
+          "atlas_scale": 1.363636364,
+          "reference": "stage4b/E-fy-j2",
+          "reference_cell": 0,
+          "runtime_sha256": "f86dc73150d97bd7f9eeeddaf6c4572b4d2ee84b3b0c7756a15a7b94b686febc"
+        }
+      },
+      "idle_reference": {
+        "atlas": "stage4b/E-fy-idle",
+        "frame": 0,
+        "cell_height": 256,
+        "foot_anchor": [
+          128,
+          216
+        ],
+        "head_top": [
+          121.0,
+          40.0
+        ],
+        "head_top_source": "idle alpha top",
+        "ref_px_height": 176.0
+      },
+      "px_to_world": 0.6818181818181818,
+      "run_stride_world": 384.0
+    },
+    "fy2": {
+      "world_standing_height": 120.0,
+      "legacy_root": [
+        64,
+        105
+      ],
+      "replay_v7": [
+        96,
+        {
+          "legacy": 0.011111111111111112,
+          "stage3a": 0.010416666666666666,
+          "stage3b": 0.010416666666666666,
+          "stage3c": 0.008403361344537815,
+          "stage4b": 0.011363636363636364,
+          "v4": 0.005555555555555556
+        }
+      ],
+      "fallback_atlas_scale": 1.25,
+      "v4_atlas_scale": 1.0,
+      "atlases": {
+        "fy-motion": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.25,
+          "reference": "stage1-fy-motion",
+          "reference_cell": 0
+        },
+        "fy-combat": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage2-fy-phase2",
+          "reference_cell": 0
+        },
+        "stage2-fy-phase2": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage2-fy-phase2",
+          "reference_cell": 0
+        },
+        "stage2-air-throw": {
+          "height_with_hair_horns": 93,
+          "atlas_scale": 1.290322581,
+          "reference": "stage2-air-throw",
+          "reference_cell": 5
+        },
+        "fy-j": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage2-fy-phase2",
+          "reference_cell": 0
+        },
+        "fy-super": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage2-fy-phase2",
+          "reference_cell": 0
+        },
+        "stage3a/fy-run": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.395348837,
+          "reference": "stage3a/fy-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/fy-air": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.395348837,
+          "reference": "stage3a/fy-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/fy-normal-a": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.395348837,
+          "reference": "stage3a/fy-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/fy-normal-b": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.395348837,
+          "reference": "stage3a/fy-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/fy-five-swords-body": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.395348837,
+          "reference": "stage3a/fy-normal-a",
+          "reference_cell": 0
+        },
+        "stage3b/fy-directionals": {
+          "height_with_hair_horns": 85,
+          "atlas_scale": 1.411764706,
+          "reference": "stage3b/fy-directionals",
+          "reference_cell": 0
+        },
+        "stage3b/fy-branches": {
+          "height_with_hair_horns": 76,
+          "atlas_scale": 1.578947368,
+          "reference": "stage3b/fy-branches",
+          "reference_cell": 0
+        },
+        "stage3b/fy-awakened-five": {
+          "height_with_hair_horns": 88,
+          "atlas_scale": 1.363636364,
+          "reference": "stage3b/fy-awakened-five",
+          "reference_cell": 0
+        },
+        "stage3b/hit-reactions": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage2-fy-phase2",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-walk": {
+          "height_with_hair_horns": 99,
+          "atlas_scale": 1.212121212,
+          "reference": "stage3c/C-fy2-walk",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-air": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage3c/C-fy2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-j1": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage3c/C-fy2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-j2": {
+          "height_with_hair_horns": 94,
+          "atlas_scale": 1.276595745,
+          "reference": "stage3c/C-fy2-j2",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-j3": {
+          "height_with_hair_horns": 82,
+          "atlas_scale": 1.463414634,
+          "reference": "stage3c/C-fy2-j3",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-j4": {
+          "height_with_hair_horns": 84,
+          "atlas_scale": 1.428571429,
+          "reference": "stage3c/C-fy2-j4",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-j5": {
+          "height_with_hair_horns": 85,
+          "atlas_scale": 1.411764706,
+          "reference": "stage3c/C-fy2-j5",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-s1": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage3c/C-fy2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-s2": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage3c/C-fy2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-s3": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage3c/C-fy2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-s4": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage3c/C-fy2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-s5": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage3c/C-fy2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-s6": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage3c/C-fy2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-s7": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage3c/C-fy2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-s8": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.333333333,
+          "reference": "stage3c/C-fy2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-fy2-states": {
+          "height_with_hair_horns": 93,
+          "atlas_scale": 1.290322581,
+          "reference": "stage3c/C-fy2-states",
+          "reference_cell": 7
+        },
+        "stage4b/E-fy2-idle": {
+          "height_with_hair_horns": 88,
+          "atlas_scale": 1.363636364,
+          "reference": "stage4b/E-fy2-idle",
+          "reference_cell": 0,
+          "runtime_sha256": "03d9f39cc8f696f8baacb05aa57b88b51c14d9c77f7584afb3fd9073b8106fce"
+        }
+      },
+      "idle_reference": {
+        "atlas": "stage4b/E-fy2-idle",
+        "frame": 0,
+        "cell_height": 256,
+        "foot_anchor": [
+          128,
+          216
+        ],
+        "head_top": [
+          117.0,
+          40.0
+        ],
+        "head_top_source": "idle alpha top",
+        "ref_px_height": 176.0
+      },
+      "px_to_world": 0.6818181818181818,
+      "run_stride_world": 384.0
+    },
+    "lg": {
+      "world_standing_height": 122.0,
+      "legacy_root": [
+        64,
+        105
+      ],
+      "replay_v7": [
+        104,
+        {
+          "legacy": 0.010416666666666666,
+          "stage3a": 0.00980392156862745,
+          "stage3b": 0.00980392156862745,
+          "stage3c": 0.008547008547008548,
+          "stage4b": 0.011363636363636364,
+          "v4": 0.005208333333333333
+        }
+      ],
+      "fallback_atlas_scale": 1.270833333,
+      "v4_atlas_scale": 1.0,
+      "atlases": {
+        "lg-motion": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.270833333,
+          "reference": "stage1-lg-motion",
+          "reference_cell": 0
+        },
+        "lg-combat": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.270833333,
+          "reference": "stage1-lg-motion",
+          "reference_cell": 0
+        },
+        "stage2-fy-phase2": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage2-fy-phase2",
+          "reference_cell": 0
+        },
+        "stage2-air-throw": {
+          "height_with_hair_horns": 98,
+          "atlas_scale": 1.244897959,
+          "reference": "stage2-air-throw",
+          "reference_cell": 11
+        },
+        "lg-j": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.270833333,
+          "reference": "stage1-lg-motion",
+          "reference_cell": 0
+        },
+        "stage3a/lg-run": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage3a/lg-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/lg-air": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage3a/lg-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/lg-normal-a": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage3a/lg-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/lg-normal-b": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage3a/lg-normal-a",
+          "reference_cell": 0
+        },
+        "stage3b/lg-directionals": {
+          "height_with_hair_horns": 81,
+          "atlas_scale": 1.50617284,
+          "reference": "stage3b/lg-directionals",
+          "reference_cell": 0
+        },
+        "stage3b/lg-branches": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.418604651,
+          "reference": "stage3b/lg-branches",
+          "reference_cell": 0
+        },
+        "stage3b/lg-fang-cast": {
+          "height_with_hair_horns": 87,
+          "atlas_scale": 1.402298851,
+          "reference": "stage3b/lg-fang-cast",
+          "reference_cell": 0
+        },
+        "stage3b/lg-hammer": {
+          "height_with_hair_horns": 75,
+          "atlas_scale": 1.626666667,
+          "reference": "stage3b/lg-hammer",
+          "reference_cell": 0
+        },
+        "stage3b/hit-reactions": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.270833333,
+          "reference": "stage1-lg-motion",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg-walk": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg-walk",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg-air": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg-j1": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg-j2": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg-j2",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg-j3": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg-j3",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg-j4": {
+          "height_with_hair_horns": 107,
+          "atlas_scale": 1.140186916,
+          "reference": "stage3c/C-lg-j4",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg-j5": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg-j5",
+          "reference_cell": 0
+        },
+        "stage4b/E-lg-idle": {
+          "height_with_hair_horns": 101,
+          "atlas_scale": 1.207920792,
+          "reference": "stage4b/E-lg-idle",
+          "reference_cell": 0,
+          "runtime_sha256": "fe872d01600c4258f97de29843ff430fa486c1bda3a0c5721483fd19b70290e5"
+        }
+      },
+      "idle_reference": {
+        "atlas": "stage4b/E-lg-idle",
+        "frame": 0,
+        "cell_height": 256,
+        "foot_anchor": [
+          128,
+          216
+        ],
+        "head_top": [
+          142,
+          35
+        ],
+        "head_top_source": "crown",
+        "ref_px_height": 181
+      },
+      "px_to_world": 0.6740331491712708,
+      "run_stride_world": 384.0
+    },
+    "lg2": {
+      "world_standing_height": 122.0,
+      "legacy_root": [
+        64,
+        105
+      ],
+      "replay_v7": [
+        105,
+        {
+          "legacy": 0.010416666666666666,
+          "stage3a": 0.00980392156862745,
+          "stage3b": 0.00980392156862745,
+          "stage3c": 0.00847457627118644,
+          "stage4b": 0.011363636363636364,
+          "v4": 0.005208333333333333
+        }
+      ],
+      "fallback_atlas_scale": 1.270833333,
+      "v4_atlas_scale": 1.0,
+      "atlases": {
+        "lg-motion": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.270833333,
+          "reference": "stage1-lg-motion",
+          "reference_cell": 0
+        },
+        "lg-combat": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.270833333,
+          "reference": "stage1-lg-motion",
+          "reference_cell": 0
+        },
+        "stage2-fy-phase2": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage2-fy-phase2",
+          "reference_cell": 0
+        },
+        "stage2-air-throw": {
+          "height_with_hair_horns": 98,
+          "atlas_scale": 1.244897959,
+          "reference": "stage2-air-throw",
+          "reference_cell": 11
+        },
+        "lg-j": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.270833333,
+          "reference": "stage1-lg-motion",
+          "reference_cell": 0
+        },
+        "stage3a/lg-run": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage3a/lg-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/lg-air": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage3a/lg-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/lg-normal-a": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage3a/lg-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/lg-normal-b": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage3a/lg-normal-a",
+          "reference_cell": 0
+        },
+        "stage3b/lg-directionals": {
+          "height_with_hair_horns": 81,
+          "atlas_scale": 1.50617284,
+          "reference": "stage3b/lg-directionals",
+          "reference_cell": 0
+        },
+        "stage3b/lg-branches": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.418604651,
+          "reference": "stage3b/lg-branches",
+          "reference_cell": 0
+        },
+        "stage3b/lg-fang-cast": {
+          "height_with_hair_horns": 87,
+          "atlas_scale": 1.402298851,
+          "reference": "stage3b/lg-fang-cast",
+          "reference_cell": 0
+        },
+        "stage3b/lg-hammer": {
+          "height_with_hair_horns": 75,
+          "atlas_scale": 1.626666667,
+          "reference": "stage3b/lg-hammer",
+          "reference_cell": 0
+        },
+        "stage3b/hit-reactions": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.270833333,
+          "reference": "stage1-lg-motion",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-walk": {
+          "height_with_hair_horns": 107,
+          "atlas_scale": 1.140186916,
+          "reference": "stage3c/C-lg2-walk",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-air": {
+          "height_with_hair_horns": 105,
+          "atlas_scale": 1.161904762,
+          "reference": "stage3c/C-lg2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-j1": {
+          "height_with_hair_horns": 105,
+          "atlas_scale": 1.161904762,
+          "reference": "stage3c/C-lg2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-j2": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg2-j2",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-j3": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg2-j3",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-j4": {
+          "height_with_hair_horns": 104,
+          "atlas_scale": 1.173076923,
+          "reference": "stage3c/C-lg2-j4",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-j5": {
+          "height_with_hair_horns": 103,
+          "atlas_scale": 1.184466019,
+          "reference": "stage3c/C-lg2-j5",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-s1": {
+          "height_with_hair_horns": 105,
+          "atlas_scale": 1.161904762,
+          "reference": "stage3c/C-lg2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-s2": {
+          "height_with_hair_horns": 105,
+          "atlas_scale": 1.161904762,
+          "reference": "stage3c/C-lg2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-s3": {
+          "height_with_hair_horns": 105,
+          "atlas_scale": 1.161904762,
+          "reference": "stage3c/C-lg2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-s4": {
+          "height_with_hair_horns": 105,
+          "atlas_scale": 1.161904762,
+          "reference": "stage3c/C-lg2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-s5": {
+          "height_with_hair_horns": 105,
+          "atlas_scale": 1.161904762,
+          "reference": "stage3c/C-lg2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-s6": {
+          "height_with_hair_horns": 105,
+          "atlas_scale": 1.161904762,
+          "reference": "stage3c/C-lg2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-s7": {
+          "height_with_hair_horns": 105,
+          "atlas_scale": 1.161904762,
+          "reference": "stage3c/C-lg2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-s8": {
+          "height_with_hair_horns": 105,
+          "atlas_scale": 1.161904762,
+          "reference": "stage3c/C-lg2-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg2-states": {
+          "height_with_hair_horns": 105,
+          "atlas_scale": 1.161904762,
+          "reference": "stage3c/C-lg2-states",
+          "reference_cell": 7
+        },
+        "stage4b/E-lg2-idle": {
+          "height_with_hair_horns": 101,
+          "atlas_scale": 1.207920792,
+          "reference": "stage4b/E-lg2-idle",
+          "reference_cell": 0,
+          "runtime_sha256": "9f82c14be33f093cd343a41a3e9a445d0dd78d90a466bac679f3b6ef42f0bdfc"
+        }
+      },
+      "idle_reference": {
+        "atlas": "stage4b/E-lg2-idle",
+        "frame": 0,
+        "cell_height": 256,
+        "foot_anchor": [
+          128,
+          216
+        ],
+        "head_top": [
+          142,
+          35
+        ],
+        "head_top_source": "crown",
+        "ref_px_height": 181
+      },
+      "px_to_world": 0.6740331491712708,
+      "run_stride_world": 384.0
+    },
+    "lg3": {
+      "world_standing_height": 122.0,
+      "legacy_root": [
+        64,
+        105
+      ],
+      "replay_v7": [
+        106,
+        {
+          "legacy": 0.010416666666666666,
+          "stage3a": 0.00980392156862745,
+          "stage3b": 0.00980392156862745,
+          "stage3c": 0.008333333333333333,
+          "stage4b": 0.011363636363636364,
+          "v4": 0.005208333333333333
+        }
+      ],
+      "fallback_atlas_scale": 1.270833333,
+      "v4_atlas_scale": 1.0,
+      "atlases": {
+        "lg-motion": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.270833333,
+          "reference": "stage1-lg-motion",
+          "reference_cell": 0
+        },
+        "lg-combat": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.270833333,
+          "reference": "stage1-lg-motion",
+          "reference_cell": 0
+        },
+        "stage2-fy-phase2": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage2-fy-phase2",
+          "reference_cell": 0
+        },
+        "stage2-air-throw": {
+          "height_with_hair_horns": 98,
+          "atlas_scale": 1.244897959,
+          "reference": "stage2-air-throw",
+          "reference_cell": 11
+        },
+        "lg-j": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.270833333,
+          "reference": "stage1-lg-motion",
+          "reference_cell": 0
+        },
+        "stage3a/lg-run": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage3a/lg-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/lg-air": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage3a/lg-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/lg-normal-a": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage3a/lg-normal-a",
+          "reference_cell": 0
+        },
+        "stage3a/lg-normal-b": {
+          "height_with_hair_horns": 90,
+          "atlas_scale": 1.355555556,
+          "reference": "stage3a/lg-normal-a",
+          "reference_cell": 0
+        },
+        "stage3b/lg-directionals": {
+          "height_with_hair_horns": 81,
+          "atlas_scale": 1.50617284,
+          "reference": "stage3b/lg-directionals",
+          "reference_cell": 0
+        },
+        "stage3b/lg-branches": {
+          "height_with_hair_horns": 86,
+          "atlas_scale": 1.418604651,
+          "reference": "stage3b/lg-branches",
+          "reference_cell": 0
+        },
+        "stage3b/lg-fang-cast": {
+          "height_with_hair_horns": 87,
+          "atlas_scale": 1.402298851,
+          "reference": "stage3b/lg-fang-cast",
+          "reference_cell": 0
+        },
+        "stage3b/lg-hammer": {
+          "height_with_hair_horns": 75,
+          "atlas_scale": 1.626666667,
+          "reference": "stage3b/lg-hammer",
+          "reference_cell": 0
+        },
+        "stage3b/hit-reactions": {
+          "height_with_hair_horns": 96,
+          "atlas_scale": 1.270833333,
+          "reference": "stage1-lg-motion",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-walk": {
+          "height_with_hair_horns": 103,
+          "atlas_scale": 1.184466019,
+          "reference": "stage3c/C-lg3-walk",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-air": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg3-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-j1": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg3-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-j2": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg3-j2",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-j3": {
+          "height_with_hair_horns": 107,
+          "atlas_scale": 1.140186916,
+          "reference": "stage3c/C-lg3-j3",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-j4": {
+          "height_with_hair_horns": 103,
+          "atlas_scale": 1.184466019,
+          "reference": "stage3c/C-lg3-j4",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-j5": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg3-j5",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-s1": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg3-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-s2": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg3-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-s3": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg3-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-s4": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg3-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-s5": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg3-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-s6": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg3-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-s7": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg3-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-s8": {
+          "height_with_hair_horns": 106,
+          "atlas_scale": 1.150943396,
+          "reference": "stage3c/C-lg3-j1",
+          "reference_cell": 0
+        },
+        "stage3c/C-lg3-states": {
+          "height_with_hair_horns": 104,
+          "atlas_scale": 1.173076923,
+          "reference": "stage3c/C-lg3-states",
+          "reference_cell": 7
+        },
+        "stage4b/E-lg3-idle": {
+          "height_with_hair_horns": 101,
+          "atlas_scale": 1.207920792,
+          "reference": "stage4b/E-lg3-idle",
+          "reference_cell": 0,
+          "runtime_sha256": "64dc984945db9d0ef1f5868aedce36de73383e1fee3a5e59af40bc7e828b5c68"
+        }
+      },
+      "idle_reference": {
+        "atlas": "stage4b/E-lg3-idle",
+        "frame": 0,
+        "cell_height": 256,
+        "foot_anchor": [
+          128,
+          216
+        ],
+        "head_top": [
+          142,
+          35
+        ],
+        "head_top_source": "crown",
+        "ref_px_height": 181
+      },
+      "px_to_world": 0.6740331491712708,
+      "run_stride_world": 384.0
+    }
+  }
+}

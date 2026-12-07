@@ -2,7 +2,7 @@
   "version": 1,
   "stage5b_slots": 48,
   "stage5c_slots": 54,
-  "total_slots": 111,
+  "total_slots": 121,
   "sheets": [
     {
       "id": "E-fy-run",
@@ -876,6 +876,116 @@
       "cell": 256,
       "landmarks": "data/landmarks/E-lg-j5.json",
       "prefer_strike": true
+    },
+    {
+      "id": "E-fy-air",
+      "file": "E-fy-air.png",
+      "profile": "fy",
+      "pack": 7,
+      "kind": "body",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "landmarks": "data/landmarks/E-fy-air.json"
+    },
+    {
+      "id": "E-fy-hit",
+      "file": "E-fy-hit.png",
+      "profile": "fy",
+      "pack": 7,
+      "kind": "body",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "landmarks": "data/landmarks/E-fy-hit.json"
+    },
+    {
+      "id": "E-fy2-air",
+      "file": "E-fy2-air.png",
+      "profile": "fy2",
+      "pack": 7,
+      "kind": "body",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "landmarks": "data/landmarks/E-fy2-air.json"
+    },
+    {
+      "id": "E-fy2-hit",
+      "file": "E-fy2-hit.png",
+      "profile": "fy2",
+      "pack": 7,
+      "kind": "body",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "landmarks": "data/landmarks/E-fy2-hit.json"
+    },
+    {
+      "id": "E-lg-air",
+      "file": "E-lg-air.png",
+      "profile": "lg",
+      "pack": 7,
+      "kind": "body",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "landmarks": "data/landmarks/E-lg-air.json"
+    },
+    {
+      "id": "E-lg-hit",
+      "file": "E-lg-hit.png",
+      "profile": "lg",
+      "pack": 7,
+      "kind": "body",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "landmarks": "data/landmarks/E-lg-hit.json"
+    },
+    {
+      "id": "E-lg2-air",
+      "file": "E-lg2-air.png",
+      "profile": "lg2",
+      "pack": 7,
+      "kind": "body",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "landmarks": "data/landmarks/E-lg2-air.json"
+    },
+    {
+      "id": "E-lg2-hit",
+      "file": "E-lg2-hit.png",
+      "profile": "lg2",
+      "pack": 7,
+      "kind": "body",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "landmarks": "data/landmarks/E-lg2-hit.json"
+    },
+    {
+      "id": "E-lg3-air",
+      "file": "E-lg3-air.png",
+      "profile": "lg3",
+      "pack": 7,
+      "kind": "body",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "landmarks": "data/landmarks/E-lg3-air.json"
+    },
+    {
+      "id": "E-lg3-hit",
+      "file": "E-lg3-hit.png",
+      "profile": "lg3",
+      "pack": 7,
+      "kind": "body",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "landmarks": "data/landmarks/E-lg3-hit.json"
     }
   ],
   "stage5d_slots": 9
