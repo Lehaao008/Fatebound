@@ -97,7 +97,9 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 	var turned: bool = next_face != original_face
 	var turn_tick: int = -1
 	if norm_dir != 0 and next_phase in [PHASE_START, PHASE_RUN]:
-		if turned and prev_phase in [PHASE_START, PHASE_RUN]:
+		if (turned and prev_phase in [PHASE_START, PHASE_RUN]) \
+				or (prev_phase == PHASE_STOP and prev_tick <= 2
+					and next_face != int(prev.get("last_move_face", original_face))):
 			turn_tick = 0
 		elif int(prev.turn_tick) in [0, 1]:
 			turn_tick = int(prev.turn_tick) + 1
@@ -106,13 +108,18 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 	var velocity_world: float = float(next_face) * gv * spd
 	var kind: String = "move-trans" if turn_tick >= 0 else _compute_atlas_kind(next_phase)
 	var run_phase: float = float(prev.run_phase)
+	var next_lead_phase: float = float(prev.get("next_lead_phase", 0.0))
+	var last_move_face: int = next_face if next_phase in [PHASE_START, PHASE_RUN] \
+		else int(prev.get("last_move_face", original_face))
 	var next_cell: int = _transition_cell(next_phase, next_tick, ac_ticks)
 	if turn_tick >= 0:
 		next_cell = TURN_CELLS[turn_tick]
 		run_phase = 0.0
+		next_lead_phase = 0.5
 	elif next_phase == PHASE_RUN:
 		if prev_phase != PHASE_RUN:
-			run_phase = 0.0
+			run_phase = next_lead_phase
+			next_lead_phase = 0.5 if run_phase < 0.25 else 0.0
 		var x: float = _num_field(f, "x", 0.0)
 		var dx: float = clampf(x + velocity_world * 0.5,
 			_num_field(f, "left_edge", -INF), _num_field(f, "right_edge", INF)) - x
@@ -131,6 +138,8 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 		"turned": turned,
 		"turn_tick": turn_tick,
 		"run_phase": run_phase,
+		"next_lead_phase": next_lead_phase,
+		"last_move_face": last_move_face,
 		"profile": pid,
 		"atlas_kind": kind,
 		"atlas_id": aid,
@@ -232,6 +241,8 @@ func atlas_frame_legacy(face: int) -> Array:
 func _transition_cell(phase: String, tick: int, accel_ticks: int) -> int:
 	match phase:
 		PHASE_START:
+			if accel_ticks <= 2:
+				return START_LAST_CELL
 			return clampi(floori(float(tick + 1) * 4.0 / accel_ticks) - 1, START_FIRST_CELL, START_LAST_CELL)
 		PHASE_STOP:
 			return clampi(STOP_FIRST_CELL + tick, STOP_FIRST_CELL, STOP_FIRST_CELL + STOP_TICKS - 1)
@@ -278,6 +289,8 @@ func _blank_state(pid: String, face: int) -> Dictionary:
 		"cell": 0,
 		"turn_tick": -1,
 		"run_phase": 0.0,
+		"next_lead_phase": 0.0,
+		"last_move_face": face,
 		"cancelable": true,
 		"cancel_into": CANCEL_INTO,
 		"speed_scale": 0.0,
