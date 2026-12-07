@@ -61,8 +61,8 @@ def gate_02_stage6_run(root, sprites):
 
 def gate_03_stage6_rhythm(root, runtime_log):
     result = legacy.GateResult(3, "五形态 60Hz / 4Hz 六段普攻节拍与 Stage 6 帧表", True)
-    frames = (28, 30, 32, 34, 36, 44)
-    commits = (19, 21, 22, 24, 26, 32)
+    frames = (30, 32, 34, 36, 40, 48)
+    commits = (21, 23, 25, 27, 30, 36)
     expected = [*commits[:-1], frames[-1]]
     patch = json.loads(legacy.read_text(root / "data/config/frame-balance-patch.json"))
     log = legacy.read_text(runtime_log) if runtime_log else ""

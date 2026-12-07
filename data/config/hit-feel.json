@@ -44,12 +44,12 @@
     "砍6": "J6", "拼刀": "CLASH"
   },
   "slot_map": {
-    "J1": "light",
-    "J2": "light",
-    "J3": "light",
-    "J4":  { "tier": "mid", "freeze": 5, "shake": 1.0, "shake_ticks": 4 },
-    "J5":  { "tier": "mid", "freeze": 6, "shake": 2.0, "shake_ticks": 6, "target_shake": 4 },
-    "J6":  { "tier": "heavy", "freeze": 8, "shake": 3.0, "shake_ticks": 8, "flash_ticks": 0, "flash_alpha": 0.0, "target_shake": 5 },
+    "J1": { "tier": "light", "freeze": 5,  "shake": 0.0, "shake_ticks": 0,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 3, "target_shake": 5,  "sfx": "S1_light" },
+    "J2": { "tier": "light", "freeze": 6,  "shake": 0.0, "shake_ticks": 0,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 4, "target_shake": 5,  "sfx": "S1_light" },
+    "J3": { "tier": "mid",   "freeze": 7,  "shake": 0.0, "shake_ticks": 0,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 5, "target_shake": 6,  "sfx": "S2_mid" },
+    "J4": { "tier": "mid",   "freeze": 8,  "shake": 1.2, "shake_ticks": 4,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 6, "target_shake": 7,  "sfx": "S2_mid" },
+    "J5": { "tier": "mid",   "freeze": 10, "shake": 2.0, "shake_ticks": 6,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 7, "target_shake": 9,  "sfx": "S3_heavy" },
+    "J6": { "tier": "heavy", "freeze": 14, "shake": 3.5, "shake_ticks": 10, "flash_ticks": 0, "flash_alpha": 0.0, "tint": 9, "target_shake": 11, "sfx": "S3_heavy" },
     "CLASH": "clash",
     "SJ":  { "tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4 },
     "SFJ": { "tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4 },
@@ -190,7 +190,7 @@
     "flash_alpha_max": 0.3,
     "tint_max": 18,
     "slow_max": 18,
-    "target_shake_max": 8,
+    "target_shake_max": 12,
     "punch_zoom_max": 0
   }
 }
