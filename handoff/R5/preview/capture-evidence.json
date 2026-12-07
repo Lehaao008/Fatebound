@@ -1,0 +1,339 @@
+{
+  "pck_sha256": "C5B88839970DCEE663367503735F09939CC32FB0FE194F82A92B5FFCE0F199DB",
+  "media": {
+    "S1_run_turn.mp4": {
+      "frames": 249,
+      "seconds": 4.15,
+      "fps": 60,
+      "sha256": "d6774abdcae0d3a41771d8971b914c6173788bcd2bf3b505890471df6cb63582"
+    },
+    "S2_combo_pushpull.mp4": {
+      "frames": 795,
+      "seconds": 13.25,
+      "fps": 60,
+      "sha256": "c60f7da52adc90c1e7b8c8f3794df533640deb82f8fefffe6dc80d927d41c6b4"
+    },
+    "training.mp4": {
+      "frames": 640,
+      "seconds": 10.666666666666666,
+      "fps": 60,
+      "sha256": "3ab54e214ef2a35fc3b38a37e9da1029d43dfd5e639de2c97a5b1818f27ca353"
+    },
+    "sep300.png": {
+      "floor_y": 480,
+      "pillar_bright_top_y_at_x400": 398,
+      "rail_bright_top_y_at_x0": 436,
+      "pillar_to_fy_height": 0.8817201181704606,
+      "rail_to_fy_height": 0.4731181121890276,
+      "dark_stage_edge_pixels": 0,
+      "stage_edge_pixels": 2396,
+      "sha256": "4c80db88f3a56f3f16afe183e7de15364f8f9695ac00f5804dae83ca029d5661"
+    },
+    "sep600.png": {
+      "floor_y": 480,
+      "pillar_bright_top_y_at_x400": 402,
+      "rail_bright_top_y_at_x0": 439,
+      "pillar_to_fy_height": 0.8813555618020297,
+      "rail_to_fy_height": 0.4632766414600412,
+      "dark_stage_edge_pixels": 0,
+      "stage_edge_pixels": 2396,
+      "sha256": "d700a06ee596a0e4ffbdacd8b40b3288cca6066107fbf1438b323fd1582976aa"
+    },
+    "sep900.png": {
+      "floor_y": 480,
+      "pillar_bright_top_y_at_x400": 406,
+      "rail_bright_top_y_at_x0": 442,
+      "pillar_to_fy_height": 0.8809520208918167,
+      "rail_to_fy_height": 0.45238076748498696,
+      "dark_stage_edge_pixels": 0,
+      "stage_edge_pixels": 2396,
+      "sha256": "8c82053086272a5ffdda64fee91effffe39b6c86e6c109bfbd7024afcfc44f17"
+    }
+  },
+  "run": {
+    "micro_leads": [
+      0,
+      8,
+      0,
+      8
+    ],
+    "passed": true,
+    "profile": "fy",
+    "run_cells": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "run_ticks_per_cell": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "turn_cells": [
+      9,
+      12,
+      15
+    ]
+  },
+  "combo": [
+    {
+      "contacts": [
+        {
+          "attacker_x": 1556.0,
+          "cell": 9,
+          "defender_x": 1663.28633534503,
+          "pushbox_gap": 19.2863353450309,
+          "slot": "砍1",
+          "tick": 45
+        },
+        {
+          "attacker_x": 1577.87229771697,
+          "cell": 9,
+          "defender_x": 1685.50547814189,
+          "pushbox_gap": 19.6331804249171,
+          "slot": "砍2",
+          "tick": 72
+        },
+        {
+          "attacker_x": 1603.86267230752,
+          "cell": 9,
+          "defender_x": 1711.81235583915,
+          "pushbox_gap": 19.9496835316263,
+          "slot": "砍3",
+          "tick": 102
+        },
+        {
+          "attacker_x": 1634.65979244532,
+          "cell": 9,
+          "defender_x": 1743.04157290536,
+          "pushbox_gap": 20.3817804600412,
+          "slot": "砍4",
+          "tick": 135
+        },
+        {
+          "attacker_x": 1672.30715193072,
+          "cell": 9,
+          "defender_x": 1781.20613141629,
+          "pushbox_gap": 20.8989794855663,
+          "slot": "砍5",
+          "tick": 171
+        },
+        {
+          "attacker_x": 1719.52087524623,
+          "cell": 9,
+          "defender_x": 1836.52087524623,
+          "pushbox_gap": 29.0,
+          "slot": "砍6",
+          "tick": 213
+        }
+      ],
+      "damage": 312.2,
+      "defender_returned_to_neutral": false,
+      "hit_mask": 63,
+      "passed": true,
+      "profile": "fy",
+      "slots": [
+        "砍1",
+        "砍2",
+        "砍3",
+        "砍4",
+        "砍5",
+        "砍6"
+      ]
+    },
+    {
+      "contacts": [
+        {
+          "attacker_x": 1556.0,
+          "cell": 9,
+          "defender_x": 1663.28633534503,
+          "pushbox_gap": 19.2863353450309,
+          "slot": "砍1",
+          "tick": 45
+        },
+        {
+          "attacker_x": 1577.87229771697,
+          "cell": 9,
+          "defender_x": 1685.50547814189,
+          "pushbox_gap": 19.6331804249171,
+          "slot": "砍2",
+          "tick": 72
+        },
+        {
+          "attacker_x": 1603.86267230752,
+          "cell": 9,
+          "defender_x": 1711.81235583915,
+          "pushbox_gap": 19.9496835316263,
+          "slot": "砍3",
+          "tick": 102
+        },
+        {
+          "attacker_x": 1634.65979244532,
+          "cell": 9,
+          "defender_x": 1743.04157290536,
+          "pushbox_gap": 20.3817804600412,
+          "slot": "砍4",
+          "tick": 135
+        },
+        {
+          "attacker_x": 1672.30715193072,
+          "cell": 9,
+          "defender_x": 1781.20613141629,
+          "pushbox_gap": 20.8989794855663,
+          "slot": "砍5",
+          "tick": 171
+        },
+        {
+          "attacker_x": 1719.52087524623,
+          "cell": 9,
+          "defender_x": 1836.52087524623,
+          "pushbox_gap": 29.0,
+          "slot": "砍6",
+          "tick": 213
+        }
+      ],
+      "damage": 327.418,
+      "defender_returned_to_neutral": false,
+      "hit_mask": 63,
+      "passed": true,
+      "profile": "fy2",
+      "slots": [
+        "砍1",
+        "砍2",
+        "砍3",
+        "砍4",
+        "砍5",
+        "砍6"
+      ]
+    },
+    {
+      "contacts": [
+        {
+          "attacker_x": 1556.0,
+          "cell": 9,
+          "defender_x": 1663.28633534503,
+          "pushbox_gap": 19.2863353450309,
+          "slot": "砍1",
+          "tick": 45
+        },
+        {
+          "attacker_x": 1577.87229771697,
+          "cell": 9,
+          "defender_x": 1685.50547814189,
+          "pushbox_gap": 19.6331804249171,
+          "slot": "砍2",
+          "tick": 72
+        },
+        {
+          "attacker_x": 1603.86267230752,
+          "cell": 9,
+          "defender_x": 1711.81235583915,
+          "pushbox_gap": 19.9496835316263,
+          "slot": "砍3",
+          "tick": 102
+        },
+        {
+          "attacker_x": 1634.65979244532,
+          "cell": 9,
+          "defender_x": 1743.04157290536,
+          "pushbox_gap": 20.3817804600412,
+          "slot": "砍4",
+          "tick": 135
+        },
+        {
+          "attacker_x": 1672.30715193072,
+          "cell": 9,
+          "defender_x": 1781.20613141629,
+          "pushbox_gap": 20.8989794855663,
+          "slot": "砍5",
+          "tick": 171
+        },
+        {
+          "attacker_x": 1719.52087524623,
+          "cell": 9,
+          "defender_x": 1836.52087524623,
+          "pushbox_gap": 29.0,
+          "slot": "砍6",
+          "tick": 213
+        }
+      ],
+      "damage": 330.7,
+      "defender_returned_to_neutral": false,
+      "hit_mask": 63,
+      "passed": true,
+      "profile": "lg",
+      "slots": [
+        "砍1",
+        "砍2",
+        "砍3",
+        "砍4",
+        "砍5",
+        "砍6"
+      ]
+    }
+  ],
+  "training": {
+    "f6_levels": [
+      300,
+      200,
+      100,
+      0,
+      300
+    ],
+    "final_hp": 1000.0,
+    "final_qi": 300.0,
+    "first_hp_recovery_tick": 139,
+    "hotkeys_changed_in_place": true,
+    "hp_full_tick": 161,
+    "minimum_hp": 1.0,
+    "minimum_qi": 0.0,
+    "passed": true,
+    "qi_full_tick": 281,
+    "single_step": true
+  },
+  "stills": {
+    "300": {
+      "floor_y": 480.0,
+      "zoom": 0.775000274181366
+    },
+    "600": {
+      "floor_y": 480.0,
+      "zoom": 0.737500309944153
+    },
+    "900": {
+      "floor_y": 480.0,
+      "zoom": 0.700000286102295
+    },
+    "passed": true
+  }
+}

@@ -1,0 +1,10 @@
+E-fy-run: stance=[140, 140] px, pelvis=4 px, tilt=9.0 deg
+E-fy-move-trans: stance=[127, 128, 128, 127] px, pelvis=6 px, tilt=9.0 deg
+E-fy2-run: stance=[140, 140] px, pelvis=4 px, tilt=8.7 deg
+E-fy2-move-trans: stance=[127, 128, 128, 127] px, pelvis=6 px, tilt=8.7 deg
+E-lg-run: stance=[143, 143] px, pelvis=4 px, tilt=9.2 deg
+E-lg-move-trans: stance=[127, 128, 128, 127] px, pelvis=6 px, tilt=9.2 deg
+E-lg2-run: stance=[143, 143] px, pelvis=4 px, tilt=10.4 deg
+E-lg2-move-trans: stance=[127, 128, 128, 127] px, pelvis=6 px, tilt=10.4 deg
+E-lg3-run: stance=[143, 143] px, pelvis=4 px, tilt=9.0 deg
+E-lg3-move-trans: stance=[127, 128, 128, 127] px, pelvis=6 px, tilt=9.0 deg

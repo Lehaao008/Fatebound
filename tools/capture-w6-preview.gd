@@ -242,6 +242,10 @@ func finish(values: Dictionary, passed: bool) -> void:
 
 
 func close_capture(status: int) -> void:
+	for player in arena.impact_audio.voices + arena.impact_audio.speech + [arena.impact_audio.bgm_player]:
+		player.stop()
 	fighters = []
-	arena.free()
+	arena.queue_free()
+	await process_frame
+	await create_timer(0.15).timeout
 	quit(status)
