@@ -7,6 +7,8 @@ config/custom_user_dir_name="FateCourtDuel"
 [display]
 window/size/viewport_width=800
 window/size/viewport_height=600
+window/size/window_width_override=1600
+window/size/window_height_override=1200
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 window/stretch/scale_mode="fractional"

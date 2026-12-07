@@ -257,7 +257,7 @@ func apply_stage5c_rules():
 			var slot=Fighter.NORMAL_SLOTS[index]
 			var move=base.get(slot,{}).merged(definitions[slot],true)
 			var beat: int = ComboRhythm.NORMAL_BEATS[index]
-			if int(move.get("min_chain_commit_tick", 0)) < beat:
+			if int(move.get("min_chain_commit_tick", 0)) != beat:
 				var hit_frame: int = ComboRhythm.NORMAL_HIT_FRAMES[index]
 				var frames: int = ComboRhythm.NORMAL_FRAMES[index]
 				var cancels: Array = move.get("cancel_into", []).filter(func(label): return label not in Fighter.NORMAL_SLOTS)
@@ -964,6 +964,8 @@ func new_round(carry=[]):
 		f.movement=v5_rules
 		f.world_top=f.movement.world_top
 		f.pushbox_half_width=f.movement.pushbox_half_width
+		if f.movement.get("stage5c", false):
+			f.pushbox_half_width = minf(f.pushbox_half_width, 28.0)
 		f.left_edge=stage_data.left
 		f.right_edge=stage_data.right
 		f.face=1 if s==0 else -1
@@ -1373,6 +1375,10 @@ func normal_active_length(f) -> int:
 
 func normal_reach_box(f,slot):
 	var reach=float(f.move.get("reach",f.movement.normal_ranges[int(slot.right(1))-1]))
+	if f.movement.get("stage5c", false):
+		var contact_range := Fighter.NORMAL_FIRST_CONTACT_RANGE if slot == "砍1" else Fighter.NORMAL_FOLLOW_CONTACT_RANGE
+		# The strike stops at the leading side of the target's torso.
+		reach = minf(reach, contact_range - 24.0)
 	var x=f.x+10 if f.face>0 else f.x-reach
 	return Rect2(x,f.y+float(f.move.get("normal_top",-96)),reach-10,float(f.move.get("normal_height",67)))
 
@@ -1406,7 +1412,12 @@ func strike_hit(a,b,hit):
 	hit=hit.duplicate()
 	hit.audio_cast=a.cast_serial
 	hit.audio_segment="melee:%d"%a.elapsed
-	if not hit.has("contact_point"):hit.contact_point=Vector2(lerpf(a.x,b.x,0.72),b.y-58)
+	var slot: String = str(hit.get("slot", a.action))
+	if a.movement.get("stage5c", false) and slot in Fighter.MELEE_SLOTS:
+		var body_plane_x: float = clampf(b.x - float(a.face) * 14.0, minf(a.x, b.x), maxf(a.x, b.x))
+		hit.contact_point = Vector2(body_plane_x, b.y - 58.0)
+	elif not hit.has("contact_point"):
+		hit.contact_point=Vector2(lerpf(a.x,b.x,0.72),b.y-58)
 	if not b.take_hit(a,hit):return false
 	if b.clean_hit:
 		var edge_gap: float = minf(b.x-b.left_edge,b.right_edge-b.x)
@@ -1431,7 +1442,9 @@ func resolve_strike(a,b):
 		var strike=normal_box(a)
 		if a.contact or not strike.has_area():return
 		var last_active: int = int(a.move.hit_frames[0])+normal_active_length(a)-1
-		if not strike.intersects(torso_box(b)):
+		var contact_range := Fighter.NORMAL_FIRST_CONTACT_RANGE if slot == "砍1" else Fighter.NORMAL_FOLLOW_CONTACT_RANGE
+		var out_of_range: bool = a.movement.get("stage5c", false) and absf(b.x - a.x) > contact_range
+		if out_of_range or not strike.intersects(torso_box(b)):
 			if a.elapsed+1==last_active:stage4b_normal_contact(a,"whiff")
 			return
 		var final_slot="砍6" if a.movement.get("stage5c",false) else "砍5"
@@ -1548,6 +1561,9 @@ func effects(side):
 				var dash_pose=actor_pose(a)
 				if plugins.vfx!=null:
 					plugins.vfx.on_shunpo(a.profile_id,e[1],e[2],e[3],dash_pose)
+			"shunpo_arrival":
+				if plugins.vfx != null:
+					plugins.vfx.on_shunpo_arrival(a.profile_id, Vector2(a.x, a.y), e[1])
 			"afterimage":
 				spawn_pooled(specials,afterimage_pool,64,{"style":"afterimage","x":e[1],"y":e[2],
 					"face":e[3],"pose":actor_pose(a),"age":0,"life":6})
@@ -2351,6 +2367,10 @@ func pixel_pose(f,victory=false):
 	return pose.pixel_pose(f,victory)
 
 func draw_fighter(f):
+	var shunpo: bool = f.movement.get("stage5c", false) and f.action == "瞬步"
+	if shunpo and f.dash_remaining > 1:
+		return
+	var arrival_flash: bool = shunpo and f.dash_remaining == 1
 	var winner=round_over_ticks>0 and round_over_ticks<20 and round_winner>=0 and fighters[round_winner]==f
 	var sample=actor_pose(f,winner)
 	if sample.is_empty():return
@@ -2370,16 +2390,22 @@ func draw_fighter(f):
 	draw_sample(sample,foot,f.face,scale,tint)
 	var energy=0.5 if f.phase_frames>0 else (0.18 if f.profile_id in ["fy2","lg2","lg3"] else 0.0)
 	var hit=clampf(float(f.tint_frames)/5.0,0.0,0.7)
-	if not suppress_vfx and (energy>0.0 or hit>0.0):
+	if not suppress_vfx and battle_shaders.fighter_shader != null and (arrival_flash or energy>0.0 or hit>0.0):
 		var size=sample.texture.get_size()
 		var center=foot+(size*0.5-sample.foot)*scale*projection_scale()*Vector2(f.face,1)
 		battle_shaders.fighter(sample.texture,center,size*scale*projection_scale(),f.face,color,energy,hit)
+		var material := battle_shaders.fighter_sprites[battle_shaders.fighter_count - 1].material as ShaderMaterial
+		if arrival_flash: material.set_shader_parameter("aura_color", Color.WHITE)
+		material.set_shader_parameter("aura_strength", 1.0 if arrival_flash else 0.0)
+		material.set_shader_parameter("flash_amount", 0.65 if arrival_flash else 0.0)
 
 func draw_sample(sample,foot,face,world_scale,tint):
 	var texture=sample.texture
 	var scale=world_scale*projection_scale()
-	var rect=Rect2(-sample.foot*scale,texture.get_size()*scale)
-	draw_set_transform(foot.round(),0.0,Vector2(face,1))
+	var direction := Vector2(face, 1)
+	var origin: Vector2 = (foot - sample.foot * scale * direction).round()
+	var rect := Rect2(Vector2.ZERO, texture.get_size() * scale)
+	draw_set_transform(origin, 0.0, direction)
 	draw_texture_rect(texture,rect,false,tint)
 	draw_set_transform(Vector2.ZERO)
 

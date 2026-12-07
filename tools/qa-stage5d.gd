@@ -17,6 +17,7 @@ func run() -> void:
 	arena.diagnostic_mode = true
 	arena.mode = 1
 	check_shunpo()
+	check_tactical_shunpo()
 	check_atlases()
 	check_banner()
 	var args := OS.get_cmdline_user_args()
@@ -51,6 +52,9 @@ func check_shunpo() -> void:
 		var origin := float(fighter.x)
 		press({"dash": true}, {"right" if face > 0 else "left": true})
 		var vfx = arena.plugins.vfx
+		expect(fighter.dash_remaining > 1 and not fighter.dash_cancel_open(), "Shunpo stays locked during travel")
+		expect(vfx._shunpo_flashes.size() == 1 and not vfx._shunpo_flashes[0].arrival
+			and is_equal_approx(vfx._shunpo_flashes[0].point.x, origin), "Departure flash uses the origin")
 		var ghosts: Array = vfx._shunpo_ghosts
 		expect(ghosts.size() == 3, "Shunpo must produce exactly three sampled silhouettes")
 		var sample: Dictionary = arena.actor_pose(fighter)
@@ -65,8 +69,64 @@ func check_shunpo() -> void:
 		for tick in range(1, 11):
 			press({})
 			expect(vfx._shunpo_ghosts.size() == (3 if tick < 10 else 0), "Shunpo lifetime at tick %d" % tick)
+			if fighter.dash_remaining == 1:
+				var arrival: Array = vfx._shunpo_flashes.filter(func(flash): return flash.arrival)
+				expect(arrival.size() == 1 and arrival[0].point.is_equal_approx(Vector2(fighter.x, fighter.y)),
+					"Arrival flash uses the landed position")
+		expect(vfx._shunpo_flashes.is_empty(), "Shunpo flashes expire")
 		expect(is_equal_approx(float(fighter.x) - origin, float(face) * 480.0), "Shunpo distance changed")
 	print("STAGE5D_SHUNPO three real sprites / 10 ticks / 480 px, both directions")
+
+func check_tactical_shunpo() -> void:
+	for route in [
+		{"distance": 130.0, "modifier": {}, "offset": 78.0, "face": -1, "follow": "砍1"},
+		{"distance": 520.0, "modifier": {}, "offset": -58.0, "face": 1, "follow": "招1"},
+		{"distance": 250.0, "modifier": {"down": true}, "offset": 135.0, "face": -1, "follow": "砍1"},
+	]:
+		var pair: Array = arena.core_setup(route.distance)
+		var a = pair[0]
+		var b = pair[1]
+		var target: float = b.x + route.offset
+		press({"dash": true}, route.modifier)
+		press({})
+		press({})
+		expect(a.dash_remaining == 1 and a.dash_cancel_open() and a.face == route.face and is_equal_approx(a.x, target),
+			"Tactical shunpo landing at %s" % route.offset)
+		press({"skill" if route.follow == "招1" else "attack": true})
+		expect(a.action == route.follow and is_equal_approx(a.x, target) and a.face == route.face,
+			"Ground shunpo cancels immediately into %s" % route.follow)
+
+	for chase in ["up", "combo", "contact"]:
+		var pair: Array = arena.core_setup(220)
+		var a = pair[0]
+		var b = pair[1]
+		b.y = -140.0
+		a.combo = int(chase == "combo")
+		a.combo_time = a.combo * 30
+		a.move_clean_contact = chase == "contact"
+		var target := Vector2(b.x - 52.0, b.y + 8.0)
+		press({"dash": true}, {"up": true} if chase == "up" else {})
+		press({})
+		press({})
+		expect(a.dash_remaining == 1 and a.air_chain and a.face == 1 and is_equal_approx(a.vy, -5.5)
+			and Vector2(a.x, a.y).is_equal_approx(target), "Aerial chase using " + chase)
+		press({"attack": true})
+		expect(a.action == "跳砍" and is_equal_approx(a.x, target.x), "Aerial chase cancels to jump attack")
+
+	var pair: Array = arena.core_setup(200)
+	var a = pair[0]
+	var b = pair[1]
+	a.play("被打")
+	a.stun = 25
+	a.qi = 100.0
+	var target: float = b.x - b.face * 96.0
+	var arrival_face: int = b.face
+	press({"dash": true})
+	press({})
+	press({})
+	expect(a.stun == 0 and a.qi == 0.0 and a.face == arrival_face and is_equal_approx(a.x, target),
+		"100 Qi substitution lands behind the attacker")
+	print("STAGE5D_TACTICAL_SHUNPO cross-up, point blank, air chase, substitution and arrival cancels")
 
 func check_atlases() -> void:
 	var vfx = arena.plugins.vfx
@@ -134,7 +194,7 @@ func capture(folder: String) -> void:
 	arena.chosen = [0, 1]
 	arena.core_setup(550)
 	press({"dash": true}, {"right": true})
-	for tick in 3:
+	for tick in 2:
 		press({})
 	await save_frame(folder.path_join("01-shunpo.png"))
 	for profile in ["fy", "fy2", "lg"]:

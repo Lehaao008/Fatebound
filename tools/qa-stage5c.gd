@@ -23,6 +23,7 @@ func run():
 	arena.diagnostic_mode=true
 	arena.stage_motion=false
 	check_rhythm()
+	check_fist_contact_and_root_anchor()
 	check_mash_rates()
 	check_mobility()
 	check_theater()
@@ -64,7 +65,7 @@ func check_rhythm():
 						expect(age+1==expected,"%s %s contact=%s beat=%d expected=%d"%[profile,action,contact,age+1,expected])
 						break
 				expect(a.action == ("站立" if index == 5 else "砍%d" % (index+2)), "%s %s completes" % [profile, action])
-			expect(total>=84,"%s full chain duration %d"%[profile,total])
+			expect(total == (117 if contact else 137), "%s contact=%s full chain duration %d" % [profile, contact, total])
 			if contact:print("STAGE5C_CHAIN ",profile," ",total," ticks")
 	var pair=arena.core_setup(1000)
 	var a=pair[0]
@@ -80,21 +81,50 @@ func check_rhythm():
 	for label in ["招1","招2","招3","背身","砍技2","必杀","上必杀","超必杀","瞬步","跳"]:
 		expect(a.next.has(label),"Cancel at hit+2 "+label)
 	expect(a.action=="砍1" and a.queued_normal_slot=="砍2","Early chain should only buffer")
-	for profile in ["fy","fy2","lg","lg2","lg3"]:
-		arena.chosen=[0,1] if profile.begins_with("fy") else [1,0]
-		pair=arena.core_setup(96)
-		a=pair[0]
-		other=pair[1]
-		arena.battle_qa.test_profile(a,profile)
+
+func check_fist_contact_and_root_anchor():
+	for profile in ["fy", "fy2", "lg", "lg2", "lg3"]:
+		for segment in range(1, 7):
+			var id := "E-%s-j%d" % [profile, segment]
+			var frames: Array = arena.pixel_motion.get("stage5c/" + id, [])
+			expect(not frames.is_empty(), "Missing normal atlas " + id)
+			for cell in frames.size():
+				var sample: Dictionary = arena.pose.stage5c_sample(id, cell)
+				expect(is_equal_approx(sample.foot.x, 128.0), "%s cell %d root drift" % [id, cell])
+
+		arena.chosen = [0, 1] if profile.begins_with("fy") else [1, 0]
+		var pair: Array = arena.core_setup(96)
+		var a = pair[0]
+		var b = pair[1]
+		arena.battle_qa.test_profile(a, profile)
+		var distances: Array[float] = []
 		for i in 260:
-			press({"attack":true})
-			if arena.freeze_ticks>0 and a.action in arena.Fighter.NORMAL_SLOTS and a.normal_contact_age>=0:
+			var before: int = a.normal_hits
+			var separation: float = absf(b.x - a.x)
+			var chest := Vector2(clampf(b.x - a.face * 14.0, minf(a.x, b.x), maxf(a.x, b.x)), b.y - 58.0)
+			press({"attack": true})
+			if a.normal_hits & ~before:
+				var limit := 84.0 if a.action == "砍1" else 72.0
+				expect(separation <= limit, "%s %s connected at %.2f px (limit %.0f)" % [profile, a.action, separation, limit])
+				distances.append(separation)
+				var bursts: Array = arena.plugins.vfx._bursts
+				expect(not bursts.is_empty() and bursts.back().slot == a.action and bursts.back().p.is_equal_approx(chest),
+					"%s %s spark must land on the target's chest" % [profile, a.action])
+			if arena.freeze_ticks > 0 and a.action in arena.Fighter.NORMAL_SLOTS and a.normal_contact_age >= 0:
 				var segment: int = int(a.action.right(1))
-				var peak: int = 7 if profile=="lg2" and segment<6 else 9
-				expect(arena.actor_pose(a).cell==peak,"%s %s frozen on peak cell %d"%[profile,a.action,peak])
-			if a.normal_hits==63:break
-		expect(a.normal_hits==63 and other.hp<other.hp_max,"%s: six hits through the arena input and collision pipeline"%profile)
-		print("STAGE5C_NORMAL_HITS ",profile," mask=",a.normal_hits)
+				var peak: int = 7 if profile == "lg2" and segment < 6 else 9
+				expect(arena.actor_pose(a).cell == peak, "%s %s frozen on peak cell %d" % [profile, a.action, peak])
+			if a.normal_hits == 63: break
+		expect(a.normal_hits == 63 and distances.size() == 6 and b.hp < b.hp_max,
+			"%s: six hits through the arena input and collision pipeline" % profile)
+		print("STAGE5C_NORMAL_HITS ", profile, " mask=", a.normal_hits, " spacing=", distances)
+
+	var pair: Array = arena.core_setup(110)
+	var a = pair[0]
+	var b = pair[1]
+	press({"attack": true})
+	arena.core_step(int(a.move.frames))
+	expect(b.hp == b.hp_max, "A jab outside body contact range must whiff")
 
 func check_mash_rates():
 	for profile in ["fy","fy2","lg","lg2","lg3"]:
@@ -249,13 +279,14 @@ func check_guard_and_wall():
 	pair=arena.core_setup(120)
 	a=pair[0]
 	b=pair[1]
-	a.x=2940.0
-	b.x=3075.0
+	var right_wall: float = float(arena.stage_data.right) - 120.0
+	a.x=right_wall-140.0
+	b.x=right_wall-5.0
 	a.face=1
 	b.take_hit(a,{"power":50,"hitType":5,"slot":"砍1","knockback":24})
 	b.advance(a)
-	expect(a.wall_bounce_spent and b.x==3080.0 and b.vy==-15.0 and b.vx==-8.0,"Right corner wall bounce")
-	b.x=3075.0
+	expect(a.wall_bounce_spent and is_equal_approx(b.x, right_wall) and b.vy==-15.0 and b.vx==-8.0,"Right corner wall bounce")
+	b.x=right_wall-5.0
 	b.invul=0
 	b.take_hit(a,{"power":50,"hitType":5,"slot":"砍1","knockback":24})
 	b.advance(a)
@@ -273,8 +304,17 @@ func check_guard_and_wall():
 func check_stages():
 	for index in 2:
 		var stage:Dictionary=arena.stages[index]
-		expect(stage.left==0 and stage.right==3200 and stage.layers.pan_limit==1200 and stage.layers.ground_parallax==1.0,"Wide stage "+stage.id)
-		expect(Vector2(stage.spawn[0][0],stage.spawn[0][1])==Vector2(1380,555) and Vector2(stage.spawn[1][0],stage.spawn[1][1])==Vector2(1820,555),"Stage spawn "+stage.id)
+		var wide_stage: bool = stage.right == 4400
+		var expected_pan := 1800 if wide_stage else 1200
+		expect(stage.left == 0 and (wide_stage or stage.right == 3200) and stage.layers.pan_limit == expected_pan
+			and stage.layers.ground_parallax == 1.0, "Wide stage " + stage.id)
+		var first_spawn := Vector2(stage.spawn[0][0], stage.spawn[0][1])
+		var second_spawn := Vector2(stage.spawn[1][0], stage.spawn[1][1])
+		if wide_stage:
+			expect(stage.left < first_spawn.x and first_spawn.x < second_spawn.x and second_spawn.x < stage.right,
+				"Stage spawn " + stage.id)
+		else:
+			expect(first_spawn == Vector2(1380, 555) and second_spawn == Vector2(1820, 555), "Stage spawn " + stage.id)
 	var pair=arena.core_setup(519)
 	for i in 90:arena.update_camera()
 	var first=float(arena.zoom_factor)
@@ -282,9 +322,9 @@ func check_stages():
 	arena.update_camera()
 	expect(absf(first-arena.zoom_factor)<0.001,"No zoom cliff at 520 px")
 	pair[0].x=0.0
-	pair[1].x=3200.0
+	pair[1].x=float(arena.stage_data.right)
 	for i in 140:arena.update_camera()
-	expect(is_equal_approx(arena.zoom_factor,0.68),"Wide zoom limit")
+	expect(is_equal_approx(arena.zoom_factor, arena.camera_rig.ZOOM_FAR), "Wide zoom limit")
 
 func check_assets():
 	if "--require-stage4b-art" in OS.get_cmdline_user_args():
@@ -295,6 +335,8 @@ func check_assets():
 	var pack_counts=[0,0]
 	var stage5c_native=0
 	for item in arena.stage5c_atlases.values():
+		if item.kind == "body" and (item.id.ends_with("-air") or item.id.ends_with("-hit")):
+			continue
 		if int(item.pack) not in [3,4]:continue
 		pack_counts[int(item.pack)-3]+=1
 		if arena.stage5c_loaded.has(item.id):stage5c_native+=1

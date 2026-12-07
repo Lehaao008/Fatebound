@@ -4,15 +4,15 @@ extends RefCounted
 
 const NORMAL_CHAIN := ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"]
 const FORMS := ["fy", "fy2", "lg", "lg2", "lg3"]
-const BUFFER_LEAD := 3
-const BUFFER_FLOOR := 3
-const COMMIT_OFFSET_HIT := 11
-const COMMIT_FLOOR_HIT := 21
-const WHIFF_DELAY := 5
-const NORMAL_BEATS := [21, 23, 25, 27, 30, 36]
-const NORMAL_STEPS := [22.0, 26.0, 30.0, 36.0, 44.0, 56.0]
-const NORMAL_HIT_FRAMES := [10, 11, 12, 13, 14, 16]
-const NORMAL_FRAMES := [30, 32, 34, 36, 40, 48]
+const BUFFER_LEAD := 5
+const BUFFER_FLOOR := 1
+const COMMIT_OFFSET_HIT := 9
+const COMMIT_FLOOR_HIT := 15
+const WHIFF_DELAY := 4
+const NORMAL_BEATS := [15, 15, 16, 17, 18, 26]
+const NORMAL_STEPS := [16.0, 18.0, 20.0, 22.0, 26.0, 36.0]
+const NORMAL_HIT_FRAMES := [6, 6, 7, 8, 9, 12]
+const NORMAL_FRAMES := [22, 23, 24, 26, 28, 36]
 const SPECIAL_CANCEL_OFFSET := 2
 const DEFAULT_FRAMES := 24
 const MAX_HISTORY := 12

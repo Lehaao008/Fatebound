@@ -9,7 +9,9 @@ var hit_shake_ticks := 0
 var hit_shake_amp := 0.0
 var hit_shake_total := 0
 var hurt_alternator: int = 0
-const NORMAL_STANDOFF_GAP := 16.0
+const NORMAL_STANDOFF_GAP := 0.0
+const NORMAL_FIRST_CONTACT_RANGE := 84.0
+const NORMAL_FOLLOW_CONTACT_RANGE := 72.0
 var profile: Dictionary
 var base_moves: Dictionary
 var route_index := -1
@@ -22,6 +24,8 @@ var river_parry_ready := 0
 var dash_destination := 0.0
 var dash_remaining := 0
 var dash_cross_direction := 0
+var dash_arrival_face := 0
+var dash_target_y := INF
 var fast_fall := false
 var last_juggle_hit := 0
 var tick := 0
@@ -313,6 +317,8 @@ func play(label: String):
 	var backing=backing_label(label)
 	if backing=="":return
 	var stopped_running: bool = action == "走" and label == "站立" and movement.get("stage5c", false)
+	if movement.get("stage5c", false) and action == "瞬步" and dash_remaining == 1:
+		x = dash_destination
 	action=label
 	if label!="走":
 		if stopped_running:
@@ -324,6 +330,8 @@ func play(label: String):
 	if rhythm!=null:rhythm.reset(rhythm_id)
 	dash_remaining=0
 	dash_cross_direction=0
+	dash_arrival_face=0
+	dash_target_y=INF
 	normal_previous=""
 	normal_previous_age=0
 	normal_previous_shared=0
@@ -361,7 +369,11 @@ func play(label: String):
 func row() -> Dictionary:
 	return data.frames[clampi(frame-1,0,data.frames.size()-1)]
 func dash_cancel_open() -> bool:
-	return movement.get("stage4d",false) and action=="瞬步" and move.is_empty() and animation_step+1>=int(movement.dash_cancel_tick)
+	if not movement.get("stage4d", false) or action != "瞬步" or not move.is_empty():
+		return false
+	if movement.get("stage5c", false):
+		return dash_remaining <= 1
+	return animation_step + 1 >= int(movement.dash_cancel_tick)
 
 func can(label: String) -> bool:
 	return stun==0 and not lg_exhausted and (not locked or next.has(label) or dash_cancel_open())
@@ -374,7 +386,7 @@ func act(label: String, cost: float=-1.0, route_cancel: bool=false, command_face
 	if movement.get("stage5a",false) and SUPER_QI_COST.has(label):cost=SUPER_QI_COST[label]
 	var backing=backing_label(label)
 	if backing=="" or stun>0 or not (route_cancel or can(label) or (label=="背身" and can(backing))) or not can_afford(cost):return false
-	if command_face!=0:face=command_face
+	if command_face!=0 and not (movement.get("stage5c", false) and dash_cancel_open()):face=command_face
 	if movement.get("stage4d",false) and tick<int(repeat_until.get(label,0)):return false
 	if label=="招2" and uses_river_parry():
 		if river_sealed or river_water<float(movement.get("river_parry_min_water",40)):
@@ -497,8 +509,8 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 			pending[key]=int(movement.get("normal_chain_buffer_ticks",5)) if key in ["attack","skill","super"] else 5
 	queue_commands(other,down,pressed)
 	var dir=int(down.get("right",false))-int(down.get("left",false))
-	var low=down.get("down",false)
-	var up=down.get("up",false)
+	var low=down.get("down",false) or pressed.get("down",false)
+	var up=down.get("up",false) or pressed.get("up",false)
 	var modern=movement.get("stage4d",false)
 	var stage5c=movement.get("stage5c",false)
 	var a=pending.has("attack")
@@ -506,7 +518,7 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 	var dash=pending.has("dash")
 	var follow=move.get("jump_follow_ticks",[])
 	var jump_follow=move_clean_contact and not follow.is_empty() and elapsed>=int(follow[0]) and elapsed<=int(follow[1])
-	if turn_window>0 and dir!=0 and stun==0:face=dir
+	if turn_window>0 and dir!=0 and stun==0 and not (stage5c and action=="瞬步" and dash_remaining==1):face=dir
 	if (pending.has("assist") or pending.has("assist_alt") or pending.has("assist_sword")) and support>=100 and cooldown==0 and stun==0:
 		support=0
 		cooldown=720
@@ -529,8 +541,7 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 			juggle_hits=0
 			tech_frames=0
 			wall_launch_direction=0
-			play("站立" if y>=0 else "落")
-			begin_stage5c_dash(other,dir,low,false,18)
+			begin_stage5c_dash(other,dir,low,false,18,true)
 			consume(["dash","jump"])
 	elif stun>0:
 		var airborne=y<0 or tech_frames>0
@@ -695,34 +706,68 @@ func try_dash(other,dir,low,up):
 	signal_fx.append(["move","瞬步",moves.get("瞬步",{})])
 	return true
 
-func begin_stage5c_dash(other, dir: int, low: bool, up: bool, immunity: int) -> void:
-	var airborne=y<0
-	var direction=dir if dir!=0 else face
-	var travel=float(movement.ghost_step if low else (movement.air_dash if airborne else movement.dash))
-	var target=x+direction*travel
-	var toward=1 if other.x>=x else -1
-	var cross=low and absf(other.x-x)<=travel and absf(other.y-y)<float(movement.pushbox_height) and (dir==0 or dir==toward)
-	if cross:
-		target=other.x+toward*135.0
-		direction=toward
+func begin_stage5c_dash(other, dir: int, low: bool, up: bool, immunity: int, substitution := false) -> void:
+	var origin := Vector2(x, y)
+	var airborne := y < 0.0
+	var direction := dir if dir != 0 else face
+	var travel := float(movement.ghost_step if low else (movement.air_dash if airborne else movement.dash))
+	var target_x := x + direction * travel
+	var target_y := INF
+	var toward := 1 if other.x >= x else -1
+	var arrival_face := direction
+	var cross_direction := 0
+	var sep := absf(other.x - x)
+	var pursuing := false
+	if sep <= 520.0:
+		if substitution:
+			target_x = other.x - other.face * 96.0
+			arrival_face = other.face
+			cross_direction = -other.face
+		elif low:
+			target_x = other.x + toward * 135.0
+			arrival_face = -toward
+			cross_direction = toward
+		elif other.y < -36.0 and (up or combo > 0 or move_clean_contact):
+			target_x = other.x - toward * 52.0
+			target_y = clampf(other.y + 8.0, -360.0, -24.0)
+			arrival_face = toward
+			pursuing = true
+		elif not airborne and (dir == 0 or dir == toward):
+			if sep <= 130.0:
+				target_x = other.x + toward * 78.0
+				arrival_face = -toward
+				cross_direction = toward
+			else:
+				target_x = other.x - toward * 58.0
+				arrival_face = toward
 	play("瞬步")
-	move={}
-	face=direction
-	vx=0.0
-	pass_through_frames=int(movement.dash_pass_through_ticks)
-	invul=maxi(invul,immunity)
-	dash_destination=clampf(target,left_edge,right_edge)
-	dash_remaining=int(movement.dash_travel_ticks)
-	dash_cross_direction=toward if cross else 0
-	if airborne:air_dashes_used+=1
-	if up:
-		ordinary_jump=false
-		y=minf(y,-0.001)
-		vy=-14.0
-		air_chain=true
-	var dash_vector=Vector2(dash_destination-x,-14.0*dash_remaining if up else 0.0)
-	signal_fx.append(["shunpo",Vector2(x,y),dash_vector,face])
-	signal_fx.append(["move","瞬步",moves.get("瞬步",{})])
+	move = {}
+	dash_destination = clampf(target_x, left_edge, right_edge)
+	dash_target_y = target_y
+	dash_remaining = int(movement.dash_travel_ticks)
+	dash_cross_direction = cross_direction
+	dash_arrival_face = arrival_face
+	face = int(signf(dash_destination - x)) if not is_equal_approx(dash_destination, x) else arrival_face
+	vx = 0.0
+	pass_through_frames = int(movement.dash_pass_through_ticks)
+	invul = maxi(invul, immunity)
+	if airborne or pursuing: air_dashes_used += 1
+	if pursuing:
+		ordinary_jump = false
+		vy = 0.0
+		air_chain = true
+	elif up and not low and not substitution:
+		ordinary_jump = false
+		y = minf(y, -0.001)
+		vy = -14.0
+		air_chain = true
+	var travel_y := target_y - origin.y if pursuing else 0.0
+	if up and not low and not substitution and not pursuing:
+		var steps := maxi(1, dash_remaining - 1)
+		travel_y = vy * 0.5 * steps + FALL_ACCEL * 0.125 * steps * steps
+		travel_y = maxf(world_top - origin.y, travel_y)
+	signal_fx.append(["shunpo", origin, Vector2(dash_destination - origin.x, travel_y), face])
+	signal_fx.append(["move", "瞬步", moves.get("瞬步", {})])
 
 func river_parry_duration() -> int:
 	if movement.get("stage4d",false):
@@ -977,14 +1022,25 @@ func advance(other):
 		face=1 if x<other.x else -1
 	var modern=movement.get("stage4d",false)
 	var prior_x=x
+	var stage5c_dash: bool = movement.get("stage5c", false) and dash_remaining > 0
+	var steer_dash_height := stage5c_dash and dash_remaining > 1 and is_finite(dash_target_y)
 	if dash_remaining>0:
-		x=lerpf(x,dash_destination,1.0/dash_remaining)
+		var arrival_tick := 1 if stage5c_dash else 0
+		var progress := 1.0 / maxi(1, dash_remaining - arrival_tick)
+		x=lerpf(x,dash_destination,progress)
+		if steer_dash_height:
+			y = lerpf(y, dash_target_y, progress)
 		dash_remaining-=1
-		if dash_remaining==0 and dash_cross_direction!=0:
-			var edge=right_edge if dash_cross_direction>0 else left_edge
-			if x==edge and other.x==edge:
-				other.x=edge-dash_cross_direction
-		if not movement.get("stage5c",false) and animation_step<=mini(3,int(movement.dash_travel_ticks)-1):
+		if dash_remaining == arrival_tick:
+			if dash_cross_direction != 0:
+				var edge := right_edge if dash_cross_direction > 0 else left_edge
+				if x == edge and other.x == edge:
+					other.x = edge - dash_cross_direction
+			if stage5c_dash:
+				face = dash_arrival_face
+				if steer_dash_height: vy = -5.5
+				signal_fx.append(["shunpo_arrival", face])
+		if not stage5c_dash and animation_step<=mini(3,int(movement.dash_travel_ticks)-1):
 			signal_fx.append(["afterimage",x,y,face])
 	else:
 		var jump_steering=modern and ordinary_jump and y<0 and not locked and stun==0
@@ -1012,7 +1068,7 @@ func advance(other):
 		landing_frames-=1
 		if landing_frames==0 and stun==0:play("站立")
 		return
-	if y<0 or vy!=0:
+	if not steer_dash_height and (y<0 or vy!=0):
 		jump_age+=1
 		if flight_age>0:flight_age+=1
 		if modern and flight_age>0 and tick-last_juggle_hit>=int(movement.get("juggle_reset_ticks",40)) and stun==0:
@@ -1323,6 +1379,13 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 				if clean_hit and kb_y< -8.0 and flight_age==1:vy=minf(vy,kb_y)
 			else:
 				var slide_px: float = kb_x if clean_hit else kb_x*0.65
+				var follow_index := NORMAL_SLOTS.find(slot) + 1
+				if clean_hit and y >= 0.0 and source.y >= 0.0 and follow_index > 0 and follow_index < NORMAL_SLOTS.size():
+					# Reserve travel for the last windup step and the per-tick recoil integration.
+					var follow_move: Dictionary = source.moves.get(NORMAL_SLOTS[follow_index], {})
+					var follow_step := float(follow_move.get("step", 0.0))
+					var room := NORMAL_FOLLOW_CONTACT_RANGE + follow_step * 0.9 - absf(x - source.x)
+					slide_px = minf(slide_px, maxf(0.0, room - 3.0))
 				vx=float(source.face)*sqrt(2.4*slide_px)
 	return true
 func revive():
