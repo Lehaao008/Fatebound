@@ -1,16 +1,19 @@
 extends RefCounted
-# The movement phase selects speed. Turning overrides the displayed atlas for three ticks.
+# The movement phase selects speed. Turning overrides the displayed atlas for TURN_TICKS ticks.
+# 跑步动画推进按固定节拍（每格 RUN_CELL_TICKS tick）走，与像素脚跨彻底解耦。
 
 const PHASE_IDLE := "idle"
 const PHASE_START := "start"
 const PHASE_RUN := "run"
 const PHASE_STOP := "stop"
 
-const STOP_TICKS := 4
+const RUN_CELL_TICKS := 2
+const START_TICKS := 4
+const STOP_TICKS := 6
+const TURN_TICKS := 4
 const TRANSITION_TICKS := 4
 const ACCEL_TICKS := 2
 const RUN_FRAMES := 16
-const RUN_STRIDE_WORLD := 384.0
 const TURN_CELLS := [9, 12, 15]
 const START_FIRST_CELL := 0
 const START_LAST_CELL := 3
@@ -37,6 +40,7 @@ var age: int = 0
 var direction: int = 0
 
 var _states: Dictionary = {}
+## arena.gd 仍然写入各形态步幅；跑步动画已按固定节拍推进，这里不再参与计算。
 var run_strides: Dictionary = {}
 var velocity := 0.0
 var braking := false
@@ -89,8 +93,8 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 				next_tick = prev_tick + 1
 				next_age = prev_age + 1
 			elif prev_phase == PHASE_START and prev_dir == norm_dir:
-				next_phase = PHASE_RUN if prev_tick + 2 >= ac_ticks else PHASE_START
-				next_tick = 0 if next_phase == PHASE_RUN else prev_tick + 1
+				next_tick = prev_tick + 1
+				next_phase = PHASE_RUN if next_tick >= START_TICKS else PHASE_START
 				next_age = prev_age + 1
 			else:
 				next_phase = PHASE_START
@@ -107,9 +111,9 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 				or (prev_phase == PHASE_STOP and prev_tick <= 2
 					and next_face != int(prev.get("last_move_face", original_face))):
 			turn_tick = 0
-		elif int(prev.turn_tick) in [0, 1]:
+		elif int(prev.turn_tick) >= 0 and int(prev.turn_tick) + 1 < TURN_TICKS:
 			turn_tick = int(prev.turn_tick) + 1
-	var spd := _compute_speed_scale(next_phase, next_tick)
+	var spd := _compute_speed_scale(next_phase, next_tick, ac_ticks)
 	var gv := float(_movement_of(f).get("ground_velocity_world", DEFAULT_GROUND_VELOCITY))
 	var velocity_world: float = float(next_face) * gv * spd
 	var kind: String = "move-trans" if turn_tick >= 0 else _compute_atlas_kind(next_phase)
@@ -117,24 +121,17 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 	var next_lead_phase: float = float(prev.get("next_lead_phase", 0.0))
 	var last_move_face: int = next_face if next_phase in [PHASE_START, PHASE_RUN] \
 		else int(prev.get("last_move_face", original_face))
-	var next_cell: int = _transition_cell(next_phase, next_tick, ac_ticks)
+	var next_cell: int = _transition_cell(next_phase, next_tick)
 	if turn_tick >= 0:
-		next_cell = TURN_CELLS[turn_tick]
+		next_cell = TURN_CELLS[clampi(turn_tick / RUN_CELL_TICKS, 0, TURN_CELLS.size() - 1)]
 		run_phase = 0.0
 		next_lead_phase = 0.5
 	elif next_phase == PHASE_RUN:
 		if prev_phase != PHASE_RUN:
 			run_phase = next_lead_phase
 			next_lead_phase = 0.5 if run_phase < 0.25 else 0.0
-		elif int(prev.turn_tick) < 0 and gv > 0.0:
-			var x: float = _num_field(f, "x", 0.0)
-			var dx: float = clampf(x + velocity_world * 0.5,
-				_num_field(f, "left_edge", -INF), _num_field(f, "right_edge", INF)) - x
-			var stride: float = run_strides.get(pid, RUN_STRIDE_WORLD)
-			var full_speed_dx := gv * 0.5
-			var ticks_per_cell := maxi(1, roundi(stride / (full_speed_dx * RUN_FRAMES)))
-			var timed_stride := full_speed_dx * ticks_per_cell * RUN_FRAMES
-			run_phase = fposmod(run_phase + absf(dx) / timed_stride, 1.0)
+		elif int(prev.turn_tick) < 0:
+			run_phase = fposmod(run_phase + 1.0 / float(RUN_FRAMES * RUN_CELL_TICKS), 1.0)
 		next_cell = floori(run_phase * RUN_FRAMES)
 	var aid := "E-%s-%s" % [pid, kind]
 	var fallback_aid := "E-%s-%s" % [_base_profile(pid), kind]
@@ -248,14 +245,14 @@ func atlas_frame_legacy(face: int) -> Array:
 
 
 # ───────────────────────────── Internal Helpers ─────────────────────────────
-func _transition_cell(phase: String, tick: int, accel_ticks: int) -> int:
+func _transition_cell(phase: String, tick: int) -> int:
 	match phase:
 		PHASE_START:
-			if accel_ticks <= 2:
-				return START_LAST_CELL
-			return clampi(floori(float(tick + 1) * 4.0 / accel_ticks) - 1, START_FIRST_CELL, START_LAST_CELL)
+			var start_cells: int = maxi(1, START_TICKS / RUN_CELL_TICKS)
+			return clampi(START_LAST_CELL - start_cells + 1 + tick / RUN_CELL_TICKS, START_FIRST_CELL, START_LAST_CELL)
 		PHASE_STOP:
-			return clampi(STOP_FIRST_CELL + tick, STOP_FIRST_CELL, STOP_FIRST_CELL + STOP_TICKS - 1)
+			var stop_cells: int = maxi(1, STOP_TICKS / RUN_CELL_TICKS)
+			return clampi(STOP_FIRST_CELL + tick / RUN_CELL_TICKS, STOP_FIRST_CELL, STOP_FIRST_CELL + stop_cells - 1)
 	return 0
 
 func _compute_atlas_kind(phase: String) -> String:
@@ -266,10 +263,11 @@ func _compute_atlas_kind(phase: String) -> String:
 			return "move-trans"
 	return "idle"
 
-func _compute_speed_scale(phase: String, tick: int) -> float:
+## 起步相位按动画节拍走 START_TICKS，速度仍按 run_accel_ticks 在 2 tick 内满速（check_mobility 的 10.56 → 22.56）。
+func _compute_speed_scale(phase: String, tick: int, accel_ticks: int) -> float:
 	match phase:
 		PHASE_START:
-			return START_SPEED_SCALE
+			return START_SPEED_SCALE if tick < maxi(1, accel_ticks - 1) else RUN_SPEED_SCALE
 		PHASE_RUN:
 			return RUN_SPEED_SCALE
 		PHASE_STOP:

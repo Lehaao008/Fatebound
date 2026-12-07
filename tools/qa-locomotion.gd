@@ -1,7 +1,7 @@
 extends SceneTree
 
 const MAIN := preload("res://main.tscn")
-const BASELINE_TAG := "stage6-remedy"
+const BASELINE_TAG := "stage7-overhaul"
 const DEFAULT_OUTPUT := "res://handoff/T1/baseline.json"
 const RUN_PROFILES := ["fy", "lg", "lg3"]
 const SEPARATIONS := [120, 300, 600, 900]
@@ -42,7 +42,7 @@ func run() -> void:
 
 	var scenarios: Dictionary = {}
 	for profile: String in RUN_PROFILES:
-		var rows: Array = capture(profile, 600.0, 2700.0, 360, {
+		var rows: Array = capture(profile, 1000.0, 3400.0, 360, {
 			60: [["right"], true], 180: [["right"], false],
 			210: [["left"], true], 330: [["left"], false],
 		})
@@ -52,16 +52,17 @@ func run() -> void:
 		for tick: int in range(8, 225, 2):
 			inputs[tick] = [["attack"], true]
 			inputs[tick + 1] = [["attack"], false]
-		scenarios["S2_" + profile] = capture(profile, 900.0, 996.0, 260, inputs)
+		scenarios["S2_" + profile] = capture(profile, 1900.0, 1972.0, 260, inputs)
 	scenarios["S3_idle_jump"] = capture("fy", 900.0, 1800.0, 120, {
 		10: [["jump"], true], 11: [["jump"], false],
 	})
 	scenarios["S3_fwd_jump"] = capture("fy", 900.0, 1800.0, 120, {
 		10: [["right", "jump"], true], 11: [["jump"], false], 42: [["right"], false],
 	})
+	var stage_center: float = (arena.stage_data.left + arena.stage_data.right) * 0.5
 	for separation: int in SEPARATIONS:
 		var offset: float = separation / 2.0
-		scenarios["S4_sep%d" % separation] = capture("fy", 1600.0 - offset, 1600.0 + offset, 120, {})
+		scenarios["S4_sep%d" % separation] = capture("fy", stage_center - offset, stage_center + offset, 120, {})
 
 	for name: String in scenarios:
 		if scenarios[name].is_empty():

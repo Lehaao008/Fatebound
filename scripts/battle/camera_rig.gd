@@ -1,35 +1,43 @@
 extends RefCounted
-## fate-v5 · 自然宽视野 BVN 镜头（近 0.78 / 远 0.68 · 26px 死区 + 临界阻尼弹簧 · 地板线锁 80% 屏高）
+## fate-v5 · BVN 高动态英雄镜头（近 1.05 / 远 0.75 · 26px 死区 + 临界阻尼弹簧 · 地板线锁 80% 屏高）
 ## 对外接口：update_camera / step_freeze_camera / set_theater_zoom_boost / decay_impact /
 ##   projection_scale / scr / draw_stage_layers / draw_layer / target_zoom_for_separation / stage_bounds。
 ## 镜头只写 arena.camera / arena.camera_y / arena.zoom_factor，不读写任何角色与判定状态。
-## 舞台层约定（data/stages.json → layers）：keys=[far, mid, ground]，height ≥ 660，pan_limit=1200，
-##   可选 ground_world_height（缺省取 height）、ground_parallax（缺省 1.0）、anchor_x（缺省舞台中心）、corner_totems。
+## 舞台层约定（data/stages.json → layers）：keys=[far, mid, ground]，pan_limit、ground_world_height（缺省取 height）、
+##   ground_parallax（缺省 1.0）、anchor_x（缺省舞台中心）、corner_totems。
+## far / mid 不再死锁屏幕高度：以地平线为锚点向上按 500 / 480 px 基准高绘制，高度随 projection 光学耦合，
+##   far 上缘之上由天空渐变无缝延展，任何缩放与浮空高度下 0 黑边。
 ## 缩放与阻尼常量同时暴露为同名实例变量，供 tools/qa-camera-isolation.gd 做三组极端参数隔离压测。
 
 const LEGACY_CENTER := 1005.6
 const VIEW := Vector2(800.0, 600.0)
 const TICK := 1.0 / 60.0
-const ZOOM_NEAR := 0.78
-const ZOOM_FAR := 0.68
-const ZOOM_SEP_START := 260.0
-const ZOOM_SEP_SPAN := 800.0
+const ZOOM_NEAR := 1.05
+const ZOOM_FAR := 0.75
+const ZOOM_SEP_START := 180.0
+const ZOOM_SEP_SPAN := 600.0
 const THEATER_BOOST_MAX := 1.15
 const THEATER_BOOST_DAMP := 0.22
 const THEATER_FOCUS_WEIGHT := 0.35
 const DEADZONE_SCREEN := 26.0
-const OMEGA_X := 12.0
-const OMEGA_Z := 5.0
-const OMEGA_Y := 10.0
+const OMEGA_X := 11.0
+const OMEGA_Z := 9.0
+const OMEGA_Y := 8.5
 const SCREEN_EDGE_PAD := 40.0
-const ZOOM_STEP_MAX := 0.004
+const ZOOM_STEP_MAX := 0.012
 const FLOOR_SCREEN_Y := 480.0
 const FLOOR_SCR_Y := 22.0
 const SHAKE_MAX := 12.0
 const TRAINING_ZOOMS := [0.0, 0.78, 0.73, 0.68]
 const WIDE_STAGE_MIN := 2400.0
-const MIN_BACKDROP_HEIGHT := 660.0
-const GROUND_PARALLAX = 1.0
+const FAR_BASE_HEIGHT := 500.0
+const MID_BASE_HEIGHT := 480.0
+const FAR_ZOOM_COUPLING := 0.35
+const MID_ZOOM_COUPLING := 0.65
+const SKY_GRADIENT_DEPTH := 0.22
+const AIR_LIFT_START := -40.0
+const AIR_LIFT_RATIO := 0.35
+const AIR_LIFT_MAX_SCREEN := 96.0
 const TOTEM_KEYS := ["enhanced/E-vfx-stage-corner-totems", "E-vfx-stage-corner-totems", "stage5c/E-vfx-stage-corner-totems"]
 const TOTEM_PATH := "res://assets/sprites/enhanced/E-vfx-stage-corner-totems.png"
 const VfxRenderer = preload("res://scripts/battle/vfx_renderer.gd")
@@ -55,6 +63,7 @@ var omega_z: float = OMEGA_Z
 var omega_y: float = OMEGA_Y
 var screen_edge_pad: float = SCREEN_EDGE_PAD
 var zoom_step_max: float = ZOOM_STEP_MAX
+var ground_parallax: float = 1.0
 var theater_zoom_boost := 1.0
 var _boost_goal := 1.0
 var _focus_x := NAN
@@ -69,6 +78,7 @@ var _last_camera := NAN
 var _last_camera_y := NAN
 var _totem_sheet: Texture2D
 var _totem_checked := false
+var _sky_seam_colors: Dictionary = {}
 
 func _init(owner):
 	arena=owner
@@ -102,7 +112,7 @@ func step_freeze_camera() -> void:
 	_write_zoom()
 	_store_projection()
 
-## 写入缩放时按每 tick ≤ zoom_step_max 限速：弹簧在普通追踪下峰值步进约 0.0031，
+## 写入缩放时按每 tick ≤ zoom_step_max 限速：弹簧在普通追踪下峰值步进约 0.006，
 ## 只有回合重置继承外部 0.94 时才会超限；限速只约束写入值，不改变弹簧内部状态。
 func _write_zoom() -> void:
 	var target: float=_base*theater_zoom_boost
@@ -116,9 +126,12 @@ func set_theater_zoom_boost(boost: float, focus_x: float = NAN) -> void:
 	_boost_goal=clampf(boost,1.0,theater_boost_max)
 	_focus_x=focus_x if _boost_goal>1.0001 else NAN
 
-## 连续缩放：sep ≤ 260 → 0.78，sep ≥ 1060 → 0.68，中间线性；无任何分段断崖。
+## 连续缩放：sep ≤ 180 → 1.05，sep ≥ 780 → 0.75，中间连续三次 smoothstep 过渡；无任何分段断崖。
 func target_zoom_for_separation(sep: float) -> float:
-	return clampf(lerpf(zoom_near,zoom_far,(sep-zoom_sep_start)/zoom_sep_span),minf(zoom_near,zoom_far),maxf(zoom_near,zoom_far))
+	var t: float=clampf((sep-zoom_sep_start)/maxf(zoom_sep_span,0.0001),0.0,1.0)
+	for _pass in 3:
+		t=smoothstep(0.0,1.0,t)
+	return lerpf(zoom_near,zoom_far,t)
 
 func stage_bounds(index: int = -1) -> Array:
 	var stage=arena.stage_data if index<0 else arena.stages[index]
@@ -167,25 +180,23 @@ func _clamp_camera_x(a,b,z: float) -> void:
 	arena.camera=clampf(arena.camera,a.x-reach,a.x+reach)
 	arena.camera=clampf(arena.camera,b.x-reach,b.x+reach)
 
-## 垂直：地板线锁 480 屏幕 px，仅跳高时上抬；投影式 G+(y-camera_y-22)*z 等价于 (world_y-top_world)*z。
+## 垂直：地板线锁 480 屏幕 px；任一角色浮空（y < AIR_LIFT_START）即平滑上抬，且抬升量封顶
+## AIR_LIFT_MAX_SCREEN 屏幕 px，让空中追击与地面参照始终同框；投影式 G+(y-camera_y-22)*z 等价于 (world_y-top_world)*z。
 func _update_camera_y(a,b) -> void:
 	var z: float=maxf(arena.zoom_factor,0.01)
 	var top_floor: float=_top_floor(z)
 	var headroom: float=float(a.movement.actor_headroom_world)
-	var goal: float=minf(0.0,minf(a.y,b.y)-headroom-screen_edge_pad/z-top_floor)
+	var lowest: float=minf(a.y,b.y)
+	var air_lift: float=clampf((AIR_LIFT_START-lowest)*AIR_LIFT_RATIO,0.0,AIR_LIFT_MAX_SCREEN/z)
+	var head_lift: float=maxf(0.0,top_floor+screen_edge_pad/z-lowest+headroom)
+	var goal: float=-minf(maxf(air_lift,head_lift),AIR_LIFT_MAX_SCREEN/z)
 	var lift: Vector2=_spring(_lift,_v_lift,goal,omega_y)
 	_lift=lift.x
 	_v_lift=lift.y
-	arena.camera_y=maxf(top_floor+_lift,_backdrop_top_world(z))-FLOOR_SCR_Y+float(arena.stage_data.ground)/z
+	arena.camera_y=top_floor+_lift-FLOOR_SCR_Y+float(arena.stage_data.ground)/z
 
 func _top_floor(z: float) -> float:
 	return FLOOR_SCR_Y-FLOOR_SCREEN_Y/z
-
-## 背景层按固定屏幕高度贴在地平线上，其顶端对应的世界 y 与镜头无关；镜头不得越过它露出黑边。
-func _backdrop_top_world(z: float) -> float:
-	var layers: Dictionary=arena.stage_data.get("layers",{})
-	var height: float=maxf(float(layers.get("height",MIN_BACKDROP_HEIGHT)),MIN_BACKDROP_HEIGHT)
-	return FLOOR_SCR_Y-height*_stage_baseline(layers)/z
 
 func _stage_baseline(layers: Dictionary) -> float:
 	return float(layers.get("baseline",arena.stage3a.get("wangting_ground_baseline_fraction",0.78)))
@@ -226,7 +237,7 @@ func _boost_progress() -> float:
 func _shake_offset() -> Vector2:
 	return Vector2(sin(arena.trace_tick*9.5+arena.tick),cos(arena.tick*3.7))*arena.shake
 
-## 舞台三层：far / mid 为背景视差层（高度恒 ≥ 660 满幅、不乘 projection、横向镜像平铺），
+## 舞台三层：far / mid 为背景视差层（以地平线为锚点向上绘制、高度随 projection 光学耦合、横向镜像平铺），
 ## ground 为 1:1 世界锁定层（parallax = 1.0、高度取 ground_world_height、与 scr() 同一套投影 → 脚底永不打滑）。
 func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0):
 	var stage=arena.stages[index]
@@ -250,24 +261,57 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 			var locked=float(art.get("ground_world_height",art.height))*float(projection)
 			var tile_w=locked*aspect
 			var height=maxf(locked,(VIEW.y+SHAKE_MAX-horizon)/maxf(1.0-baseline,0.01))
-			var origin_x=roundf(400.0+(anchor-camera_x)*float(projection)*float(art.get("ground_parallax",GROUND_PARALLAX))+shake_x-tile_w*0.5)
+			var origin_x=roundf(400.0+(anchor-camera_x)*float(projection)*float(art.get("ground_parallax",ground_parallax))+shake_x-tile_w*0.5)
 			var seam_split=stage.id=="wangting"
 			_tile_row(texture,origin_x,tile_w,horizon-height*baseline,height,baseline,horizon,seam_split,destination,scale)
 		else:
+			# 远 / 中景以地平线为锚点向上生长：基准高 500 / 480 px，缩放系数按 0.35 / 0.65 与 projection 耦合，
+			# 建筑不再死锁屏幕高度；far 上缘之上由天空渐变无缝延展，任何缩放或浮空高度下 0 黑边。
 			var horizon=float(stage.ground)
-			var height=maxf(maxf(float(art.height),MIN_BACKDROP_HEIGHT),maxf((horizon+1.0)/baseline,(VIEW.y+1.0-horizon)/(1.0-baseline)))
+			var is_mid: bool=layer_index>0 and layer_index<ground_index
+			var base_height: float=MID_BASE_HEIGHT if is_mid else FAR_BASE_HEIGHT
+			var coupling: float=MID_ZOOM_COUPLING if is_mid else FAR_ZOOM_COUPLING
+			var height: float=base_height*lerpf(1.0,float(projection)/maxf(zoom_near,0.01),coupling)
 			var tile_w=height*aspect
 			var factor=float(parallax[layer_index]) if layer_index<parallax.size() else 0.0
 			var pan=clampf((float(stage_camera)-anchor)*factor,-pan_limit,pan_limit)*float(projection)
-			if layer_index>0 and layer_index<ground_index:
-				# 中景柱列随镜头拉远温和缩小（以地平线为锚点整体缩放）；顶部露出的部分由 far 天空层无缝承接。
-				var mid_scale: float=clampf(lerpf(1.0,float(projection)/maxf(zoom_near,0.01),0.75),0.86,1.04)
-				var mid_height: float=maxf(height*mid_scale,(VIEW.y+SHAKE_MAX-horizon)/(1.0-baseline))
-				var mid_tile_w=mid_height*aspect
-				_tile_row(texture,400.0-pan-mid_tile_w*0.5,mid_tile_w,horizon-mid_height*baseline,mid_height,baseline,horizon,false,destination,scale)
-				continue
-			_tile_row(texture,400.0-pan-tile_w*0.5,tile_w,horizon-height*baseline,height,baseline,horizon,false,destination,scale)
+			var top=horizon-height*baseline
+			if layer_index==0:
+				_draw_sky_fill(texture,destination,scale,top)
+			_tile_row(texture,400.0-pan-tile_w*0.5,tile_w,top,height,baseline,horizon,false,destination,scale)
 	return true
+
+## far 上缘之上的天空渐变：下缘取 far 贴图首行均值（与贴图上缘无缝），向上渐深至屏幕顶端。
+func _draw_sky_fill(texture: Texture2D, destination: Rect2, scale: Vector2, top: float) -> void:
+	if top<=0.0:return
+	var seam: Color=_sky_seam_color(texture)
+	var crown: Color=seam.darkened(SKY_GRADIENT_DEPTH)
+	var rect:=Rect2(destination.position,Vector2(destination.size.x,top*scale.y))
+	arena.draw_polygon(
+		PackedVector2Array([rect.position,Vector2(rect.end.x,rect.position.y),rect.end,Vector2(rect.position.x,rect.end.y)]),
+		PackedColorArray([crown,crown,seam,seam]))
+
+func _sky_seam_color(texture: Texture2D) -> Color:
+	var id: int=texture.get_instance_id()
+	if _sky_seam_colors.has(id):return _sky_seam_colors[id]
+	var color:=Color(0.11,0.18,0.25)
+	var image: Image=texture.get_image()
+	if image!=null and not image.is_empty() and not image.is_compressed():
+		var width: int=image.get_width()
+		var step: int=maxi(1,width/64)
+		var r:=0.0
+		var g:=0.0
+		var b:=0.0
+		var samples:=0
+		for x in range(0,width,step):
+			var pixel: Color=image.get_pixel(x,0)
+			r+=pixel.r
+			g+=pixel.g
+			b+=pixel.b
+			samples+=1
+		if samples>0:color=Color(r/samples,g/samples,b/samples,1.0)
+	_sky_seam_colors[id]=color
+	return color
 
 ## 镜像平铺一行：tile k 覆盖 [origin_x + k*w, origin_x + (k+1)*w]，奇数 tile 水平镜像 → 接缝两侧像素列相同，绝对无缝。
 func _tile_row(texture, origin_x, tile_w, top, height, baseline, horizon, seam_split, destination, scale):
@@ -311,8 +355,8 @@ func draw_layer(texture, world: Rect2, texture_rect: Rect2, destination: Rect2, 
 	arena.draw_texture_rect_region(texture,Rect2(Vector2.ZERO,target.size),Rect2(Vector2(source_x,source_y),visible.size*ratio))
 	arena.draw_set_transform(Vector2.ZERO)
 
-## 版边图腾 E-vfx-stage-corner-totems（512×512，4×3=12 帧）：x=140 / x=3060，脚踩地平线，随 ground 1:1 移动；
-## 右侧图腾水平镜像。图集缺失时静默跳过。只在宽幅舞台（或 layers.corner_totems 显式配置）绘制。
+## 版边图腾 E-vfx-stage-corner-totems（512×512，4×3=12 帧）：x 缺省 140 / 3060（stages.json 可覆盖），脚踩地平线，
+## 随 ground 1:1 移动；右侧图腾水平镜像。图集缺失时静默跳过。只在宽幅舞台（或 layers.corner_totems 显式配置）绘制。
 func draw_corner_totems(stage, destination: Rect2, stage_camera: float, ground: float, projection: float, shake_x: float = 0.0):
 	var art=stage.get("layers",{})
 	var config=art.get("corner_totems",null)
@@ -331,7 +375,8 @@ func draw_corner_totems(stage, destination: Rect2, stage_camera: float, ground: 
 	var region=Rect2(Vector2(cell%TOTEM_GRID.x,cell/TOTEM_GRID.x)*grid_size,grid_size)
 	var height=float(config.get("world_height",TOTEM_DEFAULTS.world_height))*projection
 	var width=height*grid_size.x/grid_size.y
-	var foot=ground+float(config.get("sink",TOTEM_DEFAULTS.sink))*projection
+	# foot_y 是地板线锁在 FLOOR_SCREEN_Y 时的脚底屏幕 y：按地板线相对偏移并随 projection 缩放，镜头抬升时图腾仍踩在地面上。
+	var foot=ground+(float(config.get("foot_y",FLOOR_SCREEN_Y+float(config.get("sink",TOTEM_DEFAULTS.sink))))-FLOOR_SCREEN_Y)*projection
 	for side in xs.size():
 		var sx=400.0+(float(xs[side])-stage_camera)*projection+shake_x
 		var world=Rect2(sx-width*0.5,foot-height,width,height)

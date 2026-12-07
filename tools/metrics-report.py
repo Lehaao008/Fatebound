@@ -752,16 +752,16 @@ def official_checks(rep: Report) -> list[Check]:
 
         sep300 = rep.m6.get("sep300")
         if sep300 and sep300["n"] > 0:
-            ok = 0.14 <= sep300["median"] <= 0.17
+            ok = 0.18 <= sep300["median"] <= 0.23
             checks.append(
                 Check(
-                    "S4 sep300 的 M6 在 0.14~0.17",
+                    "S4 sep300 的 M6 在 0.18~0.23",
                     ok,
                     f"median = {sep300['median']:.4f}（{sep300['median'] * VIEW_H:.1f} / {VIEW_H:.0f} px）",
                 )
             )
         else:
-            checks.append(Check("S4 sep300 的 M6 在 0.14~0.17", False, "缺少 S4_sep300 数据"))
+            checks.append(Check("S4 sep300 的 M6 在 0.18~0.23", False, "缺少 S4_sep300 数据"))
         return checks
 
     m3_values = {k: v for k, v in rep.m3.items() if v["n"] > 0}
@@ -779,16 +779,16 @@ def official_checks(rep: Report) -> list[Check]:
 
     sep300 = rep.m6.get("sep300")
     if sep300 and sep300["n"] > 0:
-        ok = 0.17 <= sep300["median"] <= 0.19
+        ok = 0.18 <= sep300["median"] <= 0.23
         checks.append(
             Check(
-                "S4 sep300 的 M6 在 0.17~0.19",
+                "S4 sep300 的 M6 在 0.18~0.23",
                 ok,
                 f"median = {sep300['median']:.4f}（{sep300['median'] * VIEW_H:.1f} / {VIEW_H:.0f} px）",
             )
         )
     else:
-        checks.append(Check("S4 sep300 的 M6 在 0.17~0.19", False, "缺少 S4_sep300 数据"))
+        checks.append(Check("S4 sep300 的 M6 在 0.18~0.23", False, "缺少 S4_sep300 数据"))
     return checks
 
 
@@ -1071,10 +1071,7 @@ def metric_rows(rep: Report, min_transition_pct: float = 1.0) -> list[MetricRow]
         band = None
         band_text = "—"
         if key == "sep300":
-            if has_truth_fields(rep.doc):
-                band, band_text = (0.14, 0.17), "0.14~0.17"
-            else:
-                band, band_text = (0.17, 0.19), "0.17~0.19"
+            band, band_text = (0.18, 0.23), "0.18~0.23"
         rows.append(
             MetricRow(
                 f"M6.{key}",
