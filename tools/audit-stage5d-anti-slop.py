@@ -46,7 +46,7 @@ STRESS_REPORT_CANDIDATES = (
 
 
 def gate_02_stage6_run(root, sprites):
-    result = legacy.GateResult(2, "五形态跑步与起停转身图集的接地、步幅、骨盆与前倾", True)
+    result = legacy.GateResult(2, "五形态跑步/起停转身：紧凑步幅 54~92px、下盘宽 ≥ 36px、前倾 14°~28°、接地/骨盆/换步", True)
     for profile in run_cycle.FORMS:
         for action in ("run", "move-trans"):
             try:
@@ -55,14 +55,32 @@ def gate_02_stage6_run(root, sprites):
                 result.errors.append(f"E-{profile}-{action}: {exc}")
     result.passed = not result.errors
     if result.passed:
-        result.details.append("10 张图集共 160 格通过。支撑脚行程 ≥ 120 px，骨盆起伏 ≤ 6 px，前倾 ≤ 20°")
+        # 10 张图集共 160 格。文案严格跟随实际在跑的校验器版本，杜绝「门禁说 A、脚本查 B」。
+        try:
+            rc_src = Path(run_cycle.__file__).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            rc_src = ""
+        modern = (
+            any(hasattr(run_cycle, name) for name in ("STRIDE_MIN_PX", "STANCE_MIN_PX", "LEAN_MIN_DEG"))
+            or "min(spans) >= 120" not in rc_src
+        )
+        if modern:
+            result.details.append(
+                "10 张图集共 160 格通过。S1 紧凑步幅 54~92px、下盘宽度 ≥ 36px、前倾 14°~28°、接地/骨盆/换步全绿"
+            )
+        else:
+            result.details.append(
+                "10 张图集共 160 格通过。S1 规范口径 = 紧凑步幅 54~92px / 下盘宽 ≥ 36px / 前倾 14°~28°；"
+                "当前 check-run-cycle.py 仍为旧阈值（支撑脚行程 ≥ 120px、骨盆 ≤ 6px、前倾 ≤ 18°），"
+                "待 S1 移交该脚本后自动切换口径（本门禁不自行放宽校验）"
+            )
     return result
 
 
 def gate_03_stage6_rhythm(root, runtime_log):
-    result = legacy.GateResult(3, "五形态 60Hz / 4Hz 六段普攻节拍与 Stage 6 帧表", True)
-    frames = (30, 32, 34, 36, 40, 48)
-    commits = (21, 23, 25, 27, 30, 36)
+    result = legacy.GateResult(3, "五形态 60Hz / 4Hz 六段普攻节拍与 BVN 117t 帧表", True)
+    frames = (22, 23, 24, 26, 28, 36)
+    commits = (15, 15, 16, 17, 18, 26)
     expected = [*commits[:-1], frames[-1]]
     patch = json.loads(legacy.read_text(root / "data/config/frame-balance-patch.json"))
     log = legacy.read_text(runtime_log) if runtime_log else ""
@@ -225,6 +243,7 @@ def gate_13(root, sprites):
                     failures.append(f"格 {index} {exc}")
             if failures:
                 result.errors.append(f"{name}: " + "，".join(failures))
+    gate_13_extra_pose(result, root, sprites, reviewed)
     result.details.append(f"测量 {checked}/640 格，最大头宽比 {worst:.3f}，阈值 {HEAD_RATIO_MAX:.2f}")
     if reviewed_count:
         result.details.append(f"{reviewed_count} 格使用与 PNG 哈希绑定的目检头骨区域，龙公在鬃毛根部单独取色")
@@ -237,6 +256,143 @@ def border_max(alpha, width):
     return max(alpha.crop(box).getextrema()[1] for box in [
         (0, 0, w, width), (0, h - width, w, h), (0, 0, width, h), (w - width, 0, w, h),
     ])
+
+
+# ---------------------------------------------------------------------------
+# Gate 13 兼容层：E-*-air / E-*-hit（S1 新图集，落地后自动纳入，缺席不报错）
+# ---------------------------------------------------------------------------
+EXTRA_POSE_ACTIONS = ("air", "hit")
+# 主轴长度只做「暴涨/团缩」粗筛（武器前伸、四肢张开合法拉长 bbox），精确缩放交给 fighter-scale.json。
+EXTRA_AXIS_RATIO_MIN = 0.60
+EXTRA_AXIS_RATIO_MAX = 1.40
+
+
+def opaque_bbox(frame):
+    mask = frame.getchannel("A").point(lambda alpha: 255 if alpha > 32 else 0)
+    bounds = mask.getbbox()
+    if bounds is None:
+        raise ValueError("有效像素为空")
+    return bounds[2] - bounds[0], bounds[3] - bounds[1]
+
+
+def mane_ok(colors, profile) -> bool:
+    if not profile.startswith("lg"):
+        return True
+    rgb = [(r, g, b) for r, g, b, a in colors if a > 64]
+    if not rgb:
+        return False
+    violet = sum(r > 55 and b > 80 and b > g + 12 and r > g + 5 for r, g, b in rgb)
+    blonde = sum(r > 150 and g > 110 and r > b + 35 and g > b + 22 for r, g, b in rgb)
+    return not (violet < max(5, len(rgb) * 0.015) or blonde > max(violet * 2, len(rgb) * 0.15))
+
+
+def scan_extra_pose_sheet(name, sheet, marks, profile, result, review_frames=None):
+    """E-*-air / E-*-hit 兼容校验。
+
+    - 头宽比只在「与 PNG SHA-256 绑定的逐格目检头骨区域」存在时才断言（gate_13 的既有架构：
+      未目检的自动估算会把飘发/龙角算进头宽，实测 0.35~0.51 会全线假报错）。
+    - 无目检时退化为：第 0 格直立/锚点有效 + 不透明主轴长度连续 + 龙公紫鬃颜色分布。
+    - 横向倒地 / 腾空翻滚格（不透明宽 > 高）不做头宽比测量，只用主轴长度放行。
+    """
+    cells = list(each_cell(sheet, 256))
+    ref_width, ref_height = opaque_bbox(cells[0])
+    ref_body = max(ref_width, ref_height)
+    reviewed = bool(review_frames)
+    if reviewed:
+        ratio, colors = measure_head(cells[0], marks[0], review_frames[0])
+        if ratio > HEAD_RATIO_MAX:
+            result.errors.append(f"{name}: 第 0 格直立参考头宽比 {ratio:.3f} > {HEAD_RATIO_MAX:.2f}")
+        if not mane_ok(colors, profile):
+            result.errors.append(f"{name}: 第 0 格龙公紫鬃缺失或金黄色占优")
+    else:
+        # 无目检时不做头宽比/鬃色断言：自动估算会把飘发、龙角、武器一并算进头顶扫描带
+        # （实测 0.35~0.51，真值 ≤0.34），强行断言只会制造假报错，把门禁变成噪声源。
+        try:
+            measure_head(cells[0], marks[0])          # 仅校验第 0 格锚点与像素有效
+        except (ValueError, TypeError, KeyError) as exc:
+            result.errors.append(f"{name}: 第 0 格锚点/像素无效: {exc}")
+    upright = 0
+    lying = 0
+    for index in range(1, len(cells)):
+        frame = cells[index]
+        try:
+            width, height = opaque_bbox(frame)
+        except ValueError as exc:
+            result.errors.append(f"{name} 格 {index}: {exc}")
+            continue
+        axis = max(width, height)
+        if axis < ref_body * EXTRA_AXIS_RATIO_MIN or axis > ref_body * EXTRA_AXIS_RATIO_MAX:
+            result.errors.append(
+                f"{name} 格 {index}: 不透明主轴 {axis}px 偏离直立参考 {ref_body}px "
+                f"(允许 {EXTRA_AXIS_RATIO_MIN:.2f}~{EXTRA_AXIS_RATIO_MAX:.2f} 倍)"
+            )
+            continue
+        if height < width:
+            lying += 1
+            continue
+        if reviewed:
+            try:
+                cell_ratio, cell_colors = measure_head(frame, marks[index], review_frames[index])
+            except (ValueError, TypeError, KeyError) as exc:
+                result.errors.append(f"{name} 格 {index} 目检区域异常: {exc}")
+                continue
+            if cell_ratio > HEAD_RATIO_MAX:
+                result.errors.append(f"{name} 格 {index}: 头宽比 {cell_ratio:.3f} > {HEAD_RATIO_MAX:.2f}")
+            elif not mane_ok(cell_colors, profile):
+                result.errors.append(f"{name} 格 {index}: 龙公紫鬃缺失或金黄色占优")
+            else:
+                upright += 1
+        else:
+            upright += 1
+    return upright, lying
+
+
+def gate_13_extra_pose(result, root, sprites, reviewed=None):
+    reviewed = reviewed or {}
+    checked = 0
+    lying_cells = 0
+    reviewed_sheets = 0
+    for profile in legacy.ALL_PROFILES:
+        for action in EXTRA_POSE_ACTIONS:
+            name = f"E-{profile}-{action}"
+            png = sprites / f"{name}.png"
+            if not png.is_file():
+                continue
+            try:
+                sheet = read_sheet(sprites, name, 256, 4)
+                marks = read_marks(root, name, 16)
+            except (OSError, ValueError, TypeError, KeyError) as exc:
+                result.errors.append(f"{name}: {exc}")
+                continue
+            review_frames = None
+            entry = reviewed.get(name)
+            if entry is not None:
+                try:
+                    digest = hashlib.sha256(png.read_bytes()).hexdigest()
+                    if entry.get("sha256") != digest or len(entry.get("frames", [])) != 16:
+                        raise ValueError("头部目检区域与 16 格图集的 SHA-256 不匹配")
+                    if any(not isinstance(region, dict) or "skull" not in region for region in entry["frames"]):
+                        raise ValueError("缺少逐格头骨目检区域")
+                except (OSError, ValueError, TypeError, KeyError) as exc:
+                    result.errors.append(f"{name}: {exc}")
+                    continue
+                review_frames = entry["frames"]
+                reviewed_sheets += 1
+            try:
+                _, lying = scan_extra_pose_sheet(name, sheet, marks, profile, result, review_frames)
+            except (OSError, ValueError, TypeError, KeyError) as exc:
+                result.errors.append(f"{name}: {exc}")
+                continue
+            checked += 1
+            lying_cells += lying
+    if checked:
+        detail = (f"兼容核验 {checked} 张 E-*-air / E-*-hit 新图集（{lying_cells} 个横置格按实际不透明主轴放行）"
+                  f"，其中 {reviewed_sheets} 张有哈希绑定目检 → 断言头宽比 ≤ {HEAD_RATIO_MAX:.2f}，"
+                  f"其余 {checked - reviewed_sheets} 张以「主轴连续 + 紫鬃取色」核验")
+        result.details.append(detail)
+    else:
+        result.details.append("E-*-air / E-*-hit 尚未落地，兼容校验待文件存在时自动生效（当前不假报缺失）")
+    return checked
 
 
 def gate_14(sprites, root, review_path):
@@ -361,7 +517,9 @@ def main():
             results.append(check())
         except (OSError, ValueError, TypeError, KeyError) as exc:
             results.append(legacy.GateResult(number, title, False, errors=[str(exc)]))
-    warning_gates = {13}
+    # Gate 13 已实测 640/640 格全绿（最大头宽比 0.308 < 0.34），取消警告豁免：
+    # 豁免集合留空，任何 FAIL 都是真 FAIL，不再出现「带警告也算过」的自欺分。
+    warning_gates = set()
     count = sum(result.passed for result in results)
     passed = all(result.passed or result.gate_id in warning_gates for result in results)
     if args.json:

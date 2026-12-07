@@ -1,7 +1,7 @@
 {
   "version": 6,
   "fps": 60,
-  "stage5c": "Stage5C 非对称顿帧：light 4 · mid 6 · heavy 8 · launch 10 · super 14 · clash 10（受击方 = 共享顿帧 freeze）；attacker_offset = 攻击方提前解冻帧数（compute_hit_response 返回 attacker_freeze_ticks / defender_freeze_ticks）。directional_jitter：受击方沿击退向量先推后回弹、按顿帧线性衰减（hit_shake_offset）。flash_uniforms：bvn_fighter_aura.flash_amount 阶梯衰减曲线（peak / hold_ticks / steps / color）。J6 = 砍6 终结段；CLASH / 拼刀 = 拼刀档。",
+  "stage5c": "Stage5C 非对称顿帧：light 4 · mid 6 · heavy 8 · launch 10 · super 14 · clash 10（受击方 = 共享顿帧 freeze）；attacker_offset = 攻击方提前解冻帧数（compute_hit_response 返回 attacker_freeze_ticks / defender_freeze_ticks）。普攻 6 段 freeze（= 帧表 hitstop / hit_freeze_ticks 同源）3/3/4/4/6/10：砍1..砍4 = 50~66ms 利落微顿（碰肉卡肉但不拖连段），砍5 = 6t 重拍蓄势，砍6 = 10t 浮空终结爆点。directional_jitter：受击方沿击退向量先推后回弹、按顿帧线性衰减（hit_shake_offset）。flash_uniforms：bvn_fighter_aura.flash_amount 阶梯衰减曲线（peak / hold_ticks / steps / color）。J6 = 砍6 终结段；CLASH / 拼刀 = 拼刀档。",
   "comment": "fate-v5 Stage5B · BVN 3.6 打击感参数（对齐 bvn_36_hit_table.md：hit_1/2/4 = 50ms≈3 帧、无震屏无闪白；hit_3/5/6 = 重顿帧 + 每 2 帧反向震屏 + 0.2 纯白闪）。freeze=攻防双方共享顿帧；shake=全屏水平震屏像素；shake_y=全屏垂直震屏像素（缺省 = shake×0.35 旧行为）；shake_mode=alternate_2f（每 2 帧左右交替）/ seismic（地震式：先 impulse_ticks 帧整屏下砸，再上下 + 左右 2 帧交替回弹衰减）；shake_ticks=震屏持续帧；flash_ticks/flash_alpha=全屏白闪（仅重击/大招 1~2 帧）；target_shake=受击方独立微抖像素（镜头不动）；punch_zoom 全档 0。slot_map / move_overrides / multihit 段的值可为档位名，或 {tier + 任意绝对覆写键}；档位名可用 tier_alias（hammer_impact → slam_heavy 并启用 seismic.impacts.hammer_impact）。slam_heavy 命中（非防御/非弹反）强制：freeze 10..12、flash_ticks 2、hit_shake_target 6、垂直震屏 ≥ 水平震屏，且不吃 combo_decay。",
   "shake_mode": "alternate_2f",
   "tier_map": {
@@ -44,12 +44,12 @@
     "砍6": "J6", "拼刀": "CLASH"
   },
   "slot_map": {
-    "J1": { "tier": "light", "freeze": 5,  "shake": 0.0, "shake_ticks": 0,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 3, "target_shake": 5,  "sfx": "S1_light" },
-    "J2": { "tier": "light", "freeze": 6,  "shake": 0.0, "shake_ticks": 0,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 4, "target_shake": 5,  "sfx": "S1_light" },
-    "J3": { "tier": "mid",   "freeze": 7,  "shake": 0.0, "shake_ticks": 0,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 5, "target_shake": 6,  "sfx": "S2_mid" },
-    "J4": { "tier": "mid",   "freeze": 8,  "shake": 1.2, "shake_ticks": 4,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 6, "target_shake": 7,  "sfx": "S2_mid" },
-    "J5": { "tier": "mid",   "freeze": 10, "shake": 2.0, "shake_ticks": 6,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 7, "target_shake": 9,  "sfx": "S3_heavy" },
-    "J6": { "tier": "heavy", "freeze": 14, "shake": 3.5, "shake_ticks": 10, "flash_ticks": 0, "flash_alpha": 0.0, "tint": 9, "target_shake": 11, "sfx": "S3_heavy" },
+    "J1": { "tier": "light", "freeze": 3,  "shake": 0.0, "shake_ticks": 0,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 3, "target_shake": 5,  "sfx": "S1_light" },
+    "J2": { "tier": "light", "freeze": 3,  "shake": 0.0, "shake_ticks": 0,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 4, "target_shake": 5,  "sfx": "S1_light" },
+    "J3": { "tier": "mid",   "freeze": 4,  "shake": 0.0, "shake_ticks": 0,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 5, "target_shake": 6,  "sfx": "S2_mid" },
+    "J4": { "tier": "mid",   "freeze": 4,  "shake": 1.2, "shake_ticks": 4,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 6, "target_shake": 7,  "sfx": "S2_mid" },
+    "J5": { "tier": "mid",   "freeze": 6, "shake": 2.0, "shake_ticks": 6,  "flash_ticks": 0, "flash_alpha": 0.0, "tint": 7, "target_shake": 9,  "sfx": "S3_heavy" },
+    "J6": { "tier": "heavy", "freeze": 10, "shake": 3.5, "shake_ticks": 10, "flash_ticks": 0, "flash_alpha": 0.0, "tint": 9, "target_shake": 11, "sfx": "S3_heavy" },
     "CLASH": "clash",
     "SJ":  { "tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4 },
     "SFJ": { "tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4 },

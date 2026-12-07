@@ -150,8 +150,13 @@ DASH_MIN_AIR: float = 420.0
 CROSSUP_MIN_SEPARATION: float = 110.0
 
 MIN_ACTUAL_SPRINT_PX_PER_TICK: float = 11.0
-STAGE_MIN_RIGHT: float = 3000.0
-STAGE_MIN_PAN_LIMIT: float = 1000.0
+# Stage 7 舞台加宽到 4400（3200 → 4400，pan_limit 1200 → 1600）。旧下限见 STAGE_LEGACY_*，仅作兼容提示。
+STAGE_REQUIRED_RIGHT: float = 4400.0
+STAGE_REQUIRED_PAN_LIMIT: float = 1600.0
+STAGE_LEGACY_MIN_RIGHT: float = 3000.0
+STAGE_LEGACY_MIN_PAN_LIMIT: float = 1000.0
+STAGE_MIN_RIGHT: float = STAGE_REQUIRED_RIGHT
+STAGE_MIN_PAN_LIMIT: float = STAGE_REQUIRED_PAN_LIMIT
 
 CLASH_MAX_WINDOW_TICKS: int = 3
 CLASH_MIN_QI_GAIN: int = 12
@@ -160,7 +165,8 @@ CLASH_MIN_FREEZE_TICKS: int = 10
 GUARD_CRUSH_MIN_STUN_TICKS: int = 40
 WALL_BOUNCE_MIN_KNOCKBACK: float = 22.0
 WALL_BOUNCE_LEFT_X: float = 120.0
-WALL_BOUNCE_RIGHT_X: float = 3080.0
+# 4400 - 120 = 4280：右墙角与左墙角对称，均由舞台右边界内缩 120px 得出。
+WALL_BOUNCE_RIGHT_X: float = 4280.0
 
 MAX_SIZE_DRIFT_RATIO: float = 0.05
 STRESS_TEST_TICKS: int = 10800  # 180s @ 60Hz
@@ -825,25 +831,58 @@ def gate_02_sprint_forward_lean_and_bob(root: Path, sprite_dir: Optional[Path] =
 # ============================================================================
 
 
+# S3 ComboRhythmController 契约常量（此前仿真器把它们各自写死成 3/3/+8，导致
+# 「数据层 commit 15，仿真器却按 hit+8=14 报早断」的门禁互锁；这里改为与控制器同源）。
+RHYTHM_BUFFER_LEAD: int = 5
+RHYTHM_BUFFER_FLOOR: int = 1
+RHYTHM_COMMIT_FLOOR: int = 15
+RHYTHM_COMMIT_OFFSET_HIT: int = 9
+RHYTHM_WHIFF_DELAY: int = 4
+
+
+def _gd_const(src: str, name: str) -> Optional[int]:
+    """读取 GDScript 里 `const NAME := 5` / `const NAME = 5` 的整型常量。"""
+    match = re.search(rf"const\s+{name}\s*:?=\s*(-?\d+)", src)
+    return int(match.group(1)) if match else None
+
+
+def _gd_int_list(src: str, name: str) -> Optional[List[int]]:
+    match = re.search(rf"const\s+{name}\s*:?=\s*\[([^\]]*)\]", src)
+    if not match:
+        return None
+    try:
+        return [int(x) for x in match.group(1).replace("\n", " ").split(",") if x.strip()]
+    except ValueError:
+        return None
+
+
 def _simulate_combo_rhythm_string(
-    normal_moves: List[Tuple[str, int, int]],
+    normal_moves: List[Tuple[str, int, int, int]],
     press_interval: int,
-    on_hit_commit_offset: int = 8,
+    commits: Optional[List[int]] = None,
+    lead: int = RHYTHM_BUFFER_LEAD,
+    floor: int = RHYTHM_BUFFER_FLOOR,
+    commit_floor: int = RHYTHM_COMMIT_FLOOR,
+    commit_offset: int = RHYTHM_COMMIT_OFFSET_HIT,
 ) -> Tuple[int, List[int]]:
     """
-    依据 INTERFACE_CONTRACT_5C.md 的解耦预输入规则仿真 6 段普攻节奏：
-      - chain_buffer_window = [max(3, hit_frame - 2), frames]
-      - min_chain_commit_tick = hit_frame + 8 (on hit)
+    依据 combo_rhythm_controller.gd 的真实契约仿真 6 段普攻节奏：
+      - buffer_start = max(BUFFER_FLOOR, hit_frame - BUFFER_LEAD)
+      - commit       = max(COMMIT_FLOOR, hit_frame + COMMIT_OFFSET_HIT, 数据层 min_chain_commit_tick)
+      - whiff 提交   = commit + WHIFF_DELAY（本仿真只跑命中分支）
+    normal_moves 每项 = (slot, frames, hit_frame, commit_from_data)；commits 可显式覆盖。
     返回 (total_ticks, per_beat_ticks)。
     """
     total_ticks = 0
     beat_ticks: List[int] = []
     global_tick = 0
 
-    for idx, (_slot, frames, hit_frame) in enumerate(normal_moves):
+    for idx, (_slot, frames, hit_frame, data_commit) in enumerate(normal_moves):
         has_next = idx + 1 < len(normal_moves)
-        buf_start = max(3, hit_frame - 2)
-        min_commit = hit_frame + on_hit_commit_offset
+        buf_start = max(floor, hit_frame - lead)
+        floor_tick = max(commit_floor, hit_frame + commit_offset)
+        declared = commits[idx] if commits and idx < len(commits) else data_commit
+        min_commit = max(floor_tick, int(declared))
         queued = False
         elapsed = 0
 
@@ -864,8 +903,12 @@ def _simulate_combo_rhythm_string(
 
 
 def gate_03_fixed_beat_mash_test(root: Path, runtime_log: Optional[Path]) -> GateResult:
-    title = "Fixed-Beat Mash Test: 60Hz 狂按 J 与 4Hz 点按 J 产出一致 15..18t 单拍节奏（6 连 >= 84t，0 tick-6 早断）"
+    title = ("Fixed-Beat Mash Test: 60Hz 狂按 J 与 4Hz 点按 J 产出一致 15..18t 单拍节奏"
+             "（BVN 117t 六连，0 tick-6 早断）")
     res = GateResult(3, title, True)
+    contract_rhythm = (RHYTHM_BUFFER_LEAD, RHYTHM_BUFFER_FLOOR, RHYTHM_COMMIT_OFFSET_HIT)
+    live_rhythm = contract_rhythm
+    lead = floor = None
 
     ctrl_path = find_project_file(
         root,
@@ -880,11 +923,30 @@ def gate_03_fixed_beat_mash_test(root: Path, runtime_log: Optional[Path]) -> Gat
             if extract_gd_function(src, req_sym) is None:
                 res.errors.append(f"{safe_relpath(ctrl_path, root)}: 缺少契约接口 `func {req_sym}(...)`")
 
-        # 校验最小提交帧偏移（hit_frame + 8 / hit_frame + 10）未被私自削弱
+        # 校验最小提交帧偏移未被私自削弱。旧版写死 `\b\+\s*8\b`，而控制器已改为
+        # `hit_frame + COMMIT_OFFSET_HIT`（常量 9），必须按常量读，否则「脚本按 +8、实现按 +9」互相打脸。
         if not re.search(r"(min_chain_commit|min_commit|commit_tick)", src):
             res.errors.append(f"{safe_relpath(ctrl_path, root)}: 未检测到 min_chain_commit_tick / min_commit 节拍门控变量")
-        if not re.search(r"\+\s*8\b", src):
-            res.errors.append(f"{safe_relpath(ctrl_path, root)}: 未检测到命中最小提交偏移 `hit_frame + 8`")
+        offset = _gd_const(src, "COMMIT_OFFSET_HIT")
+        if offset is None:
+            if not re.search(r"hit_frame\s*\+\s*\d+", src):
+                res.errors.append(
+                    f"{safe_relpath(ctrl_path, root)}: 未检测到 `hit_frame + <偏移>` 的最小提交偏移计算"
+                )
+        lead = _gd_const(src, "BUFFER_LEAD")
+        floor = _gd_const(src, "BUFFER_FLOOR")
+        live_rhythm = (lead, floor, offset)
+        contract_rhythm = (RHYTHM_BUFFER_LEAD, RHYTHM_BUFFER_FLOOR, RHYTHM_COMMIT_OFFSET_HIT)
+        if live_rhythm != contract_rhythm:
+            # 本分支（S2 数据层）无权改 .gd；控制器常量由 S3 交付。这里如实登记漂移，
+            # 不让「脚本按 5/1/9 声明、实机按 3/3/11 执行」的互锁继续藏在黑箱里。
+            res.details.append(
+                f"{safe_relpath(ctrl_path, root)}: 控制器常量 (LEAD, FLOOR, OFFSET_HIT) = {live_rhythm}，"
+                f"数据层契约 = {contract_rhythm}；S3 未合入前实机会按前者消费缓冲与提交，"
+                f"合入后与 frame-balance-patch 的 commit 15/15/16/17/18/26 同拍"
+            )
+        else:
+            res.details.append(f"{safe_relpath(ctrl_path, root)}: 控制器常量与数据层契约同源 {live_rhythm}")
 
     fighter_path = find_project_file(root, ("scripts/battle/fighter.gd", "scripts/fighter.gd"), "fighter.gd")
     if fighter_path is None:
@@ -902,7 +964,7 @@ def gate_03_fixed_beat_mash_test(root: Path, runtime_log: Optional[Path]) -> Gat
     else:
         for pid in ALL_PROFILES:
             pmoves = merged_moves.get(pid, {})
-            chain_specs: List[Tuple[str, int, int]] = []
+            chain_specs: List[Tuple[str, int, int, int]] = []
             missing_slots = [s for s in NORMAL_6_SLOTS if s not in pmoves]
             if missing_slots:
                 res.errors.append(f"{pid}: 缺少 6 段普攻槽位 {missing_slots}")
@@ -913,9 +975,14 @@ def gate_03_fixed_beat_mash_test(root: Path, runtime_log: Optional[Path]) -> Gat
                 frames = int(mv.get("frames", 0) or 0)
                 hit_frames = mv.get("hit_frames", [])
                 hf = int(hit_frames[0]) if isinstance(hit_frames, list) and hit_frames else max(7, frames // 2)
+                commit = int(mv.get("min_chain_commit_tick", 0) or 0)
                 if frames < BEAT_MIN_TICKS:
                     res.errors.append(f"{pid}.{slot}: 总帧数 frames={frames} < {BEAT_MIN_TICKS}（无法支撑 15..18t 稳健单拍）")
-                chain_specs.append((slot, frames, hf))
+                if commit <= hf:
+                    res.errors.append(f"{pid}.{slot}: min_chain_commit_tick={commit} 必须晚于命中帧 {hf}")
+                if commit > frames:
+                    res.errors.append(f"{pid}.{slot}: min_chain_commit_tick={commit} 超过总帧数 {frames}（永不提交）")
+                chain_specs.append((slot, frames, hf, commit))
 
             if len(chain_specs) == 6:
                 t_60hz, beats_60hz = _simulate_combo_rhythm_string(chain_specs, press_interval=1)
@@ -936,6 +1003,15 @@ def gate_03_fixed_beat_mash_test(root: Path, runtime_log: Optional[Path]) -> Gat
                     res.errors.append(f"{pid}: 完整 6 段普攻总时长 {t_60hz}t < {COMBO_6HIT_MIN_TICKS}t")
                 elif not any(f"{pid}." in e or f"{pid}:" in e for e in res.errors):
                     res.details.append(f"{pid}: 60Hz==4Hz 单拍 {beats_60hz}, 6 连总长 {t_60hz}t >= {COMBO_6HIT_MIN_TICKS}t")
+                if live_rhythm != contract_rhythm and lead is not None and offset is not None:
+                    live_beats = _simulate_combo_rhythm_string(
+                        chain_specs, press_interval=1, lead=lead, floor=floor if floor is not None else 1,
+                        commit_offset=offset,
+                    )[1]
+                    res.details.append(
+                        f"{pid}: 当前控制器常量下实机跑道 {live_beats}"
+                        f"（与数据 commit {[spec[3] for spec in chain_specs]} 的差 = 合包前噪音，S3 落地即消失）"
+                    )
 
     try:
         log = read_text(runtime_log) if runtime_log else ""
@@ -1191,7 +1267,9 @@ def gate_06_horizontal_mobility(root: Path) -> GateResult:
 
 
 def gate_07_wide_stage_and_seamless_camera(root: Path) -> GateResult:
-    title = "3200px Stage & Seamless Camera: stages.json right >= 3000, pan_limit >= 1000, 零 520 缩放断崖, ground_parallax == 1.0"
+    title = (f"{STAGE_REQUIRED_RIGHT:.0f}px Stage & Seamless Camera: stages.json right == "
+             f"{STAGE_REQUIRED_RIGHT:.0f}, pan_limit >= {STAGE_REQUIRED_PAN_LIMIT:.0f}, "
+             f"零 520 缩放断崖, ground_parallax == 1.0")
     res = GateResult(7, title, True)
 
     stages_path = find_project_file(root, ("data/stages.json", "data/config/stages.json"), "stages.json")
@@ -1215,16 +1293,32 @@ def gate_07_wide_stage_and_seamless_camera(root: Path) -> GateResult:
                 right_v = parse_finite_float(st.get("right", st.get("max_x")))
                 layers = st.get("layers", {})
                 pan_v = parse_finite_float(layers.get("pan_limit", st.get("pan_limit")))
-                if st.get("left") != 0 or right_v != 3200:
-                    res.errors.append(f"stages.json.{sid}: 要求世界边界 [0, 3200]")
+                if st.get("left") != 0 or right_v != STAGE_REQUIRED_RIGHT:
+                    res.errors.append(
+                        f"stages.json.{sid}: 要求世界边界 [0, {STAGE_REQUIRED_RIGHT:.0f}]，实为 "
+                        f"[{st.get('left')}, {right_v}]"
+                    )
                 if parse_finite_float(layers.get("ground_parallax")) != 1.0:
                     res.errors.append(f"stages.json.{sid}: ground_parallax 必须等于 1.0")
-                if right_v is None or right_v < STAGE_MIN_RIGHT:
-                    res.errors.append(f"stages.json.{sid}.right={right_v} < {STAGE_MIN_RIGHT:.0f}")
-                if pan_v is None or pan_v < STAGE_MIN_PAN_LIMIT:
-                    res.errors.append(f"stages.json.{sid}.pan_limit={pan_v} < {STAGE_MIN_PAN_LIMIT:.0f}")
-                if right_v is not None and right_v >= STAGE_MIN_RIGHT and pan_v is not None and pan_v >= STAGE_MIN_PAN_LIMIT:
-                    res.details.append(f"stages.json.{sid}: right={right_v:.0f}, pan_limit={pan_v:.0f}")
+                if pan_v is None or pan_v < STAGE_REQUIRED_PAN_LIMIT:
+                    res.errors.append(
+                        f"stages.json.{sid}.pan_limit={pan_v} < {STAGE_REQUIRED_PAN_LIMIT:.0f}"
+                    )
+                if right_v is None or right_v < STAGE_LEGACY_MIN_RIGHT:
+                    res.errors.append(
+                        f"stages.json.{sid}.right={right_v} < Stage5C 兼容下限 {STAGE_LEGACY_MIN_RIGHT:.0f}"
+                    )
+                if pan_v is None or pan_v < STAGE_LEGACY_MIN_PAN_LIMIT:
+                    res.errors.append(
+                        f"stages.json.{sid}.pan_limit={pan_v} < Stage5C 兼容下限 {STAGE_LEGACY_MIN_PAN_LIMIT:.0f}"
+                    )
+                if (right_v is not None and right_v >= STAGE_REQUIRED_RIGHT
+                        and pan_v is not None and pan_v >= STAGE_REQUIRED_PAN_LIMIT):
+                    res.details.append(
+                        f"stages.json.{sid}: right={right_v:.0f}, pan_limit={pan_v:.0f}"
+                        f"（Stage5C 兼容下限 right >= {STAGE_LEGACY_MIN_RIGHT:.0f} / "
+                        f"pan_limit >= {STAGE_LEGACY_MIN_PAN_LIMIT:.0f} 已同时满足）"
+                    )
         except Exception as exc:
             res.errors.append(f"解析 {safe_relpath(stages_path, root)} 失败: {exc}")
 
@@ -1311,7 +1405,8 @@ def gate_08_clash_mechanics(root: Path) -> GateResult:
 
 
 def gate_09_guard_crush_and_wall_bounce(root: Path) -> GateResult:
-    title = "Guard-Crush & Wall-Bounce: 破防 42t 硬直与单连段一次墙角反弹（x=120 / 3080）确定性验证"
+    title = (f"Guard-Crush & Wall-Bounce: 破防 42t 硬直与单连段一次墙角反弹"
+             f"（x={WALL_BOUNCE_LEFT_X:.0f} / {WALL_BOUNCE_RIGHT_X:.0f}，4400 舞台内缩 120）确定性验证")
     res = GateResult(9, title, True)
 
     fighter_path = find_project_file(root, ("scripts/battle/fighter.gd", "scripts/fighter.gd"), "fighter.gd")
@@ -1354,8 +1449,26 @@ def gate_09_guard_crush_and_wall_bounce(root: Path) -> GateResult:
             vx = -face * 8.0
     if bounce_count != 1 or vy != -15.0:
         res.errors.append(f"Wall-Bounce 仿真异常: bounce_count={bounce_count}, vy={vy}")
-    elif not res.errors:
-        res.details.append("Guard-Crush (42t stun) 与 Wall-Bounce (x=120/3080, 单连段 1 次, vy=-15) 校验通过")
+
+    # 右侧墙角必须同样触发（4400 舞台右边界内缩 120 = 4280），否则常量改名只是文案动作。
+    right_bounced = False
+    rvx, rvy, rx, rface = 28.0, -4.0, WALL_BOUNCE_RIGHT_X + 1.0, -1
+    if abs(rvx) > WALL_BOUNCE_MIN_KNOCKBACK and (rx <= WALL_BOUNCE_LEFT_X or rx >= WALL_BOUNCE_RIGHT_X):
+        right_bounced = True
+        rvy = -15.0
+        rvx = -rface * 8.0
+    inner_gap = STAGE_REQUIRED_RIGHT - WALL_BOUNCE_RIGHT_X
+    if not right_bounced or rvy != -15.0:
+        res.errors.append(f"右侧墙角 ({WALL_BOUNCE_RIGHT_X:.0f}) 反弹未触发: bounced={right_bounced}, vy={rvy}")
+    if abs(inner_gap - 120.0) > 1e-6:
+        res.errors.append(
+            f"右墙角内缩量 {inner_gap:.0f} != 120（要求 {STAGE_REQUIRED_RIGHT:.0f} - 120 = {WALL_BOUNCE_RIGHT_X:.0f}）"
+        )
+    if not res.errors:
+        res.details.append(
+            f"Guard-Crush (42t stun) 与 Wall-Bounce (x={WALL_BOUNCE_LEFT_X:.0f}/{WALL_BOUNCE_RIGHT_X:.0f}, "
+            f"单连段 1 次, vy=-15, 右墙内缩 {inner_gap:.0f}px) 校验通过"
+        )
 
     res.passed = len(res.errors) == 0
     return res

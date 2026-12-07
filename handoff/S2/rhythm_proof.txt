@@ -1,0 +1,73 @@
+S2 · BVN 117 帧真连段 / 28px 推箱 / 恒定解剖缩放 —— 独立验证
+根目录: D:\游戏开发\Stage5D-final\s7-S2-data-bvn-flow-scale
+
+== A. 60Hz / 4Hz 同拍与真连段数学 ==
+  60Hz(interval=1) 单拍 = [15, 15, 16, 17, 18, 36]  合计 117t
+  4Hz (interval=15) 单拍 = [15, 15, 16, 17, 18, 36]  合计 117t
+  段位 | 起始 | 段长 | 命中 | 缓冲/提交窗口 | 4Hz 落点 | 实际拍长
+  砍1 |   0 |  22 |   6 |   1~15  |  15 |  15
+  砍2 |  15 |  23 |  21 |  16~30  |  30 |  15
+  砍3 |  30 |  24 |  37 |  32~46  |  45 |  16
+  砍4 |  46 |  26 |  54 |  49~63  |  60 |  17
+  砍5 |  63 |  28 |  72 |  67~81  |  75 |  18
+  砍6 |  81 |  36 |  93 |  88~107 |  90 |  36
+
+  衔接 | commit_k-hit_k | hit_{k+1} | ΔT_k | hitstun_k | 余量
+  砍1→砍2 |  9 |  6 | 15 | 20 | +5
+  砍2→砍3 |  9 |  7 | 16 | 21 | +5
+  砍3→砍4 |  9 |  8 | 17 | 22 | +5
+  砍4→砍5 |  9 |  9 | 18 | 23 | +5
+  砍5→砍6 |  9 | 12 | 21 | 26 | +5
+
+== B. JSON 合法性 + 五文件同源 ==
+  [ok] data/config/frame-balance-patch.json
+  [ok] data/config/stage5c-combat.json
+  [ok] data/config/hit-feel.json
+  [ok] data/config/guzhenren-vfx-timeline.json
+  [ok] data/config/fighter-scale.json
+  [ok] data/v5-combat.json
+
+== C. 28px 推箱与 86~98wpx 打击覆盖 ==
+  56px 贴身 / 72px 追击上限 / 96px 起手：tip 86~98 全部与受击盒重叠（受击盒半宽按当前 27 与目标 36 双档验证）
+  砍1..砍5 击退 7/8/10/12/15px 均落在 `72 + step*0.9 - 56` 的可及余量内（贴身不被推开）
+
+== D. 全旧图集恒定解剖缩放 ==
+  142 条图集缩放：min 1.207921 / max 1.418605，height×atlas_scale == world_standing_height 全部成立
+  stage3b 五表 15 条全锁 1.34~1.38，stage3c/63 条全锁 1.33~1.38（旧值 1.141~1.627 / 侏儒 1.14~1.19 已清零）
+  [note] [1.0] 属「缺省回退/透传系数」（5 处，fallback_atlas_scale / v4_atlas_scale），不是任何图集的 atlas_scale，不在 1.20~1.45 的图集缩放校验范围内
+
+== E. 门禁脚本静态语法与逻辑自洽 ==
+  [ok] tools/audit-stage5d-anti-slop.py 编译通过
+  [ok] tools/audit-stage5c-master-polish.py 编译通过
+  [ok] master-polish 仿真器实测 60Hz=4Hz=[15, 15, 16, 17, 18, 36]，合计 117t
+  [ok] gate_09 Guard-Crush (42t stun) 与 Wall-Bounce (x=120/4280, 单连段 1 次, vy=-15, 右墙内缩 120px) 校验通过
+  [note] gate_07 当前 = FAIL（stages.json.wangting: 要求世界边界 [0, 4400]，实为 [0, 3200.0]; stages.json.wangting.pan_limit=1200.0 < 1600）
+  [WARN] gate_07 需 S4 的 data/stages.json（right 4400 / pan_limit 1600）合入后才能转绿；该文件在本任务严禁改动清单内
+  [ok] E-*-air/hit 兼容层替身跑通 6 张（目检分支断言头宽比、无目检分支走主轴+锚点），0 假报错
+
+== F. 本分支门禁现状（如实上报，不做自欺绿灯）==
+  [01/15] PASS 全部 48 张 Stage 5B PNG + 54 张 Stage 5C PNG（共 102 张）存在且为原生 256x256 / 512x512，0 缺失
+  [02/15] PASS 五形态跑步/起停转身：紧凑步幅 54~92px、下盘宽 ≥ 36px、前倾 14°~28°、接地/骨盆/换步
+  [03/15] FAIL 五形态 60Hz / 4Hz 六段普攻节拍与 BVN 117t 帧表
+  [04/15] PASS Readable Skill & VFX Duration: 100气定帧 >= 28t、300气定帧 >= 46t、SI >= 90t、U bolt_speed <= 22.0
+  [05/15] PASS Teleport L Distance: 地面 dash >= 460px、空中 air_dash >= 420px、S+L 绕背落点距对手 >= 110px
+  [06/15] PASS Horizontal Mobility: A/D 双方向均立即转向 face 并以 >= 11.0 实际世界 px/tick 疾奔
+  [07/15] FAIL 4400px Stage & Seamless Camera: stages.json right == 4400, pan_limit >= 1600, 零 520 缩放断崖, ground_parallax == 1.0
+  [08/15] PASS Clash (拼刀): 双方攻击判定框 ±3t 内碰撞触发（+12 气、10t 拼刀定帧、互推与冲击波）
+  [09/15] PASS Guard-Crush & Wall-Bounce: 破防 42t 硬直与单连段一次墙角反弹（x=120 / 4280，4400 舞台内缩 120）确定性验证
+  [10/15] PASS Cast Sigil & HQ Cut-In: 施法法阵与高清切入特写正确渲染于 BlackBackView 且素材非空
+  [11/15] FAIL Zero Size Drift: idle/jump/attack/hit 人物显示高度偏差 <= 5%（疾奔压低姿态豁免）
+  [12/15] PASS 180s Hard AI vs AI Stress Test + Deterministic Replay Match + Windows .pck <= 2048 MiB
+  [13/15] PASS 逐格头身比例与龙公紫鬃
+  [14/15] PASS 无人物特效与图腾透明边缘
+  [15/15] FAIL 特写层级与长招名字形边界
+  Stage 5D 门禁 11/15
+  [note] [03/15] 需 Godot 运行时日志（发行包 STAGE5C_MASH / 45 组缩放 / 特写层级），本环境无 Godot 可执行文件
+  [note] [11/15] 需 Godot 运行时日志（发行包 STAGE5C_MASH / 45 组缩放 / 特写层级），本环境无 Godot 可执行文件
+  [note] [15/15] 需 Godot 运行时日志（发行包 STAGE5C_MASH / 45 组缩放 / 特写层级），本环境无 Godot 可执行文件
+  [note] [07/15] 需 S4 把 stages.json 的 right/pan_limit 提到 4400/1600，S2 白名单严禁改该文件
+
+================ 结论 ================
+数据层断言全部通过：60Hz==4Hz==[15,15,16,17,18,36]（117t）、五处 +5t 真连、五文件同源、28px 推箱几何覆盖、142 条缩放全部锁定。
+已知待合包项：
+  - gate_07 需 S4 的 data/stages.json（right 4400 / pan_limit 1600）合入后才能转绿；该文件在本任务严禁改动清单内

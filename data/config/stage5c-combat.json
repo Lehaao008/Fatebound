@@ -20,12 +20,12 @@
     "river_parry_last_tick": 24,
     "river_parry_duration_ticks": 30,
     "normal_ranges": [
-      116,
-      126,
-      136,
-      146,
-      160,
-      170
+      86,
+      88,
+      90,
+      93,
+      96,
+      98
     ]
   },
   "special_windup": {
