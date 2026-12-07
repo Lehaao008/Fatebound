@@ -743,8 +743,12 @@ func on_ground_impact(side: int, _cast_id: int, ground_pos: Vector2) -> void:
 
 # ───────────────────────────── Melee & Hit Confirm ─────────────────────────────
 
+const NORMAL_SPARK_SIZES := {"砍1":84.0, "砍2":90.0, "砍3":96.0, "砍4":102.0, "砍5":110.0, "砍6":148.0}
+
 func on_melee_swing(payload: Dictionary) -> void:
 	var slot := str(payload.get("slot", ""))
+	if bool(payload.get("stage5c", true)) and NORMAL_SPARK_SIZES.has(slot):
+		return
 	if slot in ["瞬步", "走", "起跳", "跳", "跳中", "落", "落地"]:
 		return
 	var move_id := str(_mv(payload, "move_id", ""))
@@ -784,7 +788,8 @@ func on_melee_swing(payload: Dictionary) -> void:
 
 func on_hit_confirm(payload: Dictionary) -> void:
 	var fallback := Vector2(float(payload.get("x", 0.0)), float(payload.get("y", -81.0)))
-	var point := _vec(payload, "point", _vec(payload, "contact_point", fallback))
+	var point := _vec(payload, "contact_point", _vec(payload, "point", fallback))
+	var slot := str(payload.get("slot", "")) if bool(payload.get("stage5c", true)) else ""
 	var face := 1 if float(payload.get("face", 1.0)) >= 0.0 else -1
 	var profile := str(payload.get("profile_id", ""))
 	var result_str := str(payload.get("result", ""))
@@ -818,7 +823,7 @@ func on_hit_confirm(payload: Dictionary) -> void:
 	elif not guard and level >= 2:
 		_trigger_shine(Color.WHITE, 0.20 if level >= 4 else 0.14)
 
-	_add_burst(point, face, level, pal, guard, parry, is_lg_parry)
+	_add_burst(point, face, level, pal, guard, parry, is_lg_parry, slot, not guard_crush)
 
 # ───────────────────────────── Deterministic Simulation Step ─────────────────────────────
 
@@ -1923,6 +1928,12 @@ func _draw_burst(canvas: CanvasItem, b: Dictionary) -> void:
 			var pglow := Color("#FFC83B") if _flag(b["lg_parry"], false) else Color("#2B9CFF")
 			_draw_vfx_frame(canvas, psheet, pcell, pos, Vector2(280.0, 280.0) * _s, face, 0.0, Color(1, 1, 1, fade), 0.94 * fade, pglow)
 			_draw_vfx_frame(canvas, VFX_HITSPARKS, clampi(8 + int(t * 4.0), 8, 11), pos, Vector2(210.0, 210.0) * _s, face, 0.0, Color(1, 1, 1, fade), 0.80 * fade, Color("#FFFDF0"))
+		elif float(b["normal_size"]) > 0.0:
+			var first := 8 if guard else (4 if b["slot"]=="砍6" else 0)
+			var cell := first + mini(3, int(t * 4.0))
+			var glow: Color = Color("#66CCFF") if guard else pal["glow"]
+			var span := Vector2.ONE * float(b["normal_size"]) * _s
+			_draw_vfx_frame(canvas, VFX_HITSPARKS, cell, pos, span, face, 0.0, Color(1, 1, 1, fade), 0.78 * fade, glow)
 		elif guard:
 			var gcell := clampi(8 + int(t * 4.0), 8, 11)
 			_draw_vfx_frame(canvas, VFX_HITSPARKS, gcell, pos, Vector2(182.0, 182.0) * _s, face, 0.0, Color(1, 1, 1, fade), 0.68 * fade, Color("#66CCFF"))
@@ -1937,7 +1948,7 @@ func _draw_burst(canvas: CanvasItem, b: Dictionary) -> void:
 			_draw_vfx_frame(canvas, VFX_HITSPARKS, hcell, pos, hspan, face, float(b["rot"]) * 0.35, Color(1, 1, 1, fade), 0.95 * fade, pal["core"])
 
 	var ta := float(a - int(b["delay"])) / float(maxi(1, int(b["after_life"])))
-	if ta >= 0.0 and ta < 1.0 and (lvl >= 2 or guard or parry):
+	if int(b["after_life"]) > 0 and ta >= 0.0 and ta < 1.0 and (lvl >= 2 or guard or parry):
 		var acell := clampi(int(ta * 6.0), 0, 5)
 		var afade := (1.0 - smoothstep(0.45, 1.0, ta)) * 0.72
 		_draw_vfx_frame(canvas, VFX_CRATERS, acell, pos, Vector2(172.0 + lvl * 18.0, 120.0 + lvl * 12.0) * _s, face, 0.0, Color(1, 1, 1, afade), 0.0, Color.WHITE)
@@ -2241,9 +2252,14 @@ func _add_crater(world_p: Vector2, face: int, start_cell: int, count: int, size:
 		"glow": glow,
 	})
 
-func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: bool, parry: bool, lg_parry: bool) -> void:
+func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: bool, parry: bool, lg_parry: bool, slot := "", can_finish := true) -> void:
 	var after_frames := 4 if (guard or parry) else clampi(4 + int(round(float(level) * 0.8)), 4, 6)
 	var life := 9 if (guard or parry) else 9 + level * 2
+	var finisher := slot=="砍6" and not guard and not parry and can_finish
+	var normal_size := float(NORMAL_SPARK_SIZES.get(slot, 0.0)) if not parry and (slot!="砍6" or finisher) else 0.0
+	if normal_size > 0.0:
+		after_frames = 0
+		life = 10 if finisher else 7
 	_serial += 1
 	var seed := (_serial * 15485863 + int(absf(point.x)) * 131 + int(absf(point.y)) * 17) & 0x7fffffff
 	if _bursts.size() >= MAX_BURSTS:
@@ -2255,6 +2271,8 @@ func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: b
 		"guard": guard,
 		"parry": parry,
 		"lg_parry": lg_parry,
+		"slot": slot,
+		"normal_size": normal_size,
 		"pal": pal,
 		"seed": seed,
 		"rot": (_h(seed, 3) - 0.5) * 1.1,
@@ -2264,6 +2282,10 @@ func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: b
 		"after_life": after_frames * 3,
 		"end": maxi(life, 4 + after_frames * 3),
 	})
+	if finisher:
+		_add_crater(Vector2(point.x, 0.0), face, 0, 6, Vector2(180.0, 72.0), 18, pal["glow"], 0.40)
+	if normal_size > 0.0:
+		return
 	var debris := 4 if guard else (3 + level if level <= 1 else 6 + level * 2)
 	for i in debris:
 		var dir := Vector2(float(face), 0.0).rotated((_h(seed, i) * 2.0 - 1.0) * 1.15) + Vector2(0.0, -0.55)

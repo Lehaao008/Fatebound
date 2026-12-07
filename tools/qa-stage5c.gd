@@ -54,7 +54,7 @@ func check_rhythm():
 					break
 				var hits: Array=a.move.hit_frames
 				var duration := int(a.move.frames)
-				var expected := duration if index == 5 else int(a.move.min_chain_commit_tick) + (0 if contact else 2)
+				var expected: int = duration if index == 5 else int(a.move.min_chain_commit_tick) + (0 if contact else a.rhythm.WHIFF_DELAY)
 				for age in duration:
 					if age==int(hits[0]):a.move_clean_contact=contact
 					a.update_input(b,{},{"attack":true})
@@ -80,14 +80,21 @@ func check_rhythm():
 	for label in ["招1","招2","招3","背身","砍技2","必杀","上必杀","超必杀","瞬步","跳"]:
 		expect(a.next.has(label),"Cancel at hit+2 "+label)
 	expect(a.action=="砍1" and a.queued_normal_slot=="砍2","Early chain should only buffer")
-	arena.chosen=[0,1]
-	pair=arena.core_setup(96)
-	a=pair[0]
-	other=pair[1]
-	for i in 175:
-		press({"attack":true})
-		if a.normal_hits==63:break
-	expect(a.normal_hits==63 and other.hp<other.hp_max,"Six hits through the arena input and collision pipeline")
+	for profile in ["fy","fy2","lg","lg2","lg3"]:
+		arena.chosen=[0,1] if profile.begins_with("fy") else [1,0]
+		pair=arena.core_setup(96)
+		a=pair[0]
+		other=pair[1]
+		arena.battle_qa.test_profile(a,profile)
+		for i in 260:
+			press({"attack":true})
+			if arena.freeze_ticks>0 and a.action in arena.Fighter.NORMAL_SLOTS and a.normal_contact_age>=0:
+				var segment: int = int(a.action.right(1))
+				var peak: int = 7 if profile=="lg2" and segment<6 else 9
+				expect(arena.actor_pose(a).cell==peak,"%s %s frozen on peak cell %d"%[profile,a.action,peak])
+			if a.normal_hits==63:break
+		expect(a.normal_hits==63 and other.hp<other.hp_max,"%s: six hits through the arena input and collision pipeline"%profile)
+		print("STAGE5C_NORMAL_HITS ",profile," mask=",a.normal_hits)
 
 func check_mash_rates():
 	for profile in ["fy","fy2","lg","lg2","lg3"]:
@@ -101,7 +108,7 @@ func check_mash_rates():
 			a.act("砍1")
 			var intervals=[]
 			var last=0
-			for tick in range(1,205):
+			for tick in range(1,260):
 				var previous=a.action
 				a.move_clean_contact=true
 				a.update_input(b,{},{"attack":true} if tick%interval==0 else {})
@@ -310,7 +317,21 @@ func check_assets():
 			expect(sample.key=="stage5c/E-"+profile+"-j6","Dedicated J6 "+profile)
 			fighter.normal_previous="砍5"
 			sample=arena.actor_pose(fighter)
-			expect(sample.key=="stage5c/E-"+profile+"-link56","Dedicated link56 "+profile)
+			expect(sample.key=="stage5c/E-"+profile+"-link56" and sample.cell==0,"Dedicated link56 "+profile)
+			fighter.elapsed=1
+			sample=arena.actor_pose(fighter)
+			expect(sample.key=="stage5c/E-"+profile+"-link56" and sample.cell==1,"Second link56 frame "+profile)
+			fighter.elapsed=2
+			sample=arena.actor_pose(fighter)
+			expect(sample.key=="stage5c/E-"+profile+"-j6" and sample.cell==1,"Link56 ends after two ticks "+profile)
+			fighter.elapsed=int(fighter.move.hit_frames[0])+3
+			expect(arena.normal_box(fighter).has_area(),"J6 fifth active tick "+profile)
+			fighter.elapsed+=1
+			expect(not arena.normal_box(fighter).has_area(),"J6 ends after five active ticks "+profile)
+			var target=arena.fighters[1]
+			expect(target.take_hit(fighter,{"power":fighter.move.damage,"hitType":fighter.move.hitType,
+				"slot":"砍6","knockback":fighter.move.knockback}) and target.flight_age==1 and target.vy<=-15.0,
+				"Single J6 launches "+profile)
 		arena.chosen=[0,1]
 	print("STAGE5C_ATLAS_SLOTS 102/102, STAGE5B_NATIVE ",count,"/48, STAGE5C_NATIVE ",stage5c_native,"/54")
 	var a=arena.core_setup(1000)[0]

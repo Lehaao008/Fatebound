@@ -22,6 +22,7 @@ func run():
 			var samples={}
 			var frames: int = 80 if slot == "站立" else int(f.move.get("frames", 18))
 			var landmark_samples: Dictionary = {}
+			var atlas_scales: Dictionary = {}
 			for tick in frames:
 				f.frame=tick/2
 				f.elapsed=tick
@@ -31,13 +32,29 @@ func run():
 				var sample=arena.actor_pose(f)
 				var key: String = "%s/%s" % [sample.key, sample.cell]
 				var head: Vector2 = sample.get("head_top", sample.get("head", Vector2.INF))
-				if head.is_finite():
+				if sample.key.begins_with("stage5c/"):
+					var atlas_id: String = sample.key.trim_prefix("stage5c/")
+					var ref_mark: Dictionary = arena.stage5c_loaded[atlas_id][0]
+					var ref_height: float = float(ref_mark.foot_anchor[1])-float(ref_mark.head_top[1])
+					var render_scale: float = sample.render_scale
+					samples[key] = ref_height*render_scale
+					landmark_samples[key] = true
+					if not atlas_scales.has(atlas_id):atlas_scales[atlas_id]=[]
+					atlas_scales[atlas_id].append(render_scale)
+				elif head.is_finite() and slot!="站立":
 					var foot: Vector2 = sample.get("foot_anchor", sample.foot)
 					samples[key] = (foot.y - head.y) * float(sample.render_scale)
 					landmark_samples[key] = true
 				else:
+					# Legacy idle atlas sizes are calibrated against the alpha silhouette.
 					var image: Image = sample.texture.get_image()
 					samples[key] = image.get_used_rect().size.y * float(sample.render_scale)
+			for atlas_id in atlas_scales:
+				var scales: Array = atlas_scales[atlas_id]
+				var scale_span: float = float(scales.max())-float(scales.min())
+				if not is_finite(scale_span) or scale_span>=0.0001:
+					passed=false
+					push_error("%s %s render scale varies by %.6f"%[profile,atlas_id,scale_span])
 			var heights=samples.values()
 			heights.sort()
 			var median=float(heights[heights.size()/2])

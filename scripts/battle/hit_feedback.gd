@@ -174,7 +174,7 @@ const DEFAULT_CONFIG := {
 		"parry": {"peak": 0.80, "hold_ticks": 2, "steps": 3, "color": "#FFD25A"},
 	},
 	"directional_jitter": {"perpendicular": 0.0},
-	"limits": {"freeze_min": 2, "freeze_max": 14, "shake_max": 10.0, "shake_y_max": 12.0, "shake_ticks_max": 24, "flash_ticks_min": 0, "flash_ticks_max": 2, "flash_alpha_max": 0.3, "tint_max": 18, "slow_max": 18, "target_shake_max": 8, "punch_zoom_max": 0},
+	"limits": {"freeze_min": 2, "freeze_max": 14, "shake_max": 10.0, "shake_y_max": 12.0, "shake_ticks_max": 24, "flash_ticks_min": 0, "flash_ticks_max": 2, "flash_alpha_max": 0.3, "tint_max": 18, "slow_max": 18, "target_shake_max": 12, "punch_zoom_max": 0},
 }
 
 const ENTRY_META_KEYS := ["tier", "name", "comment"]

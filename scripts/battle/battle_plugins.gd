@@ -81,7 +81,8 @@ func hit_response(tier: Array, guard: bool, parry: bool, contact: Dictionary,
 		"hit_shake_target": 2 if guard else 3,
 	}
 	if hit_feedback != null:
-		var override = hit_feedback.compute_hit_response(tier.duplicate(), guard, parry, bool(contact.get("combo_peak", false)))
+		var override = hit_feedback.compute_hit_response(tier.duplicate(), guard, parry, bool(contact.get("combo_peak", false)),
+			str(contact.get("slot", "")), str(contact.get("move_id", "")), int(contact.get("hit_index", -1)))
 		if override is Dictionary:
 			for field in response:
 				var value = override.get(field)

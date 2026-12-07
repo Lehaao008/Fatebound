@@ -379,6 +379,7 @@ func draw_front_effects():
 
 func draw_melee_atlas():
 	for f in arena.fighters:
+		if f.movement.get("stage5c",false):continue
 		var segment=arena.Fighter.NORMAL_SLOTS.find(f.action)
 		if segment<0 or f.move.get("hit_frames",[]).is_empty():continue
 		var age=int(f.elapsed)-int(f.move.hit_frames[0])
