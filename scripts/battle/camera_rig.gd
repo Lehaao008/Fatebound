@@ -259,6 +259,13 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 			var tile_w=height*aspect
 			var factor=float(parallax[layer_index]) if layer_index<parallax.size() else 0.0
 			var pan=clampf((float(stage_camera)-anchor)*factor,-pan_limit,pan_limit)*float(projection)
+			if layer_index>0 and layer_index<ground_index:
+				# 中景柱列随镜头拉远温和缩小（以地平线为锚点整体缩放）；顶部露出的部分由 far 天空层无缝承接。
+				var mid_scale: float=clampf(lerpf(1.0,float(projection)/maxf(zoom_near,0.01),0.75),0.86,1.04)
+				var mid_height: float=maxf(height*mid_scale,(VIEW.y+SHAKE_MAX-horizon)/(1.0-baseline))
+				var mid_tile_w=mid_height*aspect
+				_tile_row(texture,400.0-pan-mid_tile_w*0.5,mid_tile_w,horizon-mid_height*baseline,mid_height,baseline,horizon,false,destination,scale)
+				continue
 			_tile_row(texture,400.0-pan-tile_w*0.5,tile_w,horizon-height*baseline,height,baseline,horizon,false,destination,scale)
 	return true
 

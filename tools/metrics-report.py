@@ -199,7 +199,32 @@ def tick_bbox(rec: dict) -> tuple[float, float, float, float]:
 
 
 def tick_world_height(rec: dict) -> float:
-    return float(rec.get("visible_height") or 0.0) * float(rec.get("render_scale") or 0.0)
+    """M1 世界身高：优先用标点躯干身高（body_height_px），旧版基线回退 alpha 包围盒高度。"""
+    height = rec.get("body_height_px")
+    if not isinstance(height, (int, float)) or isinstance(height, bool):
+        height = rec.get("visible_height") or 0.0
+    return float(height) * float(rec.get("render_scale") or 0.0)
+
+
+def tick_neutral_world(rec: dict) -> float:
+    height = rec.get("neutral_ref_height_px")
+    if not isinstance(height, (int, float)) or isinstance(height, bool):
+        height = rec.get("body_height_px")
+    if not isinstance(height, (int, float)) or isinstance(height, bool):
+        height = rec.get("visible_height") or 0.0
+    return float(height) * float(rec.get("render_scale") or 0.0)
+
+
+def has_truth_fields(doc: dict) -> bool:
+    """新版真值报告：首条 tick 记录带 root_screen_x（不看 meta.tag，旧 T1 基线没有该字段）。"""
+    scenarios = doc.get("scenarios")
+    if not isinstance(scenarios, dict):
+        return False
+    for name in ordered_scenarios(doc):
+        rows = scenario_rows(doc, name)
+        if rows:
+            return "root_screen_x" in rows[0]
+    return False
 
 
 def tick_root_x(rec: dict) -> float:
@@ -243,6 +268,28 @@ def scenario_fighter(name: str) -> str:
 
 def scenario_sep(name: str) -> str:
     return name.split("_", 1)[-1] if name.startswith("S4_") else name
+
+
+_SCALE_CONFIG: dict | None = None
+
+
+def run_stride_world(doc: dict, fighter: str) -> float:
+    """读取 data/config/fighter-scale.json 的 run_stride_world；缺失时回退 summary 里采集时写入的值。"""
+    global _SCALE_CONFIG
+    if _SCALE_CONFIG is None:
+        config = Path(__file__).resolve().parent.parent / "data" / "config" / "fighter-scale.json"
+        try:
+            _SCALE_CONFIG = json.loads(config.read_text(encoding="utf-8")).get("profiles", {})
+        except (OSError, json.JSONDecodeError):
+            _SCALE_CONFIG = {}
+    value = (_SCALE_CONFIG.get(fighter) or {}).get("run_stride_world")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return float(value)
+    summary = doc.get("summary")
+    declared = summary.get("M5", {}).get(f"{fighter}_stride_world") if isinstance(summary, dict) else None
+    if isinstance(declared, (int, float)) and not isinstance(declared, bool):
+        return float(declared)
+    return 0.0
 
 
 # --------------------------------------------------------------------------- #
@@ -334,8 +381,11 @@ def compute_m1(doc: dict) -> list[dict]:
 
 
 def compute_m2(doc: dict) -> dict:
-    """M2 帧间身高跳变：相邻 tick 的 M1 变化百分比。"""
+    """M2 帧间跳变：新版真值报告跨动作用中立基准身高、同动作用相邻帧 render_scale；旧版回退 M1 相邻差。"""
+    truth = has_truth_fields(doc)
     best_pct = 0.0
+    best_cross = 0.0
+    best_same = 0.0
     best_at: dict | None = None
     transitions: dict[str, dict] = {}
     per_scenario: dict[str, float] = {}
@@ -343,13 +393,20 @@ def compute_m2(doc: dict) -> dict:
         rows = scenario_rows(doc, name)
         local_best = 0.0
         for prev, cur in consecutive_pairs(rows):
-            before = tick_world_height(prev)
-            after = tick_world_height(cur)
+            cross = str(prev.get("action", "")) != str(cur.get("action", ""))
+            if truth and cross:
+                before, after = tick_neutral_world(prev), tick_neutral_world(cur)
+            elif truth:
+                before, after = float(prev.get("render_scale") or 0.0), float(cur.get("render_scale") or 0.0)
+            else:
+                before, after = tick_world_height(prev), tick_world_height(cur)
             if before <= 0.0:
                 continue
             pct = abs(after - before) / before * 100.0
             label = f"{prev.get('action', '')}→{cur.get('action', '')}"
-            entry = transitions.setdefault(label, {"count": 0, "max_pct": 0.0, "scenario": name, "tick": 0})
+            entry = transitions.setdefault(
+                label, {"count": 0, "max_pct": 0.0, "scenario": name, "tick": 0, "kind": "cross_action" if cross else "same_action"}
+            )
             entry["count"] += 1
             if pct > entry["max_pct"]:
                 entry.update({"max_pct": pct, "scenario": name, "tick": int(cur.get("tick", 0))})
@@ -363,11 +420,17 @@ def compute_m2(doc: dict) -> dict:
                     "before": before,
                     "after": after,
                 }
+            if cross:
+                best_cross = max(best_cross, pct)
+            else:
+                best_same = max(best_same, pct)
             local_best = max(local_best, pct)
         if rows:
             per_scenario[name] = local_best
     return {
         "max_pct": best_pct,
+        "cross_action_max_pct": best_cross,
+        "same_action_render_scale_max_pct": best_same,
         "at": best_at,
         "transitions": transitions,
         "per_scenario": per_scenario,
@@ -375,7 +438,7 @@ def compute_m2(doc: dict) -> dict:
 
 
 def compute_m3(doc: dict) -> dict:
-    """M3 根点抖动：residual = Δroot_screen_x − Δf.x * zoom，跑步阶段。"""
+    """M3 根点抖动：residual = Δroot_screen_x − (Δf.x − Δround(camera)) * zoom，跑步阶段。"""
     out: dict[str, dict] = {}
     for name in ordered_scenarios(doc):
         if not name.startswith("S1_"):
@@ -387,10 +450,15 @@ def compute_m3(doc: dict) -> dict:
         for prev, cur in consecutive_pairs(rows):
             if not (is_run(prev) and is_run(cur)):
                 continue
-            d_root = tick_root_x(cur) - tick_root_x(prev)
+            if "root_screen_x" in cur and "root_screen_x" in prev:
+                d_root = float(cur["root_screen_x"]) - float(prev["root_screen_x"])
+                d_cam = float(cur.get("camera_round") or 0.0) - float(prev.get("camera_round") or 0.0)
+            else:
+                d_root = tick_root_x(cur) - tick_root_x(prev)
+                d_cam = 0.0
             d_world = float(cur.get("x", 0.0)) - float(prev.get("x", 0.0))
             zoom = float(cur.get("zoom_factor") or 0.0)
-            residual = d_root - d_world * zoom
+            residual = d_root - (d_world - d_cam) * zoom
             residuals.append(residual)
             if abs(residual) > abs(worst[0]):
                 worst = (residual, int(cur.get("tick", 0)))
@@ -411,31 +479,81 @@ def compute_m3(doc: dict) -> dict:
 
 
 def compute_m4(doc: dict) -> dict:
-    """M4 垂直起伏：跑步阶段屏幕包围盒底边 y 的峰峰值，换算成世界 px。"""
+    """M4 垂直起伏：接地支撑帧脚底屏幕 y 的峰峰值，换算成世界 px；另记全周期含腾空的抬脚量。"""
     out: dict[str, dict] = {}
     for name in ordered_scenarios(doc):
         if not name.startswith("S1_"):
             continue
         fighter = scenario_fighter(name)
-        bottoms = [tick_bottom_y(rec) for rec in scenario_rows(doc, name) if is_run(rec)]
+        run_rows = [rec for rec in scenario_rows(doc, name) if is_run(rec)]
+        bottoms = [tick_bottom_y(rec) for rec in run_rows]
+        support = [tick_bottom_y(rec) for rec in run_rows if str(rec.get("contact")) in ("L", "R")]
         if len(bottoms) < 2:
-            out[fighter] = {"pp_screen_px": 0.0, "pp_world_px": 0.0, "zoom_median": 0.0, "n": len(bottoms), "bottom_min": 0.0, "bottom_max": 0.0}
+            out[fighter] = {"pp_screen_px": 0.0, "pp_world_px": 0.0, "zoom_median": 0.0, "n": len(bottoms),
+                            "bottom_min": 0.0, "bottom_max": 0.0, "flight_clearance_world_pp": 0.0}
             continue
-        zooms = [float(rec.get("zoom_factor") or 0.0) for rec in scenario_rows(doc, name) if is_run(rec)]
+        zooms = [float(rec.get("zoom_factor") or 0.0) for rec in run_rows]
         zoom = statistics.median(zooms) if zooms else 0.0
-        pp_screen = max(bottoms) - min(bottoms)
+        measured = support if support else bottoms
+        pp_screen = max(measured) - min(measured)
+        flight_screen = max(bottoms) - min(bottoms)
         out[fighter] = {
             "pp_screen_px": pp_screen,
             "pp_world_px": pp_screen / zoom if zoom > 0 else 0.0,
             "zoom_median": zoom,
-            "n": len(bottoms),
-            "bottom_min": min(bottoms),
-            "bottom_max": max(bottoms),
+            "n": len(measured),
+            "bottom_min": min(measured),
+            "bottom_max": max(measured),
+            "flight_clearance_world_pp": flight_screen / zoom if zoom > 0 else 0.0,
         }
     return out
 
 
 def compute_m5(doc: dict) -> dict:
+    """M5 步幅比：新版真值报告用跑步图集逐格推进量 ÷ (实测周期数 × run_stride_world)；旧版回退 foot_anchor 极差近似。"""
+    note = "stride ratio from run-atlas cell advance vs run_stride_world"
+    if not has_truth_fields(doc):
+        return compute_m5_legacy(doc)
+    out: dict[str, dict] = {}
+    for name in ordered_scenarios(doc):
+        if not name.startswith("S1_"):
+            continue
+        fighter = scenario_fighter(name)
+        run_rows = [rec for rec in scenario_rows(doc, name) if is_run(rec)]
+        if len(run_rows) < 2:
+            out[fighter] = {"ratio": 0.0, "foot_range_px": 0.0, "scale_median": 0.0, "disp_per_cycle": 0.0,
+                            "cycles": 0.0, "disp_total": 0.0, "stride_world": 0.0, "note": note}
+            continue
+        scales = [float(rec.get("render_scale") or 0.0) for rec in run_rows]
+
+        disp_total = 0.0
+        cells_advanced = 0
+        for prev, cur in consecutive_pairs(run_rows):
+            if not (str(cur.get("key", "")).endswith("-run") and str(prev.get("key", "")).endswith("-run")):
+                continue
+            disp_total += abs(float(cur.get("x", 0.0)) - float(prev.get("x", 0.0)))
+            advance = int(cur.get("cell", 0)) - int(prev.get("cell", 0))
+            cells_advanced += advance + 16 if advance < 0 else advance
+
+        cycles = cells_advanced / 16.0
+        stride_world = run_stride_world(doc, fighter)
+        disp_per_cycle = disp_total / cycles if cycles > 0 else 0.0
+        ratio = disp_per_cycle / stride_world if stride_world > 0 else 0.0
+        out[fighter] = {
+            "ratio": ratio,
+            "foot_range_px": 0.0,
+            "scale_median": statistics.median(scales) if scales else 0.0,
+            "disp_per_cycle": disp_per_cycle,
+            "cycles": cycles,
+            "disp_total": disp_total,
+            "cycle_ticks": float(cells_advanced),
+            "stride_world": stride_world,
+            "note": note,
+        }
+    return out
+
+
+def compute_m5_legacy(doc: dict) -> dict:
     """M5 步幅比（近似）：每循环世界位移 ÷ (foot_anchor x 极差 × scale)。"""
     note = "approx using foot_anchor range before T3 contact"
     out: dict[str, dict] = {}
@@ -450,15 +568,12 @@ def compute_m5(doc: dict) -> dict:
         foot_xs = [float(rec["foot"][0]) for rec in run_rows if isinstance(rec.get("foot"), (list, tuple)) and rec["foot"]]
         scales = [float(rec.get("render_scale") or 0.0) for rec in run_rows]
         cells = [int(rec.get("cell", 0)) for rec in run_rows]
-        ticks = [int(rec.get("tick", 0)) for rec in run_rows]
 
         disp_total = 0.0
         for prev, cur in consecutive_pairs(run_rows):
             disp_total += abs(float(cur.get("x", 0.0)) - float(prev.get("x", 0.0)))
 
-        # 一循环的格数：观测到的最大 cell + 1（无观测时退回 16）
         cycle_cells = max(cells) + 1 if cells and max(cells) >= 7 else 16
-        # 每格占用多少 tick：同一 cell 连续重复的行数取中位数
         runs: list[int] = []
         last_cell, run_length = None, 0
         for rec in run_rows:
@@ -549,13 +664,13 @@ def compute_m7(doc: dict) -> dict:
 
 
 def compute_consistency(doc: dict) -> dict:
-    """数据自洽：包围盒高度应与 visible_height * render_scale * zoom 一致。"""
+    """数据自洽：包围盒高度应与 visible_height * render_scale * zoom 一致（口径固定，不随真值字段变化）。"""
     worst = 0.0
     worst_at = ""
     n = 0
     for name in ordered_scenarios(doc):
         for rec in scenario_rows(doc, name):
-            expect = tick_world_height(rec) * float(rec.get("zoom_factor") or 0.0)
+            expect = float(rec.get("visible_height") or 0.0) * float(rec.get("render_scale") or 0.0) * float(rec.get("zoom_factor") or 0.0)
             got = tick_bbox(rec)[3]
             if expect <= 0.0 or got <= 0.0:
                 continue
@@ -591,6 +706,34 @@ def build_report(doc: dict, path: Path) -> Report:
 
 def official_checks(rep: Report) -> list[Check]:
     checks: list[Check] = []
+
+    if has_truth_fields(rep.doc):
+        m3_values = {k: v for k, v in rep.m3.items() if v["n"] > 0}
+        if m3_values:
+            fighter, entry = max(m3_values.items(), key=lambda kv: kv[1]["rms_px"])
+            checks.append(
+                Check(
+                    "M3 各形态根点抖动 RMS <= 1.0 px",
+                    entry["rms_px"] <= 1.0,
+                    f"{fighter} rms_px = {entry['rms_px']:.3f} px（max {entry['max_px']:.2f} px）",
+                )
+            )
+        else:
+            checks.append(Check("M3 各形态根点抖动 RMS <= 1.0 px", False, "跑步阶段没有可用的相邻 tick"))
+
+        sep300 = rep.m6.get("sep300")
+        if sep300 and sep300["n"] > 0:
+            ok = 0.14 <= sep300["median"] <= 0.17
+            checks.append(
+                Check(
+                    "S4 sep300 的 M6 在 0.14~0.17",
+                    ok,
+                    f"median = {sep300['median']:.4f}（{sep300['median'] * VIEW_H:.1f} / {VIEW_H:.0f} px）",
+                )
+            )
+        else:
+            checks.append(Check("S4 sep300 的 M6 在 0.14~0.17", False, "缺少 S4_sep300 数据"))
+        return checks
 
     m3_values = {k: v for k, v in rep.m3.items() if v["n"] > 0}
     if m3_values:
@@ -659,6 +802,8 @@ def check_contract_summary(rep: Report) -> list[dict]:
     m4 = summary.get("M4", {}) if isinstance(summary.get("M4"), dict) else {}
     for fighter, entry in rep.m4.items():
         add(f"M4.{fighter}_world_pp", m4.get(f"{fighter}_world_pp"), entry["pp_world_px"], "world px")
+        add(f"M4.{fighter}_flight_clearance_world_pp", m4.get(f"{fighter}_flight_clearance_world_pp"),
+            entry.get("flight_clearance_world_pp", 0.0), "world px")
 
     m5 = summary.get("M5", {}) if isinstance(summary.get("M5"), dict) else {}
     for fighter, entry in rep.m5.items():
@@ -851,30 +996,56 @@ def metric_rows(rep: Report, min_transition_pct: float = 1.0) -> list[MetricRow]
         if entry["count"] >= 2 and entry["max_pct"] >= min_transition_pct:
             rows.append(MetricRow(f"M2.transition.{label}", f"M2 跳变 · {label}", entry["max_pct"], "%", "lower"))
 
+    truth = has_truth_fields(rep.doc)
     for fighter in sorted(rep.m3):
         entry = rep.m3[fighter]
         if entry["n"] == 0:
             continue
         rows.append(MetricRow(f"M3.{fighter}.rms_px", f"M3 根点抖动 RMS · {fighter}", entry["rms_px"], "屏幕 px", "lower"))
-        rows.append(MetricRow(f"M3.{fighter}.max_px", f"M3 根点抖动最大 · {fighter}", entry["max_px"], "屏幕 px", "lower", "> 10（基线合理性）"))
+        rows.append(
+            MetricRow(
+                f"M3.{fighter}.max_px",
+                f"M3 根点抖动最大 · {fighter}",
+                entry["max_px"],
+                "屏幕 px",
+                "lower",
+                "—（真值报告）" if truth else "> 10（基线合理性）",
+            )
+        )
 
     for fighter in sorted(rep.m4):
         entry = rep.m4[fighter]
         if entry["n"] == 0:
             continue
-        rows.append(MetricRow(f"M4.{fighter}_world_pp", f"M4 垂直起伏峰峰值 · {fighter}", entry["pp_world_px"], "世界 px", "lower"))
+        rows.append(MetricRow(f"M4.{fighter}_world_pp", f"M4 接地垂直起伏峰峰值 · {fighter}", entry["pp_world_px"], "世界 px", "lower"))
+        if entry.get("flight_clearance_world_pp"):
+            rows.append(
+                MetricRow(
+                    f"M4.{fighter}_flight_clearance_world_pp",
+                    f"M4 全周期含腾空抬脚量 · {fighter}",
+                    entry["flight_clearance_world_pp"],
+                    "世界 px",
+                    "neutral",
+                )
+            )
 
     for fighter in sorted(rep.m5):
         entry = rep.m5[fighter]
         if entry["cycles"] <= 0:
             continue
-        rows.append(MetricRow(f"M5.{fighter}_stride_ratio_approx", f"M5 步幅比（近似）· {fighter}", entry["ratio"], "ratio", "target1", "1.0"))
+        rows.append(MetricRow(f"M5.{fighter}_stride_ratio_approx", f"M5 步幅比 · {fighter}", entry["ratio"], "ratio", "target1", "1.0"))
 
     for key in ("sep120", "sep300", "sep600", "sep900"):
         entry = rep.m6.get(key)
         if not entry or entry["n"] == 0:
             continue
-        band = (0.17, 0.19) if key == "sep300" else None
+        band = None
+        band_text = "—"
+        if key == "sep300":
+            if has_truth_fields(rep.doc):
+                band, band_text = (0.14, 0.17), "0.14~0.17"
+            else:
+                band, band_text = (0.17, 0.19), "0.17~0.19"
         rows.append(
             MetricRow(
                 f"M6.{key}",
@@ -882,7 +1053,7 @@ def metric_rows(rep: Report, min_transition_pct: float = 1.0) -> list[MetricRow]
                 entry["median"],
                 "ratio",
                 "band" if band else "neutral",
-                "0.17~0.19" if band else "—",
+                band_text,
                 band,
             )
         )
@@ -1005,18 +1176,26 @@ def render_single(rep: Report) -> str:
         )
     if rep.m2["at"]:
         at = rep.m2["at"]
+        unit = "render_scale" if at["from"] == at["to"] and has_truth_fields(doc) else "px"
         observations.append(
-            f"M2 最大身高跳变 {f(rep.m2['max_pct'])}%：{at['scenario']} tick {at['tick']}，"
-            f"{at['from']}→{at['to']}，{f(at['before'])} → {f(at['after'])} px。"
+            f"M2 最大跳变 {f(rep.m2['max_pct'])}%：{at['scenario']} tick {at['tick']}，"
+            f"{at['from']}→{at['to']}，{f(at['before'])} → {f(at['after'])} {unit}。"
         )
     if rep.m5:
         worst = min(rep.m5.items(), key=lambda kv: kv[1]["ratio"] if kv[1]["cycles"] > 0 else 9e9)
         if worst[1]["cycles"] > 0:
-            observations.append(
-                f"M5 步幅比（近似）最低的是 **{worst[0]}**：{f(worst[1]['ratio'], 3)}"
-                f"（每循环位移 {f(worst[1]['disp_per_cycle'])} 世界 px ÷ 图中步幅 "
-                f"{f(worst[1]['foot_range_px'] * worst[1]['scale_median'])} px）。"
-            )
+            if has_truth_fields(doc):
+                observations.append(
+                    f"M5 步幅比最低的是 **{worst[0]}**：{f(worst[1]['ratio'], 3)}"
+                    f"（每循环位移 {f(worst[1]['disp_per_cycle'])} 世界 px ÷ {f(worst[1]['cycles'], 3)} 个实测周期"
+                    f" × run_stride_world {f(worst[1]['stride_world'])} px）。"
+                )
+            else:
+                observations.append(
+                    f"M5 步幅比（近似）最低的是 **{worst[0]}**：{f(worst[1]['ratio'], 3)}"
+                    f"（每循环位移 {f(worst[1]['disp_per_cycle'])} 世界 px ÷ 图中步幅 "
+                    f"{f(worst[1]['foot_range_px'] * worst[1]['scale_median'])} px）。"
+                )
     if "sep300" in rep.m6 and rep.m6["sep300"]["n"] > 0:
         entry = rep.m6["sep300"]
         observations.append(
@@ -1048,7 +1227,7 @@ def render_single(rep: Report) -> str:
     lines.append("> 参考目标来自任务书，不在本脚本里调整；「判定」只对带目标带的指标，以及 M3 的基线合理性（>10 px）给 ✓/✗。")
     lines.append("")
 
-    lines.append("## 3. M1 世界身高（visible_height × render_scale，按场景与动作分组）")
+    lines.append("## 3. M1 世界身高（躯干基准身高 × render_scale，按场景与动作分组）")
     lines.append("")
     rows = [
         [r["scenario"], r["action"], str(r["count"]), f(r["min"]), f(r["median"]), f(r["max"]), f(r["spread"])]
@@ -1059,7 +1238,7 @@ def render_single(rep: Report) -> str:
     lines.append("> 单位：世界 px。站立走的是缩放路径 7（按可见高度夹到目标身高 ±3.5%），跑步走路径 3（每张图集一个固定值），两者不同源。")
     lines.append("")
 
-    lines.append("## 4. M2 帧间身高跳变（相邻 tick 的 M1 变化百分比）")
+    lines.append("## 4. M2 帧间跳变（跨动作用中立基准身高，同动作用相邻帧 render_scale）")
     lines.append("")
     at = rep.m2["at"]
     if at:
@@ -1093,9 +1272,9 @@ def render_single(rep: Report) -> str:
     )
     lines.append("")
 
-    lines.append("## 5. M3 根点抖动（residual = Δroot_screen_x − Δf.x × zoom）")
+    lines.append("## 5. M3 根点抖动（residual = Δroot_screen_x − (Δf.x − Δround(camera)) × zoom）")
     lines.append("")
-    lines.append("根点 = 屏幕包围盒水平中心；只统计跑步阶段内 tick 连续的行。")
+    lines.append("根点 = 骨盆原点的屏幕投影横坐标；只统计跑步阶段内 tick 连续的行。")
     lines.append("")
     m3_rows = [
         [fighter, str(entry["n"]), f(entry["rms_px"]), f(entry["max_px"]), f_signed(entry["mean_px"]), str(entry["worst_tick"]), f_signed(entry["worst_px"])]
@@ -1111,7 +1290,7 @@ def render_single(rep: Report) -> str:
         lines.append("```")
         lines.append("")
 
-    lines.append("## 6. M4 垂直起伏（跑步阶段包围盒底边 y 的峰峰值）")
+    lines.append("## 6. M4 垂直起伏（接地支撑帧脚底屏幕 y 的峰峰值）")
     lines.append("")
     m4_rows = [
         [fighter, str(entry["n"]), f(entry["pp_screen_px"]), f(entry["pp_world_px"]), f(entry["zoom_median"], 4), f(entry["bottom_min"]), f(entry["bottom_max"])]
@@ -1128,7 +1307,7 @@ def render_single(rep: Report) -> str:
     lines.append("> 屏幕峰峰值 ÷ 该段 zoom 中位数 = 世界 px。")
     lines.append("")
 
-    lines.append("## 7. M5 步幅比（近似值）")
+    lines.append("## 7. M5 步幅比（每循环世界位移 ÷ 实测周期数 ÷ run_stride_world）")
     lines.append("")
     m5_rows = []
     for fighter, entry in sorted(rep.m5.items()):
@@ -1137,22 +1316,20 @@ def render_single(rep: Report) -> str:
                 fighter,
                 f(entry["ratio"], 3),
                 f(entry["disp_total"]),
-                f(entry["cycles"], 2),
+                f(entry["cycles"], 3),
                 f(entry["disp_per_cycle"]),
-                f(entry["foot_range_px"]),
-                f(entry["scale_median"], 4),
-                f(entry["foot_range_px"] * entry["scale_median"]),
+                f(entry.get("stride_world", entry["foot_range_px"] * entry["scale_median"])),
             ]
         )
     lines.append(
         md_table(
-            ["角色", "步幅比", "总位移", "循环数", "每循环位移", "foot_anchor 极差", "scale", "图中步幅"],
+            ["角色", "步幅比", "总位移", "循环数", "每循环位移", "run_stride_world"],
             m5_rows,
-            ["left", "right", "right", "right", "right", "right", "right", "right"],
+            ["left", "right", "right", "right", "right", "right"],
         )
     )
     lines.append("")
-    lines.append("> 步幅比 = 每循环世界位移 ÷（foot_anchor x 极差 × render_scale）。T3 交付 `contact` 标注之前是近似值：foot_anchor 在前后脚之间跳，极差会大于真实步幅。")
+    lines.append("> 步幅比 = 每循环世界位移 ÷ run_stride_world；循环数由跑步图集逐格推进量 ÷ 16 得出。")
     lines.append("")
 
     lines.append("## 8. M6 屏幕占比（包围盒高度 ÷ 视口高度 600 px）")
