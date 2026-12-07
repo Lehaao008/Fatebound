@@ -44,25 +44,41 @@ def validate(form, action, root=ROOT, sprites=None, *, verbose=True):
                   and alpha.getpixel(tuple(point)) > 0, context, key)
         rx, ry = mark["root"]
         nx, ny = mark["neck"]
-        check(abs(rx - 128) <= 3 and ny < ry, context, "pelvis / neck")
+        check(abs(rx - 128) <= 3 and nx >= rx - 1 and ny < ry, context, "pelvis / neck / facing")
         angles.append(math.degrees(math.atan2(abs(nx - rx), ry - ny)))
         heights.append(ry)
         check(mark["head_top"][1] == top and mark["foot_anchor"][1] == bottom - 1,
               context, "silhouette landmarks")
         if mark["contact"] is None:
             check(mark["contact_foot"] is None and bottom - 1 < 236, context, "flight")
+            if action == "run":
+                check(231 <= bottom - 1 < 236, context, "low flight clearance")
         else:
             check(mark["contact"] in ("L", "R") and mark["contact_foot"] == mark["foot_anchor"]
                   and abs(bottom - 1 - 240) <= 1, context, "ground contact")
-            check(abs((240 - top) / FORMS[form] - 1) <= .04, context, "idle height")
+            height_tol = 0.035 if action == "run" else 0.04
+            check(abs((240 - top) / FORMS[form] - 1) <= height_tol, context, "idle height")
         if action == "move-trans":
             expected = "start" if i < 4 else "brake" if i < 8 else None
             check(mark["phase"] in ((expected,) if expected else ("turn", "retreat", "settle")),
                   context, "transition phase")
-    check(max(heights) - min(heights) <= 6 and max(angles) <= 20, name, "torso motion")
+    max_tilt = 18 if action == "run" else 20
+    check(max(heights) - min(heights) <= 6 and max(angles) <= max_tilt, name, "torso motion")
     if action == "run":
         check(any(m["contact"] is None for m in marks) and
               {m["contact"] for m in marks} >= {"L", "R"}, name, "alternating steps and flight")
+        overlap_box = (104, 165, 152, 222)
+        mads = []
+        for idx_a, idx_b in ((2, 10), (3, 11)):
+            crop_a = frames[idx_a].crop(overlap_box).convert("RGB").tobytes()
+            crop_b = frames[idx_b].crop(overlap_box).convert("RGB").tobytes()
+            mads.append(sum(abs(a - b) for a, b in zip(crop_a, crop_b)) / len(crop_a))
+        depth_mad = 0.5 * sum(mads)
+        check(depth_mad >= 14.0 and min(mads) >= 14.0, name,
+              f"true left/right depth occlusion MAD={depth_mad:.2f} (frames={mads[0]:.2f}, {mads[1]:.2f})")
+        palm_offsets = [m["palm"][0] - m["root"][0] for m in marks]
+        palm_span = max(palm_offsets) - min(palm_offsets)
+        check(palm_span >= 12, name, f"arm counter-swing palm span {palm_span} px < 12")
     spans = []
     for side, group in groupby(marks, key=lambda m: m["contact"]):
         if side is not None:
@@ -75,8 +91,8 @@ def validate(form, action, root=ROOT, sprites=None, *, verbose=True):
 
 
 def main():
-    destination = ROOT / "handoff/W1"
-    destination.mkdir(exist_ok=True)
+    destination = ROOT / "handoff/R1"
+    destination.mkdir(parents=True, exist_ok=True)
     for form in FORMS:
         frames = validate(form, "run")
         validate(form, "move-trans")

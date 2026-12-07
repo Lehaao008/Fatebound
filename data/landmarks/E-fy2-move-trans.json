@@ -306,29 +306,29 @@
       "index": 10,
       "phase": "turn",
       "root": [
-        127,
+        128,
         155
       ],
       "contact": "R",
       "contact_foot": [
-        101,
+        110,
         240
       ],
       "head_top": [
-        122,
+        133,
         68
       ],
       "foot_anchor": [
-        101,
+        110,
         240
       ],
       "palm": [
-        111,
+        159,
         119
       ],
       "weapon_tip": null,
       "neck": [
-        120,
+        135,
         109
       ]
     },
@@ -336,29 +336,29 @@
       "index": 11,
       "phase": "turn",
       "root": [
-        127,
+        128,
         154
       ],
       "contact": "R",
       "contact_foot": [
-        62,
+        63,
         240
       ],
       "head_top": [
-        123,
+        133,
         67
       ],
       "foot_anchor": [
-        62,
+        63,
         240
       ],
       "palm": [
-        103,
+        159,
         118
       ],
       "weapon_tip": null,
       "neck": [
-        120,
+        135,
         108
       ]
     },
@@ -366,29 +366,29 @@
       "index": 12,
       "phase": "retreat",
       "root": [
-        127,
+        128,
         152
       ],
       "contact": "L",
       "contact_foot": [
-        50,
+        205,
         240
       ],
       "head_top": [
-        123,
+        132,
         65
       ],
       "foot_anchor": [
-        50,
+        205,
         240
       ],
       "palm": [
-        99,
+        156,
         116
       ],
       "weapon_tip": null,
       "neck": [
-        120,
+        135,
         106
       ]
     },
@@ -396,29 +396,29 @@
       "index": 13,
       "phase": "retreat",
       "root": [
-        127,
+        128,
         151
       ],
       "contact": "L",
       "contact_foot": [
-        90,
+        165,
         240
       ],
       "head_top": [
-        123,
+        132,
         64
       ],
       "foot_anchor": [
-        90,
+        165,
         240
       ],
       "palm": [
-        98,
+        157,
         115
       ],
       "weapon_tip": null,
       "neck": [
-        120,
+        135,
         105
       ]
     },
@@ -426,29 +426,29 @@
       "index": 14,
       "phase": "retreat",
       "root": [
-        127,
+        128,
         150
       ],
       "contact": "L",
       "contact_foot": [
-        137,
+        118,
         240
       ],
       "head_top": [
-        122,
+        133,
         63
       ],
       "foot_anchor": [
-        137,
+        118,
         240
       ],
       "palm": [
-        96,
+        159,
         114
       ],
       "weapon_tip": null,
       "neck": [
-        120,
+        135,
         104
       ]
     },
@@ -456,29 +456,29 @@
       "index": 15,
       "phase": "settle",
       "root": [
-        127,
+        128,
         149
       ],
       "contact": "L",
       "contact_foot": [
-        177,
+        78,
         240
       ],
       "head_top": [
-        122,
+        133,
         62
       ],
       "foot_anchor": [
-        177,
+        78,
         240
       ],
       "palm": [
-        93,
+        162,
         113
       ],
       "weapon_tip": null,
       "neck": [
-        120,
+        135,
         103
       ]
     }
