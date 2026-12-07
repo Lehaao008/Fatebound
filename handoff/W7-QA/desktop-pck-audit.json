@@ -1,0 +1,296 @@
+{
+    "w6_evidence_pck":  {
+                            "audit_exit":  0,
+                            "path":  "D:\\游戏开发\\Stage5D-final\\evidence\\W6\\Windows\\FateCourtDuel.pck",
+                            "sha256":  "63DC908DEF2EB1DAF35C11617996CEEE079641FED42687174DE7A90E36228C59",
+                            "bytes":  149661920,
+                            "last_write":  "2026-12-06T23:51:47"
+                        },
+    "audit":  {
+                  "stage":  "stage5d",
+                  "passed":  false,
+                  "score":  "12/15",
+                  "gates":  [
+                                {
+                                    "gate":  1,
+                                    "title":  "全部 48 张 Stage 5B PNG + 54 张 Stage 5C PNG（共 102 张）存在且为原生 256x256 / 512x512，0 缺失",
+                                    "passed":  true,
+                                    "details":  [
+                                                    "48/48 张 Stage 5B 和 54/54 张 Stage 5C 原生 PNG、网格与 Stage 5C 逐格锚点全部齐备"
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                },
+                                {
+                                    "gate":  2,
+                                    "title":  "五形态跑步与起停转身图集的接地、步幅、骨盆与前倾",
+                                    "passed":  true,
+                                    "details":  [
+                                                    "10 张图集共 160 格通过。支撑脚行程 ≥ 120 px，骨盆起伏 ≤ 6 px，前倾 ≤ 20°"
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                },
+                                {
+                                    "gate":  3,
+                                    "title":  "五形态 60Hz / 4Hz 六段普攻节拍与 Stage 6 帧表",
+                                    "passed":  false,
+                                    "details":  [
+
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+                                                   "缺少五形态发行包 60Hz / 4Hz 实测日志",
+                                                   "fy 实测节拍 ([15, 15, 15, 16, 16, 18], [15, 15, 15, 16, 16, 18])，预期 [19, 21, 22, 24, 26, 44]",
+                                                   "fy2 实测节拍 ([15, 15, 15, 16, 16, 18], [15, 15, 15, 16, 16, 18])，预期 [19, 21, 22, 24, 26, 44]",
+                                                   "lg 实测节拍 ([15, 15, 15, 16, 16, 18], [15, 15, 15, 16, 16, 18])，预期 [19, 21, 22, 24, 26, 44]",
+                                                   "lg2 实测节拍 ([15, 15, 15, 16, 16, 18], [15, 15, 15, 16, 16, 18])，预期 [19, 21, 22, 24, 26, 44]",
+                                                   "lg3 实测节拍 ([15, 15, 15, 16, 16, 18], [15, 15, 15, 16, 16, 18])，预期 [19, 21, 22, 24, 26, 44]"
+                                               ]
+                                },
+                                {
+                                    "gate":  4,
+                                    "title":  "Readable Skill \u0026 VFX Duration: 100气定帧 \u003e= 28t、300气定帧 \u003e= 46t、SI \u003e= 90t、U bolt_speed \u003c= 22.0",
+                                    "passed":  true,
+                                    "details":  [
+                                                    "scripts\\battle\\combat_theater.gd: 检出 100 气/300 气分级定帧 (\u003e=28t / \u003e=46t)",
+                                                    "fy.si: 总演出时长 98t \u003e= 90t",
+                                                    "fy2.si: 总演出时长 110t \u003e= 90t",
+                                                    "lg.si: 总演出时长 100t \u003e= 90t",
+                                                    "lg2.si: 总演出时长 104t \u003e= 90t",
+                                                    "lg3.si: 总演出时长 120t \u003e= 90t",
+                                                    "U 飞行道具 bolt_speed 全部 \u003c= 22.0（可读弹道通过）"
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                },
+                                {
+                                    "gate":  5,
+                                    "title":  "Teleport L Distance: 地面 dash \u003e= 460px、空中 air_dash \u003e= 420px、S+L 绕背落点距对手 \u003e= 110px",
+                                    "passed":  true,
+                                    "details":  [
+                                                    "瞬步配置校验通过: dash=480px, air_dash=440px, S+L 绕背落点间距=135px \u003e= 110px"
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                },
+                                {
+                                    "gate":  6,
+                                    "title":  "Horizontal Mobility: A/D 双方向均立即转向 face 并以 \u003e= 11.0 实际世界 px/tick 疾奔",
+                                    "passed":  true,
+                                    "details":  [
+                                                    "双向疾奔移速通过: ground_velocity_world=24.0 -\u003e 12.00 实际世界 px/tick \u003e= 11.0"
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                },
+                                {
+                                    "gate":  7,
+                                    "title":  "3200px Stage \u0026 Seamless Camera: stages.json right \u003e= 3000, pan_limit \u003e= 1000, 零 520 缩放断崖, ground_parallax == 1.0",
+                                    "passed":  true,
+                                    "details":  [
+                                                    "stages.json.wangting: right=3200, pan_limit=1200",
+                                                    "stages.json.tianting: right=3200, pan_limit=1200",
+                                                    "scripts\\battle\\camera_rig.gd: ground_parallax=1.0 且零 width=520 缩放断崖"
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                },
+                                {
+                                    "gate":  8,
+                                    "title":  "Clash (拼刀): 双方攻击判定框 ±3t 内碰撞触发（+12 气、10t 拼刀定帧、互推与冲击波）",
+                                    "passed":  true,
+                                    "details":  [
+                                                    "check_clash 接口、arena 接线与 ±3t/+12气/10t定帧仿真校验全部通过"
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                },
+                                {
+                                    "gate":  9,
+                                    "title":  "Guard-Crush \u0026 Wall-Bounce: 破防 42t 硬直与单连段一次墙角反弹（x=120 / 3080）确定性验证",
+                                    "passed":  true,
+                                    "details":  [
+                                                    "Guard-Crush (42t stun) 与 Wall-Bounce (x=120/3080, 单连段 1 次, vy=-15) 校验通过"
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                },
+                                {
+                                    "gate":  10,
+                                    "title":  "Cast Sigil \u0026 HQ Cut-In: 施法法阵与高清切入特写正确渲染于 BlackBackView 且素材非空",
+                                    "passed":  true,
+                                    "details":  [
+                                                    "4 张施法法阵/HQ Cut-In 像素非空且已全部挂接至 scripts/battle \u0026 BlackBackView"
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                },
+                                {
+                                    "gate":  11,
+                                    "title":  "Zero Size Drift: idle/jump/attack/hit 人物显示高度偏差 \u003c= 5%（疾奔压低姿态豁免）",
+                                    "passed":  false,
+                                    "details":  [
+
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+                                                   "缺少五形态 45 组 Godot 实际渲染缩放与不透明像素高度",
+                                                   "fy 跳 stage3c/C-fy-air/1: 运行时高度差 15.36%，上限 5%",
+                                                   "fy 被打 stage3b/hit-reactions/0: 运行时高度差 16.57%，上限 5%",
+                                                   "fy 砍3 stage3c/C-fy-j3/0: 运行时高度差 16.33%，上限 5%",
+                                                   "fy 砍4 stage3c/C-fy-j4/0: 运行时高度差 16.33%，上限 5%",
+                                                   "fy 砍5 stage3c/C-fy-j5/0: 运行时高度差 13.28%，上限 5%",
+                                                   "fy 砍6 stage5c/E-fy-j6/0: 运行时高度差 23.60%，上限 5%",
+                                                   "fy2 跳 stage3c/C-fy2-air/1: 运行时高度差 38.89%，上限 5%",
+                                                   "fy2 被打 stage3c/C-fy2-states/1: 运行时高度差 30.11%，上限 5%",
+                                                   "fy2 砍1 stage3c/C-fy2-j1/0: 运行时高度差 38.89%，上限 5%",
+                                                   "fy2 砍2 stage3c/C-fy2-j2/0: 运行时高度差 29.79%，上限 5%",
+                                                   "fy2 砍3 stage3c/C-fy2-j3/0: 运行时高度差 50.00%，上限 5%",
+                                                   "fy2 砍4 stage3c/C-fy2-j4/0: 运行时高度差 35.71%，上限 5%",
+                                                   "fy2 砍5 stage3c/C-fy2-j5/0: 运行时高度差 38.82%，上限 5%",
+                                                   "fy2 砍6 stage5c/E-fy2-j6/0: 运行时高度差 18.75%，上限 5%",
+                                                   "lg 跳 stage3c/C-lg-air/1: 运行时高度差 8.49%，上限 5%",
+                                                   "lg 被打 stage3b/hit-reactions/4: 运行时高度差 12.50%，上限 5%",
+                                                   "lg 砍1 stage3c/C-lg-j1/0: 运行时高度差 10.38%，上限 5%",
+                                                   "lg 砍2 stage3c/C-lg-j2/0: 运行时高度差 12.26%，上限 5%",
+                                                   "lg 砍3 stage3c/C-lg-j3/0: 运行时高度差 12.26%，上限 5%",
+                                                   "lg 砍4 stage3c/C-lg-j4/0: 运行时高度差 10.28%，上限 5%",
+                                                   "lg 砍5 stage3c/C-lg-j5/0: 运行时高度差 12.26%，上限 5%",
+                                                   "lg 砍6 stage5c/E-lg-j6/0: 运行时高度差 16.02%，上限 5%",
+                                                   "lg2 跳 stage3c/C-lg2-air/1: 运行时高度差 10.48%，上限 5%",
+                                                   "lg2 被打 stage3c/C-lg2-states/1: 运行时高度差 11.43%，上限 5%",
+                                                   "lg2 砍1 stage5c/E-lg2-j1/0: 运行时高度差 7.18%，上限 5%",
+                                                   "lg2 砍2 stage5c/E-lg2-j2/0: 运行时高度差 7.73%，上限 5%",
+                                                   "lg2 砍3 stage5c/E-lg2-j3/0: 运行时高度差 7.18%，上限 5%",
+                                                   "lg2 砍4 stage5c/E-lg2-j4/0: 运行时高度差 7.18%，上限 5%",
+                                                   "lg2 砍5 stage5c/E-lg2-j5/0: 运行时高度差 7.73%，上限 5%",
+                                                   "lg2 砍6 stage5c/E-lg2-j6/0: 运行时高度差 7.18%，上限 5%",
+                                                   "lg3 跳 stage3c/C-lg3-air/1: 运行时高度差 11.32%，上限 5%",
+                                                   "lg3 被打 stage3c/C-lg3-states/1: 运行时高度差 10.58%，上限 5%",
+                                                   "lg3 砍1 stage5c/E-lg3-j1/0: 运行时高度差 7.73%，上限 5%",
+                                                   "lg3 砍2 stage5c/E-lg3-j2/0: 运行时高度差 8.29%，上限 5%",
+                                                   "lg3 砍3 stage5c/E-lg3-j3/0: 运行时高度差 7.73%，上限 5%",
+                                                   "lg3 砍4 stage5c/E-lg3-j4/0: 运行时高度差 7.73%，上限 5%",
+                                                   "lg3 砍5 stage5c/E-lg3-j5/0: 运行时高度差 7.73%，上限 5%",
+                                                   "lg3 砍6 stage5c/E-lg3-j6/0: 运行时高度差 7.73%，上限 5%"
+                                               ]
+                                },
+                                {
+                                    "gate":  12,
+                                    "title":  "180s Hard AI vs AI Stress Test + Deterministic Replay Match + Windows .pck \u003c= 2048 MiB",
+                                    "passed":  true,
+                                    "details":  [
+                                                    "handoff\\W7-QA\\hard-stress.json: 180s (10814t) AI 压测 + 确定性回放 100% 一致",
+                                                    "D:\\Lehaao\\Desktop\\宿命决战_王庭之役_最新正式版EXE\\FateCourtDuel.pck: 140.95 MiB \u003c= 2048.00 MiB"
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                },
+                                {
+                                    "gate":  13,
+                                    "title":  "逐格头身比例与龙公紫鬃",
+                                    "passed":  false,
+                                    "details":  [
+                                                    "测量 544/640 格，最大头宽比 0.372，阈值 0.34",
+                                                    "320 格使用与 PNG 哈希绑定的目检头骨区域，龙公在鬃毛根部单独取色"
+                                                ],
+                                    "warnings":  [
+                                                     "E-fy-run: 格 0 头宽比 0.342，格 2 头宽比 0.344，格 7 头宽比 0.354，格 8 头宽比 0.342，格 9 头宽比 0.357，格 10 头宽比 0.367，格 11 头宽比 0.371，格 12 头宽比 0.366，格 13 头宽比 0.364，格 14 头宽比 0.372，格 15 头宽比 0.366",
+                                                     "E-fy-move-trans: 格 0 头宽比 0.342，格 2 头宽比 0.344，格 7 头宽比 0.349，格 12 头宽比 0.366，格 13 头宽比 0.364，格 14 头宽比 0.354，格 15 头宽比 0.360",
+                                                     "E-lg-run: 头部目检区域与 16 格图集的 SHA-256 不匹配",
+                                                     "E-lg-move-trans: 头部目检区域与 16 格图集的 SHA-256 不匹配",
+                                                     "E-lg2-run: 头部目检区域与 16 格图集的 SHA-256 不匹配",
+                                                     "E-lg2-move-trans: 头部目检区域与 16 格图集的 SHA-256 不匹配",
+                                                     "E-lg3-run: 头部目检区域与 16 格图集的 SHA-256 不匹配",
+                                                     "E-lg3-move-trans: 头部目检区域与 16 格图集的 SHA-256 不匹配"
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                },
+                                {
+                                    "gate":  14,
+                                    "title":  "无人物特效与图腾透明边缘",
+                                    "passed":  true,
+                                    "details":  [
+                                                    "24 格无人物逐格目检与 PNG 哈希一致，12 格图腾外圈完全透明"
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                },
+                                {
+                                    "gate":  15,
+                                    "title":  "特写层级与长招名字形边界",
+                                    "passed":  true,
+                                    "details":  [
+                                                    "STAGE5D_SHUNPO three real sprites / 10 ticks / 480 px, both directions",
+                                                    "STAGE5D_ATLASES dedicated links loaded=8/8, FY2 loaded=true",
+                                                    "STAGE5D_CUTIN_PASS z=90/91/92, 480/800/1280 px, centered glyph bounds with outline",
+                                                    "STAGE5D_ENGINE_PASS"
+                                                ],
+                                    "warnings":  [
+
+                                                 ],
+                                    "errors":  [
+
+                                               ]
+                                }
+                            ]
+              },
+    "desktop_pck":  {
+                        "audit_exit":  1,
+                        "path":  "D:\\Lehaao\\Desktop\\宿命决战_王庭之役_最新正式版EXE\\FateCourtDuel.pck",
+                        "sha256":  "3611D50E0B49A09460463DDCF94E7A001497A5F7AE82C52563D31617185C5F4B",
+                        "bytes":  147801780,
+                        "last_write":  "2026-12-07T07:10:41"
+                    }
+}

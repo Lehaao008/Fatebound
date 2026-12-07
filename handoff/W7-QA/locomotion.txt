@@ -1,0 +1,15 @@
+exit=0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+S1_fy samples=360
+S1_lg samples=360
+S1_lg3 samples=360
+S2_fy samples=220
+S2_lg samples=220
+S3_idle_jump samples=120
+S3_fwd_jump samples=120
+S4_sep120 samples=120
+S4_sep300 samples=120
+S4_sep600 samples=120
+S4_sep900 samples=120
+LOCOMOTION_MEASURED D:/游戏开发/Stage5D-final/fate-v5/handoff/W7-QA/metrics.json
