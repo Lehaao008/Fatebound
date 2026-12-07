@@ -11,7 +11,7 @@
       ],
       "contact": "R",
       "contact_foot": [
-        210,
+        198,
         240
       ],
       "head_top": [
@@ -19,11 +19,11 @@
         64
       ],
       "foot_anchor": [
-        210,
+        198,
         240
       ],
       "palm": [
-        175,
+        164,
         121
       ],
       "weapon_tip": null,
@@ -34,66 +34,36 @@
     },
     {
       "index": 1,
-      "phase": "loading",
+      "phase": "down",
       "root": [
         128,
-        153
+        152
       ],
       "contact": "R",
       "contact_foot": [
-        183,
+        163,
         240
       ],
       "head_top": [
-        124,
-        66
+        123,
+        65
       ],
       "foot_anchor": [
-        183,
+        163,
         240
       ],
       "palm": [
-        177,
-        123
+        165,
+        121
       ],
       "weapon_tip": null,
       "neck": [
         135,
-        109
+        108
       ]
     },
     {
       "index": 2,
-      "phase": "down",
-      "root": [
-        128,
-        155
-      ],
-      "contact": "R",
-      "contact_foot": [
-        154,
-        240
-      ],
-      "head_top": [
-        125,
-        68
-      ],
-      "foot_anchor": [
-        154,
-        240
-      ],
-      "palm": [
-        180,
-        125
-      ],
-      "weapon_tip": null,
-      "neck": [
-        135,
-        111
-      ]
-    },
-    {
-      "index": 3,
       "phase": "support",
       "root": [
         128,
@@ -101,20 +71,20 @@
       ],
       "contact": "R",
       "contact_foot": [
-        126,
+        128,
         240
       ],
       "head_top": [
-        125,
+        123,
         67
       ],
       "foot_anchor": [
-        126,
+        128,
         240
       ],
       "palm": [
-        181,
-        124
+        167,
+        123
       ],
       "weapon_tip": null,
       "neck": [
@@ -123,28 +93,58 @@
       ]
     },
     {
-      "index": 4,
+      "index": 3,
       "phase": "passing",
+      "root": [
+        128,
+        153
+      ],
+      "contact": "R",
+      "contact_foot": [
+        93,
+        240
+      ],
+      "head_top": [
+        123,
+        66
+      ],
+      "foot_anchor": [
+        93,
+        240
+      ],
+      "palm": [
+        171,
+        121
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        109
+      ]
+    },
+    {
+      "index": 4,
+      "phase": "push",
       "root": [
         128,
         152
       ],
       "contact": "R",
       "contact_foot": [
-        98,
+        58,
         240
       ],
       "head_top": [
-        125,
+        123,
         65
       ],
       "foot_anchor": [
-        98,
+        58,
         240
       ],
       "palm": [
-        181,
-        122
+        175,
+        120
       ],
       "weapon_tip": null,
       "neck": [
@@ -154,27 +154,24 @@
     },
     {
       "index": 5,
-      "phase": "push",
+      "phase": "flight",
       "root": [
         128,
         151
       ],
-      "contact": "R",
-      "contact_foot": [
-        70,
-        240
-      ],
+      "contact": null,
+      "contact_foot": null,
       "head_top": [
-        125,
+        123,
         64
       ],
       "foot_anchor": [
-        70,
-        240
+        174,
+        234
       ],
       "palm": [
-        180,
-        121
+        179,
+        119
       ],
       "weapon_tip": null,
       "neck": [
@@ -192,16 +189,16 @@
       "contact": null,
       "contact_foot": null,
       "head_top": [
-        125,
+        123,
         63
       ],
       "foot_anchor": [
-        61,
-        226
+        185,
+        233
       ],
       "palm": [
-        178,
-        120
+        183,
+        118
       ],
       "weapon_tip": null,
       "neck": [
@@ -214,26 +211,26 @@
       "phase": "flight",
       "root": [
         128,
-        149
+        150
       ],
       "contact": null,
       "contact_foot": null,
       "head_top": [
-        124,
-        62
+        123,
+        63
       ],
       "foot_anchor": [
-        95,
-        222
+        193,
+        235
       ],
       "palm": [
-        175,
-        119
+        185,
+        118
       ],
       "weapon_tip": null,
       "neck": [
         135,
-        105
+        106
       ]
     },
     {
@@ -245,20 +242,20 @@
       ],
       "contact": "L",
       "contact_foot": [
-        210,
+        198,
         240
       ],
       "head_top": [
-        122,
+        123,
         64
       ],
       "foot_anchor": [
-        210,
+        198,
         240
       ],
       "palm": [
-        172,
-        121
+        186,
+        119
       ],
       "weapon_tip": null,
       "neck": [
@@ -268,66 +265,36 @@
     },
     {
       "index": 9,
-      "phase": "loading",
+      "phase": "down",
       "root": [
         128,
-        153
+        152
       ],
       "contact": "L",
       "contact_foot": [
-        183,
+        163,
         240
       ],
       "head_top": [
-        121,
-        66
+        123,
+        65
       ],
       "foot_anchor": [
-        183,
+        163,
         240
       ],
       "palm": [
-        169,
-        123
+        185,
+        121
       ],
       "weapon_tip": null,
       "neck": [
         135,
-        109
+        108
       ]
     },
     {
       "index": 10,
-      "phase": "down",
-      "root": [
-        128,
-        155
-      ],
-      "contact": "L",
-      "contact_foot": [
-        154,
-        240
-      ],
-      "head_top": [
-        120,
-        68
-      ],
-      "foot_anchor": [
-        154,
-        240
-      ],
-      "palm": [
-        167,
-        125
-      ],
-      "weapon_tip": null,
-      "neck": [
-        135,
-        111
-      ]
-    },
-    {
-      "index": 11,
       "phase": "support",
       "root": [
         128,
@@ -335,19 +302,19 @@
       ],
       "contact": "L",
       "contact_foot": [
-        126,
+        128,
         240
       ],
       "head_top": [
-        119,
+        123,
         67
       ],
       "foot_anchor": [
-        126,
+        128,
         240
       ],
       "palm": [
-        166,
+        183,
         124
       ],
       "weapon_tip": null,
@@ -357,28 +324,58 @@
       ]
     },
     {
-      "index": 12,
+      "index": 11,
       "phase": "passing",
+      "root": [
+        128,
+        153
+      ],
+      "contact": "L",
+      "contact_foot": [
+        93,
+        240
+      ],
+      "head_top": [
+        123,
+        66
+      ],
+      "foot_anchor": [
+        93,
+        240
+      ],
+      "palm": [
+        179,
+        124
+      ],
+      "weapon_tip": null,
+      "neck": [
+        135,
+        109
+      ]
+    },
+    {
+      "index": 12,
+      "phase": "push",
       "root": [
         128,
         152
       ],
       "contact": "L",
       "contact_foot": [
-        98,
+        58,
         240
       ],
       "head_top": [
-        119,
+        123,
         65
       ],
       "foot_anchor": [
-        98,
+        58,
         240
       ],
       "palm": [
-        165,
-        122
+        175,
+        124
       ],
       "weapon_tip": null,
       "neck": [
@@ -388,27 +385,24 @@
     },
     {
       "index": 13,
-      "phase": "push",
+      "phase": "flight",
       "root": [
         128,
         151
       ],
-      "contact": "L",
-      "contact_foot": [
-        70,
-        240
-      ],
+      "contact": null,
+      "contact_foot": null,
       "head_top": [
-        120,
+        123,
         64
       ],
       "foot_anchor": [
-        70,
-        240
+        174,
+        234
       ],
       "palm": [
-        166,
-        121
+        171,
+        123
       ],
       "weapon_tip": null,
       "neck": [
@@ -426,16 +420,16 @@
       "contact": null,
       "contact_foot": null,
       "head_top": [
-        121,
+        123,
         63
       ],
       "foot_anchor": [
-        61,
-        226
+        185,
+        233
       ],
       "palm": [
-        169,
-        120
+        167,
+        121
       ],
       "weapon_tip": null,
       "neck": [
@@ -448,26 +442,26 @@
       "phase": "flight",
       "root": [
         128,
-        149
+        150
       ],
       "contact": null,
       "contact_foot": null,
       "head_top": [
-        122,
-        62
+        123,
+        63
       ],
       "foot_anchor": [
-        95,
-        222
+        193,
+        235
       ],
       "palm": [
-        171,
-        119
+        165,
+        121
       ],
       "weapon_tip": null,
       "neck": [
         135,
-        105
+        106
       ]
     }
   ]
