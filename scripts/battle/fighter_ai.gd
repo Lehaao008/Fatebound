@@ -12,7 +12,7 @@ extends RefCounted
 const SPRINT_SPEED := 24.0
 const ACTUAL_SPRINT_PX_PER_TICK := 12.0
 const U_BOLT_SPEED := 20.0
-const BAND_CLOSE_MAX := 132.0
+const BAND_CLOSE_MAX := 88.0
 const BAND_MID_MAX := 380.0
 const SHUNBU_DIST := 480.0
 const AIR_SHUNBU_DIST := 440.0
@@ -24,7 +24,8 @@ const CORNER_DANGER_MARGIN := 260.0
 # Stage 5C 双向 24.0 疾奔差合摆动与大招诱避常量
 const OSCILLATION_HOLD_MIN := 8
 const OSCILLATION_HOLD_MAX := 18
-const SPRINT_STOP_DIST := 108.0
+const SPRINT_STOP_DIST := 62.0
+const MELEE_ENTRY_DIST := SPRINT_STOP_DIST + ACTUAL_SPRINT_PX_PER_TICK * 0.5
 const RETREAT_STOP_DIST := 340.0
 const ULT_BAIT_MIN_DIST := 190.0
 const ULT_BAIT_MAX_DIST := 420.0
@@ -401,11 +402,12 @@ func decide(state: Dictionary) -> Dictionary:
 						_air_chase_until = tick + 36
 						_last_press_tick = tick
 						return _pack(hold, pressed, "dash_480_cancel_wj")
-					hold[toward_key] = true
-					pressed["attack"] = true
-					_last_press_tick = tick
-					return _pack(hold, pressed, "dash_480_cancel_j1")
-				elif dist <= 185.0:
+					if dist < BAND_CLOSE_MAX:
+						hold[toward_key] = true
+						pressed["attack"] = true
+						_last_press_tick = tick
+						return _pack(hold, pressed, "dash_480_cancel_j1")
+				if dist <= 185.0:
 					hold["down"] = true
 					hold[forward_key] = true
 					pressed["attack"] = true
@@ -616,7 +618,7 @@ func decide(state: Dictionary) -> Dictionary:
 
 	_next_react_tick = tick + react_step
 
-	# 16. 三段距离带立回决策（近身 <132 / 中距 132..380 / 远距 >380，适配 3200px 舞台与 480px 瞬步）
+	# 16. 三段距离带立回决策（近身 <88 / 中距 88..380 / 远距 >380，保留 480px 瞬步）
 	if dist < BAND_CLOSE_MAX:
 		return _decide_close_band(
 			hold, pressed, tick, diff, roll, sub_a, sub_c, aggro,
@@ -1189,7 +1191,7 @@ func _handle_finish_exhausted_foe(
 	me_qi: float,
 	me_stamina: float
 ) -> Dictionary:
-	if dist <= 130.0 and tick - _last_press_tick >= 4:
+	if dist <= MELEE_ENTRY_DIST and tick - _last_press_tick >= 4:
 		_last_press_tick = tick
 		pressed["attack"] = true
 		return _pack(hold, pressed, "finish_exhausted_lg3_j1")
@@ -1625,6 +1627,10 @@ func _handle_whiffed_ult_punish(
 			hold["up"] = true
 			pressed["attack"] = true
 			return _pack(hold, pressed, "punish_whiffed_ult_wj")
+		if dist > MELEE_ENTRY_DIST:
+			_move_intent = 1
+			hold[toward_key] = true
+			return _pack(hold, pressed, "punish_whiffed_ult_sprint_24")
 		_last_press_tick = tick
 		_ult_whiff_punish_until = -1
 		pressed["attack"] = true
@@ -1702,6 +1708,10 @@ func _handle_whiff_punish(
 			hold["up"] = true
 			pressed["attack"] = true
 			return _pack(hold, pressed, "punish_launcher_wj")
+		if dist > MELEE_ENTRY_DIST:
+			_move_intent = 1
+			hold[toward_key] = true
+			return _pack(hold, pressed, "punish_sprint_24_to_contact")
 		_last_press_tick = tick
 		pressed["attack"] = true
 		return _pack(hold, pressed, "punish_confirm_6hit_j1")
@@ -1835,6 +1845,11 @@ func _decide_close_band(
 			pressed["dash"] = true
 			pressed["attack"] = true
 			return _pack(hold, pressed, "close_mixup_throw")
+
+		if dist > MELEE_ENTRY_DIST:
+			_move_intent = 1
+			hold[toward_key] = true
+			return _pack(hold, pressed, "close_sprint_to_contact")
 
 		# 6 拍定拍普攻 砍1 起手
 		var j1_bias: float = 0.68 if is_fy2 else 0.62

@@ -2,7 +2,6 @@ extends RefCounted
 
 var arena
 var atlas_scales := {}
-var alpha_heights := {}
 var stage5c_render_scales := {}
 const LINK_BRIDGE_TICKS := 2
 const E_EXTENDED_GRIDS=[Vector2i(12,1),Vector2i(6,2),Vector2i(16,1),Vector2i(8,2),Vector2i(4,4)]
@@ -177,27 +176,17 @@ func calibrated_render_scale(f, sample: Dictionary, units: float) -> float:
 			var ref_height: float = float(foot[1])-float(head[1]) if foot.size()==2 and head.size()==2 else 0.0
 			stage5c_render_scales[key] = float(arena.fighter_scales[f.profile_id].world_standing_height)/ref_height if ref_height>0.0 else units
 		return stage5c_render_scales[key]
-	var height := 0.0
-	if key == str(arena.fighter_scales[f.profile_id].idle_reference.atlas):
-		var reference: Dictionary = arena.fighter_scales[f.profile_id].idle_reference
-		height = float(reference.ref_px_height) * sample.texture.get_height() / float(reference.cell_height)
-	elif f.action in arena.Fighter.NORMAL_SLOTS or f.action in ["跳砍", "跳招"]:
-		var head: Vector2 = sample.get("head_top", sample.get("head", Vector2.INF))
-		if head.is_finite():
-			var foot: Vector2 = sample.get("foot_anchor", sample.foot)
-			height = foot.y - head.y
-	elif f.action in ["起跳", "跳", "跳中", "落", "落地", "被打"]:
-		var texture: Texture2D = atlas_reference_texture(sample)
-		var id := texture.get_instance_id()
-		if not alpha_heights.has(id):
-			alpha_heights[id] = texture.get_image().get_used_rect().size.y
-		height = alpha_heights[id]
-	sample["neutral_ref_height_px"] = height
-	return float(arena.fighter_scales[f.profile_id].world_standing_height) / height if height > 0 else units
-
-func atlas_reference_texture(sample: Dictionary) -> Texture2D:
-	var frames: Array = arena.pixel_motion.get(sample.key, [])
-	return frames[0] if not frames.is_empty() else sample.texture
+	var profile: Dictionary = arena.fighter_scales[f.profile_id]
+	var reference: Dictionary = profile.idle_reference
+	if key == str(reference.atlas):
+		var atlas: Dictionary = profile.atlases.get(key, {})
+		var height: float = float(reference.ref_px_height) * sample.texture.get_height() / float(reference.cell_height)
+		# The legacy idle atlas records the complete silhouette at the original runtime cell size.
+		if atlas.has("height_with_hair_horns"):
+			height = float(atlas.height_with_hair_horns) * sample.texture.get_height() / float(arena.stage4b.runtime_cell[1])
+		if height > 0.0:
+			return float(profile.world_standing_height) / height
+	return units
 
 func pose_world_anchor(f,sample,key):
 	var scale: float = sample.get("render_scale", fighter_pixel_scale(f,sample))
@@ -442,20 +431,58 @@ func stage5c_sample(id:String,cell:int) -> Dictionary:
 	var frames: Array=arena.pixel_motion[key]
 	cell=clampi(cell,0,frames.size()-1)
 	var profile_id: String = arena.stage5c_atlases[id].profile
-	var sample={"key":key,"cell":cell,"texture":frames[cell],"foot":Vector2(128,216),
+	var sample={"key":key,"cell":cell,"texture":frames[cell],
 		"atlas_scale":float(arena.fighter_scales[profile_id].px_to_world)}
 	var marks: Array=arena.stage5c_loaded.get(id,[])
 	if not marks.is_empty() and marks[cell] is Dictionary:
 		var points: Dictionary=marks[cell]
-		for pair in [["foot", "foot_anchor"], ["head", "head_top"], ["root", "root"], ["palm", "palm"], ["weapon", "weapon_tip"]]:
+		for pair in [["foot_anchor", "foot_anchor"], ["head", "head_top"], ["root", "root"], ["palm", "palm"], ["weapon", "weapon_tip"]]:
 			var xy=points.get(pair[1],[])
 			if xy is Array and xy.size()==2:sample[pair[0]]=Vector2(xy[0],xy[1])
-	if id.ends_with("-run") or id.ends_with("-move-trans"):
-		var root: Vector2 = sample.get("root", Vector2(128, 240))
-		sample["foot"] = Vector2(root.x, 240.0)
+	var root: Vector2 = sample.get("root", Vector2(128, 240))
+	var reference: Dictionary = marks[0] if not marks.is_empty() and marks[0] is Dictionary else {}
+	var foot: Array = reference.get("foot_anchor", [])
+	var ground_y := float(foot[1]) if foot.size() == 2 else 240.0
+	sample["foot"] = Vector2(root.x, ground_y)
 	return sample
 
 func stage5c_pose(f) -> Dictionary:
+	var hit_id: String = "E-%s-hit" % f.profile_id
+	if arena.stage5c_loaded.has(hit_id):
+		match f.action:
+			"被打":
+				return stage5c_sample(hit_id, mini(5, f.hurt_elapsed / 2))
+			"击飞_倒", "倒地":
+				return stage5c_sample(hit_id, 13 + int(f.animation_step >= 3))
+			"击飞_起", "起身":
+				return stage5c_sample(hit_id, 15)
+			"击飞", "击飞_落", "击飞_弹":
+				var cell := 6 + mini(6, f.hurt_elapsed / 2)
+				if f.action == "击飞_落": cell = maxi(9, cell)
+				if f.action == "击飞_弹": cell = 12
+				return stage5c_sample(hit_id, cell)
+	var air_id: String = "E-%s-air" % f.profile_id
+	if arena.stage5c_loaded.has(air_id) and f.stun == 0:
+		match f.action:
+			"起跳", "跳", "跳中", "落":
+				var cell: int
+				if f.jump_windup > 0 or f.action == "起跳":
+					cell = int(f.animation_step > 1)
+				elif f.vy < -8.0:
+					cell = 2 + mini(2, f.jump_age / 3)
+				elif f.vy <= 8.0:
+					cell = 5 + int(f.vy >= 0.0)
+				else:
+					cell = 7 + mini(2, floori((f.vy - 8.0) / 5.0))
+				return stage5c_sample(air_id, cell)
+			"落地":
+				return stage5c_sample(air_id, 10 + int(f.animation_step > 2))
+			"瞬步":
+				return stage5c_sample(air_id, 12 + int(f.dash_remaining <= 1))
+			"跳砍":
+				var hits: Array = f.move.get("hit_frames", [])
+				var striking: bool = f.elapsed >= int(hits[0]) if not hits.is_empty() else f.animation_step >= 6
+				return stage5c_sample(air_id, 14 + int(striking))
 	if f.stun>0:return {}
 	if f.action=="走" and not f.sprint_pose.is_empty():
 		return stage5c_sample(f.sprint_pose.atlas_id, int(f.sprint_pose.cell))
@@ -475,6 +502,8 @@ func stage5c_pose(f) -> Dictionary:
 			bridge_ticks=mini(LINK_BRIDGE_TICKS,first-1)
 			if f.elapsed<bridge_ticks:return stage5c_sample(link,clampi(f.elapsed,0,1))
 	var peak_cell := 7 if f.profile_id=="lg2" and segment<6 else 9
+	if arena.freeze_ticks > 0 and f.normal_contact_age >= 0 and f.elapsed == f.normal_contact_age:
+		return stage5c_sample(id, peak_cell)
 	var active_end: int = first+arena.normal_active_length(f)-2
 	var cell := peak_cell
 	if f.elapsed<first-1:

@@ -297,6 +297,7 @@ var _craters: Array = []
 var _events: Array = []
 var _cutins: Array = []
 var _shunpo_ghosts: Array[Dictionary] = []
+var _shunpo_flashes: Array[Dictionary] = []
 var _parts: Array = []
 var _shine_alpha := 0.0
 var _shine_color := Color.WHITE
@@ -338,6 +339,7 @@ func reset() -> void:
 	_events.clear()
 	_cutins.clear()
 	_shunpo_ghosts.clear()
+	_shunpo_flashes.clear()
 	_parts.clear()
 	_shine_alpha = 0.0
 	_clock = 0
@@ -586,8 +588,19 @@ func on_shunpo(profile: String, origin: Vector2, travel: Vector2, face: int, sam
 				"sample": sample, "face": face, "p": origin + travel * (float(index + 1) / 4.0),
 				"alpha": SHUNPO_GHOST_ALPHA[index], "age": -1,
 			})
+	_add_shunpo_flash(profile, origin, face, false)
 	var center := origin + travel * 0.5
 	on_teleport_afterimage(center.x, center.y, face, profile)
+
+func on_shunpo_arrival(profile: String, position: Vector2, face: int) -> void:
+	_add_shunpo_flash(profile, position, face, true)
+
+func _add_shunpo_flash(profile: String, position: Vector2, face: int, arrival: bool) -> void:
+	_shunpo_flashes.append({
+		"point": position, "face": face, "arrival": arrival, "age": -1,
+		"life": 6 if arrival else 5,
+		"color": Color("#FFD84D") if profile.begins_with("lg") else Color("#9DF5EA"),
+	})
 
 func on_teleport_afterimage(x, y = 0.0, face: int = 1, style: String = "shunpo") -> void:
 	var p := _extract_xy(x, y, 0.0)
@@ -857,6 +870,9 @@ func step(tick: int) -> void:
 	for ghost in _shunpo_ghosts:
 		ghost.age += 1
 	_shunpo_ghosts = _shunpo_ghosts.filter(func(ghost): return int(ghost.age) < SHUNPO_GHOST_TICKS)
+	for flash in _shunpo_flashes:
+		flash.age += 1
+	_shunpo_flashes = _shunpo_flashes.filter(func(flash): return int(flash.age) < int(flash.life))
 
 	for w in _swings:
 		w["age"] = int(w["age"]) + 1
@@ -925,6 +941,7 @@ func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 	for w in _swings:
 		_draw_swing(canvas, w)
 	_draw_events(canvas, 1)
+	_draw_shunpo_flashes(canvas)
 	_draw_particles(canvas, 1)
 	for b in _bursts:
 		_draw_burst(canvas, b)
@@ -1409,6 +1426,27 @@ func _draw_shunpo_ghosts(canvas: CanvasItem) -> void:
 		canvas.draw_set_transform(foot.round(), float(sample.get("lean", 0.0)) * face, Vector2(face, 1))
 		canvas.draw_texture_rect(texture, Rect2(-sample.foot * scale, texture.get_size() * scale), false, Color(1, 1, 1, float(ghost.alpha) * fade))
 		canvas.draw_set_transform(Vector2.ZERO)
+
+func _draw_shunpo_flashes(canvas: CanvasItem) -> void:
+	for flash in _shunpo_flashes:
+		var alpha := 1.0 - float(maxi(0, flash.age)) / float(flash.life)
+		var point := _w(flash.point + Vector2(0, -58)).round()
+		var accent: Color = flash.color
+		accent.a = alpha * 0.65
+		var white := Color(1.0, 1.0, 1.0, alpha)
+		if flash.arrival:
+			var stretch: float = (30.0 + 5.0 * flash.age) * float(flash.face) * _s
+			for offset in [-18.0, 0.0, 18.0]:
+				var line: Vector2 = point + Vector2(0.0, offset * _s)
+				canvas.draw_line(line - Vector2(stretch, offset * 0.4 * _s),
+					line + Vector2(stretch * 0.55, -offset * 0.4 * _s), accent, 4.0 * _s)
+				canvas.draw_line(line - Vector2(stretch * 0.6, offset * 0.24 * _s),
+					line + Vector2(stretch * 0.35, -offset * 0.24 * _s), white, 2.0 * _s)
+		else:
+			var top := point - Vector2(0.0, 69.0 * _s)
+			var bottom := point + Vector2(0.0, 50.0 * _s)
+			canvas.draw_line(top, bottom, accent, maxf(1.0, 12.0 * _s * alpha))
+			canvas.draw_line(top, bottom, white, maxf(1.0, 3.0 * _s * alpha))
 
 # ───────────────────────────── Draw Casts (EffectView 512x512, 4..5 ticks/cell) ─────────────────────────────
 
