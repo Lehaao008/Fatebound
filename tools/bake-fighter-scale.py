@@ -15,6 +15,7 @@ STAGE4B_ART = ROOT / "art/pixel/stage4b"
 SPRITES = ROOT / "assets/sprites"
 CANONICAL_CELL = 256
 DEVIATION_LIMIT = 0.04
+FIXED_RUN_STRIDE_WORLD = 384.0
 
 
 def read_json(path):
@@ -22,17 +23,19 @@ def read_json(path):
 
 
 def run_stride(profile, px_to_world):
+    _ = px_to_world
     atlas = read_json(ROOT / "data/landmarks" / f"E-{profile}-run.json")
-    advances = []
+    planted_groups = 0
     for foot, frames in groupby(atlas["landmarks"], key=lambda frame: frame["contact"]):
         if foot is None:
             continue
         offsets = [frame["contact_foot"][0] - frame["root"][0] for frame in frames]
-        advances.extend(a - b for a, b in zip(offsets, offsets[1:]))
-    if not advances or min(advances) <= 0:
-        raise ValueError(f"{profile}: expected rearward planted foot travel")
-    # One cycle includes the flight frames. Calibrate its pace from planted intervals.
-    return round(mean(advances) * atlas["frames"] * px_to_world, 6)
+        if len(offsets) >= 2 and max(offsets) - min(offsets) > 0:
+            planted_groups += 1
+    if planted_groups < 2:
+        raise ValueError(f"{profile}: expected alternating planted foot groups in E-{profile}-run.json")
+    # Stage 7 decouples fixed 16x2-tick (32t * 12 wpx/t = 384 wpx) crisp run cadence from pixel foot span.
+    return FIXED_RUN_STRIDE_WORLD
 
 
 def alpha_bounds(path, columns, rows, width, height):
@@ -139,7 +142,7 @@ def report_atlases(references, enhanced, items, installed):
         report_atlas(profile, f"{folder}/{atlas}", heights, references[profile], "alpha bounds")
 
 
-def bake(write):
+def bake(write, dry_run=False, out_path=None):
     path = CONFIG / "fighter-scale.json"
     config = read_json(path)
     animation = read_json(CONFIG / "stage4b-animation.json")
@@ -168,6 +171,13 @@ def bake(write):
         profile["run_stride_world"] = stride
     report_atlases(references, enhanced, items, installed)
 
+    if out_path is not None:
+        config["revision"] = 4
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n",
+                            encoding="utf-8", newline="\n")
+    if dry_run:
+        return
     if write:
         config["revision"] = 4
         temporary = path.with_suffix(".tmp")
@@ -182,9 +192,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true",
                         help="update idle references, px_to_world and run_stride_world in fighter-scale.json")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="report baked values and deviations without modifying fighter-scale.json")
+    parser.add_argument("--out", type=Path, default=None,
+                        help="optional output path for previewing baked fighter-scale JSON (e.g. handoff/S1/)")
     args = parser.parse_args()
     try:
-        bake(args.write)
+        bake(args.write, dry_run=args.dry_run, out_path=args.out)
     except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f"Scale bake failed: {error}\n")
 

@@ -1,0 +1,476 @@
+{
+  "cell": 256,
+  "frames": 16,
+  "landmarks": [
+    {
+      "index": 0,
+      "phase": "jump_prep",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        123,
+        157
+      ],
+      "head_top": [
+        108,
+        59
+      ],
+      "foot_anchor": [
+        149,
+        240
+      ],
+      "neck": [
+        122,
+        108
+      ],
+      "palm": [
+        199,
+        119
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 1,
+      "phase": "jump_crouch",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        118,
+        178
+      ],
+      "head_top": [
+        143,
+        104
+      ],
+      "foot_anchor": [
+        80,
+        240
+      ],
+      "neck": [
+        134,
+        141
+      ],
+      "palm": [
+        190,
+        184
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 2,
+      "phase": "rise_1",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        132,
+        159
+      ],
+      "head_top": [
+        137,
+        70
+      ],
+      "foot_anchor": [
+        137,
+        234
+      ],
+      "neck": [
+        134,
+        115
+      ],
+      "palm": [
+        187,
+        153
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 3,
+      "phase": "rise_2",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        129,
+        144
+      ],
+      "head_top": [
+        119,
+        44
+      ],
+      "foot_anchor": [
+        93,
+        228
+      ],
+      "neck": [
+        133,
+        94
+      ],
+      "palm": [
+        183,
+        133
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 4,
+      "phase": "rise_3",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        129,
+        152
+      ],
+      "head_top": [
+        131,
+        66
+      ],
+      "foot_anchor": [
+        107,
+        224
+      ],
+      "neck": [
+        124,
+        109
+      ],
+      "palm": [
+        179,
+        138
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 5,
+      "phase": "apex_1",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        130,
+        145
+      ],
+      "head_top": [
+        122,
+        53
+      ],
+      "foot_anchor": [
+        105,
+        223
+      ],
+      "neck": [
+        117,
+        99
+      ],
+      "palm": [
+        196,
+        130
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 6,
+      "phase": "apex_2",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        145,
+        148
+      ],
+      "head_top": [
+        102,
+        57
+      ],
+      "foot_anchor": [
+        99,
+        225
+      ],
+      "neck": [
+        116,
+        103
+      ],
+      "palm": [
+        197,
+        139
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 7,
+      "phase": "fall_1",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        140,
+        139
+      ],
+      "head_top": [
+        113,
+        33
+      ],
+      "foot_anchor": [
+        95,
+        228
+      ],
+      "neck": [
+        128,
+        86
+      ],
+      "palm": [
+        187,
+        131
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 8,
+      "phase": "fall_2",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        144,
+        141
+      ],
+      "head_top": [
+        117,
+        34
+      ],
+      "foot_anchor": [
+        89,
+        232
+      ],
+      "neck": [
+        134,
+        88
+      ],
+      "palm": [
+        188,
+        139
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 9,
+      "phase": "fall_3",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        141,
+        145
+      ],
+      "head_top": [
+        115,
+        36
+      ],
+      "foot_anchor": [
+        91,
+        236
+      ],
+      "neck": [
+        130,
+        90
+      ],
+      "palm": [
+        187,
+        138
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 10,
+      "phase": "land_1",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        112,
+        172
+      ],
+      "head_top": [
+        110,
+        90
+      ],
+      "foot_anchor": [
+        158,
+        240
+      ],
+      "neck": [
+        124,
+        131
+      ],
+      "palm": [
+        182,
+        184
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 11,
+      "phase": "land_2",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        114,
+        168
+      ],
+      "head_top": [
+        112,
+        82
+      ],
+      "foot_anchor": [
+        158,
+        240
+      ],
+      "neck": [
+        125,
+        125
+      ],
+      "palm": [
+        182,
+        181
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 12,
+      "phase": "shunpo_gather",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        122,
+        179
+      ],
+      "head_top": [
+        131,
+        106
+      ],
+      "foot_anchor": [
+        152,
+        240
+      ],
+      "neck": [
+        129,
+        142
+      ],
+      "palm": [
+        192,
+        180
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 13,
+      "phase": "shunpo_burst",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        120,
+        173
+      ],
+      "head_top": [
+        147,
+        98
+      ],
+      "foot_anchor": [
+        32,
+        236
+      ],
+      "neck": [
+        143,
+        136
+      ],
+      "palm": [
+        223,
+        144
+      ],
+      "weapon_tip": null
+    },
+    {
+      "index": 14,
+      "phase": "air_slash_windup",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        144,
+        130
+      ],
+      "head_top": [
+        122,
+        10
+      ],
+      "foot_anchor": [
+        74,
+        231
+      ],
+      "neck": [
+        107,
+        70
+      ],
+      "palm": [
+        193,
+        168
+      ],
+      "weapon_tip": [
+        193,
+        168
+      ]
+    },
+    {
+      "index": 15,
+      "phase": "air_slash_cleave",
+      "root": [
+        128.0,
+        240.0
+      ],
+      "pelvis": [
+        115,
+        147
+      ],
+      "head_top": [
+        118,
+        48
+      ],
+      "foot_anchor": [
+        175,
+        231
+      ],
+      "neck": [
+        157,
+        98
+      ],
+      "palm": [
+        237,
+        110
+      ],
+      "weapon_tip": [
+        237,
+        110
+      ]
+    }
+  ]
+}
