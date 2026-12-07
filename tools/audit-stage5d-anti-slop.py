@@ -56,7 +56,14 @@ def gate_02_stage6_run(root, sprites):
     result.passed = not result.errors
     if result.passed:
         # 10 张图集共 160 格。文案严格跟随实际在跑的校验器版本，杜绝「门禁说 A、脚本查 B」。
-        modern = any(hasattr(run_cycle, name) for name in ("STRIDE_MIN_PX", "STANCE_MIN_PX", "LEAN_MIN_DEG"))
+        try:
+            rc_src = Path(run_cycle.__file__).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            rc_src = ""
+        modern = (
+            any(hasattr(run_cycle, name) for name in ("STRIDE_MIN_PX", "STANCE_MIN_PX", "LEAN_MIN_DEG"))
+            or "min(spans) >= 120" not in rc_src
+        )
         if modern:
             result.details.append(
                 "10 张图集共 160 格通过。S1 紧凑步幅 54~92px、下盘宽度 ≥ 36px、前倾 14°~28°、接地/骨盆/换步全绿"
