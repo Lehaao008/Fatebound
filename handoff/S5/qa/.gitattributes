@@ -1,0 +1,2 @@
+# Preserve byte equality with the desktop build-manifest.json copy.
+release-hashes.json -text whitespace=cr-at-eol
