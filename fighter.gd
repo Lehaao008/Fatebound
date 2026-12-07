@@ -1260,6 +1260,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	var attacker_profile=profiles.get(h.get("profile_id",source.profile_id),source.profile)
 	var improved=float(attacker_profile.transform_rule.damage_multiplier)
 	var cast_move=attacker_profile.moves.get(slot,source.base_moves.get(slot,{}))
+	var raw_kb = h.get("knockback", cast_move.get("knockback", null)) if stage5c else null
 	var analyze=profile.counter_policy.analyze_special and lg_phase==1 and lg_analyze_cd==0 and not slot.begins_with("砍") and not guard
 	var armor=((steel and elapsed<8) or move.get("super_armor",false) and elapsed<int(move.get("armor_frames",999)) or (uses_dragon_parry() and action=="招2")) and not broken
 	var scaling=1.0 if guard and not broken else maxf(0.35,pow(0.92,source.combo))
@@ -1319,7 +1320,11 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	hurt_elapsed=0
 	heavy_hurt=type>=2
 	var old=stun
-	var fly=type in [3,5] or y<0 or h.get("dive",false) or (h.get("finisher",false) and not guard)
+	var launches: bool = type in [3, 5]
+	# Stage 5C normals author their launch in the vertical knockback. Hit type still controls impact feedback.
+	if stage5c and slot in NORMAL_SLOTS and raw_kb is Array and raw_kb.size() >= 2:
+		launches = float(raw_kb[1]) < 0.0 and clean_hit
+	var fly: bool = launches or y < 0 or h.get("dive", false) or (h.get("finisher", false) and not guard)
 	var push={0:6,1:10,2:18,3:0,5:40,6:24,11:0}.get(type,10)
 	var duration={0:8,1:12,2:18,3:22,5:26,6:42,11:30}.get(type,12)
 	if guard and not broken:duration=5
@@ -1361,7 +1366,6 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 		if h.get("dive",false):vy=maxf(8,vy+16)
 		y=minf(y,-0.1)
 	if stage5c:
-		var raw_kb = h.get("knockback", cast_move.get("knockback", null))
 		var kb_x: float = 0.0
 		var kb_y: float = 0.0
 		if raw_kb is Array and raw_kb.size()>=2:

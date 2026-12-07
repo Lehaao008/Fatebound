@@ -8,5 +8,6 @@ handoff/**/*.jpg
 handoff/**/*.avi
 handoff/**/*.mp4
 /handoff/R5/qa/release-hashes.json
+/build/Stage7-Windows/
 !assets/**/*.png
 !art/**/*.png

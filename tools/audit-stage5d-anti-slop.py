@@ -10,6 +10,7 @@ import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from PIL import Image
@@ -469,10 +470,13 @@ def gate_15(root, sprites, godot):
         result.errors.append("需要 Godot 可执行文件验证实际字体与输入路径，可用 --godot 指定")
     else:
         try:
-            run = subprocess.run(
-                [godot, "--headless", "--path", str(root), "--script", "res://tools/qa-stage5d.gd"],
-                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
-            )
+            with tempfile.TemporaryDirectory() as directory:
+                log = Path(directory) / "godot.log"
+                run = subprocess.run(
+                    [godot, "--headless", "--path", str(root), "--log-file", str(log),
+                     "--script", "res://tools/qa-stage5d.gd"],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
+                )
             run_output = run.stdout + run.stderr
             error_lines = [line for line in run_output.splitlines() if re.search(r"^(SCRIPT ERROR|ERROR):", line)]
             if run.returncode or error_lines or "STAGE5D_CUTIN_PASS" not in run_output or "STAGE5D_ENGINE_PASS" not in run_output:

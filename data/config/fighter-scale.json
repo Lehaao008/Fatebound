@@ -197,7 +197,11 @@
         "ref_px_height": 176.0
       },
       "px_to_world": 0.6818181818181818,
-      "run_stride_world": 384.0
+      "run_stride_world": 384.0,
+      "legacy_render_reference_px": {
+        "fy-combat": 83,
+        "stage3b/fy-directionals": 85
+      }
     },
     "fy2": {
       "world_standing_height": 120.0,
@@ -429,7 +433,11 @@
         "ref_px_height": 176.0
       },
       "px_to_world": 0.6818181818181818,
-      "run_stride_world": 384.0
+      "run_stride_world": 384.0,
+      "legacy_render_reference_px": {
+        "stage3c/C-fy2-s1": 89,
+        "stage3c/C-fy2-s2": 94
+      }
     },
     "lg": {
       "world_standing_height": 122.0,
@@ -601,7 +609,12 @@
         "ref_px_height": 181
       },
       "px_to_world": 0.6740331491712708,
-      "run_stride_world": 384.0
+      "run_stride_world": 384.0,
+      "legacy_render_reference_px": {
+        "lg-combat": 83,
+        "stage3b/lg-directionals": 81,
+        "stage4b/E-lg-guard-body": 176
+      }
     },
     "lg2": {
       "world_standing_height": 122.0,
@@ -827,7 +840,12 @@
         "ref_px_height": 181
       },
       "px_to_world": 0.6740331491712708,
-      "run_stride_world": 384.0
+      "run_stride_world": 384.0,
+      "legacy_render_reference_px": {
+        "stage3c/C-lg2-s1": 101,
+        "stage3c/C-lg2-s2": 106,
+        "stage3c/C-lg2-states": 98
+      }
     },
     "lg3": {
       "world_standing_height": 122.0,
@@ -1053,7 +1071,12 @@
         "ref_px_height": 181
       },
       "px_to_world": 0.6740331491712708,
-      "run_stride_world": 384.0
+      "run_stride_world": 384.0,
+      "legacy_render_reference_px": {
+        "stage3c/C-lg3-s1": 106,
+        "stage3c/C-lg3-s2": 107,
+        "stage3c/C-lg3-states": 106
+      }
     }
   }
 }

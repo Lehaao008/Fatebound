@@ -178,14 +178,16 @@ func calibrated_render_scale(f, sample: Dictionary, units: float) -> float:
 		return stage5c_render_scales[key]
 	var profile: Dictionary = arena.fighter_scales[f.profile_id]
 	var reference: Dictionary = profile.idle_reference
+	var height := float(profile.get("legacy_render_reference_px", {}).get(key, 0.0))
 	if key == str(reference.atlas):
 		var atlas: Dictionary = profile.atlases.get(key, {})
-		var height: float = float(reference.ref_px_height) * sample.texture.get_height() / float(reference.cell_height)
+		height = float(reference.ref_px_height) * sample.texture.get_height() / float(reference.cell_height)
 		# The legacy idle atlas records the complete silhouette at the original runtime cell size.
 		if atlas.has("height_with_hair_horns"):
 			height = float(atlas.height_with_hair_horns) * sample.texture.get_height() / float(arena.stage4b.runtime_cell[1])
-		if height > 0.0:
-			return float(profile.world_standing_height) / height
+	if height > 0.0:
+		sample["neutral_ref_height_px"] = height
+		return float(profile.world_standing_height) / height
 	return units
 
 func pose_world_anchor(f,sample,key):

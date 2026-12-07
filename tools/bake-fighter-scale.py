@@ -16,6 +16,31 @@ SPRITES = ROOT / "assets/sprites"
 CANONICAL_CELL = 256
 DEVIATION_LIMIT = 0.04
 FIXED_RUN_STRIDE_WORLD = 384.0
+LEGACY_RENDER_REFERENCES = {
+    "fy": {
+        "fy-combat": ("stage1-fy-combat", 112),
+        "stage3b/fy-directionals": ("stage3b/fy-directionals", 112),
+    },
+    "fy2": {
+        "stage3c/C-fy2-s1": ("stage3c/C-fy2-s1", 128),
+        "stage3c/C-fy2-s2": ("stage3c/C-fy2-s2", 128),
+    },
+    "lg": {
+        "lg-combat": ("stage1-lg-combat", 112),
+        "stage3b/lg-directionals": ("stage3b/lg-directionals", 112),
+        "stage4b/E-lg-guard-body": ("stage4b/E-lg-guard-body", 128),
+    },
+    "lg2": {
+        "stage3c/C-lg2-s1": ("stage3c/C-lg2-s1", 128),
+        "stage3c/C-lg2-s2": ("stage3c/C-lg2-s2", 128),
+        "stage3c/C-lg2-states": ("stage3c/C-lg2-states", 128),
+    },
+    "lg3": {
+        "stage3c/C-lg3-s1": ("stage3c/C-lg3-s1", 128),
+        "stage3c/C-lg3-s2": ("stage3c/C-lg3-s2", 128),
+        "stage3c/C-lg3-states": ("stage3c/C-lg3-states", 128),
+    },
+}
 
 
 def read_json(path):
@@ -56,6 +81,25 @@ def body_height(foot, head, label):
     if height <= 0:
         raise ValueError(f"{label}: foot anchor must be below head top")
     return height
+
+
+def bake_legacy_render_references(profile_id, profile):
+    references = {}
+    for atlas, (source, height) in LEGACY_RENDER_REFERENCES[profile_id].items():
+        path = ROOT / "art/pixel" / f"{source}.png"
+        width = 128
+        if atlas.startswith("stage4b/") and not path.is_file():
+            path = SPRITES / "enhanced" / path.name
+            width = height = CANONICAL_CELL
+        with Image.open(path) as image:
+            alpha = image.convert("RGBA").crop((0, 0, width, height)).getchannel("A")
+            bounds = alpha.point(lambda value: 255 if value > 32 else 0).getbbox()
+        if bounds is None:
+            raise ValueError(f"{path.name}: neutral tile is empty")
+        references[atlas] = bounds[3] - bounds[1]
+    changed = profile.get("legacy_render_reference_px") != references
+    profile["legacy_render_reference_px"] = references
+    return changed
 
 
 def bake_reference(profile_id, profile, idle_id, items, installed, marks, default_cell):
@@ -163,8 +207,9 @@ def bake(write, dry_run=False, out_path=None):
         references[profile_id] = height
         coefficient = profile["world_standing_height"] / height
         stride = run_stride(profile_id, coefficient)
+        legacy_changed = bake_legacy_render_references(profile_id, profile)
         if (profile.get("idle_reference") != reference or profile.get("px_to_world") != coefficient
-                or profile.get("run_stride_world") != stride):
+                or profile.get("run_stride_world") != stride or legacy_changed):
             stale.append(profile_id)
         profile["idle_reference"] = reference
         profile["px_to_world"] = coefficient
@@ -172,14 +217,14 @@ def bake(write, dry_run=False, out_path=None):
     report_atlases(references, enhanced, items, installed)
 
     if out_path is not None:
-        config["revision"] = 4
+        config["revision"] = max(config["revision"], 4)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n",
                             encoding="utf-8", newline="\n")
     if dry_run:
         return
     if write:
-        config["revision"] = 4
+        config["revision"] = max(config["revision"], 4)
         temporary = path.with_suffix(".tmp")
         temporary.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n",
                              encoding="utf-8", newline="\n")

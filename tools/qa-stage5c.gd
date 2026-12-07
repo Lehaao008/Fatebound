@@ -83,6 +83,7 @@ func check_rhythm():
 	expect(a.action=="砍1" and a.queued_normal_slot=="砍2","Early chain should only buffer")
 
 func check_fist_contact_and_root_anchor():
+	var failures_before := failures.size()
 	for profile in ["fy", "fy2", "lg", "lg2", "lg3"]:
 		for segment in range(1, 7):
 			var id := "E-%s-j%d" % [profile, segment]
@@ -125,6 +126,8 @@ func check_fist_contact_and_root_anchor():
 	press({"attack": true})
 	arena.core_step(int(a.move.frames))
 	expect(b.hp == b.hp_max, "A jab outside body contact range must whiff")
+	if failures.size() == failures_before:
+		print("STAGE5C_FIST_CONTACT_AND_ROOT_ANCHOR_PASS check_fist_contact_and_root_anchor")
 
 func check_mash_rates():
 	for profile in ["fy","fy2","lg","lg2","lg3"]:
