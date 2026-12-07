@@ -3,6 +3,8 @@ extends RefCounted
 var arena
 var atlas_scales := {}
 var alpha_heights := {}
+var stage5c_render_scales := {}
+const LINK_BRIDGE_TICKS := 2
 const E_EXTENDED_GRIDS=[Vector2i(12,1),Vector2i(6,2),Vector2i(16,1),Vector2i(8,2),Vector2i(4,4)]
 
 func _init(owner):
@@ -108,6 +110,7 @@ func stage3b_pose(f):
 	if slot=="受击":
 		cell=int(definition.reaction_offset)
 		if f.action.begins_with("击飞"):cell+=2 if f.y<0 and f.vy<0 else 3
+		elif f.action=="被打" and f.y>=0 and f.movement.get("stage5c",false):cell+=f.hurt_alternator%2
 		elif f.impact_type>=2 or f.hurt_elapsed>=5:cell+=1
 	elif definition.timeline is String:
 		cell=five_swords_cell(maxi(0,f.elapsed-1))
@@ -164,6 +167,16 @@ func actor_pose(f,victory=false,include_stage5b=true):
 	return sample
 
 func calibrated_render_scale(f, sample: Dictionary, units: float) -> float:
+	var key: String = sample.key
+	if key.begins_with("stage5c/"):
+		if not stage5c_render_scales.has(key):
+			var marks: Array = arena.stage5c_loaded.get(key.trim_prefix("stage5c/"), [])
+			var reference: Dictionary = marks[0] if not marks.is_empty() and marks[0] is Dictionary else {}
+			var foot: Array = reference.get("foot_anchor", [])
+			var head: Array = reference.get("head_top", [])
+			var ref_height: float = float(foot[1])-float(head[1]) if foot.size()==2 and head.size()==2 else 0.0
+			stage5c_render_scales[key] = float(arena.fighter_scales[f.profile_id].world_standing_height)/ref_height if ref_height>0.0 else units
+		return stage5c_render_scales[key]
 	var height := 0.0
 	if f.action in arena.Fighter.NORMAL_SLOTS or f.action in ["跳砍", "跳招"]:
 		var head: Vector2 = sample.get("head_top", sample.get("head", Vector2.INF))
@@ -444,17 +457,25 @@ func stage5c_pose(f) -> Dictionary:
 	var id: String = "E-%s-j%d" % [f.profile_id, segment]
 	var pose_end: int = int(f.move.frames)
 	if segment < arena.Fighter.NORMAL_SLOTS.size() and f.uses_rhythm():
-		pose_end = mini(pose_end, f.rhythm.commit_tick(f.rhythm_id, true))
-	var strike_cell: int = stage4b_strike_cell(f.elapsed, first, pose_end, 5, f.normal_contact_age, 16)
-	var sample: Dictionary = stage5c_sample(id, strike_cell)
-	if not sample.is_empty() and bool(arena.stage5c_atlases[id].get("prefer_strike", false)):
-		return sample
-	if segment>1 and f.normal_previous=="砍%d"%(segment-1) and f.elapsed<first:
+		var has_contact: bool = f.normal_contact_age >= 0 or f.move_clean_contact
+		pose_end = mini(pose_end, f.rhythm.commit_tick(f.rhythm_id, has_contact))
+	var atlas: Dictionary = arena.stage5c_atlases.get(id, {})
+	var bridge_ticks := 0
+	if not bool(atlas.get("prefer_strike", false)) and segment>1 and f.normal_previous=="砍%d"%(segment-1):
 		var link="E-%s-link%d%d"%[f.profile_id,segment-1,segment]
-		var cell=roundi(15.0*float(f.elapsed)/maxi(1,first-1))
-		var transition: Dictionary = stage5c_sample(link, cell)
-		if not transition.is_empty(): return transition
-	return sample
+		if arena.pixel_motion.has("stage5c/"+link):
+			bridge_ticks=mini(LINK_BRIDGE_TICKS,first-1)
+			if f.elapsed<bridge_ticks:return stage5c_sample(link,clampi(f.elapsed,0,1))
+	var peak_cell := 7 if f.profile_id=="lg2" and segment<6 else 9
+	var active_end: int = first+arena.normal_active_length(f)-2
+	var cell := peak_cell
+	if f.elapsed<first-1:
+		var start_cell := int(bridge_ticks>0)
+		var progress: float = float(f.elapsed-bridge_ticks)/maxi(1,first-2-bridge_ticks)
+		cell=roundi(lerpf(start_cell,peak_cell-1,progress))
+	elif f.elapsed>active_end and f.elapsed!=f.normal_contact_age:
+		cell=peak_cell+ceili(float(f.elapsed-active_end)*(15-peak_cell)/maxi(1,pose_end-1-active_end))
+	return stage5c_sample(id,cell)
 
 func register_stage4b_scale(key: String, item: Dictionary, cell_height: float) -> void:
 	var profile_id: String = item.profile
@@ -487,6 +508,7 @@ func stage4b_sample(definition,cell):
 		for landmark in frames[cell]:
 			var point=frames[cell][landmark]
 			result[landmark]=Vector2(point[0],point[1])*units
+	if result.has("crown") and not result.has("head"):result["head"]=result["crown"]
 	return result
 
 func stage4b_link_cell(definition,index):
@@ -521,6 +543,7 @@ func stage4d_pose(f):
 		if f.action=="击飞_倒":cell=count-2
 		elif f.action=="起身":cell=count-1
 		elif f.y<0:cell=mini(fall_end,ground_end+1+f.hurt_elapsed/(5 if count==8 else 2))
+		elif f.action=="被打" and f.movement.get("stage5c",false):cell=mini(ground_end,f.hurt_alternator%2)
 		else:cell=mini(ground_end,f.hurt_elapsed/(4 if count==8 else 2))
 	elif suffix=="air":
 		if f.y>=0:cell=0 if f.jump_windup>0 else count-2+int(f.animation_step>1)
@@ -658,6 +681,7 @@ func stage3c_pose(f,victory=false,profile=""):
 	elif f.stun>0 or state.begins_with("击飞"):
 		code="受击"
 		desired=3 if state.begins_with("击飞") else (2 if f.impact_type>=2 else 1)
+		if state=="被打" and f.y>=0 and f.movement.get("stage5c",false):desired=1+f.hurt_alternator%2
 	elif state.begins_with("防御"):
 		code="防守"
 		desired=0

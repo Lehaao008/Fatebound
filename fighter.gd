@@ -7,6 +7,9 @@ var profile_id := ""
 var base_profile_id := ""
 var hit_shake_ticks := 0
 var hit_shake_amp := 0.0
+var hit_shake_total := 0
+var hurt_alternator: int = 0
+const NORMAL_STANDOFF_GAP := 16.0
 var profile: Dictionary
 var base_moves: Dictionary
 var route_index := -1
@@ -508,12 +511,14 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 	if lg_exhausted:
 		for button in pending.keys():consume([button])
 		return
+	if stun<=0:hurt_alternator=0
 	if stage5c and dash and action=="防御" and space_lock==0 and try_dash(other,dir,low,up):
 		consume(["dash"])
 	elif stage5c and stun>0:
 		if dash and qi>=100.0 and space_lock==0:
 			qi-=100.0
 			stun=0
+			hurt_alternator=0
 			impact_hold=0
 			cumulative_hurt=0.0
 			flight_age=0
@@ -641,6 +646,7 @@ func try_dash(other,dir,low,up):
 		stamina-=float(movement.dash_stamina_cost)
 		if guarding:
 			stun=0
+			hurt_alternator=0
 			impact_hold=0
 		begin_stage5c_dash(other,dir,low,up,int(movement.dash_invul_ticks))
 		return true
@@ -869,9 +875,12 @@ func advance_normal_step(other: RefCounted, hit_frame: int) -> void:
 	var separation: float = (other.x - x) * face
 	var pushbox_height: float = float(movement.get("pushbox_height", 125.0))
 	if separation >= 0.0 and absf(y - other.y) < pushbox_height and pass_through_frames == 0 and other.pass_through_frames == 0:
-		var gap: float = maxf(0.0, separation - pushbox_half_width - other.pushbox_half_width)
+		var is_5c: bool = movement.get("stage5c", false)
+		var standoff: float = NORMAL_STANDOFF_GAP if is_5c else 0.0
+		var push_ratio: float = 0.35 if is_5c else 0.5
+		var gap: float = maxf(0.0, separation - pushbox_half_width - other.pushbox_half_width - standoff)
 		var free: float = minf(dx, gap)
-		var push: float = (dx - free) * 0.5
+		var push: float = (dx - free) * push_ratio
 		if y < 0.0 or other.y < 0.0 or other.action in ["击飞_倒", "起身"]:
 			push = 0.0
 		var other_edge: float = other.right_edge if face > 0 else other.left_edge
@@ -1056,6 +1065,7 @@ func advance(other):
 		if y<0 and vy>0 and action=="击飞":play("击飞_落")
 		if stun==0 and flight_age>0 and not modern:stun=1
 		if stun==0:
+			hurt_alternator=0
 			cumulative_hurt=0.0
 			if modern and y<0:
 				play("落")
@@ -1202,6 +1212,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	var damage=source.damage_target(self,power*factor*scaling*improved*(1.35 if weakened>0 else 1.0),
 		not guard or broken)
 	clean_hit=not guard or broken
+	if clean_hit:hurt_alternator=(hurt_alternator if stun>0 else 0)+1
 	if movement.get("stage5a",false):
 		if clean_hit:
 			gain_hurt_qi(damage)
@@ -1289,11 +1300,26 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 			vy=minf(vy,0)-8*launch_scale
 		if h.get("dive",false):vy=maxf(8,vy+16)
 		y=minf(y,-0.1)
-	if stage5c and clean_hit:
-		var knockback=float(h.get("knockback",24.0 if h.get("finisher",false) else push))
-		if knockback>22.0:
-			vx=knockback*(1 if x>=source.x else -1)
-			wall_launch_direction=int(signf(vx))
+	if stage5c:
+		var raw_kb = h.get("knockback", cast_move.get("knockback", null))
+		var kb_x: float = 0.0
+		var kb_y: float = 0.0
+		if raw_kb is Array and raw_kb.size()>=2:
+			kb_x=absf(float(raw_kb[0]))
+			kb_y=float(raw_kb[1])
+		elif raw_kb is Vector2:
+			kb_x=absf(raw_kb.x)
+			kb_y=raw_kb.y
+		elif raw_kb is float or raw_kb is int:
+			kb_x=absf(float(raw_kb))
+		if kb_x>0.0:
+			if fly:
+				vx=kb_x*(float(source.face) if is_equal_approx(x,source.x) else (1.0 if x>source.x else -1.0))
+				if kb_x>22.0:wall_launch_direction=int(signf(vx))
+				if clean_hit and kb_y< -8.0 and flight_age==1:vy=minf(vy,kb_y)
+			else:
+				var slide_px: float = kb_x if clean_hit else kb_x*0.65
+				vx=float(source.face)*sqrt(2.4*slide_px)
 	return true
 func revive():
 	var rule: Dictionary=profile.transform_rule
@@ -1322,6 +1348,7 @@ func recover_phase(ratio: float, immunity: int, title: String):
 		signal_fx.append(["interrupt",cast_serial,move.slot,unpaid_cost])
 	hp=hp_max*ratio
 	stun=0
+	hurt_alternator=0
 	vx=0
 	vy=0
 	flight_age=0

@@ -263,10 +263,15 @@ func apply_stage5c_rules():
 				var cancels: Array = move.get("cancel_into", []).filter(func(label): return label not in Fighter.NORMAL_SLOTS)
 				if index + 1 < Fighter.NORMAL_SLOTS.size():
 					cancels.append(Fighter.NORMAL_SLOTS[index + 1])
-				move.merge({"frames": frames, "hit_frames": [hit_frame], "startup": hit_frame - 1, "active": 4,
-					"recovery": frames - hit_frame - 3, "cancel_window": [hit_frame + 2, frames],
-					"hit_cancel_window": [hit_frame, frames], "chain_buffer_window": [hit_frame - 2, frames],
-					"min_chain_commit_tick": beat, "cancel_into": cancels, "step": ComboRhythm.NORMAL_STEPS[index]}, true)
+				var active: int = 5 if index == 5 else 4
+				move.merge({"frames": frames, "hit_frames": [hit_frame], "startup": hit_frame - 1, "active": active,
+					"recovery": frames - hit_frame - active + 1, "cancel_window": [hit_frame + 2, frames],
+					"hit_cancel_window": [hit_frame, frames], "chain_buffer_window": [hit_frame - 3, frames],
+					"min_chain_commit_tick": beat, "cancel_into": cancels, "step": ComboRhythm.NORMAL_STEPS[index],
+					"hitstop": [5, 6, 7, 8, 10, 14][index], "hitstun": [26, 28, 30, 32, 36, 42][index],
+					"blockstun": [17, 18, 19, 20, 22, 24][index],
+					"knockback": [[18, 0], [22, 0], [26, 0], [32, 0], [40, 0], [26, -15]][index]}, true)
+				if index == 5:move["hitType"]=5
 			definitions[slot]=move
 		for slot in definitions:
 			var move=base.get(slot,{}).merged(definitions[slot],true)
@@ -1360,8 +1365,11 @@ func normal_box(f):
 	if slot not in Fighter.NORMAL_SLOTS:return Rect2()
 	if f.move.get("hit_frames",[]).is_empty():return Rect2()
 	var step=int(f.move.hit_frames[0])
-	if f.elapsed+1<step or f.elapsed+1>=step+4:return Rect2()
+	if f.elapsed+1<step or f.elapsed+1>=step+normal_active_length(f):return Rect2()
 	return normal_reach_box(f,slot)
+
+func normal_active_length(f) -> int:
+	return maxi(4, int(f.move.get("active", 4))) if f.movement.get("stage5c",false) else 4
 
 func normal_reach_box(f,slot):
 	var reach=float(f.move.get("reach",f.movement.normal_ranges[int(slot.right(1))-1]))
@@ -1400,9 +1408,14 @@ func strike_hit(a,b,hit):
 	hit.audio_segment="melee:%d"%a.elapsed
 	if not hit.has("contact_point"):hit.contact_point=Vector2(lerpf(a.x,b.x,0.72),b.y-58)
 	if not b.take_hit(a,hit):return false
-	if b.clean_hit and not b.movement.get("stage5c",false) and minf(b.x-b.left_edge,b.right_edge-b.x)<12:
-		a.vx=-a.face*4.5
-		b.vx=0
+	if b.clean_hit:
+		var edge_gap: float = minf(b.x-b.left_edge,b.right_edge-b.x)
+		if b.movement.get("stage5c",false):
+			if b.y>=0.0 and edge_gap<24.0:
+				a.vx=-float(a.face)*maxf(absf(b.vx)*0.85,4.5)
+		elif edge_gap<12.0:
+			a.vx=-a.face*4.5
+			b.vx=0
 	return true
 
 func stage3b_event(name,fields):
@@ -1417,15 +1430,18 @@ func resolve_strike(a,b):
 	if slot in Fighter.NORMAL_SLOTS:
 		var strike=normal_box(a)
 		if a.contact or not strike.has_area():return
+		var last_active: int = int(a.move.hit_frames[0])+normal_active_length(a)-1
 		if not strike.intersects(torso_box(b)):
-			if a.elapsed+1==int(a.move.hit_frames[0])+3:stage4b_normal_contact(a,"whiff")
+			if a.elapsed+1==last_active:stage4b_normal_contact(a,"whiff")
 			return
 		var final_slot="砍6" if a.movement.get("stage5c",false) else "砍5"
 		var finisher=slot==final_slot and a.normal_hits==(1<<(int(final_slot.right(1))-1))-1
 		var hit={"power":a.move.damage,"hitType":a.move.hitType,"slot":slot,"finisher":finisher,"hurtType":int(finisher),
 			"contact_point":strike.intersection(torso_box(b)).get_center(),"combo_peak":slot==final_slot}
-		if a.movement.get("stage5c", false) and a.move.has("hitstop"):
-			hit["hitstop"] = int(a.move.hitstop)
+		if a.movement.get("stage5c", false):
+			hit["move_id"] = str(a.move.get("move_id", ""))
+			hit["knockback"] = a.move.get("knockback", null)
+			if a.move.has("hitstop"):hit["hitstop"] = int(a.move.hitstop)
 		var before=a.parry_count+b.parry_count
 		if strike_hit(a,b,hit):
 			var parried=a.parry_count+b.parry_count>before
@@ -1435,7 +1451,7 @@ func resolve_strike(a,b):
 				write_log("normal slot=%s pose=%s attacker=%s target=%s atk=%s hurt=%s"%[slot,fighter_pose(a),Vector2(a.x,a.y),Vector2(b.x,b.y),strike,torso_box(b)])
 				a.normal_hits|=1<<(int(slot.right(1))-1)
 				if finisher:write_log("combo%s knockdown=true hurtType=1"%final_slot.right(1))
-		elif a.elapsed+1==int(a.move.hit_frames[0])+3:
+		elif a.elapsed+1==last_active:
 			stage4b_normal_contact(a,"whiff")
 		return
 
@@ -1661,15 +1677,22 @@ func effects(side):
 				var contact=e[4] if e.size()>4 else {}
 				contact["tier"]=tier
 				var response=plugins.hit_response(tier,e[1]=="防御",e[1] in ["逆流","九龙","护印"],contact,stage3b.feedback)
+				var stage5c: bool = a.movement.get("stage5c",false)
+				var normal_index: int = Fighter.NORMAL_SLOTS.find(str(contact.get("slot",""))) if stage5c else -1
+				var normal_clean: bool = normal_index>=0 and e[1]==""
 				if e[1] == "" and contact.has("hitstop"):
 					response.freeze_ticks = int(contact.hitstop)
+				if normal_clean:
+					response.hit_shake_target=maxi(int(response.hit_shake_target),[5,6,7,8,9,11][normal_index])
 				freeze_ticks=maxi(freeze_ticks,response.freeze_ticks)
 				shake=maxf(shake,response.shake)
 				flash=maxi(flash,response.flash_ticks)
 				flash_alpha=maxf(flash_alpha,response.flash_alpha)
 				a.tint_frames=int(response.tint_frames)
-				a.hit_shake_ticks=a.tint_frames+int(response.freeze_ticks) if response.hit_shake_target>0 else 0
+				a.hit_shake_total=int(response.freeze_ticks) if stage5c else a.tint_frames+int(response.freeze_ticks)
+				a.hit_shake_ticks=a.hit_shake_total if response.hit_shake_target>0 else 0
 				a.hit_shake_amp=float(response.hit_shake_target)
+				if stage5c and freeze_ticks>0:fighters[1-side].hit_shake_ticks=0
 				slow_frames=maxi(slow_frames,response.slow_frames)
 				var frame=2 if e[1] in ["逆流","九龙","护印","防御"] else (3 if e[1]=="破防" else int(tier[0]>=8))
 				var point=contact.get("contact_point",Vector2(a.x,a.y-58))
@@ -1677,16 +1700,17 @@ func effects(side):
 					if e[1]=="破防":
 						add_stage5c_effect("E-vfx-guard-crush",point,Vector2(198,198),-a.face,26)
 						impact_audio.play_effect("guard_crush")
-					elif e[1]=="" and tier[0]>=8:
+					elif e[1]=="" and (tier[0]>=8 or normal_index==5):
 						a.impact_hold=maxi(a.impact_hold,2)
-						impact_audio.play_effect("heavy_hit")
+						if not normal_clean or normal_index==5:impact_audio.play_effect("heavy_hit")
 				notify_hit(side,e[1],contact,point,e[3])
-				if stage4b_effect_ready("aftermath") and e[1]=="":
-					stage4b_effect_event("aftermath",3,3,point,Vector2(145,145),-a.face,12,"target")
-				elif pixel_atlases.has("stage3b/impact-common") and contact.has("contact_point"):
-					var first=6 if e[1]=="防御" else (4 if tier[0]>=8 else (2 if tier[0]>=5 else 0))
-					add_front("stage3b/impact-common",first,2,point.x,point.y,Vector2(76,57)+Vector2(8,6)*first,12,-a.face)
-				else:add_front("vfx_common",frame,1,point.x,point.y,Vector2(104,89),12,-a.face)
+				if not stage5c or plugins.vfx==null:
+					if stage4b_effect_ready("aftermath") and e[1]=="":
+						stage4b_effect_event("aftermath",3,3,point,Vector2(145,145),-a.face,12,"target")
+					elif pixel_atlases.has("stage3b/impact-common") and contact.has("contact_point"):
+						var first=6 if e[1]=="防御" else (4 if tier[0]>=8 else (2 if tier[0]>=5 else 0))
+						add_front("stage3b/impact-common",first,2,point.x,point.y,Vector2(76,57)+Vector2(8,6)*first,12,-a.face)
+					else:add_front("vfx_common",frame,1,point.x,point.y,Vector2(104,89),12,-a.face)
 				var effect=contact.get("contact_atlas","")
 				if pixel_atlases.has(effect):
 					var cell=int(contact.contact_cell)
@@ -1694,6 +1718,8 @@ func effects(side):
 				if e[1]!="":fx.append({"x":a.x,"y":a.y,"life":18,"note":e[1],"dir":-a.face})
 				write_log("hit side=%d damage=%.2f hitstop=%d shake=%d flash=%d stun=%d"%[side,e[3],response.freeze_ticks,response.shake,response.flash_ticks,a.stun])
 				var id="parry" if e[1] in ["逆流","九龙","护印"] else ("guard" if e[1]=="防御" else {3:"hit_light",5:"hit_mid",8:"hit_heavy",12:"hit_launch",18:"hit_break",24:"hit_break"}.get(tier[0],"hit_heavy"))
+				if normal_clean:
+					id=["hit_light","hit_light","hit_mid","hit_mid","hit_heavy","hit_launch"][normal_index]
 				var identity=""
 				if contact.has("audio_segment"):
 					identity="%d:%d:%s:%s"%[1-side,contact.get("audio_cast",-1),str(contact.audio_segment),id]
@@ -1743,6 +1769,7 @@ func notify_hit(side,result,hit,point,damage):
 		"contact_point":point,"position":point,"damage":damage,"face":source.face,"ko":target.hp<=0,
 		"is_guard":result=="防御","is_parry":result in ["逆流","九龙","护印"],
 		"combo_peak":bool(hit.get("combo_peak",false)),"stage5b":source.movement.get("stage5b",false),
+		"stage5c":source.movement.get("stage5c",false),
 		"target":Vector2(target.x,target.y),"palette":source.profile.vfx_palette.duplicate(true)})
 	plugins.vfx.on_hit_confirm(data)
 
@@ -1977,7 +2004,8 @@ func advance_visuals(simulated=false, contact_frozen=false):
 	for visual in stage5c_effects:
 		if visual.side<0 or not contact_frozen:visual.age+=1
 	stage5c_effects=stage5c_effects.filter(func(visual):return visual.age<visual.life and (visual.side<0 or fighters[visual.side].cast_serial==visual.cast and fighters[visual.side].stun==0))
-	for f in fighters:f.hit_shake_ticks=maxi(0,f.hit_shake_ticks-1)
+	if not stage5c or contact_frozen:
+		for f in fighters:f.hit_shake_ticks=maxi(0,f.hit_shake_ticks-1)
 	for e in front_vfx:
 		if not contact_frozen and (simulated or not (e.atlas.begins_with("stage3a/") or e.atlas.begins_with("stage3b/"))):e.age+=1
 	front_vfx=front_vfx.filter(func(e):return e.age<e.life)
@@ -2329,7 +2357,12 @@ func draw_fighter(f):
 	var foot=scr(f.x,f.y+22)
 	var tint=Color.WHITE
 	var color=Color(f.profile.vfx_palette.tint)
-	if f.hit_shake_ticks>0:foot.x+=f.hit_shake_amp*(1 if tick%2==0 else -1)
+	if f.hit_shake_ticks>0:
+		var amplitude: float = f.hit_shake_amp
+		if f.movement.get("stage5c",false):
+			var ratio: float = float(f.hit_shake_ticks)/maxi(1,f.hit_shake_total)
+			amplitude=roundf(amplitude*ratio)
+		foot.x+=amplitude*(1.0 if tick%2==0 else -1.0)
 	if f.tint_frames>=2:tint=Color(1.65,1.65,1.65)
 	elif f.tint_frames==1:tint=f.hit_color if f.hit_color!=Color.WHITE else color.lightened(0.36)
 	if f.invul>0 and tick%4<2:tint=Color(1.45,1.45,1.4,0.82)
@@ -3025,7 +3058,7 @@ func training_key(code: Key) -> bool:
 			training_jumps = 6 if training_jumps == 4 else 4
 			f.movement.max_air_jumps = training_jumps - 1
 		KEY_F6:
-			var quantities: Array[int] = [300, 299, 120, 119, 0]
+			var quantities: Array[int] = [300, 200, 100, 0]
 			training_qi = quantities[(quantities.find(training_qi) + 1) % quantities.size()]
 			f.qi = float(training_qi)
 		KEY_F7:
@@ -3332,7 +3365,7 @@ func draw_training_panel():
 	if pics.has(portrait):pixel_tex(portrait,Rect2(21,164,39,39))
 	else:stage4_marker(f.profile_id,Vector2(41,183),34)
 	txt(f.profile.title+" · "+stage4b_move_name(f,f.action),Vector2(66,178),14,PAPER)
-	txt("动作 F%d · 气 %d / 需求 %d"%[f.elapsed+1,f.qi,training_trace.get("required",0)],Vector2(66,198),13,GOLD)
+	txt("动作 F%d · 气 %d / 需求 %d"%[f.elapsed+1,roundi(f.qi),training_trace.get("required",0)],Vector2(66,198),13,GOLD)
 	var status=training_trace.get("status","—")
 	var tag=Rect2(19,208,62,21)
 	stage4_frame(tag,{"接受":"accept","缓冲":"neutral","拒绝":"reject"}.get(status,"neutral"))
