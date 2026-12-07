@@ -1606,10 +1606,14 @@ func perf_v5(destination):
 	if output:output.store_line(message)
 	arena.get_tree().quit(0 if status=="PASS" and arena.release_events>starting_releases else 5)
 
-func stage4b_pending_art():
+func stage4b_pending_art(stage5c_release := false):
 	var missing=[]
 	for item in arena.stage4b_assets:
 		if item.get("optional",false):continue
+		if stage5c_release and not arena.stage4b_art.has(item.id):
+			var replacement: String = item.get("stage5c_replacement", "")
+			if not replacement.is_empty() and arena.pixel_atlases.has("stage4b/" + replacement):continue
+			if not arena.stage5c_loaded.get(item.id, []).is_empty():continue
 		if not arena.stage4b_art.has(item.id):missing.append(item.id)
 		elif not arena.stage4b_landmarks.has(item.id):missing.append(item.id+"-anchors.json")
 	return missing

@@ -175,6 +175,7 @@ func measure(fighter: RefCounted, tick: int) -> Dictionary:
 		"bbox_screen": [bbox.position.x, bbox.position.y, bbox.size.x, bbox.size.y],
 		"body_height_px": _body_height_px(sample, texture, mark, used),
 		"neutral_ref_height_px": _neutral_ref_height_px(sample, marks, mark, used),
+		"standing_height_world": float(arena.fighter_scales[str(sample.profile)].world_standing_height),
 		"root_screen_x": root_screen_x,
 		"camera_round": roundf(arena.camera),
 		"contact": mark.get("contact", null),
@@ -196,19 +197,14 @@ func _body_height_px(sample: Dictionary, texture: Texture2D, mark: Dictionary, u
 	return used.size.y
 
 
-## 中立基准身高（像素）：普攻 / 连段图集取第 0 格的中立站姿；接地跑步与其余动作取当帧躯干身高。
+## 中立基准身高（像素）：标点图集取第 0 格，旧图集取实际用于标定的参考帧。
 func _neutral_ref_height_px(sample: Dictionary, marks: Array, mark: Dictionary, used: Rect2) -> float:
-	if not marks.is_empty() and marks[0] is Dictionary and _is_strike_atlas(str(sample.key)):
+	if not marks.is_empty() and marks[0] is Dictionary:
 		var first: Dictionary = marks[0]
 		if first.has("foot_anchor") and first.has("head_top"):
 			return float(first["foot_anchor"][1]) - float(first["head_top"][1])
-	return _body_height_px(sample, sample.texture, mark, used)
-
-
-func _is_strike_atlas(key: String) -> bool:
-	var id: String = key.trim_prefix("stage5c/")
-	var cut: int = id.rfind("-j")
-	return id.contains("-link") or (cut >= 0 and id.substr(cut + 2).is_valid_int())
+	var reference_height: float = float(sample.get("neutral_ref_height_px", 0.0))
+	return reference_height if reference_height > 0.0 else _body_height_px(sample, sample.texture, mark, used)
 
 
 func _contact_foot_dx(mark: Dictionary):
@@ -249,14 +245,14 @@ func summarize(scenarios: Dictionary, view_height: float) -> Dictionary:
 			if index == 0:
 				continue
 			var before: Dictionary = rows[index - 1]
-			var cross_action: bool = before.action != action
-			var previous: float = neutral_world(before) if cross_action else float(before.render_scale)
-			var current: float = neutral_world(row) if cross_action else float(row.render_scale)
+			var cross_atlas: bool = before.key != row.key
+			var previous: float = neutral_world(before) if cross_atlas else float(before.render_scale)
+			var current: float = neutral_world(row) if cross_atlas else float(row.render_scale)
 			if previous <= 0.0:
 				continue
 			var pct: float = absf(current - previous) / previous * 100.0
 			var transition: String = "%s→%s" % [before.action, action]
-			var entry: Dictionary = transitions.get(transition, {"count": 0, "max_pct": 0.0, "scenario": name, "tick": 0, "kind": "cross_action" if cross_action else "same_action"})
+			var entry: Dictionary = transitions.get(transition, {"count": 0, "max_pct": 0.0, "scenario": name, "tick": 0, "kind": "cross_atlas" if cross_atlas else "same_atlas"})
 			entry.count += 1
 			if pct > entry.max_pct:
 				entry.max_pct = pct
@@ -264,7 +260,7 @@ func summarize(scenarios: Dictionary, view_height: float) -> Dictionary:
 				entry.tick = row.tick
 			transitions[transition] = entry
 			max_jump = maxf(max_jump, pct)
-			if cross_action:
+			if cross_atlas:
 				max_cross = maxf(max_cross, pct)
 			else:
 				max_same = maxf(max_same, pct)
@@ -279,12 +275,11 @@ func summarize(scenarios: Dictionary, view_height: float) -> Dictionary:
 			m3[profile] = run.root
 			m4[profile + "_world_pp"] = run.vertical
 			m4[profile + "_flight_clearance_world_pp"] = run.flight_clearance
-			if profile in ["fy", "lg"]:
-				m5[profile + "_stride_ratio_approx"] = run.stride
-				m5[profile + "_cycles"] = run.cycles
-				m5[profile + "_disp_per_cycle"] = run.disp_per_cycle
-				m5[profile + "_stride_world"] = run.stride_world
-				m5[profile + "_contact_segments"] = run.contact_segments
+			m5[profile + "_stride_ratio_approx"] = run.stride
+			m5[profile + "_cycles"] = run.cycles
+			m5[profile + "_disp_per_cycle"] = run.disp_per_cycle
+			m5[profile + "_stride_world"] = run.stride_world
+			m5[profile + "_contact_segments"] = run.contact_segments
 	for action: String in by_action.keys():
 		var heights: Array = by_action[action]
 		by_action[action] = {"min": heights.min(), "max": heights.max(), "median": median(heights)}

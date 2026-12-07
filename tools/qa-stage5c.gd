@@ -287,6 +287,11 @@ func check_stages():
 	expect(is_equal_approx(arena.zoom_factor,0.68),"Wide zoom limit")
 
 func check_assets():
+	if "--require-stage4b-art" in OS.get_cmdline_user_args():
+		var pending: Array = arena.battle_qa.stage4b_pending_art(true)
+		expect(pending.is_empty(), "Stage 4B release coverage: " + ", ".join(pending))
+		if pending.is_empty():
+			print("STAGE4B_ART_READY")
 	var pack_counts=[0,0]
 	var stage5c_native=0
 	for item in arena.stage5c_atlases.values():

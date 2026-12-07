@@ -901,6 +901,7 @@
   },
   {
     "id": "E-fx-palm",
+    "stage5c_replacement": "E-vfx-fy-myriad-palm",
     "runtime_cell": [256, 256],
     "profile": "fy",
     "kind": "fx",
@@ -919,6 +920,7 @@
   },
   {
     "id": "E-fx-sword",
+    "stage5c_replacement": "E-vfx-fy2-five-swords",
     "runtime_cell": [256, 256],
     "profile": "fy2",
     "kind": "fx",
@@ -937,6 +939,7 @@
   },
   {
     "id": "E-fx-roar",
+    "stage5c_replacement": "E-vfx-lg-roar-beam",
     "runtime_cell": [256, 256],
     "profile": "lg",
     "kind": "fx",
@@ -955,6 +958,7 @@
   },
   {
     "id": "E-fx-pillar",
+    "stage5c_replacement": "E-vfx-lg3-sanqi-storm",
     "runtime_cell": [256, 256],
     "profile": "lg3",
     "kind": "fx",

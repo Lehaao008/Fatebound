@@ -312,9 +312,13 @@ func queue_commands(other, down: Dictionary, pressed: Dictionary):
 func play(label: String):
 	var backing=backing_label(label)
 	if backing=="":return
+	var stopped_running: bool = action == "走" and label == "站立" and movement.get("stage5c", false)
 	action=label
 	if label!="走":
-		locomotion.reset()
+		if stopped_running:
+			locomotion.rest(self)
+		else:
+			locomotion.reset()
 		sprint_pose.clear()
 	queued_normal_slot=""
 	if rhythm!=null:rhythm.reset(rhythm_id)

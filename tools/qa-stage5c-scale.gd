@@ -41,12 +41,15 @@ func run():
 					landmark_samples[key] = true
 					if not atlas_scales.has(atlas_id):atlas_scales[atlas_id]=[]
 					atlas_scales[atlas_id].append(render_scale)
+				elif float(sample.get("neutral_ref_height_px", 0.0)) > 0.0:
+					samples[key] = float(sample.neutral_ref_height_px) * float(sample.render_scale)
+					if head.is_finite():
+						landmark_samples[key] = true
 				elif head.is_finite() and slot!="站立":
 					var foot: Vector2 = sample.get("foot_anchor", sample.foot)
 					samples[key] = (foot.y - head.y) * float(sample.render_scale)
 					landmark_samples[key] = true
 				else:
-					# Legacy idle atlas sizes are calibrated against the alpha silhouette.
 					var image: Image = sample.texture.get_image()
 					samples[key] = image.get_used_rect().size.y * float(sample.render_scale)
 			for atlas_id in atlas_scales:

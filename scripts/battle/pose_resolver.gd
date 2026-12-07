@@ -178,18 +178,26 @@ func calibrated_render_scale(f, sample: Dictionary, units: float) -> float:
 			stage5c_render_scales[key] = float(arena.fighter_scales[f.profile_id].world_standing_height)/ref_height if ref_height>0.0 else units
 		return stage5c_render_scales[key]
 	var height := 0.0
-	if f.action in arena.Fighter.NORMAL_SLOTS or f.action in ["跳砍", "跳招"]:
+	if key == str(arena.fighter_scales[f.profile_id].idle_reference.atlas):
+		var reference: Dictionary = arena.fighter_scales[f.profile_id].idle_reference
+		height = float(reference.ref_px_height) * sample.texture.get_height() / float(reference.cell_height)
+	elif f.action in arena.Fighter.NORMAL_SLOTS or f.action in ["跳砍", "跳招"]:
 		var head: Vector2 = sample.get("head_top", sample.get("head", Vector2.INF))
 		if head.is_finite():
 			var foot: Vector2 = sample.get("foot_anchor", sample.foot)
 			height = foot.y - head.y
 	elif f.action in ["起跳", "跳", "跳中", "落", "落地", "被打"]:
-		var texture: Texture2D = sample.texture
+		var texture: Texture2D = atlas_reference_texture(sample)
 		var id := texture.get_instance_id()
 		if not alpha_heights.has(id):
 			alpha_heights[id] = texture.get_image().get_used_rect().size.y
 		height = alpha_heights[id]
+	sample["neutral_ref_height_px"] = height
 	return float(arena.fighter_scales[f.profile_id].world_standing_height) / height if height > 0 else units
+
+func atlas_reference_texture(sample: Dictionary) -> Texture2D:
+	var frames: Array = arena.pixel_motion.get(sample.key, [])
+	return frames[0] if not frames.is_empty() else sample.texture
 
 func pose_world_anchor(f,sample,key):
 	var scale: float = sample.get("render_scale", fighter_pixel_scale(f,sample))

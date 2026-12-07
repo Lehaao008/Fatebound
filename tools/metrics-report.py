@@ -227,6 +227,13 @@ def has_truth_fields(doc: dict) -> bool:
     return False
 
 
+def has_scale_contract(doc: dict) -> bool:
+    return any(
+        "standing_height_world" in row
+        for name in ordered_scenarios(doc) for row in scenario_rows(doc, name)
+    )
+
+
 def tick_root_x(rec: dict) -> float:
     x, _y, w, _h = tick_bbox(rec)
     return x + w / 2.0
@@ -383,6 +390,8 @@ def compute_m1(doc: dict) -> list[dict]:
 def compute_m2(doc: dict) -> dict:
     """M2 帧间跳变：新版真值报告跨动作用中立基准身高、同动作用相邻帧 render_scale；旧版回退 M1 相邻差。"""
     truth = has_truth_fields(doc)
+    by_atlas = has_scale_contract(doc)
+    dimension = "key" if by_atlas else "action"
     best_pct = 0.0
     best_cross = 0.0
     best_same = 0.0
@@ -393,7 +402,7 @@ def compute_m2(doc: dict) -> dict:
         rows = scenario_rows(doc, name)
         local_best = 0.0
         for prev, cur in consecutive_pairs(rows):
-            cross = str(prev.get("action", "")) != str(cur.get("action", ""))
+            cross = prev.get(dimension) != cur.get(dimension)
             if truth and cross:
                 before, after = tick_neutral_world(prev), tick_neutral_world(cur)
             elif truth:
@@ -708,6 +717,26 @@ def official_checks(rep: Report) -> list[Check]:
     checks: list[Check] = []
 
     if has_truth_fields(rep.doc):
+        if has_scale_contract(rep.doc):
+            samples = [row for name in ordered_scenarios(rep.doc) for row in scenario_rows(rep.doc, name)]
+            deviations = [
+                abs(tick_neutral_world(row) / float(row["standing_height_world"]) - 1.0) * 100.0
+                for row in samples if float(row.get("standing_height_world", 0.0)) > 0.0
+            ]
+            max_height_drift = max(deviations, default=float("inf"))
+            cross = rep.m2["cross_action_max_pct"]
+            same = rep.m2["same_action_render_scale_max_pct"]
+            vertical = max((row["pp_world_px"] for row in rep.m4.values()), default=float("inf"))
+            ratios = [row["ratio"] for row in rep.m5.values()]
+            checks.extend([
+                Check("M1 中立身高偏差 <= 3%", len(deviations) == len(samples) and max_height_drift <= 3.0,
+                      f"最大偏差 {max_height_drift:.3f}%"),
+                Check("M2 跨图集中立跳变 <= 2%，图集内缩放跳变 = 0%",
+                      cross <= 2.0 and same <= 1e-9, f"跨图集 {cross:.3f}%，图集内 {same:.3f}%"),
+                Check("M4 接地起伏 <= 4 px", vertical <= 4.0, f"最大 {vertical:.3f} px"),
+                Check("M5 步幅比 0.90~1.10", bool(ratios) and all(0.90 <= ratio <= 1.10 for ratio in ratios),
+                      " / ".join(f"{ratio:.4f}" for ratio in ratios)),
+            ])
         m3_values = {k: v for k, v in rep.m3.items() if v["n"] > 0}
         if m3_values:
             fighter, entry = max(m3_values.items(), key=lambda kv: kv[1]["rms_px"])

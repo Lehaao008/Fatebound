@@ -813,6 +813,33 @@ def stage4b_installed_landmarks(destination, records, replacing):
     return result
 
 
+def stage5c_stage4b_replacements(root, items, pending):
+    enhanced = json.loads((root / "data/config/stage5c-atlases.json").read_text(encoding="utf8"))
+    enhanced_by_id = {item["id"]: item for item in enhanced["sheets"] if item["kind"] == "body"}
+    by_id = {item["id"]: item for item in items}
+    verified = set()
+    for key in pending:
+        body = enhanced_by_id.get(key)
+        fx = by_id.get(by_id[key].get("stage5c_replacement"))
+        if body is None and (fx is None or fx["kind"] != "vfx_mega"):
+            continue
+        item = body if body is not None else fx
+        path = root / "assets/sprites/enhanced" / item["file"]
+        if not path.is_file():
+            continue
+        width, height = (body["cell"], body["cell"]) if body is not None else fx["cell"]
+        with Image.open(path) as image:
+            if image.size != (width * item["columns"], height * item["rows"]):
+                raise ValueError(f"{path.name} 图集尺寸与注册表不符")
+            image.verify()
+        if body is not None:
+            marks = json.loads((root / body["landmarks"]).read_text(encoding="utf8"))["landmarks"]
+            if len(marks) != item["columns"] * item["rows"]:
+                raise ValueError(f"{key} 高清替代图集的标点数量不符")
+        verified.add(key)
+    return verified
+
+
 E_EXTENDED_GRIDS = ((12, 1), (6, 2), (16, 1), (8, 2), (4, 4))
 
 
@@ -1070,10 +1097,13 @@ def main():
     modes.add_argument("--check-stage4", action="store_true", help="只读检查 D 图：0 齐全、2 缺项、3 格式错误")
     modes.add_argument("--stage4b", "--stage4d", action="store_true", help="增量导入 E 图及标点（支持 #57–#67）")
     modes.add_argument("--check-stage4b", "--check-stage4d", action="store_true", help="只读检查 E 图：0 齐全、2 缺项、3 格式错误")
+    parser.add_argument("--stage5c-release", action="store_true", help="检查 Stage 5C 正式包的高清替代图集")
     parser.add_argument("--anchor-previews", type=Path, help="将 Stage 3B 锚点十字预览保存至工程外")
     art = Path(__file__).resolve().parents[1] / "art"
     parser.add_argument("--output", type=Path, default=art / "pixel")
     args = parser.parse_args()
+    if args.stage5c_release and not args.check_stage4b:
+        parser.error("--stage5c-release 需要 --check-stage4b")
     if args.anchor_previews is not None:
         if not (args.stage3b or args.stage3c) or args.anchor_previews.resolve().is_relative_to(art.parent):
             parser.error("--anchor-previews 需要 --stage3b / --stage3c 与工程外目录")
@@ -1114,6 +1144,10 @@ def main():
                 count = len(imported)
                 installed = len(required) - len(missing)
                 print(f"Stage 4B E 图 {installed}/{len(required)}，标点 {installed-len(unmarked)}/{len(required)}")
+                if args.stage5c_release:
+                    replacements = stage5c_stage4b_replacements(art.parent, items, missing)
+                    missing = [key for key in missing if key not in replacements]
+                    print(f"Stage 5C 高清替代图集 {len(replacements)} 项，Stage 4B 正式包覆盖 {len(required) - len(missing) - len(unmarked)}/{len(required)}")
                 print(f"Stage 4C 可选 FX 图及标点 {sum(bool(records.get(key, {}).get('landmark_sha256')) for key in c_fx)}/{len(c_fx)}")
                 print(f"Stage 4D 扩展槽已注册 {sum(key in records for key in d_slots)}/{len(d_slots)}")
                 if missing:

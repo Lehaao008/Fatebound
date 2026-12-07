@@ -53,6 +53,12 @@ func reset(f = null) -> void:
 	_sync_to_fighter(f, blank)
 	_apply_snapshot(blank)
 
+func rest(f) -> void:
+	var fighter_key := _fighter_key(f)
+	var lead: float = float(_states.get(fighter_key, {}).get("next_lead_phase", 0.0))
+	reset(f)
+	_states[fighter_key]["next_lead_phase"] = lead
+
 func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ticks: int = 2) -> Dictionary:
 	var fid := _fighter_key(f)
 	var pid := _profile_of(f)
@@ -124,7 +130,11 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 		var dx: float = clampf(x + velocity_world * 0.5,
 			_num_field(f, "left_edge", -INF), _num_field(f, "right_edge", INF)) - x
 		var stride: float = run_strides.get(pid, RUN_STRIDE_WORLD)
-		run_phase = fposmod(run_phase + absf(dx) / stride, 1.0)
+		var full_speed_dx := gv * 0.5
+		if full_speed_dx > 0.0:
+			var ticks_per_cell := maxi(1, roundi(stride / (full_speed_dx * RUN_FRAMES)))
+			var timed_stride := full_speed_dx * ticks_per_cell * RUN_FRAMES
+			run_phase = fposmod(run_phase + absf(dx) / timed_stride, 1.0)
 		next_cell = floori(run_phase * RUN_FRAMES)
 	var aid := "E-%s-%s" % [pid, kind]
 	var fallback_aid := "E-%s-%s" % [_base_profile(pid), kind]

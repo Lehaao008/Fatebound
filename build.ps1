@@ -45,7 +45,9 @@ if ($RequireStage4BArt) {
   if ($pythonCommand) { $Stage4BPython=$pythonCommand.Source }
  }
  if (!$Stage4BPython) { throw "请用 -Stage4BPython 指定装有 Pillow 的 Python，以核验 E 图哈希及标点" }
- & $Stage4BPython (Join-Path $PSScriptRoot 'tools/import-pixel-pack.py') $buildCache --check-stage4b
+ $stage4bArgs=@('--check-stage4b')
+ if ($RequireStage5CArt) { $stage4bArgs+='--stage5c-release' }
+ & $Stage4BPython (Join-Path $PSScriptRoot 'tools/import-pixel-pack.py') $buildCache @stage4bArgs
  if ($LASTEXITCODE) { throw "Stage 4B 正式 E 图或标点未齐备，或者完整性检查失败" }
 }
 & $Godot --headless --log-file "$dst/import.log" --path $PSScriptRoot --import
@@ -68,7 +70,7 @@ if(($RequireStage3AArt -or $RequireStage3BArt -or $RequireStage3CArt) -and !(Sel
 if(($RequireStage3BArt -or $RequireStage3CArt) -and !(Select-String -LiteralPath "$dst/test.log" -Pattern '^STAGE3B_PASS$' -Quiet)){throw "Stage 3B 正式美术尚未齐备，请查看 test.log"}
 if($RequireStage3CArt -and !(Select-String -LiteralPath "$dst/test.log" -Pattern '^STAGE3C_ART_READY$' -Quiet)){throw "Stage 3C 正式美术尚未齐备，请查看 test.log"}
 if($RequireStage4Art -and !(Select-String -LiteralPath "$dst/test.log" -Pattern '^STAGE4_ART_READY$' -Quiet)){throw "Stage 4 正式美术尚未齐备，请查看 test.log"}
-if($RequireStage4BArt -and !(Select-String -LiteralPath "$dst/test.log" -Pattern '^STAGE4B_ART_READY$' -Quiet)){throw "发行包 E 图或标点未齐备，请查看 test.log"}
+if($RequireStage4BArt -and !$RequireStage5CArt -and !(Select-String -LiteralPath "$dst/test.log" -Pattern '^STAGE4B_ART_READY$' -Quiet)){throw "发行包 E 图或标点未齐备，请查看 test.log"}
 $qa=Join-Path $dst 'qa' 
 New-Item -ItemType Directory -Force $qa | Out-Null
 foreach ($suite in @('matrix','mobility','stage4','stage5a','stage5b','stage5c')) {
@@ -79,11 +81,13 @@ foreach ($suite in @('matrix','mobility','stage4','stage5a','stage5b','stage5c')
  if($suite -eq 'stage5b'){$qaArgs+='--stage5b-native-atlases'}
  if($suite -eq 'stage5b' -and $RequireStage5BArt){$qaArgs+='--require-stage5b-assets'}
  if($suite -eq 'stage5c' -and $RequireStage5CArt){$qaArgs+='--require-stage5c-assets'}
+ if($suite -eq 'stage5c' -and $RequireStage4BArt -and $RequireStage5CArt){$qaArgs+='--require-stage4b-art'}
  if($suite -ne 'stage5c'){$qaArgs+='--stage5b-regression'}
  & $Godot --headless --log-file "$qa/$suite.log" --main-pack "$dst/FateCourtDuel.pck" --script (Join-Path $PSScriptRoot "tools/$script") @qaArgs
  if($LASTEXITCODE -or (Select-String -LiteralPath "$qa/$suite.log" -Pattern 'SCRIPT ERROR|^ERROR:' -Quiet)){throw "发行包回归失败：$suite"}
  $marker=@{stage5a='^STAGE5A_GAMEPLAY_PASS$';stage5b='^STAGE5B_ENGINE_PASS$';stage5c='^STAGE5C_ENGINE_PASS$'}[$suite]
  if($marker -and !(Select-String -LiteralPath "$qa/$suite.log" -Pattern $marker -Quiet)){throw "发行包缺少验收标志 $marker"}
+ if($suite -eq 'stage5c' -and $RequireStage4BArt -and $RequireStage5CArt -and !(Select-String -LiteralPath "$qa/$suite.log" -Pattern '^STAGE4B_ART_READY$' -Quiet)){throw "发行包 E 图或高清替代图集未齐备，请查看 qa/stage5c.log"}
 }
 & $Godot --headless --log-file "$qa/settings-restart.log" --main-pack "$dst/FateCourtDuel.pck" --script (Join-Path $PSScriptRoot 'tools/qa-stage4.gd') -- "$qa" restart --stage5b-regression
 if($LASTEXITCODE -or (Select-String -LiteralPath "$qa/settings-restart.log" -Pattern 'SCRIPT ERROR|^ERROR:' -Quiet)){throw "改键与音量重启复核失败"}
