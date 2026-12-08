@@ -109,6 +109,8 @@
         "berserk_ticks": 480,
         "phase_drain_floor": 0.0,
         "phase_drain_per_second": 0.0,
+        "normal_reach_scale": 1.0,
+        "normal_height_scale": 1.0,
         "damage_multiplier": 1.0,
         "damage_taken_multiplier": 1.0,
         "directional_routes": false
@@ -166,7 +168,9 @@
         "berserk_ticks": 480,
         "phase_drain_floor": 0.16,
         "phase_drain_per_second": 0.01,
-        "damage_multiplier": 1.0,
+        "normal_reach_scale": 1.26,
+        "normal_height_scale": 1.14,
+        "damage_multiplier": 1.18,
         "damage_taken_multiplier": 1.0,
         "directional_routes": true
       },
@@ -224,7 +228,9 @@
         "exhaust_notice": "三气散尽 · 寿尽",
         "phase_drain_floor": 0.0,
         "phase_drain_per_second": 0.0,
-        "damage_multiplier": 1.45,
+        "normal_reach_scale": 1.48,
+        "normal_height_scale": 1.28,
+        "damage_multiplier": 1.42,
         "damage_taken_multiplier": 0.72,
         "directional_routes": true
       },
