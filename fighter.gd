@@ -1160,11 +1160,10 @@ func replenish_training_resources() -> void:
 	guard_recovery_delay = 0
 	support = 100.0
 	cooldown = 0
+	river_water = RIVER_MAX
+	river_sealed = false
 	if phase_handler != null:
 		phase_handler.replenish_training(self)
-	else:
-		river_water = RIVER_MAX
-		river_sealed = false
 
 func can_manual_transform() -> bool:
 	var tr: Dictionary = get_transform_config()

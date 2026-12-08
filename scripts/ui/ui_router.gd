@@ -14,6 +14,7 @@ const PauseMovelistScript = preload("res://scripts/ui/pause_movelist_view.gd")
 const TrainingDrawerScript = preload("res://scripts/ui/training_drawer.gd")
 const HUDViewScript = preload("res://scripts/ui/hud_view.gd")
 const ResultViewScript = preload("res://scripts/ui/result_view.gd")
+const FighterRegistryScript = preload("res://scripts/fighter_manifest/fighter_registry.gd")
 
 const ROSTER_PATH := "res://data/config/character-roster.json"
 const BAR_SHADER_PATH := "res://shaders/ui/gold_ink_bar.gdshader"
@@ -137,7 +138,7 @@ func setup(owner) -> void:
 	settings_modal.load_extra_settings(arena)
 
 func bind_settings_store(store) -> void:
-	settings_modal.bind_settings_store(store)
+	settings_modal.bind_settings_store(store, arena)
 
 func _load_roster_config() -> void:
 	if FileAccess.file_exists(ROSTER_PATH):
@@ -153,12 +154,33 @@ func set_roster_override(entries: Array) -> void:
 		arena.build_menu()
 		queue_redraw()
 
+func _enrich_roster_entry(raw_entry: Dictionary) -> Dictionary:
+	var entry: Dictionary = raw_entry.duplicate(true)
+	var cid := str(entry.get("id", entry.get("base_id", "")))
+	if cid.is_empty():
+		return entry
+	var reg = FighterRegistryScript.shared()
+	var manifest = reg.get_manifest(cid)
+	if manifest != null and manifest.is_valid():
+		if not entry.has("name") or str(entry["name"]).is_empty():
+			entry["name"] = manifest.name
+		if not entry.has("forms") or not (entry["forms"] is Array) or entry["forms"].is_empty():
+			var form_list: Array = []
+			for fdict in manifest.forms:
+				form_list.append({"id": str(fdict.get("id", cid)), "label": str(fdict.get("title", manifest.name))})
+			entry["forms"] = form_list
+	return entry
+
 func get_roster() -> Array:
 	if not _roster_override.is_empty():
 		return _roster_override
 	var chars = _roster_config.get("characters", [])
 	if chars is Array and not chars.is_empty():
-		return chars
+		var out: Array = []
+		for item in chars:
+			if item is Dictionary:
+				out.append(_enrich_roster_entry(item))
+		return out
 	return [
 		{"id": "fy", "base_id": "fy", "fighter_index": 0, "name": "方源", "school": "万我 · 魔道", "summary": "春秋蝉复生 · 逆流河攒水", "seal": "魔", "accent": "#3CA385", "forms": [{"id": "fy", "label": "玄袍本尊"}, {"id": "fy2", "label": "春秋蝉"}]},
 		{"id": "lg", "base_id": "lg", "fighter_index": 1, "name": "龙公", "school": "气道 · 天庭", "summary": "四眼免控 · 三气归来", "seal": "天", "accent": "#D8A94B", "forms": [{"id": "lg", "label": "紫鬃龙威"}, {"id": "lg2", "label": "龙御上宾"}, {"id": "lg3", "label": "三气归来"}]},
@@ -188,12 +210,18 @@ func resolve_fighter_index(roster_index: int) -> int:
 	var roster := get_roster()
 	if roster_index >= 0 and roster_index < roster.size():
 		var entry: Dictionary = roster[roster_index]
+		var eid := str(entry.get("id", ""))
+		if not eid.is_empty():
+			var by_id: int = arena.ids.find(eid)
+			if by_id >= 0:
+				return by_id
+		var bid := str(entry.get("base_id", eid))
+		if not bid.is_empty():
+			var by_base: int = arena.ids.find(bid)
+			if by_base >= 0:
+				return by_base
 		if entry.has("fighter_index"):
 			return clampi(int(entry.fighter_index), 0, maxi(0, arena.ids.size() - 1))
-		var bid := str(entry.get("base_id", entry.get("id", "")))
-		var found: int = arena.ids.find(bid)
-		if found >= 0:
-			return found
 	return clampi(roster_index % maxi(1, arena.ids.size()), 0, maxi(0, arena.ids.size() - 1))
 
 func on_view_changed(dest: String) -> void:

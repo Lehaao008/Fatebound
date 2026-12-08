@@ -7,6 +7,9 @@ extends RefCounted
 
 const T = preload("res://scripts/ui/ui_theme_tokens.gd")
 const P = preload("res://scripts/ui/ui_primitives.gd")
+const DisplayControllerScript = preload("res://scripts/settings/display_controller.gd")
+const AudioSettingsScript = preload("res://scripts/settings/audio_settings.gd")
+const TrainingSettingsScript = preload("res://scripts/settings/training_settings.gd")
 
 const TAB_TITLES := [
 	["01", "操控与手柄"],
@@ -17,13 +20,12 @@ const TAB_TITLES := [
 
 const RESOLUTIONS := [
 	Vector2i(800, 600),
-	Vector2i(1280, 720),
-	Vector2i(1600, 900),
+	Vector2i(1280, 960),
 	Vector2i(1600, 1200),
 	Vector2i(1920, 1080),
 ]
 
-const WINDOW_MODE_NAMES := ["窗口", "无边框全屏", "独占全屏"]
+const WINDOW_MODE_NAMES := ["窗口化", "无边框全屏", "独占全屏"]
 const DIFFICULTY_NAMES := ["1 · 练手", "2 · 寻常", "3 · 精锐", "4 · 蛊师", "5 · 仙尊", "6 · 宗师"]
 
 # 与 qa-stage4.gd 严格对齐的右侧快捷滑块几何（Vector2(638,183) -> channel 0, mix[0]=62）
@@ -39,60 +41,40 @@ const MIXER_ROW_STEP := 78.0
 var active_tab := 0
 var settings_store = null
 var master_volume := 100
-var resolution_index := 3 # 1600x1200 默认与 project.godot 一致
-var window_mode_index := 0 # 0=窗口, 1=无边框, 2=全屏
-var integer_scale := false
+var resolution_index := 2 # 1600x1200 (2x 整数倍推荐)
+var window_mode_index := 0 # 0=窗口化, 1=无边框全屏, 2=独占全屏
+var integer_scale := true
 var vsync_enabled := true
 var drag_mode := "" # "", "quick", "quick_master", "mixer"
 var drag_channel := -1
 
-func bind_settings_store(store) -> void:
+func sync_from_arena(arena) -> void:
+	if arena == null:
+		return
+	if arena.audio_settings != null:
+		master_volume = arena.audio_settings.get_volume(AudioSettingsScript.Channel.MASTER)
+	if arena.display_ctrl != null:
+		resolution_index = clampi(arena.display_ctrl.resolution_index, 0, RESOLUTIONS.size() - 1)
+		window_mode_index = clampi(arena.display_ctrl.window_mode, 0, 2)
+		integer_scale = bool(arena.display_ctrl.integer_scale)
+		vsync_enabled = bool(arena.display_ctrl.vsync)
+
+func bind_settings_store(store, arena = null) -> void:
 	settings_store = store
-	if settings_store != null and settings_store.has_method("get_value"):
-		master_volume = clampi(int(settings_store.get_value("audio", "master", master_volume)), 0, 100)
-		resolution_index = clampi(int(settings_store.get_value("video", "resolution_index", resolution_index)), 0, RESOLUTIONS.size() - 1)
-		window_mode_index = clampi(int(settings_store.get_value("video", "window_mode", window_mode_index)), 0, 2)
-		integer_scale = bool(settings_store.get_value("video", "integer_scale", integer_scale))
-		vsync_enabled = bool(settings_store.get_value("video", "vsync", vsync_enabled))
+	if arena != null:
+		sync_from_arena(arena)
 
 func load_extra_settings(arena) -> void:
-	if settings_store != null and settings_store.has_method("get_value"):
-		bind_settings_store(settings_store)
-		apply_master_bus()
-		return
-	var cfg := ConfigFile.new()
-	if cfg.load("user://settings.cfg") == OK:
-		master_volume = clampi(int(cfg.get_value("volume", "master", 100)), 0, 100)
-		resolution_index = clampi(int(cfg.get_value("video", "resolution_index", 3)), 0, RESOLUTIONS.size() - 1)
-		window_mode_index = clampi(int(cfg.get_value("video", "window_mode", 0)), 0, 2)
-		integer_scale = bool(cfg.get_value("video", "integer_scale", false))
-		vsync_enabled = bool(cfg.get_value("video", "vsync", true))
-	apply_master_bus()
-	if DisplayServer.get_name() != "headless":
-		_apply_vsync()
-		_apply_scale_mode(arena)
+	sync_from_arena(arena)
 
 func save_extra_settings(arena) -> void:
-	if settings_store != null and settings_store.has_method("set_value"):
-		settings_store.set_value("audio", "master", master_volume)
-		settings_store.set_value("video", "resolution_index", resolution_index)
-		settings_store.set_value("video", "window_mode", window_mode_index)
-		settings_store.set_value("video", "integer_scale", integer_scale)
-		settings_store.set_value("video", "vsync", vsync_enabled)
-		if settings_store.has_method("save"):
-			settings_store.save()
-		return
-	arena.save_user_config("settings.cfg", {
-		"volume": {"master": master_volume},
-		"video": {
-			"resolution_index": resolution_index,
-			"window_mode": window_mode_index,
-			"integer_scale": integer_scale,
-			"vsync": vsync_enabled,
-		}
-	})
+	if arena != null:
+		arena.save_round_config()
 
-func apply_master_bus() -> void:
+func apply_master_bus(arena = null) -> void:
+	if arena != null and arena.audio_settings != null:
+		arena.audio_settings.apply_to_combat_audio(arena.impact_audio)
+		return
 	var bus := AudioServer.get_bus_index("Master")
 	if bus < 0:
 		return
@@ -102,10 +84,14 @@ func apply_master_bus() -> void:
 
 func set_master_volume(arena, val: int, persist: bool = true) -> void:
 	master_volume = clampi(val, 0, 100)
-	apply_master_bus()
-	if persist:
-		save_extra_settings(arena)
-	arena.queue_redraw()
+	if arena != null and arena.has_method("set_master_volume"):
+		arena.set_master_volume(master_volume, persist)
+	else:
+		apply_master_bus(arena)
+		if persist:
+			save_extra_settings(arena)
+	if arena != null:
+		arena.queue_redraw()
 
 func tab_rect(index: int) -> Rect2:
 	return Rect2(28.0 + float(index) * 188.0, 62.0, 180.0, 34.0)
@@ -118,6 +104,7 @@ func set_tab(arena, tab_index: int) -> void:
 	arena.queue_redraw()
 
 func build_menu(arena) -> Array:
+	sync_from_arena(arena)
 	var out: Array = []
 	match active_tab:
 		0:
@@ -139,7 +126,7 @@ func build_menu(arena) -> Array:
 		1:
 			out.append(["‹", Rect2(456.0, 144.0, 44.0, 42.0), "res_prev"])
 			out.append(["›", Rect2(688.0, 144.0, 44.0, 42.0), "res_next"])
-			out.append([WINDOW_MODE_NAMES[window_mode_index], Rect2(456.0, 214.0, 276.0, 42.0), "win_mode"])
+			out.append([arena.display_ctrl.get_window_mode_label(), Rect2(456.0, 214.0, 276.0, 42.0), "win_mode"])
 			out.append(["2x 整数锐利  " + arena.on_off(integer_scale), Rect2(456.0, 284.0, 276.0, 42.0), "int_scale"])
 			out.append(["垂直同步 VSync  " + arena.on_off(vsync_enabled), Rect2(456.0, 354.0, 276.0, 42.0), "vsync"])
 			out.append(["场景动态粒子  " + arena.on_off(arena.stage_motion), Rect2(456.0, 424.0, 276.0, 42.0), "motion"])
@@ -147,6 +134,7 @@ func build_menu(arena) -> Array:
 		2:
 			out.append(["−", Rect2(180.0, MIXER_ROW_Y0 - 16.0, 44.0, 38.0), "master_lower"])
 			out.append(["+", Rect2(596.0, MIXER_ROW_Y0 - 16.0, 44.0, 38.0), "master_raise"])
+			out.append(["静音 " + arena.on_off(arena.audio_settings.muted), Rect2(656.0, MIXER_ROW_Y0 - 16.0, 96.0, 38.0), "mute_toggle"])
 			for i in 3:
 				var y := MIXER_ROW_Y0 + float(i + 1) * MIXER_ROW_STEP
 				out.append(["−", Rect2(180.0, y - 16.0, 44.0, 38.0), "lower" + str(i)])
@@ -161,11 +149,13 @@ func build_menu(arena) -> Array:
 				["局制  " + ("三局两胜" if arena.round_config.get("wins", 2) == 2 else "一局定胜"), "rule6"],
 				["判定框显示  " + arena.on_off(arena.round_config.boxes), "rule4"],
 				["F2 单帧步进  " + arena.on_off(arena.round_config.step), "rule5"],
+				["演武回血  " + arena.training_settings.get_hp_regen_label(), "train_hp"],
+				["演武木桩  " + arena.training_settings.get_dummy_label(), "train_dummy"],
 			]
 			for i in rules.size():
 				var col := i % 2
 				var row := i / 2
-				out.append([rules[i][0], Rect2(44.0 + float(col) * 364.0, 152.0 + float(row) * 92.0, 348.0, 62.0), rules[i][1]])
+				out.append([rules[i][0], Rect2(44.0 + float(col) * 364.0, 148.0 + float(row) * 78.0, 348.0, 58.0), rules[i][1]])
 			out.append(["返回", Rect2(28.0, 534.0, 118.0, 44.0), "back"])
 	return out
 
@@ -181,27 +171,37 @@ func handle_command(arena, router, cmd: String) -> bool:
 		"master_raise":
 			set_master_volume(arena, master_volume + 10, true)
 			return true
+		"mute_toggle":
+			arena.toggle_audio_mute(true)
+			arena.build_menu()
+			return true
 		"res_prev", "res_next":
-			resolution_index = posmod(resolution_index + (1 if cmd == "res_next" else -1), RESOLUTIONS.size())
-			_apply_resolution(arena)
+			resolution_index = arena.display_ctrl.cycle_resolution(1 if cmd == "res_next" else -1, arena.get_window(), true)
 			save_extra_settings(arena)
 			arena.build_menu()
 			return true
 		"win_mode":
-			window_mode_index = (window_mode_index + 1) % 3
-			_apply_window_mode(arena)
+			window_mode_index = arena.display_ctrl.cycle_window_mode(1, arena.get_window(), true)
 			save_extra_settings(arena)
 			arena.build_menu()
 			return true
 		"int_scale":
-			integer_scale = not integer_scale
-			_apply_scale_mode(arena)
+			integer_scale = arena.display_ctrl.set_integer_scale(not arena.display_ctrl.integer_scale, arena.get_window(), true)
 			save_extra_settings(arena)
 			arena.build_menu()
 			return true
 		"vsync":
-			vsync_enabled = not vsync_enabled
-			_apply_vsync()
+			vsync_enabled = arena.display_ctrl.set_vsync(not arena.display_ctrl.vsync, arena.get_window(), true)
+			save_extra_settings(arena)
+			arena.build_menu()
+			return true
+		"train_hp":
+			arena.training_settings.cycle_hp_regen_mode()
+			save_extra_settings(arena)
+			arena.build_menu()
+			return true
+		"train_dummy":
+			arena.training_dummy = arena.training_settings.cycle_dummy_behavior(true)
 			save_extra_settings(arena)
 			arena.build_menu()
 			return true
@@ -212,12 +212,13 @@ func handle_command(arena, router, cmd: String) -> bool:
 	return false
 
 func _audition_channel(arena, router, channel: int) -> void:
+	arena.audio_settings.request_preview(channel + 1, true)
 	match channel:
 		0:
 			arena.impact_audio.play_bgm("title", true)
 			arena.settings_feedback = "正在试听：战斗音乐 BGM"
 		1:
-			router.play_sfx("confirm", arena.mix[1])
+			router.play_sfx("confirm", arena.audio_settings.effective_volume(AudioSettingsScript.Channel.SFX))
 			arena.impact_audio.play_effect("blade_swing")
 			arena.settings_feedback = "正在试听：金石与刃鸣音效"
 		2:
@@ -225,44 +226,19 @@ func _audition_channel(arena, router, channel: int) -> void:
 			arena.settings_feedback = "正在试听：角色配音"
 
 func _apply_resolution(arena) -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	var res: Vector2i = RESOLUTIONS[resolution_index]
-	var w: Window = arena.get_window()
-	if w != null and w.mode == Window.MODE_WINDOWED:
-		w.size = res
+	arena.display_ctrl.set_resolution_index(resolution_index, arena.get_window(), true)
 
 func _apply_window_mode(arena) -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	var w: Window = arena.get_window()
-	if w == null:
-		return
-	match window_mode_index:
-		0:
-			w.borderless = false
-			w.mode = Window.MODE_WINDOWED
-			w.size = RESOLUTIONS[resolution_index]
-		1:
-			w.mode = Window.MODE_WINDOWED
-			w.borderless = true
-			var scr_id := DisplayServer.window_get_current_screen()
-			w.position = DisplayServer.screen_get_position(scr_id)
-			w.size = DisplayServer.screen_get_size(scr_id)
-		2:
-			w.borderless = false
-			w.mode = Window.MODE_FULLSCREEN
+	arena.display_ctrl.set_window_mode(window_mode_index, arena.get_window(), true)
 
 func _apply_scale_mode(arena) -> void:
-	var w: Window = arena.get_window()
-	if w == null:
-		return
-	w.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER if integer_scale else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+	arena.display_ctrl.set_integer_scale(integer_scale, arena.get_window(), true)
 
-func _apply_vsync() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_enabled else DisplayServer.VSYNC_DISABLED)
+func _apply_vsync(arena = null) -> void:
+	if arena != null and arena.display_ctrl != null:
+		arena.display_ctrl.set_vsync(vsync_enabled, arena.get_window(), true)
+	elif DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_enabled else DisplayServer.VSYNC_DISABLED)
 
 func handle_mouse_motion(arena, pos: Vector2) -> bool:
 	if drag_mode == "quick" and drag_channel in range(3):
@@ -283,13 +259,9 @@ func handle_mouse_motion(arena, pos: Vector2) -> bool:
 func handle_mouse_release(arena) -> bool:
 	if drag_mode.is_empty():
 		return false
-	var mode_was := drag_mode
 	drag_mode = ""
 	drag_channel = -1
-	if mode_was == "quick_master" or (mode_was == "mixer" and drag_channel == -1):
-		save_extra_settings(arena)
-	else:
-		arena.save_round_config()
+	arena.save_round_config()
 	return true
 
 func is_over_interactive(pos: Vector2) -> bool:
@@ -444,10 +416,11 @@ func _draw_tab_display(canvas: CanvasItem, arena, router) -> void:
 		canvas.draw_string(font, Vector2(60.0, y + 18.0), r[1], HORIZONTAL_ALIGNMENT_LEFT, 380.0, 11, T.TEXT_SECONDARY)
 
 	# 分辨率中心读数
-	var res: Vector2i = RESOLUTIONS[resolution_index]
+	var res: Vector2i = arena.display_ctrl.get_resolution_size()
 	var res_box := Rect2(506.0, 144.0, 176.0, 42.0)
 	P.draw_jade_tablet(canvas, res_box, T.BG_SLOT, T.HAIRLINE_GOLD, Color(0, 0, 0, 0), T.CHAMFER_XS, false)
-	P.draw_centered_text(canvas, mono, res_box, "%d × %d" % [res.x, res.y], 15, T.ACCENT_GOLD_BRIGHT)
+	var res_label := "%d × %d%s" % [res.x, res.y, "  2x" if arena.display_ctrl.is_exact_2x_integer_sharp() else ""]
+	P.draw_centered_text(canvas, mono, res_box, res_label, 14, T.ACCENT_GOLD_BRIGHT)
 
 func _draw_tab_audio(canvas: CanvasItem, arena, router) -> void:
 	var font: Font = arena.font
@@ -497,7 +470,7 @@ func _draw_menu_item(canvas: CanvasItem, arena, router, index: int, m: Array) ->
 		# 左侧动作名
 		canvas.draw_string(font, Vector2(rect.position.x + 12.0, rect.get_center().y + 5.0), arena.KEY_NAMES[slot], HORIZONTAL_ALIGNMENT_LEFT, 60.0, 13, T.TEXT_PRIMARY)
 		# 右侧键帽 + 手柄微标
-		var cap_text: String = "按键…" if capturing else OS.get_keycode_string(arena.bindings[arena.bind_side][slot])
+		var cap_text: String = "按键…" if capturing else arena.key_label_for(arena.bind_side, slot)
 		var joy_text: String = arena.joy_label_for(arena.bind_side, slot)
 		P.draw_keycap(canvas, mono, Rect2(rect.end.x - 122.0, rect.position.y + 8.0, 74.0, 30.0), cap_text, active, false, capturing)
 		P.draw_badge_chip(canvas, mono, Rect2(rect.end.x - 42.0, rect.position.y + 11.0, 34.0, 24.0), joy_text, T.BG_SLOT, T.HAIRLINE, T.TEXT_SECONDARY, 9)

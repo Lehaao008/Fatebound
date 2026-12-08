@@ -16,7 +16,7 @@ func on_advance_move_cancels(f) -> void:
 
 func parry_window(f) -> Vector2i:
 	if _is_dragon_stance(f):
-		return Vector2i(4, 18)
+		return Vector2i(15, 29) if f.movement.get("stage5c", false) else Vector2i(4, 18)
 	return super.parry_window(f)
 
 

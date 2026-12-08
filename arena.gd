@@ -5,10 +5,22 @@ const ComboRhythm = preload("res://scripts/battle/combo_rhythm_controller.gd")
 const CameraRig = preload("res://scripts/battle/camera_rig.gd")
 const FallbackVFX = preload("res://scripts/battle/fallback_vfx.gd")
 const UIRouterScript = preload("res://scripts/ui/ui_router.gd")
+const SettingsStoreScript = preload("res://scripts/settings/settings_store.gd")
+const DisplayControllerScript = preload("res://scripts/settings/display_controller.gd")
+const AudioSettingsScript = preload("res://scripts/settings/audio_settings.gd")
+const InputBindingsScript = preload("res://scripts/settings/input_bindings.gd")
+const TrainingSettingsScript = preload("res://scripts/settings/training_settings.gd")
+const FighterRegistryScript = preload("res://scripts/fighter_manifest/fighter_registry.gd")
 var pose = PoseResolver.new(self)
 var camera_rig = CameraRig.new(self)
 var fallback_vfx = FallbackVFX.new(self)
 var ui_router = UIRouterScript.new()
+var settings_store = SettingsStoreScript.new()
+var display_ctrl = DisplayControllerScript.new()
+var audio_settings = AudioSettingsScript.new()
+var input_bindings = InputBindingsScript.new()
+var training_settings = TrainingSettingsScript.new()
+var fighter_registry = null
 var _battle_qa: RefCounted
 var battle_qa: RefCounted:
 	get:
@@ -47,7 +59,12 @@ const DEFAULT_JOY_BINDINGS=[
 	[JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_X,JOY_BUTTON_A,JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_Y,JOY_BUTTON_B,JOY_BUTTON_LEFT_SHOULDER]
 ]
 const RESERVED_KEYS=[KEY_F2,KEY_F3,KEY_F4,KEY_F5,KEY_F6,KEY_F7,KEY_F8,KEY_F9,KEY_F10,KEY_F11,KEY_F12,KEY_PERIOD,KEY_6,KEY_KP_7]
-var bindings=DEFAULT_BINDINGS.duplicate(true)
+var bindings: Array:
+	get:
+		return input_bindings.keyboard_bindings
+	set(value):
+		if value is Array and value.size() == 2:
+			input_bindings.keyboard_bindings = [Array(value[0]), Array(value[1])]
 var joy_bindings=DEFAULT_JOY_BINDINGS.duplicate(true)
 var _joy_axis_dir=[{"x":0,"y":0},{"x":0,"y":0}]
 var ui_clock_ms: int = 0
@@ -375,6 +392,7 @@ func _ready():
 		add_v4_timeline(base)
 		add_v4_timeline(transformed)
 		databases.append([base,transformed])
+	register_manifest_fighters()
 	stage3a=read_data("res://data/config/stage3a-animation.json")
 	stage3b=read_data("res://data/config/stage3b-animation.json")
 	for definition in stage3b.poses:
@@ -406,19 +424,11 @@ func _ready():
 	click.volume_db=-13
 	click.bus="SFX"
 	sounds.append(click)
-	var cfg=ConfigFile.new()
-	if cfg.load("user://keys.cfg")==OK:
-		for s in 2:
-			var stored=cfg.get_value("keys",str(s),bindings[s])
-			if stored is Array and stored.size()==KEYS.size() and stored.all(func(code):return code is int and code>0):
-				bindings[s]=stored
-			var stored_joy=cfg.get_value("joy",str(s),joy_bindings[s])
-			if stored_joy is Array and stored_joy.size()==KEYS.size() and stored_joy.all(func(btn):return btn is int and btn>=0):
-				joy_bindings[s]=stored_joy
-		stage_motion=cfg.get_value("display","motion",true)
+	audio_settings.set_preview_callback(Callable(self, "_on_audio_preview"), AudioSettingsScript.DEFAULT_PREVIEW_THROTTLE_MS)
 	source_rng.randomize()
 	load_round_config()
 	ui_router.setup(self)
+	bind_settings_store(settings_store)
 	ui_router.on_view_changed(view)
 	build_menu()
 	update_menu_audio()
@@ -443,20 +453,87 @@ func _ready():
 		if arg.begins_with("--stage3c-captures="):call_deferred("stage3c_captures",arg.trim_prefix("--stage3c-captures="))
 		if arg.begins_with("--screens="):call_deferred("screens",arg.trim_prefix("--screens="))
 func on_off(value):return "开" if value else "关"
+func register_manifest_fighters() -> void:
+	fighter_registry = FighterRegistryScript.shared()
+	var candidates: Array[String] = []
+	for fid in fighter_registry.list_fighter_ids(false):
+		if fid not in candidates:
+			candidates.append(fid)
+	var roster_path := "res://data/config/character-roster.json"
+	if FileAccess.file_exists(roster_path):
+		var parsed = read_data(roster_path)
+		if parsed is Dictionary and parsed.get("characters") is Array:
+			for entry in parsed["characters"]:
+				if entry is Dictionary:
+					var cid := str(entry.get("id", entry.get("base_id", "")))
+					if not cid.is_empty() and cid not in candidates:
+						candidates.append(cid)
+	for fid in ids:
+		fighter_registry.get_manifest(str(fid))
+	for cid in candidates:
+		if cid in ids:
+			continue
+		var manifest = fighter_registry.get_manifest(cid)
+		if manifest == null or not manifest.is_valid():
+			continue
+		ids.append(cid)
+		var base_path := "res://data/" + cid + ".json"
+		var alt_path := "res://data/" + cid + "2.json"
+		if FileAccess.file_exists(base_path):
+			var base = read_data(base_path)
+			var alt = read_data(alt_path) if FileAccess.file_exists(alt_path) else base.duplicate(true)
+			add_air_special(base, alt)
+			add_v4_timeline(base)
+			add_v4_timeline(alt)
+			databases.append([base, alt])
+		else:
+			databases.append([])
+		move_data.heroes.append({})
+		for form_dict in manifest.forms:
+			var form_id := str(form_dict.get("id", cid))
+			if not combat_profiles.has(form_id):
+				combat_profiles[form_id] = manifest.build_profile_dict(form_id, combat_profiles)
+
+func _sync_bindings_from_controller() -> void:
+	input_bindings.keyboard_bindings = [
+		Array(input_bindings.keyboard_bindings[0]),
+		Array(input_bindings.keyboard_bindings[1]),
+	]
+	joy_bindings = input_bindings.joypad_bindings.duplicate(true)
+
 func load_round_config():
-	var cfg=ConfigFile.new()
-	if cfg.load("user://settings.cfg")==OK:
-		for k in round_config:round_config[k]=cfg.get_value("round",k,round_config[k])
-		difficulty=clampi(cfg.get_value("round","difficulty",2),0,5)
-		for n in mix.size():mix[n]=clampi(cfg.get_value("volume",["bgm","sfx","voice"][n],100),0,100)
-	impact_audio.set_mix(mix)
+	var loaded: Dictionary = settings_store.load_into_subsystems(display_ctrl, audio_settings, input_bindings, training_settings)
+	var round_loaded: Dictionary = loaded.get("round", {})
+	for k in round_config:
+		if round_loaded.has(k):
+			round_config[k] = round_loaded[k]
+	difficulty = clampi(int(round_loaded.get("difficulty", difficulty)), 0, 5)
+	mix = Array(audio_settings.to_legacy_mix())
+	_sync_bindings_from_controller()
+	stage_motion = display_ctrl.stage_motion
+	training_dummy = training_settings.dummy_behavior
+	training_qi = training_settings.qi_start
+	training_jumps = training_settings.air_jumps
+	training_diagnostics = training_settings.show_hitboxes
+	training_step_mode = training_settings.step_mode
+	training_panel_open = training_settings.panel_open
+	training_camera = training_settings.camera_preset
+	training_distance = training_settings.get_distance()
+	training_side = training_settings.player_side
+	display_ctrl.apply(get_window())
+	audio_settings.apply_to_combat_audio(impact_audio)
 
 func save_round_config():
-	var values=round_config.duplicate()
-	values["difficulty"]=difficulty
-	var volume={}
-	for index in mix.size():volume[SETTINGS_CHANNELS[index]]=mix[index]
-	save_user_config("settings.cfg",{"round":values,"volume":volume})
+	var values = round_config.duplicate()
+	values["difficulty"] = difficulty
+	display_ctrl.set_stage_motion(stage_motion)
+	audio_settings.from_legacy_mix(mix, true)
+	save_user_config("settings.cfg", {
+		"round": values,
+		"volume": audio_settings.to_dict(),
+		"display": display_ctrl.to_dict(),
+		"training": training_settings.to_dict(),
+	})
 
 func change_round_config(index):
 	match index:
@@ -469,66 +546,109 @@ func change_round_config(index):
 	save_round_config()
 
 func save_settings():
-	save_user_config("keys.cfg",{"keys":{"0":bindings[0],"1":bindings[1]},"joy":{"0":joy_bindings[0],"1":joy_bindings[1]},"display":{"motion":stage_motion}})
+	display_ctrl.set_stage_motion(stage_motion)
+	var inp: Dictionary = input_bindings.to_dict()
+	save_user_config("keys.cfg", {
+		"keys": inp["keys"],
+		"joypad": inp["joypad"],
+		"display": {"motion": stage_motion},
+	})
 
 func save_user_config(name, changes):
-	settings_pending[name]=changes.duplicate(true)
-	var path="user://"+name
-	var cfg=ConfigFile.new()
-	var result=cfg.load(path)
-	if result in [OK,ERR_FILE_NOT_FOUND]:
-		for section in changes:
-			for key in changes[section]:
-				cfg.set_value(section,key,changes[section][key])
-		result=cfg.save(path+".tmp")
-		if result==OK:result=DirAccess.rename_absolute(path+".tmp",path)
-	if result==OK:
-		settings_pending.erase(name)
-		settings_feedback="已保存"
-	else:settings_feedback="保存失败（%s），可重试"%error_string(result)
+	var result: int = settings_store.save_user_config(str(name), changes)
+	settings_pending = settings_store.pending_writes.duplicate(true)
+	settings_feedback = settings_store.last_feedback
 	build_menu()
+	return result
+
+func _on_audio_preview(channel_key: String, eff_vol: int) -> void:
+	if DisplayServer.get_name() == "headless" or view != "settings" or eff_vol <= 0:
+		return
+	match channel_key:
+		"bgm":
+			impact_audio.play_bgm("title", false)
+		"voice":
+			impact_audio.play_voice("fy_phase2", 60)
+		_:
+			if ui_router != null:
+				ui_router.play_sfx("confirm", eff_vol)
 
 func set_volume(index,value,persist=true):
-	mix[index]=clampi(value,0,100)
-	impact_audio.set_mix(mix)
+	var ch_idx: int = clampi(int(index), 0, 2)
+	audio_settings.set_volume(ch_idx + 1, int(value), true)
+	mix = Array(audio_settings.to_legacy_mix())
+	audio_settings.apply_to_combat_audio(impact_audio)
 	if persist:save_round_config()
 	queue_redraw()
 	if ui_router!=null:ui_router.queue_redraw()
 
+func set_master_volume(value: int, persist: bool = true) -> void:
+	audio_settings.set_volume(AudioSettingsScript.Channel.MASTER, value, true)
+	audio_settings.apply_to_combat_audio(impact_audio)
+	if persist:
+		save_round_config()
+	queue_redraw()
+	if ui_router != null:
+		ui_router.queue_redraw()
+
+func toggle_audio_mute(persist: bool = true) -> void:
+	audio_settings.toggle_muted()
+	audio_settings.apply_to_combat_audio(impact_audio)
+	if persist:
+		save_round_config()
+	queue_redraw()
+	if ui_router != null:
+		ui_router.queue_redraw()
+
 func key_label_for(side: int, slot: int) -> String:
-	return OS.get_keycode_string(bindings[side][slot])
+	return InputBindingsScript.format_key_short(int(bindings[side][slot]))
 
 func joy_label_for(side: int, slot: int) -> String:
-	var btn := int(joy_bindings[side][slot])
-	match btn:
-		JOY_BUTTON_A: return "A"
-		JOY_BUTTON_B: return "B"
-		JOY_BUTTON_X: return "X"
-		JOY_BUTTON_Y: return "Y"
-		JOY_BUTTON_LEFT_SHOULDER: return "LB"
-		JOY_BUTTON_RIGHT_SHOULDER: return "RB"
-		JOY_BUTTON_DPAD_UP: return "D↑"
-		JOY_BUTTON_DPAD_DOWN: return "D↓"
-		JOY_BUTTON_DPAD_LEFT: return "D←"
-		JOY_BUTTON_DPAD_RIGHT: return "D→"
-		JOY_BUTTON_START: return "ST"
-		JOY_BUTTON_BACK: return "BK"
-	return "B%d" % btn
+	var entry = input_bindings.joypad_bindings[side][slot]
+	if entry is Dictionary:
+		var kind := str(entry.get("type", "none"))
+		if kind == "button":
+			var btn := int(entry.get("button", -1))
+			match btn:
+				JOY_BUTTON_A: return "A"
+				JOY_BUTTON_B: return "B"
+				JOY_BUTTON_X: return "X"
+				JOY_BUTTON_Y: return "Y"
+				JOY_BUTTON_LEFT_SHOULDER: return "LB"
+				JOY_BUTTON_RIGHT_SHOULDER: return "RB"
+				JOY_BUTTON_DPAD_UP: return "D↑"
+				JOY_BUTTON_DPAD_DOWN: return "D↓"
+				JOY_BUTTON_DPAD_LEFT: return "D←"
+				JOY_BUTTON_DPAD_RIGHT: return "D→"
+				JOY_BUTTON_START: return "ST"
+				JOY_BUTTON_BACK: return "BK"
+				_: return "B%d" % btn
+		elif kind == "axis":
+			var ax := int(entry.get("axis", -1))
+			var dir := int(entry.get("direction", 1))
+			match ax:
+				JOY_AXIS_LEFT_X: return "L→" if dir > 0 else "L←"
+				JOY_AXIS_LEFT_Y: return "L↓" if dir > 0 else "L↑"
+				JOY_AXIS_RIGHT_X: return "R→" if dir > 0 else "R←"
+				JOY_AXIS_RIGHT_Y: return "R↓" if dir > 0 else "R↑"
+				JOY_AXIS_TRIGGER_LEFT: return "LT"
+				JOY_AXIS_TRIGGER_RIGHT: return "RT"
+				_: return "A%d" % ax
+		return "—"
+	return InputBindingsScript.format_binding_short(entry)
 
 func bind_settings_store(store) -> void:
+	if store != null:
+		settings_store = store
 	if ui_router != null:
-		ui_router.bind_settings_store(store)
+		ui_router.bind_settings_store(settings_store)
 
 func toggle_fullscreen() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	var window := get_window()
-	if window == null:
-		return
-	window.borderless = false
-	window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+	display_ctrl.toggle_fullscreen(get_window(), true)
+	save_round_config()
 	if ui_router != null:
-		ui_router.settings_modal.window_mode_index = 2 if window.mode == Window.MODE_FULLSCREEN else 0
+		ui_router.settings_modal.sync_from_arena(self)
+		ui_router.queue_redraw()
 
 func slider_value(x):
 	return roundi((x-554)*100.0/136.0)
@@ -712,6 +832,9 @@ func go(dest):
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	selected=0
 	rebinding=-1
+	if input_bindings.is_rebinding():
+		input_bindings.cancel_rebind()
+	input_bindings.reset_axis_states()
 	taps=[{},{}]
 	step_request=false
 	if ui_router!=null:ui_router.on_view_changed(dest)
@@ -766,7 +889,9 @@ func dispatch(cmd):
 		"select":go("select")
 		"motion":
 			stage_motion=not stage_motion
+			display_ctrl.set_stage_motion(stage_motion)
 			save_settings()
+			save_round_config()
 			build_menu()
 		"back":
 			match view:
@@ -788,17 +913,24 @@ func dispatch(cmd):
 			move_list_page=(move_list_page+1)%5
 			build_menu()
 		"undo_keys":
-			if not binding_undo.is_empty():
-				bindings=binding_undo.pop_back()
+			var undo_res: Dictionary = input_bindings.undo()
+			_sync_bindings_from_controller()
+			if undo_res.ok:
 				save_settings()
-			else:settings_feedback="暂无键位改动"
+				if settings_pending.is_empty():
+					settings_feedback = str(undo_res.message)
+			else:
+				settings_feedback = str(undo_res.message)
 		"default_keys":
-			binding_undo.append(bindings.duplicate(true))
-			bindings=DEFAULT_BINDINGS.duplicate(true)
-			joy_bindings=DEFAULT_JOY_BINDINGS.duplicate(true)
+			var def_res: Dictionary = input_bindings.restore_defaults("all")
+			_sync_bindings_from_controller()
 			save_settings()
+			if settings_pending.is_empty():
+				settings_feedback = str(def_res.message)
 		"retry_settings":
-			for name in settings_pending.keys():save_user_config(name,settings_pending[name])
+			settings_store.retry_pending()
+			settings_pending = settings_store.pending_writes.duplicate(true)
+			settings_feedback = settings_store.last_feedback
 		_:
 			if cmd.begins_with("rule"):
 				change_round_config(int(cmd.trim_prefix("rule")))
@@ -811,18 +943,15 @@ func dispatch(cmd):
 				selected_slot = clampi(int(cmd.trim_prefix("slot")), 0, 1)
 			elif cmd.begins_with("bind"):
 				rebinding = clampi(int(cmd.trim_prefix("bind")), 0, KEYS.size() - 1)
-				settings_feedback="按下新键或手柄按键，Esc 取消"
+				input_bindings.begin_rebind(bind_side, rebinding, "any")
+				settings_feedback = input_bindings.last_feedback
 				build_menu()
 			elif cmd.begins_with("lower"):
 				var ch := clampi(int(cmd.trim_prefix("lower")), 0, mix.size() - 1)
-				mix[ch]=clampi(mix[ch]-10,0,100)
-				impact_audio.set_mix(mix)
-				save_round_config()
+				set_volume(ch, mix[ch] - 10, true)
 			elif cmd.begins_with("raise"):
 				var ch := clampi(int(cmd.trim_prefix("raise")), 0, mix.size() - 1)
-				mix[ch]=clampi(mix[ch]+10,0,100)
-				impact_audio.set_mix(mix)
-				save_round_config()
+				set_volume(ch, mix[ch] + 10, true)
 			build_menu()
 	queue_redraw()
 	if ui_router != null:ui_router.queue_redraw()
@@ -835,32 +964,66 @@ func _apply_player_input(side: int, input: String, pressed: bool) -> void:
 			for direction in ["up","down","left","right"]:
 				if held[side].get(direction,false):taps[side][direction]=true
 
+func _process_rebind_capture(e: InputEvent) -> bool:
+	if rebinding < 0:
+		return false
+	if not input_bindings.is_rebinding():
+		input_bindings.begin_rebind(bind_side, rebinding, "any")
+	var res: Dictionary = input_bindings.handle_rebind_event(e)
+	var status: String = str(res.get("status", ""))
+	if status == "ignored":
+		return true
+	if status in ["conflict", "reserved"]:
+		settings_feedback = str(res.get("message", ""))
+		if ui_router != null:
+			ui_router.play_sfx("error", mix[1])
+		build_menu()
+		queue_redraw()
+		return true
+	if status in ["bound", "swapped"]:
+		_sync_bindings_from_controller()
+		rebinding = -1
+		save_settings()
+		if settings_pending.is_empty():
+			settings_feedback = str(res.get("message", "已保存"))
+		if ui_router != null:
+			ui_router.play_sfx("confirm", mix[1])
+		build_menu()
+		queue_redraw()
+		return true
+	if status in ["cancelled", "unchanged"]:
+		rebinding = -1
+		settings_feedback = str(res.get("message", ""))
+		build_menu()
+		queue_redraw()
+		return true
+	return true
+
 func _handle_joypad_input(e: InputEvent) -> void:
 	var side := clampi(e.device, 0, 1)
-	if e is InputEventJoypadButton:
-		var btn := int(e.button_index)
-		if rebinding >= 0 and e.pressed:
-			if btn == JOY_BUTTON_BACK:
-				rebinding = -1
-				settings_feedback = "已取消改键"
-			else:
-				var prior: int = joy_bindings[bind_side].find(btn)
-				if prior >= 0:
-					joy_bindings[bind_side][prior] = joy_bindings[bind_side][rebinding]
-				joy_bindings[bind_side][rebinding] = btn
-				rebinding = -1
-				save_settings()
-				settings_feedback = "已保存手柄键位"
+	if rebinding >= 0:
+		if e is InputEventJoypadButton and e.pressed and int(e.button_index) == JOY_BUTTON_BACK:
+			input_bindings.cancel_rebind()
+			rebinding = -1
+			settings_feedback = "已取消改键"
 			build_menu()
 			queue_redraw()
 			return
+		_process_rebind_capture(e)
+		return
+	if e is InputEventJoypadButton:
+		var btn := int(e.button_index)
 		if view == "fight":
 			if e.pressed and btn == JOY_BUTTON_START:
 				go("pause")
 				return
-			for j in KEYS.size():
-				if btn == int(joy_bindings[side][j]):
-					_apply_player_input(side, KEYS[j], e.pressed)
+			var eval_res: Dictionary = input_bindings.evaluate_event(e, held, taps)
+			if not eval_res.get("matched", false):
+				match btn:
+					JOY_BUTTON_DPAD_UP: _apply_player_input(side, "up", e.pressed)
+					JOY_BUTTON_DPAD_DOWN: _apply_player_input(side, "down", e.pressed)
+					JOY_BUTTON_DPAD_LEFT: _apply_player_input(side, "left", e.pressed)
+					JOY_BUTTON_DPAD_RIGHT: _apply_player_input(side, "right", e.pressed)
 			return
 		if not e.pressed:
 			return
@@ -884,16 +1047,16 @@ func _handle_joypad_input(e: InputEvent) -> void:
 				if ui_router != null:ui_router.queue_redraw()
 		return
 	if e is InputEventJoypadMotion:
-		var deadzone := 0.45
+		if view == "fight":
+			input_bindings.evaluate_event(e, held, taps)
+			return
+		var deadzone: float = input_bindings.axis_deadzone
 		if e.axis == JOY_AXIS_LEFT_X:
 			var nx := -1 if e.axis_value < -deadzone else (1 if e.axis_value > deadzone else 0)
 			if nx == int(_joy_axis_dir[side].x):
 				return
 			_joy_axis_dir[side].x = nx
-			if view == "fight":
-				_apply_player_input(side, "left", nx < 0)
-				_apply_player_input(side, "right", nx > 0)
-			elif nx != 0 and not menu.is_empty():
+			if nx != 0 and not menu.is_empty():
 				selected = posmod(selected + (1 if nx > 0 else -1), menu.size())
 				queue_redraw()
 				if ui_router != null:ui_router.queue_redraw()
@@ -902,10 +1065,7 @@ func _handle_joypad_input(e: InputEvent) -> void:
 			if ny == int(_joy_axis_dir[side].y):
 				return
 			_joy_axis_dir[side].y = ny
-			if view == "fight":
-				_apply_player_input(side, "up", ny < 0)
-				_apply_player_input(side, "down", ny > 0)
-			elif ny != 0 and not menu.is_empty():
+			if ny != 0 and not menu.is_empty():
 				selected = posmod(selected + (1 if ny > 0 else -1), menu.size())
 				queue_redraw()
 				if ui_router != null:ui_router.queue_redraw()
@@ -951,26 +1111,7 @@ func _input(e):
 	if not e is InputEventKey or e.echo:return
 	var code=e.keycode
 	if rebinding>=0 and e.pressed:
-		if code==KEY_ESCAPE:
-			rebinding=-1
-			settings_feedback="已取消改键"
-		elif code==0 or code in RESERVED_KEYS:
-			settings_feedback="该键用于固定操作，请另选一键"
-			if ui_router != null:ui_router.play_sfx("error", mix[1])
-		elif bindings[1-bind_side].has(code):
-			settings_feedback="与另一位玩家冲突，请另选一键"
-			if ui_router != null:ui_router.play_sfx("error", mix[1])
-		else:
-			binding_undo.append(bindings.duplicate(true))
-			var prior=bindings[bind_side].find(code)
-			if prior>=0:bindings[bind_side][prior]=bindings[bind_side][rebinding]
-			bindings[bind_side][rebinding]=code
-			rebinding=-1
-			save_settings()
-			if prior>=0 and settings_pending.is_empty():settings_feedback="已保存并交换同玩家键位"
-			if ui_router != null:ui_router.play_sfx("confirm", mix[1])
-		build_menu()
-		queue_redraw()
+		_process_rebind_capture(e)
 		return
 	if e.pressed and (code in [KEY_ENTER, KEY_KP_ENTER] and e.alt_pressed):
 		toggle_fullscreen()
@@ -986,10 +1127,7 @@ func _input(e):
 				go("pause")
 			return
 		if training and e.pressed and training_key(code):return
-		for s in 2:
-			for j in 10:
-				if code==bindings[s][j]:
-					_apply_player_input(s, KEYS[j], e.pressed)
+		input_bindings.evaluate_event(e, held, taps)
 		if code==KEY_6 and e.pressed:taps[0]["assist_alt"]=true
 		if code==KEY_KP_7 and e.pressed:taps[1]["assist_sword"]=true
 		if code==KEY_F2 and e.pressed:step_request=true
@@ -1279,12 +1417,12 @@ func _physics_process(_dt):
 
 func advance_match():
 	ui_clock_ms = Time.get_ticks_msec()
+	tick+=1
 	if view not in ["fight", "loading"]:
 		if ui_router != null:
 			ui_router.step_ui(1.0 / 60.0)
 		queue_redraw()
 		return
-	tick+=1
 	if view=="loading":
 		loading_frames-=1
 		if loading_frames<=0:begin_match()
@@ -1386,10 +1524,17 @@ func advance_match():
 		for s in 2:
 			var f=fighters[s]
 			if training:
-				f.hp = maxf(1.0, f.hp)
-				if f.stun == 0 and f.combo_time == 0 and fighters[1-s].combo_time == 0 and f.elapsed == 0:
-					f.hp = minf(f.hp_max, f.hp + 45.0)
-				f.replenish_training_resources()
+				var in_combo_or_stun: bool = f.stun > 0 or f.combo_time > 0 or fighters[1 - s].combo_time > 0 or f.elapsed > 0
+				if training_settings.hp_regen_mode == TrainingSettingsScript.HpRegenMode.INSTANT_BVN and training_settings.unkillable and training_settings.qi_mode == TrainingSettingsScript.QiMode.AUTO_MAX:
+					f.hp = maxf(1.0, f.hp)
+					if not in_combo_or_stun:
+						f.hp = minf(f.hp_max, f.hp + 45.0)
+					f.replenish_training_resources()
+				else:
+					var res_step: Dictionary = training_settings.compute_resource_step(f.hp, f.hp_max, f.qi, 300.0, in_combo_or_stun, 60)
+					f.hp = float(res_step["hp"])
+					f.replenish_training_resources()
+					f.qi = float(res_step["qi"])
 			else:
 				f.revive()
 				var threshold: float = float(f.profile.transform_rule.cpu_hp_threshold)
@@ -1841,6 +1986,9 @@ func effects(side):
 				if e[1]=="破防":status_frames[side][1]=50
 				if training:
 					training_contact="%dP %s  %s  %.1f"%[side+1,"受击" if e[1]=="" else e[1],a.action,e[3]]
+					var atk_f = fighters[1 - side]
+					var atk_rem: int = maxi(0, int(atk_f.move.get("frames", 0)) - atk_f.elapsed) if not atk_f.move.is_empty() else 0
+					training_settings.record_contact_frame_advantage(atk_rem, maxi(0, a.stun), e[1] == "防御", str(atk_f.move.get("slot", atk_f.action)))
 				var contact=e[4] if e.size()>4 else {}
 				contact["tier"]=tier
 				var response=plugins.hit_response(tier,e[1]=="防御",e[1] in ["逆流","九龙","护印"],contact,stage3b.feedback)
@@ -2908,12 +3056,36 @@ func update_training_dummy(input_hold: Array, input_taps: Array) -> void:
 			incoming = incoming or shots.any(func(shot: Dictionary) -> bool:
 				return int(shot.side) != side and absf(float(shot.x) - dummy.x) < 160.0)
 			input_hold[side] = {"down": incoming}
+		5:
+			var prev_diff: int = difficulty
+			difficulty = training_settings.dummy_ai_difficulty
+			decide_cpu(dummy, player)
+			difficulty = prev_diff
+			input_hold[side] = ai_hold
+			input_taps[side] = pressed_ai
+
+func set_training_distance_tier(tier: int) -> void:
+	training_settings.set_distance_tier(tier)
+	training_distance = training_settings.get_distance()
+	var repos: Dictionary = training_settings.compute_reposition(float(stage_data.left), float(stage_data.right), float(stage_data.spawn[0][0]), "spawn")
+	if fighters.size() >= 2:
+		fighters[0].x = float(repos["p1_x"])
+		fighters[1].x = float(repos["p2_x"])
+		fighters[0].y = 0.0
+		fighters[1].y = 0.0
+		fighters[0].vx = 0.0
+		fighters[1].vx = 0.0
+		fighters[0].face = int(repos["p1_face"])
+		fighters[1].face = int(repos["p2_face"])
+		update_camera()
+	queue_redraw()
 
 func training_key(code: Key) -> bool:
 	var f: RefCounted = fighters[training_side]
 	match code:
 		KEY_F2:
 			training_step_mode = not training_step_mode
+			training_settings.step_mode = training_step_mode
 			step_request = false
 		KEY_PERIOD:
 			if not training_step_mode:
@@ -2928,31 +3100,30 @@ func training_key(code: Key) -> bool:
 			taps = [{}, {}]
 		KEY_F5:
 			training_jumps = 6 if training_jumps == 4 else 4
+			training_settings.air_jumps = training_jumps
 			f.movement.max_air_jumps = training_jumps - 1
 		KEY_F6:
-			var quantities: Array[int] = [300, 200, 100, 0]
-			training_qi = quantities[(quantities.find(training_qi) + 1) % quantities.size()]
+			training_qi = training_settings.cycle_qi_preset()
 			f.qi = float(training_qi)
 		KEY_F7:
-			training_dummy = (training_dummy + 1) % 5
+			training_dummy = training_settings.cycle_dummy_behavior(true)
 		KEY_F8:
 			training_panel_open = not training_panel_open
+			training_settings.panel_open = training_panel_open
 		KEY_F9:
-			training_diagnostics = not training_diagnostics
+			training_diagnostics = training_settings.toggle_hitboxes()
 		KEY_F10:
 			training_camera = (training_camera + 1) % 4
+			training_settings.camera_preset = training_camera
 			camera = (fighters[0].x + fighters[1].x) * 0.5
 			update_camera()
 		KEY_F11:
-			var distances: Array[float] = [92.0, 160.0, 320.0, 650.0]
-			training_distance = distances[(distances.find(training_distance) + 1) % distances.size()]
-			fighters[0].x = stage_data.spawn[0][0]
-			fighters[1].x = fighters[0].x + training_distance
-			update_camera()
+			set_training_distance_tier(training_settings.cycle_distance_tier())
 		KEY_F12:
 			training_opponent_profile = f.profile_id
 			f.movement.max_air_jumps = v5_rules.max_air_jumps
 			training_side = 1 - training_side
+			training_settings.player_side = training_side
 			training_profile = fighters[training_side].profile_id
 			fighters[training_side].movement.max_air_jumps = training_jumps - 1
 		_:

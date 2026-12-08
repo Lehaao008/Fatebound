@@ -9,8 +9,8 @@ const P = preload("res://scripts/ui/ui_primitives.gd")
 const TOGGLE_RECT := Rect2(656.0, 100.0, 132.0, 24.0)
 const PANEL_RECT := Rect2(12.0, 102.0, 304.0, 206.0)
 const DISTANCES := [92.0, 160.0, 320.0, 650.0]
-const DISTANCE_LABELS := ["92 贴身", "160 近距", "320 中距", "650 远距"]
-const DUMMY_NAMES := ["静止", "防御", "低波", "反击", "自防"]
+const DISTANCE_LABELS := ["92 贴身", "160 中距", "320 远距", "650 全屏"]
+const DUMMY_NAMES := ["静止", "防御", "低波", "反击", "自防", "实战AI"]
 
 func _action_buttons() -> Array:
 	var x0 := PANEL_RECT.position.x + 10.0
@@ -75,14 +75,7 @@ func _trigger_action(arena, router, action_id: String) -> void:
 			arena.training_key(KEY_F12)
 		"dist0", "dist1", "dist2", "dist3":
 			var idx := int(action_id.trim_prefix("dist"))
-			arena.training_distance = DISTANCES[clampi(idx, 0, DISTANCES.size() - 1)]
-			arena.fighters[0].x = arena.stage_data.spawn[0][0]
-			arena.fighters[1].x = arena.fighters[0].x + arena.training_distance
-			arena.fighters[0].y = 0.0
-			arena.fighters[1].y = 0.0
-			arena.fighters[0].vx = 0.0
-			arena.fighters[1].vx = 0.0
-			arena.update_camera()
+			arena.set_training_distance_tier(idx)
 	arena.queue_redraw()
 
 func draw(canvas: CanvasItem, arena, router) -> void:
@@ -114,8 +107,12 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 	canvas.draw_rect(portrait_rect, T.HAIRLINE_GOLD, false, 1.0)
 
 	var header_title := "%s · %s" % [str(f.profile.title), str(arena.stage4b_move_name(f, f.action))]
-	var h_sz := P.fit_font_size(font, header_title, 13, 240.0, 10)
-	canvas.draw_string(font, Vector2(PANEL_RECT.position.x + 52.0, PANEL_RECT.position.y + 24.0), header_title, HORIZONTAL_ALIGNMENT_LEFT, 240.0, h_sz, T.TEXT_PRIMARY)
+	var h_sz := P.fit_font_size(font, header_title, 13, 186.0, 10)
+	canvas.draw_string(font, Vector2(PANEL_RECT.position.x + 52.0, PANEL_RECT.position.y + 24.0), header_title, HORIZONTAL_ALIGNMENT_LEFT, 186.0, h_sz, T.TEXT_PRIMARY)
+	if arena.training_settings != null and arena.training_settings.show_frame_advantage:
+		var fa_cat: String = arena.training_settings.last_frame_category
+		var fa_col := T.ACCENT_JADE if fa_cat == "plus" else (T.ACCENT_CINNABAR if fa_cat == "minus" else T.ACCENT_GOLD)
+		P.draw_badge_chip(canvas, mono, Rect2(PANEL_RECT.end.x - 58.0, PANEL_RECT.position.y + 10.0, 48.0, 20.0), arena.training_settings.last_frame_badge, T.with_alpha(fa_col, 0.22), fa_col, T.TEXT_PRIMARY, 10)
 	canvas.draw_string(mono, Vector2(PANEL_RECT.position.x + 52.0, PANEL_RECT.position.y + 41.0), "F%d · 气 %d / 需 %d · %dP" % [f.elapsed + 1, roundi(f.qi), int(arena.training_trace.get("required", 0)), arena.training_side + 1], HORIZONTAL_ALIGNMENT_LEFT, 240.0, 11, T.ACCENT_GOLD)
 
 	# 输入追踪与命中状态条
