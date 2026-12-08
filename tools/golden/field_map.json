@@ -1,0 +1,247 @@
+{
+  "format": 2,
+  "schema_id": "stage8-fixed-canonical-v1",
+  "precision": 0.001,
+  "float_format": "%.3f",
+  "negative_zero_normalized": true,
+  "hash_algorithm": "chained_sha256",
+  "hash_formula": "h_t = SHA256(h_{t-1} + \"\\n\" + canonical_t)",
+  "genesis_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "dict_key_order": "ascending_ascii",
+  "shots_sort_key": "serial_ascending",
+  "allies_sort_key": [
+    "side",
+    "id",
+    "age",
+    "x"
+  ],
+  "included_fields": {
+    "arena": {
+      "freeze_ticks": "int",
+      "match_winner": "int",
+      "projectile_serial": "int",
+      "round_index": "int",
+      "round_intro_ticks": "int",
+      "round_over_ticks": "int",
+      "round_timeout": "bool",
+      "round_winner": "int",
+      "round_wins": "array[int]",
+      "slow_frames": "int",
+      "stage_index": "int",
+      "theater_clash_cooldown": "int",
+      "theater_clash_left": "int",
+      "theater_freeze_left": "int",
+      "theater_freeze_tier": "int",
+      "time_left": "int",
+      "trace_tick": "int",
+      "training": "bool"
+    },
+    "rng": {
+      "source_rng_state": "string_uint64"
+    },
+    "fighter": {
+      "action": "string",
+      "air_chain": "bool",
+      "air_dashes_used": "int",
+      "bounced": "bool",
+      "cast_serial": "int",
+      "combo": "int",
+      "combo_time": "int",
+      "cooldown": "int",
+      "damage_dealt": "fixed_3",
+      "dash_cross_direction": "int",
+      "dash_destination": "fixed_3",
+      "dash_remaining": "int",
+      "elapsed": "int",
+      "face": "int",
+      "flight_age": "int",
+      "form": "int",
+      "frame": "int",
+      "fy_phase2_timer": "int",
+      "guard_meter": "fixed_3",
+      "guard_recovery_delay": "int",
+      "hero": "int",
+      "hp": "fixed_3",
+      "hp_max": "fixed_3",
+      "impact_hold": "int",
+      "invul": "int",
+      "juggle_hits": "int",
+      "jumps_used": "int",
+      "landing_frames": "int",
+      "lg_analyze_cd": "int",
+      "lg_berserk": "int",
+      "lg_exhausted": "bool",
+      "lg_phase": "int",
+      "max_combo": "int",
+      "normal_hits": "int",
+      "parry_count": "int",
+      "pass_through_frames": "int",
+      "profile_id": "string",
+      "qi": "fixed_3",
+      "rewound": "bool",
+      "river_sealed": "bool",
+      "river_water": "fixed_3",
+      "space_lock": "int",
+      "stamina": "fixed_3",
+      "stun": "int",
+      "support": "fixed_3",
+      "transformed": "bool",
+      "vx": "fixed_3",
+      "vy": "fixed_3",
+      "wall_bounce_spent": "bool",
+      "wall_launch_direction": "int",
+      "weakened": "int",
+      "x": "fixed_3",
+      "y": "fixed_3"
+    },
+    "shot": {
+      "age": "int",
+      "assist": "bool",
+      "hits": "int",
+      "kind": "string",
+      "life": "int",
+      "move_id": "string",
+      "profile_id": "string",
+      "serial": "int",
+      "side": "int",
+      "v": "fixed_3",
+      "vy": "fixed_3",
+      "x": "fixed_3",
+      "y": "fixed_3"
+    },
+    "ally": {
+      "age": "int",
+      "face": "int",
+      "id": "int",
+      "side": "int",
+      "x": "fixed_3"
+    },
+    "events": {
+      "profile_events": "array[[int,int,string]]",
+      "sword_events": "array[[int,int,int,string,int,fixed_3,fixed_3,int]]"
+    }
+  },
+  "excluded_fields": {
+    "ui_and_menu": [
+      "view",
+      "menu",
+      "selected",
+      "bindings",
+      "bind_side",
+      "rebinding",
+      "selected_slot",
+      "binding_undo",
+      "move_list_side",
+      "move_list_page",
+      "pause_from",
+      "match_from",
+      "settings_from",
+      "settings_feedback",
+      "settings_drag_channel",
+      "settings_pending",
+      "training_panel_open",
+      "training_diagnostics",
+      "training_inputs",
+      "training_trace",
+      "training_contact",
+      "finish",
+      "result_portrait_key"
+    ],
+    "camera_and_hud_smoothing": [
+      "camera",
+      "camera_y",
+      "zoom_factor",
+      "theater_zoom_boost",
+      "shake",
+      "flash",
+      "flash_alpha",
+      "hp_trails",
+      "hp_wait",
+      "hp_sample",
+      "tick"
+    ],
+    "audio": [
+      "mix",
+      "duck_frames",
+      "combat_audio.*",
+      "impact_audio.*",
+      "ambience",
+      "sounds"
+    ],
+    "vfx_and_presentation": [
+      "fx",
+      "front_vfx",
+      "specials",
+      "bursts",
+      "stage5c_effects",
+      "phase_scene",
+      "cinematic",
+      "cut",
+      "cut_name",
+      "cut_hero",
+      "cut_profile",
+      "cut_side",
+      "stage3b_events",
+      "fighter.hit_shake_ticks",
+      "fighter.hit_shake_amp",
+      "fighter.hit_shake_total",
+      "fighter.tint_frames",
+      "fighter.hit_color",
+      "fighter.banner",
+      "fighter.notice",
+      "fighter.notice_ticks",
+      "fighter.display_name",
+      "ally.blink"
+    ]
+  },
+  "fixtures": {
+    "G1": {
+      "title": "跑停转身",
+      "coverage": "both fighters sprint, brake (stop phase), turnaround (>=2 face flips), and return to idle"
+    },
+    "G2": {
+      "title": "117t 六连斩 + 56px 推箱",
+      "coverage": "P1 lands full 砍1..砍6 (normal_hits=63, max_combo>=6) in 117 simulation ticks with 56px pushbox spacing"
+    },
+    "G3": {
+      "title": "瞬步 / 绕背 / 空追",
+      "coverage": "ground shunpo, cross-up dash behind opponent (dash_cross_direction!=0), air dash, and air launch chase"
+    },
+    "G4": {
+      "title": "跳跃空连",
+      "coverage": "jump, double jump, fast-fall, and airborne attacks (跳砍 / 跳招) landing multi-hit air combo"
+    },
+    "G5": {
+      "title": "必杀 / 超必杀",
+      "coverage": "tier-1 super (必杀, 28t freeze) and tier-2 ultra super (超必杀, 46t freeze) both freeze and deal damage"
+    },
+    "G6": {
+      "title": "高难 AI 确定性对打",
+      "coverage": "1200 ticks deterministic Hard AI vs Hard AI with recorded ai_inputs and real damage"
+    },
+    "G7": {
+      "title": "±3t 拼刀",
+      "coverage": "melee clashes at 0t and +3t boundary offsets (10t clash freeze, 96px pushback, +12 qi each)"
+    },
+    "G8": {
+      "title": "破防 + 弹墙",
+      "coverage": "guard meter drained to 0 (42t guard crush + weakened) followed by corner wall bounce (wall_bounce_spent)"
+    },
+    "G9": {
+      "title": "五形态变身链 fy->fy2 / lg->lg2->lg3",
+      "coverage": "all five profiles fy, fy2, lg, lg2, lg3 observed with profile_events transitions"
+    },
+    "G10": {
+      "title": "受击替身瞬步",
+      "coverage": "hitstun substitution escape dash spending 100 Qi, clearing stun, gaining 18t invul, crossing behind"
+    },
+    "G11": {
+      "title": "训练场不死秒回血回气",
+      "coverage": "training=true, hp floor >=1.0 under lethal damage, fast HP regen back to hp_max, Qi regen back to 300"
+    },
+    "G12": {
+      "title": "第 200 tick 暂停恢复零分叉等价",
+      "coverage": "pause via go('pause') at tick 200 for 45 frames then resume_match() produces 100% identical chained hashes to unpaused run"
+    }
+  }
+}
