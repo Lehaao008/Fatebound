@@ -78,4 +78,6 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 		canvas.draw_string(font, Vector2(hx, 583.0), pair[1], HORIZONTAL_ALIGNMENT_LEFT, 80.0, 12, T.TEXT_SECONDARY)
 		hx += font.get_string_size(pair[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 18.0
 
-	canvas.draw_string(mono, Vector2(620.0, 583.0), "STAGE 8 · 暗金玄玉", HORIZONTAL_ALIGNMENT_RIGHT, 152.0, 11, T.TEXT_MUTED)
+	# 底部右侧暗金玄玉版本徽标（Fatebound Alpha0.1）
+	var version_badge := Rect2(604.0, 567.0, 168.0, 22.0)
+	P.draw_badge_chip(canvas, mono, version_badge, "Fatebound Alpha0.1", T.with_alpha(T.BG_ELEVATED, 0.92), T.HAIRLINE_GOLD, T.ACCENT_GOLD, 11)

@@ -9,5 +9,10 @@ handoff/**/*.avi
 handoff/**/*.mp4
 /handoff/R5/qa/release-hashes.json
 /build/Stage7-Windows/
+dist/
+release/
+*.exe
+*.pck
+*.zip
 !assets/**/*.png
 !art/**/*.png
