@@ -107,16 +107,30 @@ func decide(tick: int, rng: RandomNumberGenerator, difficulty: int,
 	return {"hold": decision.hold.duplicate(), "pressed": decision.pressed.duplicate()}
 
 func snapshot_fighter(f) -> Dictionary:
-	return {"x": f.x, "y": f.y, "vx": f.vx, "vy": f.vy, "face": f.face,
-		"profile_id": f.profile_id, "hp": f.hp, "hp_max": f.hp_max, "qi": f.qi,
-		"stamina": f.stamina, "support": f.support, "cooldown": f.cooldown,
-		"action": f.action, "elapsed": f.elapsed, "locked": f.locked, "stun": f.stun,
+	var snap := {"x": f.x, "y": f.y, "vx": f.vx, "vy": f.vy, "face": f.face,
+		"hero": f.hero, "base_profile_id": f.base_profile_id,
+		"profile_id": f.profile_id, "form_index": f.form_index,
+		"form_count": f.get_form_count() if f.has_method("get_form_count") else 1,
+		"hp": f.hp, "hp_max": f.hp_max, "qi": f.qi,
+		"stamina": f.stamina, "guard_meter": f.guard_meter,
+		"support": f.support, "cooldown": f.cooldown,
+		"action": f.action, "elapsed": f.elapsed, "animation_step": f.animation_step,
+		"locked": f.locked, "stun": f.stun, "weakened": f.weakened,
 		"combo": f.combo, "invul": f.invul, "flight_age": f.flight_age,
+		"space_lock": f.space_lock, "cumulative_hurt": f.cumulative_hurt,
 		"grounded": f.y >= 0, "stage5c": f.movement.get("stage5c",false),
 		"backstep_cooldown": f.backstep_cooldown,
 		"river_water": f.river_water, "river_sealed": f.river_sealed,
+		"lg_phase": f.lg_phase, "lg_berserk": f.lg_berserk, "lg_exhausted": f.lg_exhausted,
+		"exhausted": f.is_exhausted() if f.has_method("is_exhausted") else f.lg_exhausted,
+		"berserk_active": f.is_berserk_active() if f.has_method("is_berserk_active") else (f.lg_berserk > 0 and not f.lg_exhausted),
+		"counter_kind": f.counter_kind() if f.has_method("counter_kind") else "",
+		"normal_chain": f.get_normal_slots().duplicate() if f.has_method("get_normal_slots") else ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"],
+		"ai": f.get_ai_config().duplicate(true) if f.has_method("get_ai_config") else {},
+		"ext": f.ext.duplicate(true) if "ext" in f and f.ext is Dictionary else {},
 		"transformed": f.transformed, "next": f.next.duplicate(true),
 		"moves": f.moves.duplicate(true), "move": f.move.duplicate(true)}
+	return snap
 
 func snapshot_shot(shot: Dictionary) -> Dictionary:
 	var state := {}

@@ -18,26 +18,52 @@ const DEFAULT_FRAMES := 24
 const MAX_HISTORY := 12
 
 var _states: Dictionary = {}
+var _chains: Dictionary = {}
+
+func set_normal_chain(fighter_id: String, chain: Array) -> void:
+	if fighter_id == "" or chain.is_empty():
+		return
+	var normalized: Array = []
+	for slot in chain:
+		var s := str(slot)
+		if s != "":
+			normalized.append(s)
+	if not normalized.is_empty():
+		_chains[fighter_id] = normalized
+
+func get_normal_chain(fighter_id: String = "") -> Array:
+	if fighter_id != "" and _chains.has(fighter_id):
+		return _chains[fighter_id]
+	return NORMAL_CHAIN
 
 func reset(fighter_id: String = "") -> void:
 	if fighter_id == "":
 		_states.clear()
+		_chains.clear()
 	else:
 		_states.erase(fighter_id)
 
-func on_normal_start(fighter_id: String, slot: String, move_data: Dictionary, hit_frame: int) -> void:
+func on_normal_start(fighter_id: String, slot: String, move_data: Dictionary, hit_frame: int, chain_override: Array = []) -> void:
 	var frames := int(move_data.get("frames", DEFAULT_FRAMES))
 	var prev: Dictionary = _states.get(fighter_id, {})
-	var index := NORMAL_CHAIN.find(slot)
-	var chained: bool = index > 0 and str(prev.get("slot", "")) == NORMAL_CHAIN[index - 1] and bool(prev.get("committed", false))
+	var chain: Array = chain_override if not chain_override.is_empty() else (
+		move_data.get("normal_chain", []) if move_data.get("normal_chain") is Array and not (move_data.get("normal_chain") as Array).is_empty()
+		else get_normal_chain(fighter_id)
+	)
+	if not chain_override.is_empty():
+		set_normal_chain(fighter_id, chain_override)
+	var index := chain.find(slot)
+	var chained: bool = index > 0 and str(prev.get("slot", "")) == str(chain[index - 1]) and bool(prev.get("committed", false))
 	var intervals: Array = (prev.get("beat_intervals", []) as Array).duplicate() if chained else []
 	var total := int(prev.get("combo_ticks", 0)) if chained else 0
 	var floor_tick: int = maxi(COMMIT_FLOOR_HIT, hit_frame + COMMIT_OFFSET_HIT)
-	var default_beat: int = maxi(floor_tick, int(NORMAL_BEATS[index])) if index >= 0 else floor_tick
+	var default_beat: int = maxi(floor_tick, int(NORMAL_BEATS[index])) if (index >= 0 and index < NORMAL_BEATS.size()) else floor_tick
 	var commit: int = maxi(floor_tick, int(move_data.get("min_chain_commit_tick", default_beat)))
 	_states[fighter_id] = {
 		"slot": slot,
 		"slot_index": index,
+		"chain": chain.duplicate(),
+		"chain_max": chain.size(),
 		"form": str(move_data.get("profile", move_data.get("form", ""))),
 		"frames": frames,
 		"hit_frame": hit_frame,
@@ -61,7 +87,8 @@ func buffer_normal_input(fighter_id: String, elapsed: int, next_slot: String) ->
 	if not _states.has(fighter_id) or next_slot == "":
 		return false
 	var st: Dictionary = _states[fighter_id]
-	if bool(st.committed) or elapsed < int(st.buffer_start) or elapsed > int(st.frames) or int(st.slot_index) >= NORMAL_CHAIN.size() - 1:
+	var chain_max: int = int(st.get("chain_max", NORMAL_CHAIN.size()))
+	if bool(st.committed) or elapsed < int(st.buffer_start) or elapsed > int(st.frames) or int(st.slot_index) < 0 or int(st.slot_index) >= chain_max - 1:
 		st.rejected_presses = int(st.rejected_presses) + 1
 		return false
 	st.buffered_presses = int(st.buffered_presses) + 1
@@ -102,9 +129,10 @@ func special_cancel_open(fighter_id: String, elapsed: int, contact: bool) -> boo
 func has_queued(fighter_id: String) -> bool:
 	return str((_states.get(fighter_id, {}) as Dictionary).get("queued_slot", "")) != ""
 
-func next_normal_slot(slot: String) -> String:
-	var index := NORMAL_CHAIN.find(slot)
-	return NORMAL_CHAIN[index + 1] if index >= 0 and index < NORMAL_CHAIN.size() - 1 else ""
+func next_normal_slot(slot: String, fighter_id: String = "") -> String:
+	var chain: Array = get_normal_chain(fighter_id)
+	var index := chain.find(slot)
+	return str(chain[index + 1]) if index >= 0 and index < chain.size() - 1 else ""
 
 ## Called when the current normal ends without chaining (full recovery played, hit, or cancelled).
 func on_normal_end(fighter_id: String, elapsed: int) -> void:

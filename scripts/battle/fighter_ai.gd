@@ -9,6 +9,8 @@ extends RefCounted
 ## 纯确定性输入契约：仅消费 state["rng_roll"] 与 state["tick"]，绝不依赖任何外部状态源。
 ## 地面坐标约定：y >= 0.0 为落地，y < 0.0 为浮空（越向上越小）。
 
+const Tactic = preload("res://scripts/fighter_manifest/handlers/ai_tactic_base.gd")
+
 const SPRINT_SPEED := 24.0
 const ACTUAL_SPRINT_PX_PER_TICK := 12.0
 const U_BOLT_SPEED := 20.0
@@ -147,14 +149,13 @@ func decide(state: Dictionary) -> Dictionary:
 	var bounds: Dictionary = state.get("stage_bounds", {}) if state.get("stage_bounds") is Dictionary else {}
 	var shots: Array = state.get("active_shots", []) if state.get("active_shots") is Array else []
 
-	var min_x: float = _f(bounds, "min_x", 0.0)
-	var max_x: float = _f(bounds, "max_x", 3200.0)
+	var min_x: float = _f(bounds, "min_x", _f(bounds, "left", 0.0))
+	var max_x: float = _f(bounds, "max_x", _f(bounds, "right", 3200.0))
 
-	var profile_id: String = _s(me, "profile_id", "")
-	var hero: int = _i(me, "hero", 0)
-	var is_fy: bool = profile_id == "fy" or profile_id == "fy2" or profile_id.begins_with("fy") or (profile_id == "" and hero == 0)
-	var is_lg: bool = profile_id == "lg" or profile_id == "lg2" or profile_id == "lg3" or profile_id.begins_with("lg") or (profile_id == "" and hero == 1)
-	var is_fy2: bool = profile_id == "fy2"
+	var me_normal_chain: Array = Tactic.resolve_normal_chain(me)
+	var foe_normal_chain: Array = Tactic.resolve_normal_chain(foe)
+	var sprint_stop_dist: float = Tactic.get_sprint_stop_dist(me, SPRINT_STOP_DIST)
+	var melee_entry_dist: float = sprint_stop_dist + ACTUAL_SPRINT_PX_PER_TICK * 0.5
 
 	var me_x: float = _f(me, "x", 1380.0)
 	var me_y: float = _f(me, "y", 0.0)
@@ -176,13 +177,8 @@ func decide(state: Dictionary) -> Dictionary:
 	var me_backstep_cd: int = _i(me, "backstep_cooldown", 0)
 	var me_space_lock: int = _i(me, "space_lock", 0)
 	var me_cum_hurt: float = _f(me, "cumulative_hurt", 0.0)
-	var me_lg_phase: int = _i(me, "lg_phase", 3 if profile_id == "lg3" else 1)
-	var me_lg_exhausted: bool = _b(me, "lg_exhausted", false)
+	var me_exhausted: bool = Tactic.is_exhausted(me)
 
-	var foe_profile_id: String = _s(foe, "profile_id", "")
-	var foe_hero: int = _i(foe, "hero", 1 if is_fy else 0)
-	var foe_is_fy: bool = foe_profile_id == "fy" or foe_profile_id == "fy2" or foe_profile_id.begins_with("fy") or (foe_profile_id == "" and foe_hero == 0)
-	var foe_is_lg: bool = foe_profile_id == "lg" or foe_profile_id == "lg2" or foe_profile_id == "lg3" or foe_profile_id.begins_with("lg") or (foe_profile_id == "" and foe_hero == 1)
 	var foe_x: float = _f(foe, "x", 1820.0)
 	var foe_y: float = _f(foe, "y", 0.0)
 	var foe_hp: float = _f(foe, "hp", 1000.0)
@@ -196,15 +192,12 @@ func decide(state: Dictionary) -> Dictionary:
 	var foe_combo: int = _i(foe, "combo", 0)
 	var foe_weakened: int = _i(foe, "weakened", 0)
 	var foe_flight_age: int = _i(foe, "flight_age", 0)
-	var foe_lg_phase: int = _i(foe, "lg_phase", 3 if foe_profile_id == "lg3" else 1)
-	var foe_lg_exhausted: bool = _b(foe, "lg_exhausted", false)
-	var foe_lg_berserk: int = _i(foe, "lg_berserk", 480 if (foe_lg_phase >= 3 and not foe_lg_exhausted) else 0)
-	var foe_in_lg3_berserk: bool = (foe_lg_phase >= 3 or foe_profile_id == "lg3") and (not foe_lg_exhausted) and (foe_lg_berserk > 0)
+	var foe_exhausted: bool = Tactic.is_exhausted(foe)
+	var foe_berserk: bool = Tactic.is_berserk_active(foe)
 
-	# 敌方大招威胁感知（100 气必杀 28t 定帧 / 300 气超必杀 46t 定帧）
-	var foe_has_dragon_hammer: bool = foe_is_lg and foe_qi >= 100.0
-	var foe_has_myriad_palm: bool = foe_is_fy and foe_qi >= 300.0
-	var foe_has_grand_ult: bool = foe_has_dragon_hammer or foe_has_myriad_palm or foe_qi >= 300.0
+	# 敌方大招威胁感知（数据驱动自敌方 manifest ai.tags）
+	var foe_holds_big_ult: bool = Tactic.has_grand_ult_100(foe) or Tactic.has_grand_ult_300(foe)
+	var foe_has_grand_ult: bool = Tactic.has_grand_ult_threat(foe)
 
 	if tick > _ult_whiff_punish_until or (not foe_locked and foe_stun == 0 and foe_action not in ["必杀", "上必杀", "超必杀"]):
 		if tick > _ult_whiff_punish_until:
@@ -261,37 +254,20 @@ func decide(state: Dictionary) -> Dictionary:
 	var qi_starved: bool = me_qi < 100.0
 	var qi_building: bool = me_qi < 300.0
 
-	var fy2_critical_hp: bool = is_fy2 and (
-		me_hp_ratio <= 0.25
-		or (me_hp_ratio <= 0.33 and (foe_qi >= 100.0 or foe_in_lg3_berserk))
+	var critical_hp: bool = Tactic.is_critical_hp(me, foe)
+	var glass_cannon_rush: bool = Tactic.is_glass_cannon_rush(me, foe)
+	var tempo: Dictionary = Tactic.adjust_tempo(
+		me, foe, float(AGGRO_RATE[diff]), float(DASH_STAMINA_FLOOR[diff]),
+		int(REACT_INTERVAL[diff]), DASH_STAMINA_COST, qi_starved, qi_building
 	)
-	var fy2_glass_cannon_rush: bool = is_fy2 and (not fy2_critical_hp) and (not foe_in_lg3_berserk)
+	var aggro: float = float(tempo["aggro"])
+	var stam_floor: float = float(tempo["stam_floor"])
+	var react_step: int = int(tempo["react_step"])
 
-	var aggro: float = float(AGGRO_RATE[diff])
-	var stam_floor: float = float(DASH_STAMINA_FLOOR[diff])
-	var react_step: int = int(REACT_INTERVAL[diff])
-
-	if is_lg and (profile_id == "lg3" or me_lg_phase >= 3):
-		aggro = minf(0.99, aggro + 0.16)
-		stam_floor = maxf(DASH_STAMINA_COST, stam_floor - 4.0)
-		react_step = maxi(1, react_step - 2)
-	elif fy2_glass_cannon_rush:
-		aggro = minf(0.99, aggro + 0.14)
-		stam_floor = maxf(DASH_STAMINA_COST, stam_floor - 4.0)
-		react_step = maxi(1, react_step - 2)
-	elif fy2_critical_hp:
-		aggro *= 0.58
-	elif not foe_in_lg3_berserk:
-		if qi_starved:
-			aggro = minf(0.98, aggro + 0.12)
-			react_step = maxi(1, react_step - 1)
-		elif qi_building:
-			aggro = minf(0.97, aggro + 0.06)
-
-	# 1. 自身龙公三气散尽硬直态
-	if me_lg_exhausted:
+	# 1. 自身力竭/寿尽硬直态
+	if me_exhausted:
 		_move_intent = 0
-		return _pack(hold, pressed, "lg_exhausted")
+		return _pack(hold, pressed, "exhausted_lockout")
 
 	# 2. 受击硬直管理：Stage 5C 墙角 100 气受击替身脱身（Hitstun Escape L）+ 危机脱身
 	if me_stun > 0:
@@ -303,7 +279,6 @@ func decide(state: Dictionary) -> Dictionary:
 		var escape_cost: float = 100.0 if corner_escape_ready else (25.0 if discount_ready else (50.0 if is_air else 100.0))
 		var escape_rate: float = float(BURST_ESCAPE_RATE[diff])
 		if corner_escape_ready and diff >= 1:
-			# 被压墙角（面临 Wall-Bounce 追击）且手握 >=100 气时高概率交 L 受击替身脱角！
 			escape_rate = minf(0.97, escape_rate + (0.28 if foe_combo >= 2 else 0.18))
 			if tick - _last_dash_tick >= 12 and roll < escape_rate:
 				_dash_offensive = false
@@ -313,44 +288,44 @@ func decide(state: Dictionary) -> Dictionary:
 				return _pack(hold, pressed, "corner_100qi_hitstun_escape_l")
 
 		var lethal_danger: bool = (
-			fy2_critical_hp
-			or foe_in_lg3_berserk
+			critical_hp
+			or foe_berserk
 			or discount_ready
 			or (me_hp_ratio <= 0.30 and (foe_combo >= 3 or is_air))
 		)
-		var protect_300_bank: bool = (me_qi >= 235.0 and me_hp_ratio > 0.28 and not discount_ready and not fy2_critical_hp and not me_cornered)
-		if fy2_critical_hp and diff >= 1:
+		var protect_300_bank: bool = (me_qi >= 235.0 and me_hp_ratio > 0.28 and not discount_ready and not critical_hp and not me_cornered)
+		if critical_hp and diff >= 1:
 			escape_rate = minf(0.95, escape_rate + 0.30)
 		if me_space_lock <= 0 and me_qi >= escape_cost and lethal_danger and (not protect_300_bank) and roll < escape_rate:
 			if tick - _last_dash_tick >= 12:
 				_dash_offensive = false
 				_last_dash_tick = tick
 				pressed["dash"] = true
-				return _pack(hold, pressed, "fy2_crisis_burst_escape" if fy2_critical_hp else "stun_escape_dash_l")
+				return _pack(hold, pressed, "crisis_burst_escape" if critical_hp else "stun_escape_dash_l")
 		return _pack(hold, pressed, "in_stun_wait")
 
 	# 3. 援助协同（不耗气）
 	if me_support >= 100.0 and me_cooldown <= 0 and dist <= 420.0 and tick - _last_assist_tick >= 60:
 		var assist_gate: float = 0.20 + float(diff) * 0.14
-		if foe_in_lg3_berserk or fy2_critical_hp or qi_starved:
+		if foe_berserk or critical_hp or qi_starved:
 			assist_gate = minf(0.95, assist_gate + 0.16)
 		if sub_b < assist_gate:
 			pressed["assist"] = true
 			_last_assist_tick = tick
 
-	# 4. Stage 5C 六拍定拍普攻连段（砍1..砍6 -> 确认取消 SU / WU / I / WI / SI / SJ / WJ）
-	if me_action not in NORMAL_CHAIN:
+	# 4. 定拍普攻连段（支持任意自定义长度 normal_chain）
+	if me_action not in me_normal_chain:
 		_normal_pulsed_seg = 0
 
-	var normal_seg: int = NORMAL_CHAIN.find(me_action) + 1
+	var normal_seg: int = me_normal_chain.find(me_action) + 1
 	if normal_seg > 0:
 		var chain_res: Dictionary = _handle_normal_chain(
 			hold, pressed, tick, diff, roll, sub_a, sub_c,
-			profile_id, is_fy, is_fy2, is_lg, normal_seg,
+			me, me_normal_chain.size(), normal_seg,
 			on_ground, dist, toward_key, forward_key,
 			me_qi, me_elapsed, me_combo, me_backstep_cd, me_space_lock,
 			foe_hp, foe_stun, foe_action, foe_guard_broken, foe_float_confirmed, foe_wall_bounced,
-			foe_in_lg3_berserk, fy2_critical_hp
+			foe_berserk, critical_hp
 		)
 		if not chain_res.is_empty():
 			return chain_res
@@ -379,8 +354,8 @@ func decide(state: Dictionary) -> Dictionary:
 			_last_jump_tick = tick
 			return _pack(hold, pressed, "launcher_post_recovery_jump")
 
-	# 480px 瞬步 / 500px S+L 鬼步第 4 帧全取消：落地立刻衔接 6 拍 砍1 / S前J / WJ 确认连段
-	if me_action == "瞬步" and dash_age >= DASH_CANCEL_TICK and _dash_offensive and not foe_in_lg3_berserk:
+	# 480px 瞬步 / 500px S+L 鬼步第 4 帧全取消
+	if me_action == "瞬步" and dash_age >= DASH_CANCEL_TICK and _dash_offensive and not foe_berserk:
 		if tick - _last_press_tick >= 3:
 			if is_air:
 				hold[toward_key] = true
@@ -423,7 +398,7 @@ func decide(state: Dictionary) -> Dictionary:
 	if is_air:
 		return _handle_airborne_state(
 			hold, pressed, tick, diff, sub_a,
-			is_fy, is_fy2, fy2_critical_hp, foe_in_lg3_berserk,
+			me, critical_hp, foe_berserk,
 			me_locked, me_action, me_elapsed, me_qi, me_stamina, stam_floor, me_y, me_vy,
 			foe_y, foe_stun, foe_locked, foe_guard_broken, foe_float_confirmed,
 			dist, toward_key, away_key
@@ -433,33 +408,33 @@ func decide(state: Dictionary) -> Dictionary:
 	if me_locked:
 		return _handle_locked_special_cancels(
 			hold, pressed, tick, diff, sub_a, sub_c,
-			profile_id, is_fy, is_lg, on_ground,
+			me, on_ground,
 			dist, toward_key, forward_key,
 			me_action, me_elapsed, me_qi, me_combo,
-			foe_hp, foe_y, foe_stun, foe_guard_broken, foe_float_confirmed, foe_wall_bounced, foe_in_lg3_berserk
+			foe_hp, foe_y, foe_stun, foe_guard_broken, foe_float_confirmed, foe_wall_bounced, foe_berserk
 		)
 
-	# 5. 敌方龙公三气散尽（寿尽 1 血硬直）：立刻终结
-	if foe_lg_exhausted and diff >= 1:
+	# 5. 敌方力竭/寿尽硬直：立刻终结
+	if foe_exhausted and diff >= 1:
 		return _handle_finish_exhausted_foe(
-			hold, pressed, tick, dist, toward_key, me_qi, me_stamina
+			hold, pressed, tick, dist, melee_entry_dist, toward_key, me_qi, me_stamina
 		)
 
 	# 6. 确认敌方破防（Guard-Crush）/ 浮空 / 墙角反弹（Wall-Bounce）窗口：精准兑现 SI / WI / I
 	if (foe_guard_broken or foe_float_confirmed or foe_wall_bounced) and on_ground and diff >= 1 and tick - _last_super_tick >= 70:
 		var cashout_res: Dictionary = _try_confirmed_super_cashout(
-			hold, pressed, tick, diff, is_fy, is_lg,
+			hold, pressed, tick, diff, me,
 			dist, me_qi, foe_hp, foe_guard_broken, foe_float_confirmed, foe_wall_bounced
 		)
 		if not cashout_res.is_empty():
 			return cashout_res
 
-	# 7. Stage 5C 飞行道具威胁扫描与主动规避（针对 20 px/tick 可读 U 弹道优先 480px L 瞬步穿身 / S+L 鬼步绕背反打）
+	# 7. Stage 5C 飞行道具威胁扫描与主动规避
 	var shot_threat: Dictionary = _scan_projectile_threat(me_x, me_y, shots)
 	if _b(shot_threat, "active", false):
 		var evade_res: Dictionary = _handle_projectile_evasion(
 			hold, pressed, tick, diff, roll, sub_a,
-			me, is_fy, is_lg, fy2_critical_hp, foe_in_lg3_berserk, qi_building,
+			me, critical_hp, foe_berserk, qi_building,
 			on_ground, dist, toward_key, away_key,
 			min_x, max_x, me_x, me_qi, me_stamina, stam_floor,
 			foe_action, shot_threat
@@ -467,17 +442,17 @@ func decide(state: Dictionary) -> Dictionary:
 		if not evade_res.is_empty():
 			return evade_res
 
-	# 8. 面对龙公 8 秒三气归来狂暴期：双向 24.0 疾奔 + 480px L 瞬步拉扯拖时间
-	if foe_in_lg3_berserk and (diff >= 1 or roll < 0.70):
-		return _handle_kite_lg3_berserk(
+	# 8. 面对敌方狂暴计时态：双向 24.0 疾奔 + 480px L 瞬步拉扯拖时间
+	if foe_berserk and (diff >= 1 or roll < 0.70):
+		return _handle_kite_berserk(
 			hold, pressed, tick, diff, roll, sub_a,
-			me, profile_id, is_fy, on_ground,
+			me, on_ground,
 			dist, toward_key, away_key, min_x, max_x, me_x,
 			me_qi, me_stamina, stam_floor, me_backstep_cd, me_space_lock,
 			foe_locked, foe_action, foe_stun
 		)
 
-	# 9. 敌方正在 16..22t 起手远程 U（招1）：用 480px L / S+L 鬼步直接闪到身后反打，或前跳越弹
+	# 9. 敌方正在起手远程 U（招1）：用 480px L / S+L 鬼步直接闪到身后反打，或前跳越弹
 	if on_ground and foe_action == "招1" and foe_locked and dist >= 115.0 and dist <= 470.0:
 		var u_punish_gate: float = maxf(float(PUNISH_RATE[diff]), float(EVADE_SHOT_RATE[diff]) * 0.90)
 		if diff >= 1 and roll < u_punish_gate:
@@ -504,7 +479,7 @@ func decide(state: Dictionary) -> Dictionary:
 				pressed["jump"] = true
 				return _pack(hold, pressed, "momentum_jump_punish_u")
 
-	# 10. 持续防御窗口维持 + Stage 5C Guard-Dash（防御中按 L 规避 Guard-Crush 破防）
+	# 10. 持续防御窗口维持 + Stage 5C Guard-Dash
 	if tick < _guard_until_tick:
 		if me_guard_meter <= 28.0 and me_stamina >= DASH_STAMINA_COST and tick - _last_dash_tick >= 14 and diff >= 1:
 			_guard_until_tick = -1
@@ -529,14 +504,14 @@ func decide(state: Dictionary) -> Dictionary:
 			return _pack(hold, pressed, "sustain_guard_build_qi")
 		_guard_until_tick = -1
 
-	# 11. 敌方近中距出招起手反制：480px L / S+L 规避大招、±3t 拼刀（Clash）挑战、弹反或防御
-	if foe_locked and foe_stun == 0 and _is_enemy_startup_threat(foe_action, foe_elapsed, dist, fy2_critical_hp):
+	# 11. 敌方近中距出招起手反制
+	if foe_locked and foe_stun == 0 and _is_enemy_startup_threat(foe_action, foe_elapsed, dist, critical_hp, foe_normal_chain):
 		var counter_res: Dictionary = _handle_enemy_attack_threat(
 			hold, pressed, tick, diff, roll, sub_a, sub_b,
-			me, profile_id, is_fy, is_lg, fy2_critical_hp, qi_building,
+			me, critical_hp, qi_building,
 			on_ground, dist, toward_key, away_key, min_x, max_x, me_x, me_cornered,
 			me_qi, me_stamina, stam_floor, me_backstep_cd, me_space_lock,
-			foe_action, foe_elapsed, foe_is_lg, foe_is_fy
+			foe_action, foe_elapsed, foe_normal_chain
 		)
 		if not counter_res.is_empty():
 			return counter_res
@@ -546,20 +521,20 @@ func decide(state: Dictionary) -> Dictionary:
 		if diff >= 3 or tick >= _next_react_tick:
 			var aa_res: Dictionary = _handle_anti_air(
 				hold, pressed, tick, diff, roll,
-				is_fy, is_lg, fy2_critical_hp, away_key,
+				me, critical_hp, away_key,
 				dist, me_qi, me_stamina, stam_floor, foe_hp, foe_float_confirmed
 			)
 			if not aa_res.is_empty():
 				_next_react_tick = tick + maxi(2, react_step / 2)
 				return aa_res
 
-	# 12.5 最高优先级：敌方空大惩罚（利用 90t+ 大招后摇，480px L / S+L 或 24.0 疾奔瞬间反扑打满 6 拍连段！）
+	# 12.5 最高优先级：敌方空大惩罚
 	if _is_enemy_ult_whiff_window(tick, foe_locked, foe_stun, foe_action, foe_elapsed, dist):
 		var ult_punish_gate: float = minf(0.99, float(PUNISH_RATE[diff]) + 0.20)
 		if diff >= 1 and roll < ult_punish_gate:
 			var ult_punish_res: Dictionary = _handle_whiffed_ult_punish(
 				hold, pressed, tick, diff, sub_c,
-				is_fy, is_lg, on_ground, dist, toward_key, forward_key,
+				on_ground, dist, melee_entry_dist, toward_key, forward_key,
 				me_qi, me_stamina, stam_floor, foe_hp, foe_action,
 				foe_guard_broken, foe_float_confirmed
 			)
@@ -568,14 +543,14 @@ func decide(state: Dictionary) -> Dictionary:
 				return ult_punish_res
 
 	# 13. 敌方收招硬直与受击确认惩罚
-	if _is_enemy_punish_window(foe_locked, foe_stun, foe_action, foe_elapsed):
+	if _is_enemy_punish_window(foe_locked, foe_stun, foe_action, foe_elapsed, foe_normal_chain):
 		var punish_gate: float = float(PUNISH_RATE[diff])
-		if fy2_glass_cannon_rush or qi_starved:
+		if glass_cannon_rush or qi_starved:
 			punish_gate = minf(0.99, punish_gate + 0.14)
 		if roll < punish_gate:
 			var punish_res: Dictionary = _handle_whiff_punish(
 				hold, pressed, tick, diff, sub_a, sub_c,
-				is_fy, is_fy2, is_lg, on_ground, dist, toward_key, forward_key,
+				on_ground, dist, melee_entry_dist, toward_key, forward_key,
 				me_qi, me_stamina, stam_floor, foe_hp, foe_action,
 				foe_guard_broken, foe_float_confirmed
 			)
@@ -592,23 +567,23 @@ func decide(state: Dictionary) -> Dictionary:
 		pressed["attack"] = true
 		return _pack(hold, pressed, "pressure_guard_throw")
 
-	# 15. 双向 24.0 疾奔立回摆动节拍门控（A/D 双向全速疾奔，带滞回边界与墙角脱身意识）
+	# 15. 双向 24.0 疾奔立回摆动节拍门控
 	if tick < _next_react_tick or tick < _osc_until_tick:
-		if tick <= _bait_active_until and foe_has_grand_ult and not fy2_critical_hp:
+		if tick <= _bait_active_until and foe_has_grand_ult and not critical_hp:
 			if _osc_dir > 0 and dist > ULT_BAIT_EDGE_DIST:
 				hold[toward_key] = true
 				return _pack(hold, pressed, "sprint_24_bait_probe_in")
 			elif _osc_dir < 0 and dist < ULT_BAIT_MAX_DIST and _has_back_room(me_x, away_key, min_x, max_x, 180.0):
 				hold[away_key] = true
 				return _pack(hold, pressed, "sprint_24_bait_pull_out")
-		if _osc_dir > 0 and dist > SPRINT_STOP_DIST and not fy2_critical_hp:
+		if _osc_dir > 0 and dist > sprint_stop_dist and not critical_hp:
 			hold[toward_key] = true
 			return _pack(hold, pressed, "sprint_24_smooth_advance")
 		elif _osc_dir < 0 and dist < RETREAT_STOP_DIST and _has_back_room(me_x, away_key, min_x, max_x, 160.0):
 			hold[away_key] = true
 			return _pack(hold, pressed, "sprint_24_tactical_retreat")
 		if tick < _next_react_tick:
-			if (_move_intent >= 0 and qi_starved and dist > SPRINT_STOP_DIST and not fy2_critical_hp) or (_move_intent > 0 and dist > 96.0 and not fy2_critical_hp):
+			if (_move_intent >= 0 and qi_starved and dist > sprint_stop_dist and not critical_hp) or (_move_intent > 0 and dist > 96.0 and not critical_hp):
 				hold[toward_key] = true
 				return _pack(hold, pressed, "footsie_sprint_24_in")
 			elif _move_intent < 0 and _has_back_room(me_x, away_key, min_x, max_x, 160.0):
@@ -618,12 +593,12 @@ func decide(state: Dictionary) -> Dictionary:
 
 	_next_react_tick = tick + react_step
 
-	# 16. 三段距离带立回决策（近身 <88 / 中距 88..380 / 远距 >380，保留 480px 瞬步）
+	# 16. 三段距离带立回决策
 	if dist < BAND_CLOSE_MAX:
 		return _decide_close_band(
 			hold, pressed, tick, diff, roll, sub_a, sub_c, aggro,
-			me, is_fy, is_fy2, fy2_critical_hp, is_lg, qi_starved, me_cornered,
-			dist, toward_key, away_key, forward_key,
+			me, critical_hp, qi_starved, me_cornered,
+			dist, melee_entry_dist, toward_key, away_key, forward_key,
 			min_x, max_x, me_x, me_y, foe_y,
 			me_qi, me_stamina, stam_floor, me_backstep_cd, me_space_lock,
 			foe_action, foe_stun, foe_guard_broken, foe_float_confirmed
@@ -631,19 +606,17 @@ func decide(state: Dictionary) -> Dictionary:
 	elif dist <= BAND_MID_MAX:
 		return _decide_mid_band(
 			hold, pressed, tick, diff, roll, sub_a, sub_c, aggro,
-			is_fy, is_fy2, fy2_glass_cannon_rush, fy2_critical_hp,
-			is_lg, profile_id, qi_starved, me_cornered, dist, toward_key, away_key, forward_key,
+			me, glass_cannon_rush, critical_hp,
+			qi_starved, me_cornered, dist, toward_key, away_key, forward_key,
 			min_x, max_x, me_x, me_qi, me_stamina, stam_floor,
-			me_backstep_cd, me_space_lock, foe_qi,
-			foe_has_dragon_hammer, foe_has_myriad_palm
+			me_backstep_cd, me_space_lock, foe_qi, foe_holds_big_ult
 		)
 	else:
 		return _decide_far_band(
 			hold, pressed, tick, diff, roll, sub_a, aggro,
-			is_fy, is_fy2, fy2_glass_cannon_rush, fy2_critical_hp,
-			is_lg, qi_starved, dist, toward_key, away_key, min_x, max_x, me_x,
-			me_qi, me_stamina, stam_floor, foe_qi,
-			foe_has_dragon_hammer, foe_has_myriad_palm
+			me, glass_cannon_rush, critical_hp,
+			qi_starved, dist, toward_key, away_key, min_x, max_x, me_x,
+			me_qi, me_stamina, stam_floor, foe_qi, foe_holds_big_ult
 		)
 
 
@@ -655,10 +628,8 @@ func _handle_normal_chain(
 	roll: float,
 	sub: float,
 	sub_route: float,
-	profile_id: String,
-	is_fy: bool,
-	is_fy2: bool,
-	is_lg: bool,
+	me: Dictionary,
+	chain_len: int,
 	seg: int,
 	on_ground: bool,
 	dist: float,
@@ -675,10 +646,10 @@ func _handle_normal_chain(
 	foe_guard_broken: bool,
 	foe_float_confirmed: bool,
 	foe_wall_bounced: bool,
-	foe_in_lg3_berserk: bool,
-	fy2_critical_hp: bool
+	foe_berserk: bool,
+	critical_hp: bool
 ) -> Dictionary:
-	# Stage 5C 定拍普攻（15..18t 单拍，预输入窗口 [max(3, hit_frame-2), frames]）
+	# Stage 5C 定拍普攻（适配任意长度 normal_chain）
 	var cancel_ready: bool = me_elapsed >= 6
 	if not cancel_ready:
 		return _pack(hold, pressed, "normal_startup_j" + str(seg))
@@ -686,34 +657,35 @@ func _handle_normal_chain(
 	var confirmed: bool = (me_combo >= 1) or (foe_stun > 0)
 	var blocked: bool = (foe_action == "防御") and (dist <= 168.0)
 	var can_sj: bool = (me_backstep_cd <= 0) and (me_space_lock <= 0) and (me_qi >= 35.0)
+	var retreat_sj_tag: bool = Tactic.has_tag(me, "whiff_retreat_sj")
 
-	if foe_in_lg3_berserk and foe_stun == 0:
-		if is_fy2 and can_sj and tick - _last_press_tick >= 5:
+	if foe_berserk and foe_stun == 0:
+		if retreat_sj_tag and can_sj and tick - _last_press_tick >= 5:
 			hold["down"] = true
 			pressed["attack"] = true
 			_last_press_tick = tick
-			return _pack(hold, pressed, "fy2_abort_vs_lg3_sj")
-		return _pack(hold, pressed, "abort_chain_vs_lg3")
+			return _pack(hold, pressed, "abort_chain_vs_berserk_sj")
+		return _pack(hold, pressed, "abort_chain_vs_berserk")
 
 	var whiff_tick_limit: int = 14
 	var whiffed: bool = (not confirmed) and (not blocked) and (dist > 162.0 or me_elapsed >= whiff_tick_limit)
 	if whiffed:
-		if is_fy2 and (diff >= 2 or fy2_critical_hp) and can_sj and dist < 185.0 and tick - _last_press_tick >= 5:
+		if retreat_sj_tag and (diff >= 2 or critical_hp) and can_sj and dist < 185.0 and tick - _last_press_tick >= 5:
 			hold["down"] = true
 			pressed["attack"] = true
 			_last_press_tick = tick
-			return _pack(hold, pressed, "fy2_whiff_retreat_sj")
+			return _pack(hold, pressed, "whiff_retreat_sj")
 		return _pack(hold, pressed, "normal_whiff_stop")
 
-	# 被防压制连段：打防削减敌方 Guard-Crush 槽并攒气，穿插 S+L 绕背 / SJ / S前J / WU / SU
+	# 被防压制连段
 	if blocked and not confirmed:
-		if fy2_critical_hp and can_sj and tick - _last_press_tick >= 5:
+		if critical_hp and can_sj and tick - _last_press_tick >= 5:
 			hold["down"] = true
 			pressed["attack"] = true
 			_last_press_tick = tick
-			return _pack(hold, pressed, "fy2_lowhp_block_retreat_sj")
+			return _pack(hold, pressed, "lowhp_block_retreat_sj")
 
-		if foe_guard_broken and on_ground and seg <= 6 and tick - _last_super_tick >= 70:
+		if foe_guard_broken and on_ground and seg <= chain_len and tick - _last_super_tick >= 70:
 			if me_qi >= 300.0 and diff >= 2:
 				_last_super_tick = tick
 				_last_press_tick = tick
@@ -727,7 +699,7 @@ func _handle_normal_chain(
 				pressed["super"] = true
 				return _pack(hold, pressed, "block_crush_confirm_wi")
 
-		if seg <= 5 and tick - _last_press_tick >= 5:
+		if seg < chain_len and tick - _last_press_tick >= 5:
 			if seg >= 2 and can_sj and diff >= 2 and sub_route < 0.30:
 				_special_route_cursor = (_special_route_cursor + 1) % 5
 				_last_press_tick = tick
@@ -741,7 +713,7 @@ func _handle_normal_chain(
 				hold[forward_key] = true
 				pressed["attack"] = true
 				return _pack(hold, pressed, "block_chain_low_sfj")
-			if seg >= 3 and me_qi >= 45.0 and diff >= 2 and tick - _last_skill_tick >= 30:
+			if seg >= mini(3, maxi(2, chain_len - 1)) and me_qi >= 45.0 and diff >= 2 and tick - _last_skill_tick >= 30:
 				_special_route_cursor = (_special_route_cursor + 1) % 5
 				_last_skill_tick = tick
 				_last_press_tick = tick
@@ -756,34 +728,37 @@ func _handle_normal_chain(
 					_normal_pulsed_tick = tick
 					_last_press_tick = tick
 					return _pack(hold, pressed, "block_string_build_qi_j" + str(seg + 1))
-			if dist <= 106.0 and not fy2_critical_hp:
+			if dist <= 106.0 and not critical_hp:
 				_want_throw_until = tick + 20
 			return _pack(hold, pressed, "normal_block_mixup_end")
 		return _pack(hold, pressed, "normal_block_stop")
 
-	# 命中确认后的 100/300 气大招兑现检查（砍3..砍6 -> SI / WI / I）
+	# 命中确认后的 100/300 气大招兑现检查
+	var si_seg_gate: int = maxi(2, chain_len - 2)
+	var i_seg_gate: int = maxi(2, chain_len - 1)
 	if confirmed and on_ground and tick - _last_super_tick >= 70:
-		if me_qi >= 300.0 and diff >= 2 and (seg >= 4 or foe_guard_broken or foe_float_confirmed or foe_wall_bounced):
+		if me_qi >= 300.0 and diff >= 2 and (seg >= si_seg_gate or foe_guard_broken or foe_float_confirmed or foe_wall_bounced):
 			_last_super_tick = tick
 			_last_press_tick = tick
 			hold["down"] = true
 			pressed["super"] = true
-			return _pack(hold, pressed, "combo_6beat_confirm_si")
-		if me_qi >= 100.0 and diff >= 2 and (seg >= 5 or foe_guard_broken or foe_float_confirmed or foe_wall_bounced):
+			return _pack(hold, pressed, "combo_confirm_si")
+		if me_qi >= 100.0 and diff >= 2 and (seg >= i_seg_gate or foe_guard_broken or foe_float_confirmed or foe_wall_bounced):
 			if me_qi < 220.0 or foe_hp <= 260.0 or foe_guard_broken or foe_wall_bounced:
 				_last_super_tick = tick
 				_last_press_tick = tick
 				if foe_float_confirmed or foe_wall_bounced or sub < 0.50:
 					hold["up"] = true
 					pressed["super"] = true
-					return _pack(hold, pressed, "combo_6beat_confirm_wi")
+					return _pack(hold, pressed, "combo_confirm_wi")
 				pressed["super"] = true
-				return _pack(hold, pressed, "combo_6beat_confirm_i")
+				return _pack(hold, pressed, "combo_confirm_i")
 
-	# 6 拍连段中途特殊技确认穿插（砍3..砍5 -> WJ / S前J / WU / SU / SJ，保留较高概率打满 6 拍）
+	# 连段中途特殊技确认穿插
 	var route_slot: int = (_special_route_cursor + int(floor(sub_route * 5.0))) % 5
-	if confirmed and diff >= 1 and seg >= 3 and seg <= 5 and tick - _last_press_tick >= 5:
-		var weave_gate: float = 0.24 if seg == 3 else (0.34 if seg == 4 else 0.48)
+	var weave_start: int = mini(3, maxi(2, chain_len - 1))
+	if confirmed and diff >= 1 and seg >= weave_start and seg < chain_len and tick - _last_press_tick >= 5:
+		var weave_gate: float = 0.24 if seg == weave_start else (0.34 if seg == weave_start + 1 else 0.48)
 		if roll < weave_gate:
 			if route_slot == 0 and dist <= 148.0:
 				_special_route_cursor = (_special_route_cursor + 1) % 5
@@ -820,47 +795,47 @@ func _handle_normal_chain(
 				pressed["attack"] = true
 				return _pack(hold, pressed, "combo_weave_backstep_sj")
 
-	var max_seg: int = int(COMBO_MAX_SEG[diff])
+	var max_seg: int = mini(chain_len, int(COMBO_MAX_SEG[diff]))
 	if confirmed and diff >= 3:
-		max_seg = 6
+		max_seg = chain_len
 
-	# 第 6 段（砍6 终结拍）或难度上限段收尾确认：优先 SI -> I -> WU -> SU -> U
-	if seg >= 6 or seg >= max_seg:
+	# 末段或难度上限段收尾确认
+	if seg >= chain_len or seg >= max_seg:
 		if confirmed and tick - _last_press_tick >= 4:
 			if me_qi >= 300.0 and on_ground and diff >= 2 and tick - _last_super_tick >= 70:
 				_last_super_tick = tick
 				_last_press_tick = tick
 				hold["down"] = true
 				pressed["super"] = true
-				return _pack(hold, pressed, "combo_6hit_finisher_si")
+				return _pack(hold, pressed, "combo_finisher_si")
 			if me_qi >= 100.0 and on_ground and diff >= 2 and (me_qi < 220.0 or foe_hp <= 280.0) and tick - _last_super_tick >= 70:
 				_last_super_tick = tick
 				_last_press_tick = tick
 				pressed["super"] = true
-				return _pack(hold, pressed, "combo_6hit_finisher_i")
+				return _pack(hold, pressed, "combo_finisher_i")
 			if me_qi >= 35.0 and diff >= 1 and tick - _last_skill_tick >= 24:
 				_last_skill_tick = tick
 				_last_press_tick = tick
 				hold["up"] = true
 				pressed["skill"] = true
-				return _pack(hold, pressed, "combo_6hit_cancel_wu")
+				return _pack(hold, pressed, "combo_finisher_cancel_wu")
 			if me_qi >= 30.0 and diff >= 2 and tick - _last_skill_tick >= 28:
 				_last_skill_tick = tick
 				_last_press_tick = tick
 				hold["down"] = true
 				pressed["skill"] = true
-				return _pack(hold, pressed, "combo_6hit_cancel_su")
+				return _pack(hold, pressed, "combo_finisher_cancel_su")
 			if me_qi >= 20.0 and me_qi < 260.0 and diff >= 2 and tick - _last_skill_tick >= 24:
 				_last_skill_tick = tick
 				_last_press_tick = tick
 				pressed["skill"] = true
-				return _pack(hold, pressed, "combo_6hit_cancel_u")
-		return _pack(hold, pressed, "normal_6hit_chain_end")
+				return _pack(hold, pressed, "combo_finisher_cancel_u")
+		return _pack(hold, pressed, "normal_chain_end")
 
-	# 稳定节奏推进下一拍（砍1 -> 砍2 -> 砍3 -> 砍4 -> 砍5 -> 砍6，每拍预输入脉冲一次，杜绝高频狂按）
+	# 稳定节奏推进下一拍
 	var can_pulse: bool = (_normal_pulsed_seg != seg) or (tick - _normal_pulsed_tick >= 7)
 	if can_pulse and dist <= 178.0:
-		if dist > 122.0 and profile_id not in ["fy", "lg"]:
+		if dist > 122.0 and Tactic.should_hold_forward_in_chain(me):
 			hold[toward_key] = true
 		pressed["attack"] = true
 		_normal_pulsed_seg = seg
@@ -878,9 +853,7 @@ func _handle_locked_special_cancels(
 	diff: int,
 	sub: float,
 	sub_c: float,
-	profile_id: String,
-	is_fy: bool,
-	is_lg: bool,
+	me: Dictionary,
 	on_ground: bool,
 	dist: float,
 	toward_key: String,
@@ -895,9 +868,9 @@ func _handle_locked_special_cancels(
 	foe_guard_broken: bool,
 	foe_float_confirmed: bool,
 	foe_wall_bounced: bool,
-	foe_in_lg3_berserk: bool
+	foe_berserk: bool
 ) -> Dictionary:
-	if foe_in_lg3_berserk and foe_stun == 0:
+	if foe_berserk and foe_stun == 0:
 		return _pack(hold, pressed, "locked_wait")
 
 	if me_action == "砍技1" and me_elapsed >= 9 and tick - _last_press_tick >= 4:
@@ -914,7 +887,7 @@ func _handle_locked_special_cancels(
 				pressed["skill"] = true
 				return _pack(hold, pressed, "sfj_cancel_into_u")
 
-	var sj_cancel_frame: int = 8 if profile_id == "lg3" else (9 if profile_id == "fy2" else (12 if profile_id == "lg2" else 24))
+	var sj_cancel_frame: int = Tactic.get_sj_cancel_frame(me)
 	if me_action == "背身" and me_elapsed >= sj_cancel_frame and dist <= 156.0 and tick - _last_press_tick >= 4:
 		if diff >= 2 and sub_c < 0.36:
 			_air_chase_until = tick + 36
@@ -966,10 +939,9 @@ func _handle_airborne_state(
 	tick: int,
 	diff: int,
 	sub: float,
-	is_fy: bool,
-	is_fy2: bool,
-	fy2_critical_hp: bool,
-	foe_in_lg3_berserk: bool,
+	me: Dictionary,
+	critical_hp: bool,
+	foe_berserk: bool,
 	me_locked: bool,
 	me_action: String,
 	me_elapsed: int,
@@ -987,15 +959,15 @@ func _handle_airborne_state(
 	toward_key: String,
 	away_key: String
 ) -> Dictionary:
-	if foe_in_lg3_berserk and foe_stun == 0:
+	if foe_berserk and foe_stun == 0:
 		if dist < 240.0 and me_stamina >= stam_floor and tick - _last_dash_tick >= 20:
 			_dash_offensive = false
 			_last_dash_tick = tick
 			hold[away_key] = true
 			pressed["dash"] = true
-			return _pack(hold, pressed, "air_dash_440_kite_lg3")
+			return _pack(hold, pressed, "air_dash_440_kite_berserk")
 		hold[away_key if dist < 260.0 else toward_key] = true
-		return _pack(hold, pressed, "air_kite_lg3")
+		return _pack(hold, pressed, "air_kite_berserk")
 
 	if dist > 56.0:
 		hold[toward_key] = true
@@ -1009,7 +981,6 @@ func _handle_airborne_state(
 				return _pack(hold, pressed, "air_combo_kj_to_ku")
 		return _pack(hold, pressed, "air_locked")
 
-	# 440px 空中瞬步远距追击浮空目标
 	if dist > 185.0 and dist <= AIR_SHUNBU_DIST and (foe_stun > 0 or foe_float_confirmed) and me_stamina >= stam_floor and tick - _last_dash_tick >= 18 and diff >= 2:
 		_dash_offensive = true
 		_last_dash_tick = tick
@@ -1022,11 +993,11 @@ func _handle_airborne_state(
 		return _pack(hold, pressed, "air_zero_land_setup")
 
 	if dist <= 168.0 and absf(foe_y - me_y) <= 145.0 and tick - _last_press_tick >= 4:
-		if is_fy and fy2_critical_hp and me_qi >= 15.0 and diff >= 1:
+		if Tactic.has_tag(me, "heal_air_skill") and critical_hp and me_qi >= 15.0 and diff >= 1:
 			pressed["skill"] = true
 			_last_skill_tick = tick
 			_last_press_tick = tick
-			return _pack(hold, pressed, "air_fy2_heal_ku")
+			return _pack(hold, pressed, "air_heal_ku")
 
 		if dist <= 150.0:
 			pressed["attack"] = true
@@ -1047,8 +1018,7 @@ func _try_confirmed_super_cashout(
 	pressed: Dictionary,
 	tick: int,
 	diff: int,
-	is_fy: bool,
-	is_lg: bool,
+	me: Dictionary,
 	dist: float,
 	me_qi: float,
 	foe_hp: float,
@@ -1069,7 +1039,7 @@ func _try_confirmed_super_cashout(
 
 	var allow_wi_spend: bool = foe_guard_broken or foe_wall_bounced or me_qi < 220.0 or foe_hp <= 260.0
 	if me_qi >= 100.0 and allow_wi_spend:
-		var wi_range: float = 275.0 if is_lg else 225.0
+		var wi_range: float = Tactic.get_wi_range(me)
 		if dist <= wi_range and diff >= 1:
 			_last_super_tick = tick
 			_last_press_tick = tick
@@ -1077,14 +1047,14 @@ func _try_confirmed_super_cashout(
 			if foe_float_confirmed or foe_wall_bounced:
 				hold["up"] = true
 				pressed["super"] = true
-				return _pack(hold, pressed, "confirmed_lg_roar_wi" if is_lg else ("confirmed_fy_wanjiao_wi" if is_fy else "confirmed_break_float_wi"))
+				return _pack(hold, pressed, "confirmed_break_float_wi")
 			pressed["super"] = true
 			return _pack(hold, pressed, "confirmed_guard_crush_i")
 
 	return {}
 
 
-func _handle_kite_lg3_berserk(
+func _handle_kite_berserk(
 	hold: Dictionary,
 	pressed: Dictionary,
 	tick: int,
@@ -1092,8 +1062,6 @@ func _handle_kite_lg3_berserk(
 	roll: float,
 	sub: float,
 	me: Dictionary,
-	profile_id: String,
-	is_fy: bool,
 	on_ground: bool,
 	dist: float,
 	toward_key: String,
@@ -1121,7 +1089,7 @@ func _handle_kite_lg3_berserk(
 			_move_intent = -1
 			hold[away_key] = true
 			pressed["dash"] = true
-			return _pack(hold, pressed, "kite_lg3_shunbu_480_back")
+			return _pack(hold, pressed, "kite_berserk_shunbu_480_back")
 		if not has_back and me_stamina >= safe_stam and tick - _last_ghost_step_tick >= 18:
 			_dash_offensive = false
 			_last_dash_tick = tick
@@ -1130,17 +1098,17 @@ func _handle_kite_lg3_berserk(
 			_move_intent = 1
 			hold["down"] = true
 			pressed["dash"] = true
-			return _pack(hold, pressed, "kite_lg3_corner_ghost_step_sl")
-		if is_fy and on_ground and _can_fy_parry(me) and dist <= 160.0 and sub < float(PARRY_RATE[diff]) and tick - _last_parry_tick >= 44:
+			return _pack(hold, pressed, "kite_berserk_corner_ghost_step_sl")
+		if on_ground and Tactic.can_river_style_parry(me) and dist <= 160.0 and sub < float(PARRY_RATE[diff]) and tick - _last_parry_tick >= 44:
 			_last_parry_tick = tick
 			_last_press_tick = tick
 			hold["down"] = true
 			pressed["skill"] = true
-			return _pack(hold, pressed, "kite_lg3_parry")
+			return _pack(hold, pressed, "kite_berserk_parry")
 		if on_ground and me_stamina >= 24.0 and foe_action != "摔1":
 			_guard_until_tick = tick + 8
 			hold["down"] = true
-			return _pack(hold, pressed, "kite_lg3_guard")
+			return _pack(hold, pressed, "kite_berserk_guard")
 
 	if dist < 380.0:
 		if has_back:
@@ -1151,10 +1119,10 @@ func _handle_kite_lg3_berserk(
 				_move_intent = -1
 				hold[away_key] = true
 				pressed["dash"] = true
-				return _pack(hold, pressed, "kite_lg3_shunbu_480_back")
+				return _pack(hold, pressed, "kite_berserk_shunbu_480_back")
 			_move_intent = -1
 			hold[away_key] = true
-			return _pack(hold, pressed, "kite_lg3_sprint_24_away")
+			return _pack(hold, pressed, "kite_berserk_sprint_24_away")
 		else:
 			if me_stamina >= safe_stam and tick - _last_ghost_step_tick >= 18:
 				_dash_offensive = false
@@ -1164,22 +1132,22 @@ func _handle_kite_lg3_berserk(
 				_move_intent = 1
 				hold["down"] = true
 				pressed["dash"] = true
-				return _pack(hold, pressed, "kite_lg3_corner_ghost_step_sl")
+				return _pack(hold, pressed, "kite_berserk_corner_ghost_step_sl")
 			if on_ground and tick - _last_jump_tick >= 18:
 				_last_jump_tick = tick
 				_last_press_tick = tick
 				_move_intent = 1
 				hold[toward_key] = true
 				pressed["jump"] = true
-				return _pack(hold, pressed, "kite_lg3_corner_escape_jump")
+				return _pack(hold, pressed, "kite_berserk_corner_escape_jump")
 
 	if has_back and dist < 560.0:
 		_move_intent = -1
 		hold[away_key] = true
-		return _pack(hold, pressed, "kite_lg3_sprint_24_space")
+		return _pack(hold, pressed, "kite_berserk_sprint_24_space")
 
 	_move_intent = 0
-	return _pack(hold, pressed, "kite_lg3_stall_wait")
+	return _pack(hold, pressed, "kite_berserk_stall_wait")
 
 
 func _handle_finish_exhausted_foe(
@@ -1187,28 +1155,29 @@ func _handle_finish_exhausted_foe(
 	pressed: Dictionary,
 	tick: int,
 	dist: float,
+	melee_entry_dist: float,
 	toward_key: String,
 	me_qi: float,
 	me_stamina: float
 ) -> Dictionary:
-	if dist <= MELEE_ENTRY_DIST and tick - _last_press_tick >= 4:
+	if dist <= melee_entry_dist and tick - _last_press_tick >= 4:
 		_last_press_tick = tick
 		pressed["attack"] = true
-		return _pack(hold, pressed, "finish_exhausted_lg3_j1")
+		return _pack(hold, pressed, "finish_exhausted_j1")
 	if dist <= 260.0 and me_qi >= 20.0 and tick - _last_skill_tick >= 16:
 		_last_skill_tick = tick
 		_last_press_tick = tick
 		pressed["skill"] = true
-		return _pack(hold, pressed, "finish_exhausted_lg3_u")
+		return _pack(hold, pressed, "finish_exhausted_u")
 	if dist > 130.0 and me_stamina >= DASH_STAMINA_COST and tick - _last_dash_tick >= 14:
 		_dash_offensive = true
 		_last_dash_tick = tick
 		_last_press_tick = tick
 		hold[toward_key] = true
 		pressed["dash"] = true
-		return _pack(hold, pressed, "finish_exhausted_lg3_dash_480")
+		return _pack(hold, pressed, "finish_exhausted_dash_480")
 	hold[toward_key] = true
-	return _pack(hold, pressed, "finish_exhausted_lg3_sprint_24")
+	return _pack(hold, pressed, "finish_exhausted_sprint_24")
 
 
 func _scan_projectile_threat(me_x: float, me_y: float, shots: Array) -> Dictionary:
@@ -1270,10 +1239,8 @@ func _handle_projectile_evasion(
 	roll: float,
 	sub: float,
 	me: Dictionary,
-	is_fy: bool,
-	is_lg: bool,
-	fy2_critical_hp: bool,
-	foe_in_lg3_berserk: bool,
+	critical_hp: bool,
+	foe_berserk: bool,
 	qi_building: bool,
 	on_ground: bool,
 	dist: float,
@@ -1289,7 +1256,7 @@ func _handle_projectile_evasion(
 	threat: Dictionary
 ) -> Dictionary:
 	var evade_gate: float = float(EVADE_SHOT_RATE[diff])
-	if fy2_critical_hp:
+	if critical_hp:
 		evade_gate = minf(0.99, evade_gate + 0.14)
 	if roll >= evade_gate:
 		return {}
@@ -1298,29 +1265,29 @@ func _handle_projectile_evasion(
 	var shot_y: float = _f(threat, "y", -40.0)
 	var kind: String = _s(threat, "kind", "")
 
-	if foe_in_lg3_berserk:
+	if foe_berserk:
 		if on_ground and me_stamina >= stam_floor and tick - _last_dash_tick >= 16 and _has_back_room(me_x, away_key, min_x, max_x, 180.0):
 			_dash_offensive = false
 			_last_dash_tick = tick
 			_last_press_tick = tick
 			hold[away_key] = true
 			pressed["dash"] = true
-			return _pack(hold, pressed, "kite_lg3_dash_480_shot")
+			return _pack(hold, pressed, "kite_berserk_dash_480_shot")
 		if on_ground and abs_dx >= 48.0 and tick - _last_jump_tick >= 16:
 			_last_jump_tick = tick
 			_last_press_tick = tick
 			if _has_back_room(me_x, away_key, min_x, max_x, 120.0):
 				hold[away_key] = true
 			pressed["jump"] = true
-			return _pack(hold, pressed, "kite_lg3_jump_shot")
+			return _pack(hold, pressed, "kite_berserk_jump_shot")
 		if on_ground and me_stamina >= 22.0:
 			_guard_until_tick = tick + 6
 			hold["down"] = true
-			return _pack(hold, pressed, "kite_lg3_guard_shot")
+			return _pack(hold, pressed, "kite_berserk_guard_shot")
 		return {}
 
-	# 1) Stage 5C 核心：针对 20 px/tick 可读 U 飞行道具，优先使用 S+L（500px 鬼步绕背）直接切到施法者身后惩罚！
-	if on_ground and not fy2_critical_hp and me_stamina >= stam_floor and dist >= 120.0 and dist <= GHOST_STEP_DIST and abs_dx <= 340.0 and tick - _last_ghost_step_tick >= 24:
+	# 1) S+L 鬼步绕背惩罚
+	if on_ground and not critical_hp and me_stamina >= stam_floor and dist >= 120.0 and dist <= GHOST_STEP_DIST and abs_dx <= 340.0 and tick - _last_ghost_step_tick >= 24:
 		if diff >= 2 and sub < 0.46:
 			_dash_offensive = true
 			_last_dash_tick = tick
@@ -1330,8 +1297,8 @@ func _handle_projectile_evasion(
 			pressed["dash"] = true
 			return _pack(hold, pressed, "evade_ghost_step_sl_u_projectile")
 
-	# 2) 480px L 瞬步穿弹（14 帧无敌帧直接穿掉慢速 U 弹道并贴脸 4 帧取消接 6 拍 砍1！）
-	if diff >= 1 and not fy2_critical_hp and me_stamina >= stam_floor and abs_dx <= 300.0 and dist >= 105.0 and tick - _last_dash_tick >= 14:
+	# 2) 480px L 瞬步穿弹
+	if diff >= 1 and not critical_hp and me_stamina >= stam_floor and abs_dx <= 300.0 and dist >= 105.0 and tick - _last_dash_tick >= 14:
 		if sub < 0.78 or kind in ["boomerang_fang", "sword_wave", "anqisha"]:
 			_dash_offensive = true
 			_last_dash_tick = tick
@@ -1340,24 +1307,24 @@ func _handle_projectile_evasion(
 			pressed["dash"] = true
 			return _pack(hold, pressed, "evade_shunbu_480_u_projectile")
 
-	# 3) 方源逆流护印弹反弹道（0 气反射 +20 气）
-	if is_fy and on_ground and _can_fy_parry(me) and abs_dx <= 115.0 and tick - _last_parry_tick >= 44:
+	# 3) 弹反飞行道具
+	if on_ground and Tactic.can_river_style_parry(me) and abs_dx <= 115.0 and tick - _last_parry_tick >= 44:
 		var parry_gate: float = float(PARRY_RATE[diff]) + (0.14 if qi_building else 0.0)
 		if sub < parry_gate:
 			_last_parry_tick = tick
 			_last_press_tick = tick
 			hold["down"] = true
 			pressed["skill"] = true
-			return _pack(hold, pressed, "fy_parry_projectile_gain_qi")
+			return _pack(hold, pressed, "parry_projectile_gain_qi")
 
 	# 4) 惯性前跳越弹
 	if on_ground and abs_dx >= 48.0 and tick - _last_jump_tick >= 18:
 		if kind == "ground_wave" or shot_y > -58.0 or me_stamina < 30.0 or (diff >= 1 and sub < 0.72):
 			_last_jump_tick = tick
 			_last_press_tick = tick
-			if dist > 130.0 and not fy2_critical_hp:
+			if dist > 130.0 and not critical_hp:
 				hold[toward_key] = true
-			elif fy2_critical_hp and _has_back_room(me_x, away_key, min_x, max_x, 120.0):
+			elif critical_hp and _has_back_room(me_x, away_key, min_x, max_x, 120.0):
 				hold[away_key] = true
 			pressed["jump"] = true
 			return _pack(hold, pressed, "evade_jump_u_projectile")
@@ -1380,10 +1347,7 @@ func _handle_enemy_attack_threat(
 	sub: float,
 	sub_clash: float,
 	me: Dictionary,
-	profile_id: String,
-	is_fy: bool,
-	is_lg: bool,
-	fy2_critical_hp: bool,
+	critical_hp: bool,
 	qi_building: bool,
 	on_ground: bool,
 	dist: float,
@@ -1400,10 +1364,8 @@ func _handle_enemy_attack_threat(
 	me_space_lock: int,
 	foe_action: String,
 	foe_elapsed: int,
-	foe_is_lg: bool,
-	foe_is_fy: bool
+	foe_normal_chain: Array
 ) -> Dictionary:
-	# Stage 5C 大招起手规避：100 气（28t 定帧）/ 300 气（46t 定帧）优先 480px L 瞬步或 S+L 鬼步绕背！
 	var is_grand_ult_startup: bool = foe_action in ["必杀", "上必杀", "超必杀"]
 	if is_grand_ult_startup and foe_elapsed <= 30:
 		var ult_evade_gate: float = float(ULT_EVADE_DASH_RATE[diff])
@@ -1439,16 +1401,17 @@ func _handle_enemy_attack_threat(
 				pressed["dash"] = true
 				return _pack(hold, pressed, "shunbu_480_evade_grand_ult")
 
-	# Stage 5C 拼刀（Clash）主动对拼：近身面对敌方近战起手 ±3t 窗口，主动挥 J 抢拼刀（+12 气、10t 定帧）
-	var is_melee_clashable: bool = foe_action in ["砍1", "砍2", "砍3", "砍4", "砍技1", "砍技2"]
-	if on_ground and is_melee_clashable and foe_elapsed <= 4 and dist <= 135.0 and not fy2_critical_hp:
+	# 拼刀（Clash）主动对拼
+	var foe_seg: int = foe_normal_chain.find(foe_action)
+	var is_melee_clashable: bool = (foe_seg >= 0 and foe_seg < 4) or foe_action in ["砍技1", "砍技2"]
+	if on_ground and is_melee_clashable and foe_elapsed <= 4 and dist <= 135.0 and not critical_hp:
 		if diff >= 2 and sub_clash < float(CLASH_CHALLENGE_RATE[diff]) and tick - _last_press_tick >= 5:
 			_last_press_tick = tick
 			pressed["attack"] = true
 			return _pack(hold, pressed, "clash_challenge_j1")
 
-	if fy2_critical_hp and diff >= 1:
-		var lethal_swing: bool = foe_action in ["必杀", "上必杀", "超必杀", "摔1", "背身", "砍3", "砍4", "砍5", "砍6", "派生3", "派生4"]
+	if critical_hp and diff >= 1:
+		var lethal_swing: bool = foe_action in ["必杀", "上必杀", "超必杀", "摔1", "背身", "派生3", "派生4"] or foe_seg >= 2
 		if lethal_swing:
 			if not me_cornered and _has_back_room(me_x, away_key, min_x, max_x, 180.0) and me_stamina >= DASH_STAMINA_COST and tick - _last_dash_tick >= 14:
 				_dash_offensive = false
@@ -1456,7 +1419,7 @@ func _handle_enemy_attack_threat(
 				_last_press_tick = tick
 				hold[away_key] = true
 				pressed["dash"] = true
-				return _pack(hold, pressed, "fy2_lowhp_evade_dash_480")
+				return _pack(hold, pressed, "lowhp_evade_dash_480")
 			if me_cornered and me_stamina >= DASH_STAMINA_COST and tick - _last_ghost_step_tick >= 18:
 				_dash_offensive = false
 				_last_dash_tick = tick
@@ -1464,36 +1427,36 @@ func _handle_enemy_attack_threat(
 				_last_press_tick = tick
 				hold["down"] = true
 				pressed["dash"] = true
-				return _pack(hold, pressed, "fy2_lowhp_corner_ghost_step_sl")
+				return _pack(hold, pressed, "lowhp_corner_ghost_step_sl")
 
-	# 方源逆流护印弹反近战
-	if is_fy and on_ground and _can_fy_parry(me) and tick - _last_parry_tick >= 46:
-		var parry_gate: float = float(PARRY_RATE[diff]) + (0.14 if qi_building else 0.0)
-		if fy2_critical_hp:
+	# 河系/免气弹反近战
+	if on_ground and Tactic.can_river_style_parry(me) and tick - _last_parry_tick >= 46:
+		var parry_gate: float = float(PARRY_RATE[diff]) * Tactic.get_parry_rate_scale(me) + (0.14 if qi_building else 0.0)
+		if critical_hp:
 			parry_gate = minf(0.92, parry_gate + 0.14)
 		if roll < parry_gate:
 			_last_parry_tick = tick
 			_last_press_tick = tick
 			hold["down"] = true
 			pressed["skill"] = true
-			return _pack(hold, pressed, "fy_reverse_flow_parry")
+			return _pack(hold, pressed, "counter_river_parry")
 
-	# 龙公护印反制
-	if is_lg and on_ground and me_qi >= 30.0 and (me_qi < 250.0 or me_qi >= 300.0) and dist < 155.0 and tick - _last_parry_tick >= 54:
-		if roll < float(PARRY_RATE[diff]) * 0.82:
+	# 耗气/护印反制
+	if on_ground and Tactic.can_qi_counter_parry(me) and dist < 155.0 and tick - _last_parry_tick >= 54:
+		if roll < float(PARRY_RATE[diff]) * Tactic.get_parry_rate_scale(me):
 			_last_parry_tick = tick
 			_last_press_tick = tick
 			hold["down"] = true
 			pressed["skill"] = true
-			return _pack(hold, pressed, "lg_dragon_parry_su")
+			return _pack(hold, pressed, "counter_qi_parry_su")
 
 	var def_gate: float = float(DEFENSE_RATE[diff])
-	if fy2_critical_hp:
+	if critical_hp:
 		def_gate = minf(0.99, def_gate + 0.20)
 	if roll >= def_gate:
 		return {}
 
-	var guard_break_risk: bool = foe_action in ["摔1", "背身", "超必杀"] or (foe_action in ["必杀", "上必杀"] and (me_stamina < 42.0 or fy2_critical_hp))
+	var guard_break_risk: bool = foe_action in ["摔1", "背身", "超必杀"] or (foe_action in ["必杀", "上必杀"] and (me_stamina < 42.0 or critical_hp))
 	if guard_break_risk and diff >= 2:
 		if me_stamina >= stam_floor and tick - _last_dash_tick >= 16 and sub < 0.65:
 			_dash_offensive = false
@@ -1528,9 +1491,8 @@ func _handle_anti_air(
 	tick: int,
 	diff: int,
 	roll: float,
-	is_fy: bool,
-	is_lg: bool,
-	fy2_critical_hp: bool,
+	me: Dictionary,
+	critical_hp: bool,
 	away_key: String,
 	dist: float,
 	me_qi: float,
@@ -1542,42 +1504,36 @@ func _handle_anti_air(
 	if roll >= float(DEFENSE_RATE[diff]):
 		return {}
 
-	if fy2_critical_hp and me_stamina >= stam_floor and dist <= 185.0 and tick - _last_dash_tick >= 16:
+	if critical_hp and me_stamina >= stam_floor and dist <= 185.0 and tick - _last_dash_tick >= 16:
 		_dash_offensive = false
 		_last_dash_tick = tick
 		_last_press_tick = tick
 		hold[away_key] = true
 		pressed["dash"] = true
-		return _pack(hold, pressed, "fy2_lowhp_antiair_evade")
+		return _pack(hold, pressed, "lowhp_antiair_evade")
 
 	var allow_wi_antiair: bool = foe_float_confirmed and me_qi >= 100.0 and (me_qi >= 300.0 or me_qi < 220.0 or foe_hp <= 260.0)
-	if is_lg and allow_wi_antiair and dist <= 270.0 and tick - _last_super_tick >= 70:
+	var wi_aa_range: float = Tactic.get_wi_range(me) - 5.0
+	if allow_wi_antiair and dist <= wi_aa_range and tick - _last_super_tick >= 70:
 		_last_super_tick = tick
 		_last_press_tick = tick
 		hold["up"] = true
 		pressed["super"] = true
-		return _pack(hold, pressed, "lg_confirmed_float_roar_wi")
-
-	if is_fy and allow_wi_antiair and dist <= 220.0 and tick - _last_super_tick >= 70:
-		_last_super_tick = tick
-		_last_press_tick = tick
-		hold["up"] = true
-		pressed["super"] = true
-		return _pack(hold, pressed, "fy_confirmed_float_wanjiao_wi")
+		return _pack(hold, pressed, "confirmed_float_antiair_wi")
 
 	if dist <= 155.0 and tick - _last_press_tick >= 5:
 		_air_chase_until = tick + 34
 		_last_press_tick = tick
 		hold["up"] = true
 		pressed["attack"] = true
-		return _pack(hold, pressed, "lg_antiair_wj" if is_lg else "antiair_uppercut_wj")
+		return _pack(hold, pressed, "antiair_uppercut_wj")
 
 	if me_qi >= 35.0 and me_qi < 265.0 and dist <= 190.0 and tick - _last_skill_tick >= 30:
 		_last_skill_tick = tick
 		_last_press_tick = tick
 		hold["up"] = true
 		pressed["skill"] = true
-		return _pack(hold, pressed, "lg_antiair_wu" if is_lg else "antiair_skill_wu")
+		return _pack(hold, pressed, "antiair_skill_wu")
 
 	return {}
 
@@ -1588,10 +1544,9 @@ func _handle_whiffed_ult_punish(
 	tick: int,
 	diff: int,
 	sub_c: float,
-	is_fy: bool,
-	is_lg: bool,
 	on_ground: bool,
 	dist: float,
+	melee_entry_dist: float,
 	toward_key: String,
 	forward_key: String,
 	me_qi: float,
@@ -1627,16 +1582,15 @@ func _handle_whiffed_ult_punish(
 			hold["up"] = true
 			pressed["attack"] = true
 			return _pack(hold, pressed, "punish_whiffed_ult_wj")
-		if dist > MELEE_ENTRY_DIST:
+		if dist > melee_entry_dist:
 			_move_intent = 1
 			hold[toward_key] = true
 			return _pack(hold, pressed, "punish_whiffed_ult_sprint_24")
 		_last_press_tick = tick
 		_ult_whiff_punish_until = -1
 		pressed["attack"] = true
-		return _pack(hold, pressed, "punish_whiffed_ult_6hit_j1")
+		return _pack(hold, pressed, "punish_whiffed_ult_chain_j1")
 
-	# 480px 瞬步直接跨半屏反扑敌方 90t+ 大招后摇！
 	if dist <= SHUNBU_DIST + 60.0 and me_stamina >= maxf(DASH_STAMINA_COST, stam_floor - 4.0) and tick - _last_dash_tick >= 12:
 		_dash_offensive = true
 		_last_dash_tick = tick
@@ -1671,11 +1625,9 @@ func _handle_whiff_punish(
 	diff: int,
 	sub: float,
 	sub_c: float,
-	is_fy: bool,
-	is_fy2: bool,
-	is_lg: bool,
 	on_ground: bool,
 	dist: float,
+	melee_entry_dist: float,
 	toward_key: String,
 	forward_key: String,
 	me_qi: float,
@@ -1708,13 +1660,13 @@ func _handle_whiff_punish(
 			hold["up"] = true
 			pressed["attack"] = true
 			return _pack(hold, pressed, "punish_launcher_wj")
-		if dist > MELEE_ENTRY_DIST:
+		if dist > melee_entry_dist:
 			_move_intent = 1
 			hold[toward_key] = true
 			return _pack(hold, pressed, "punish_sprint_24_to_contact")
 		_last_press_tick = tick
 		pressed["attack"] = true
-		return _pack(hold, pressed, "punish_confirm_6hit_j1")
+		return _pack(hold, pressed, "punish_confirm_chain_j1")
 
 	if dist <= SHUNBU_DIST + 40.0 and diff >= 1 and me_stamina >= stam_floor and tick - _last_dash_tick >= 16:
 		_dash_offensive = true
@@ -1749,13 +1701,11 @@ func _decide_close_band(
 	sub_c: float,
 	aggro: float,
 	me: Dictionary,
-	is_fy: bool,
-	is_fy2: bool,
-	fy2_critical_hp: bool,
-	is_lg: bool,
+	critical_hp: bool,
 	qi_starved: bool,
 	me_cornered: bool,
 	dist: float,
+	melee_entry_dist: float,
 	toward_key: String,
 	away_key: String,
 	forward_key: String,
@@ -1777,7 +1727,6 @@ func _decide_close_band(
 	var can_throw: bool = dist <= 98.0 and absf(foe_y - me_y) < 60.0 and tick - _last_throw_tick >= 95
 	var can_sj: bool = me_backstep_cd <= 0 and me_space_lock <= 0 and me_qi >= 35.0
 
-	# 敌方死防时：择投技破防、S+L 鬼步绕背破防或 SJ 绕背！
 	if foe_action == "防御":
 		if can_throw and (diff >= 1 or sub < 0.50):
 			_last_throw_tick = tick
@@ -1802,7 +1751,6 @@ func _decide_close_band(
 			pressed["attack"] = true
 			return _pack(hold, pressed, "close_guard_crossup_sj")
 
-	# 墙角受压时主动 S+L 鬼步换位脱角
 	if me_cornered and diff >= 2 and me_stamina >= stam_floor and tick - _last_ghost_step_tick >= 36 and sub_c < 0.35:
 		_dash_offensive = true
 		_last_dash_tick = tick
@@ -1812,14 +1760,14 @@ func _decide_close_band(
 		pressed["dash"] = true
 		return _pack(hold, pressed, "close_corner_escape_ghost_step_sl")
 
-	if fy2_critical_hp and roll >= aggro:
-		if _can_fy_parry(me) and sub < 0.54 and tick - _last_parry_tick >= 45:
+	if critical_hp and roll >= aggro:
+		if Tactic.can_river_style_parry(me) and sub < 0.54 and tick - _last_parry_tick >= 45:
 			_last_parry_tick = tick
 			_last_press_tick = tick
 			_move_intent = 0
 			hold["down"] = true
 			pressed["skill"] = true
-			return _pack(hold, pressed, "fy2_lowhp_close_parry")
+			return _pack(hold, pressed, "lowhp_close_parry")
 		if _has_back_room(me_x, away_key, min_x, max_x, 180.0) and me_stamina >= stam_floor and tick - _last_dash_tick >= 18:
 			_dash_offensive = false
 			_last_dash_tick = tick
@@ -1827,7 +1775,7 @@ func _decide_close_band(
 			_move_intent = -1
 			hold[away_key] = true
 			pressed["dash"] = true
-			return _pack(hold, pressed, "fy2_lowhp_close_backdash_480")
+			return _pack(hold, pressed, "lowhp_close_backdash_480")
 
 	if roll < aggro:
 		if me_qi >= 300.0 and (foe_stun > 0 or foe_guard_broken or foe_float_confirmed) and diff >= 2 and tick - _last_super_tick >= 80:
@@ -1846,18 +1794,17 @@ func _decide_close_band(
 			pressed["attack"] = true
 			return _pack(hold, pressed, "close_mixup_throw")
 
-		if dist > MELEE_ENTRY_DIST:
+		if dist > melee_entry_dist:
 			_move_intent = 1
 			hold[toward_key] = true
 			return _pack(hold, pressed, "close_sprint_to_contact")
 
-		# 6 拍定拍普攻 砍1 起手
-		var j1_bias: float = 0.68 if is_fy2 else 0.62
+		var j1_bias: float = Tactic.get_j1_bias(me)
 		if sub < j1_bias:
 			_last_press_tick = tick
 			_move_intent = 1
 			pressed["attack"] = true
-			return _pack(hold, pressed, "close_6beat_starter_j1")
+			return _pack(hold, pressed, "close_starter_j1")
 
 		if sub < 0.78 and diff >= 1:
 			_air_chase_until = tick + 36
@@ -1895,13 +1842,13 @@ func _decide_close_band(
 		pressed["attack"] = true
 		return _pack(hold, pressed, "close_fallback_j1")
 
-	if is_fy and _can_fy_parry(me) and sub < float(PARRY_RATE[diff]) * 0.72 and tick - _last_parry_tick >= 56:
+	if Tactic.can_river_style_parry(me) and sub < float(PARRY_RATE[diff]) * 0.72 and tick - _last_parry_tick >= 56:
 		_last_parry_tick = tick
 		_last_press_tick = tick
 		_move_intent = 0
 		hold["down"] = true
 		pressed["skill"] = true
-		return _pack(hold, pressed, "fy_close_read_parry")
+		return _pack(hold, pressed, "close_read_parry")
 
 	if not qi_starved and _has_back_room(me_x, away_key, min_x, max_x, 160.0) and sub < 0.48:
 		_move_intent = -1
@@ -1922,12 +1869,9 @@ func _decide_mid_band(
 	sub: float,
 	sub_c: float,
 	aggro: float,
-	is_fy: bool,
-	is_fy2: bool,
-	fy2_glass_cannon_rush: bool,
-	fy2_critical_hp: bool,
-	is_lg: bool,
-	profile_id: String,
+	me: Dictionary,
+	glass_cannon_rush: bool,
+	critical_hp: bool,
 	qi_starved: bool,
 	me_cornered: bool,
 	dist: float,
@@ -1943,16 +1887,13 @@ func _decide_mid_band(
 	me_backstep_cd: int,
 	me_space_lock: int,
 	foe_qi: float,
-	foe_has_dragon_hammer: bool,
-	foe_has_myriad_palm: bool
+	foe_holds_big_ult: bool
 ) -> Dictionary:
 	var can_sj: bool = me_backstep_cd <= 0 and me_space_lock <= 0 and me_qi >= 35.0
 	var can_spend_poke_u: bool = (me_qi >= 115.0 and me_qi < 245.0) or me_qi >= 300.0
 	var osc_hold: int = OSCILLATION_HOLD_MIN + int(floor(sub_c * float(OSCILLATION_HOLD_MAX - OSCILLATION_HOLD_MIN + 1)))
 
-	# 大招边缘诱招（利用 24.0 双向疾奔前探/后撤，手捏 480px L / S+L 随时躲大招）
-	var foe_holds_big_ult: bool = foe_has_dragon_hammer or foe_has_myriad_palm
-	if foe_holds_big_ult and not fy2_critical_hp and diff >= 2 and dist >= ULT_BAIT_MIN_DIST and me_stamina >= stam_floor + 8.0 and tick >= _bait_cooldown_until:
+	if foe_holds_big_ult and not critical_hp and diff >= 2 and dist >= ULT_BAIT_MIN_DIST and me_stamina >= stam_floor + 8.0 and tick >= _bait_cooldown_until:
 		if sub < 0.34 and _has_back_room(me_x, away_key, min_x, max_x, 200.0):
 			_bait_active_until = tick + 18
 			_bait_cooldown_until = tick + 44
@@ -1967,21 +1908,20 @@ func _decide_mid_band(
 				hold[away_key] = true
 				return _pack(hold, pressed, "bait_ult_sprint_24_retreat")
 
-	if fy2_critical_hp:
+	if critical_hp:
 		if foe_qi >= 100.0 and dist < 260.0 and _has_back_room(me_x, away_key, min_x, max_x, 160.0):
 			_move_intent = -1
 			_set_oscillation(-1, tick, osc_hold)
 			hold[away_key] = true
-			return _pack(hold, pressed, "fy2_lowhp_sprint_24_space")
+			return _pack(hold, pressed, "lowhp_sprint_24_space")
 		if me_qi >= 40.0 and dist >= 165.0 and sub < 0.45 and tick - _last_skill_tick >= 48:
 			_last_skill_tick = tick
 			_last_press_tick = tick
 			pressed["skill"] = true
-			return _pack(hold, pressed, "fy2_lowhp_safe_poke_u")
+			return _pack(hold, pressed, "lowhp_safe_poke_u")
 
 	if roll < aggro:
-		# Stage 5C 中距 S+L 鬼步绕背奇袭（160..380px，落地对手身后 135px 直接起手 6 拍连段！）
-		if dist >= 160.0 and diff >= 2 and not fy2_critical_hp and me_stamina >= stam_floor and tick - _last_ghost_step_tick >= 30:
+		if dist >= 160.0 and diff >= 2 and not critical_hp and me_stamina >= stam_floor and tick - _last_ghost_step_tick >= 30:
 			if (me_cornered and sub_c < 0.65) or sub < 0.28:
 				_dash_offensive = true
 				_last_dash_tick = tick
@@ -1992,8 +1932,7 @@ func _decide_mid_band(
 				pressed["dash"] = true
 				return _pack(hold, pressed, "mid_ghost_step_sl_crossup")
 
-		# 480px L 瞬步正面突袭
-		if dist >= 185.0 and diff >= 1 and not fy2_critical_hp and me_stamina >= stam_floor and sub < 0.62 and tick - _last_dash_tick >= 16:
+		if dist >= 185.0 and diff >= 1 and not critical_hp and me_stamina >= stam_floor and sub < 0.62 and tick - _last_dash_tick >= 16:
 			_dash_offensive = true
 			_last_dash_tick = tick
 			_last_press_tick = tick
@@ -2022,14 +1961,14 @@ func _decide_mid_band(
 			_last_press_tick = tick
 			_move_intent = 1
 			pressed["skill"] = true
-			return _pack(hold, pressed, "fy_mid_anqisha_u" if is_fy else "lg_mid_fang_u")
+			return _pack(hold, pressed, "mid_poke_" + Tactic.get_probe_u_label(me))
 
 		_move_intent = 1
 		_set_oscillation(1, tick, osc_hold)
 		hold[toward_key] = true
 		return _pack(hold, pressed, "mid_sprint_24_in")
 
-	if not qi_starved and dist < 260.0 and _has_back_room(me_x, away_key, min_x, max_x, 180.0) and (fy2_critical_hp or foe_holds_big_ult or sub < 0.44):
+	if not qi_starved and dist < 260.0 and _has_back_room(me_x, away_key, min_x, max_x, 180.0) and (critical_hp or foe_holds_big_ult or sub < 0.44):
 		_move_intent = -1
 		_set_oscillation(-1, tick, osc_hold)
 		hold[away_key] = true
@@ -2049,11 +1988,9 @@ func _decide_far_band(
 	roll: float,
 	sub: float,
 	aggro: float,
-	is_fy: bool,
-	is_fy2: bool,
-	fy2_glass_cannon_rush: bool,
-	fy2_critical_hp: bool,
-	is_lg: bool,
+	me: Dictionary,
+	glass_cannon_rush: bool,
+	critical_hp: bool,
 	qi_starved: bool,
 	dist: float,
 	toward_key: String,
@@ -2065,24 +2002,21 @@ func _decide_far_band(
 	me_stamina: float,
 	stam_floor: float,
 	foe_qi: float,
-	foe_has_dragon_hammer: bool,
-	foe_has_myriad_palm: bool
+	foe_holds_big_ult: bool
 ) -> Dictionary:
-	# 远距（> 380px，3200px 宽舞台）：利用 24.0 双向疾奔（720 px/s）与 480px L 瞬步迅速切入中近距！
-	var dash_cd: int = 16 if (fy2_glass_cannon_rush or qi_starved) else 20
-	var reserve_stam: float = stam_floor + (10.0 if (foe_has_dragon_hammer or foe_has_myriad_palm) else 0.0)
+	var dash_cd: int = 16 if (glass_cannon_rush or qi_starved) else 20
+	var reserve_stam: float = stam_floor + (10.0 if foe_holds_big_ult else 0.0)
 	var can_safe_dash: bool = (me_stamina >= reserve_stam) and (tick - _last_dash_tick >= dash_cd)
 	var far_osc_hold: int = OSCILLATION_HOLD_MIN + int(floor(sub * float(OSCILLATION_HOLD_MAX - OSCILLATION_HOLD_MIN + 1)))
 
-	if fy2_critical_hp and foe_qi >= 100.0 and dist < 460.0:
+	if critical_hp and foe_qi >= 100.0 and dist < 460.0:
 		if me_qi >= 60.0 and tick - _last_skill_tick >= 56:
 			_last_skill_tick = tick
 			_last_press_tick = tick
 			pressed["skill"] = true
-			return _pack(hold, pressed, "fy2_lowhp_far_probe_u")
+			return _pack(hold, pressed, "lowhp_far_probe_u")
 
-	# 380..480px 范围内：可用 S+L（500px 鬼步绕背）或 480px L 瞬步一步切入！
-	var dash_bias: float = 0.86 if (fy2_glass_cannon_rush or qi_starved) else (0.78 if dist <= 560.0 else 0.70)
+	var dash_bias: float = 0.86 if (glass_cannon_rush or qi_starved) else (0.78 if dist <= 560.0 else 0.70)
 	if can_safe_dash and roll < aggro and sub < dash_bias:
 		_dash_offensive = true
 		_last_dash_tick = tick
@@ -2102,7 +2036,7 @@ func _decide_far_band(
 		_last_press_tick = tick
 		_move_intent = 1
 		pressed["skill"] = true
-		return _pack(hold, pressed, "lg_far_fang_probe" if is_lg else "fy_far_anqisha_probe")
+		return _pack(hold, pressed, "far_probe_" + Tactic.get_probe_u_label(me))
 
 	_move_intent = 1
 	_set_oscillation(1, tick, far_osc_hold)
@@ -2112,17 +2046,8 @@ func _decide_far_band(
 	return _pack(hold, pressed, "far_sprint_24_approach")
 
 
-func _can_fy_parry(me: Dictionary) -> bool:
-	var pid: String = _s(me, "profile_id", "fy")
-	if pid == "fy2":
-		return true
-	var sealed: bool = _b(me, "river_sealed", false)
-	var water: float = _f(me, "river_water", 200.0)
-	return (not sealed) and (water >= 70.0)
-
-
-func _is_enemy_startup_threat(foe_action: String, foe_elapsed: int, dist: float, high_alert: bool = false) -> bool:
-	if foe_action not in OFFENSIVE_ACTIONS:
+func _is_enemy_startup_threat(foe_action: String, foe_elapsed: int, dist: float, high_alert: bool = false, foe_normal_chain: Array = []) -> bool:
+	if foe_action not in OFFENSIVE_ACTIONS and foe_action not in foe_normal_chain:
 		return false
 	var pad: float = 40.0 if high_alert else 0.0
 	if foe_action == "上必杀":
@@ -2167,7 +2092,7 @@ func _set_oscillation(dir: int, tick: int, hold_ticks: int) -> void:
 	_osc_until_tick = tick + maxi(6, hold_ticks)
 
 
-func _is_enemy_punish_window(foe_locked: bool, foe_stun: int, foe_action: String, foe_elapsed: int) -> bool:
+func _is_enemy_punish_window(foe_locked: bool, foe_stun: int, foe_action: String, foe_elapsed: int, foe_normal_chain: Array = []) -> bool:
 	if foe_stun > 0:
 		return true
 	if not foe_locked:
@@ -2176,7 +2101,7 @@ func _is_enemy_punish_window(foe_locked: bool, foe_stun: int, foe_action: String
 		return foe_elapsed >= 36
 	if foe_action in ["摔1", "招1", "招2", "招3", "背身", "派生3", "派生4"]:
 		return foe_elapsed >= 18
-	if foe_action in NORMAL_CHAIN or foe_action in ["砍技1", "砍技2"]:
+	if foe_action in foe_normal_chain or foe_action in NORMAL_CHAIN or foe_action in ["砍技1", "砍技2"]:
 		return foe_elapsed >= 14
 	return foe_elapsed >= 18
 
