@@ -41,6 +41,9 @@ const AIR_LIFT_MAX_SCREEN := 96.0
 const TOTEM_KEYS := ["enhanced/E-vfx-stage-corner-totems", "E-vfx-stage-corner-totems", "stage5c/E-vfx-stage-corner-totems"]
 const TOTEM_PATH := "res://assets/sprites/enhanced/E-vfx-stage-corner-totems.png"
 const VfxRenderer = preload("res://scripts/battle/vfx_renderer.gd")
+const HitFeedback = preload("res://scripts/battle/hit_feedback.gd")
+const KICK_OMEGA := 28.0
+const KICK_MAX := 12.0
 const TOTEM_GRID := Vector2i(4, 3)
 const TOTEM_DEFAULTS := {
 	"x": [140.0, 3060.0],
@@ -79,11 +82,21 @@ var _last_camera_y := NAN
 var _totem_sheet: Texture2D
 var _totem_checked := false
 var _sky_seam_colors: Dictionary = {}
+var _shake_amp_x := 0.0
+var _shake_amp_y := 0.0
+var _shake_ticks_left := 0
+var _shake_ticks_total := 0
+var _shake_mode: String = HitFeedback.SHAKE_MODE_DEFAULT
+var _shake_impulse_ticks := 0
+var _kick_offset := Vector2.ZERO
+var _kick_vel := Vector2.ZERO
+var _kick_ticks_left := 0
+var _legacy_shake_seen := 0.0
 
 func _init(owner):
 	arena=owner
 
-## 跨回合清理剧场聚焦缩放与弹簧状态，防止上一回合大招缩放残留至下一局。
+## 跨回合清理剧场聚焦缩放、弹簧与冲击震屏状态，防止上一回合大招缩放或震屏残留至下一局。
 func reset_state() -> void:
 	theater_zoom_boost=1.0
 	_boost_goal=1.0
@@ -97,6 +110,16 @@ func reset_state() -> void:
 	_last_zoom=NAN
 	_last_camera=NAN
 	_last_camera_y=NAN
+	_shake_amp_x=0.0
+	_shake_amp_y=0.0
+	_shake_ticks_left=0
+	_shake_ticks_total=0
+	_shake_mode=HitFeedback.SHAKE_MODE_DEFAULT
+	_shake_impulse_ticks=0
+	_kick_offset=Vector2.ZERO
+	_kick_vel=Vector2.ZERO
+	_kick_ticks_left=0
+	_legacy_shake_seen=0.0
 
 func update_camera():
 	if arena.theater.is_freezing():
@@ -151,8 +174,110 @@ func stage_bounds(index: int = -1) -> Array:
 	var stage=arena.stage_data if index<0 else arena.stages[index]
 	return [float(stage.get("left",0.0)),float(stage.get("right",2047.0))]
 
+## Stage 9 双模震屏 + 打击方向镜头微冲 Kick（纯视觉偏移，绝不回写 arena.camera / 角色坐标，100% 守住 sep900/1202 边界锁）。
+func trigger_impact(response: Dictionary) -> void:
+	if response.is_empty():
+		return
+	var amp_x: float = clampf(float(response.get("shake", 0.0)), 0.0, SHAKE_MAX)
+	var raw_y: float = float(response.get("shake_y", -1.0))
+	var amp_y: float = clampf(amp_x * HitFeedback.LEGACY_Y_RATIO if raw_y < 0.0 else raw_y, 0.0, SHAKE_MAX)
+	var mode: String = str(response.get("shake_mode", HitFeedback.SHAKE_MODE_DEFAULT))
+	var is_seismic: bool = bool(response.get("seismic", false)) or mode == HitFeedback.SHAKE_MODE_SEISMIC
+	var impulse: int = maxi(1, int(response.get("impulse_ticks", 2))) if is_seismic else 0
+	var ticks: int = int(response.get("shake_ticks", 0))
+	if amp_x > 0.0 or amp_y > 0.0:
+		if ticks < 2:
+			ticks = maxi(12, impulse + 4) if is_seismic else clampi(roundi(maxf(amp_x, amp_y) * 2.0), 4, 16)
+		if _shake_ticks_left <= 0:
+			_shake_amp_x = amp_x
+			_shake_amp_y = amp_y
+			_shake_ticks_total = ticks
+			_shake_ticks_left = ticks
+			_shake_mode = HitFeedback.SHAKE_MODE_SEISMIC if is_seismic else HitFeedback.SHAKE_MODE_DEFAULT
+			_shake_impulse_ticks = impulse
+		else:
+			# 地震重砸优先级高于普通 2 帧震屏，不被后续轻震降级
+			if is_seismic or _shake_mode != HitFeedback.SHAKE_MODE_SEISMIC:
+				_shake_mode = HitFeedback.SHAKE_MODE_SEISMIC if is_seismic else HitFeedback.SHAKE_MODE_DEFAULT
+				_shake_impulse_ticks = maxi(_shake_impulse_ticks, impulse) if is_seismic else 0
+			_shake_amp_x = maxf(_shake_amp_x, amp_x)
+			_shake_amp_y = maxf(_shake_amp_y, amp_y)
+			_shake_ticks_left = maxi(_shake_ticks_left, ticks)
+			_shake_ticks_total = maxi(_shake_ticks_total, _shake_ticks_left)
+		if arena != null:
+			arena.shake = maxf(float(arena.shake), maxf(_shake_amp_x, _shake_amp_y))
+			_legacy_shake_seen = float(arena.shake)
+
+	var kick_x: float = clampf(float(response.get("camera_kick_x", 0.0)), -KICK_MAX, KICK_MAX)
+	var kick_y: float = clampf(float(response.get("camera_kick_y", 0.0)), -KICK_MAX, KICK_MAX)
+	if absf(kick_x) < 0.01 and absf(kick_y) < 0.01 and response.has("hit_shake_axis") and (amp_x > 0.0 or amp_y > 0.0):
+		var axis_val = response.get("hit_shake_axis", Vector2.RIGHT)
+		var axis: Vector2 = axis_val if axis_val is Vector2 else Vector2.RIGHT
+		var fallback_kick: float = clampf(maxf(amp_x, amp_y) * 0.65, 1.5, 8.0)
+		kick_x = roundf(axis.x * fallback_kick)
+		kick_y = roundf(axis.y * fallback_kick * 0.6)
+	if Vector2(kick_x, kick_y).length_squared() >= 0.25:
+		_kick_offset = Vector2(
+			clampf(_kick_offset.x + kick_x, -KICK_MAX, KICK_MAX),
+			clampf(_kick_offset.y + kick_y, -KICK_MAX, KICK_MAX)
+		)
+		_kick_vel = Vector2.ZERO
+		_kick_ticks_left = maxi(_kick_ticks_left, maxi(3, int(response.get("camera_kick_ticks", 5))))
+
 func decay_impact():
-	arena.shake*=0.82
+	var ext_shake: float = float(arena.shake) if arena != null else 0.0
+	if ext_shake > _legacy_shake_seen + 0.05 and _shake_ticks_left <= 0:
+		# 兼容未直连 trigger_impact 的旧路径：自动升格为 2 帧硬切整数震屏
+		_shake_amp_x = clampf(ext_shake, 0.0, SHAKE_MAX)
+		_shake_amp_y = _shake_amp_x * HitFeedback.LEGACY_Y_RATIO
+		_shake_mode = HitFeedback.SHAKE_MODE_DEFAULT
+		_shake_impulse_ticks = 0
+		_shake_ticks_total = clampi(roundi(_shake_amp_x * 2.0), 4, 16)
+		_shake_ticks_left = _shake_ticks_total
+	if _shake_ticks_left > 0:
+		_shake_ticks_left -= 1
+		if _shake_ticks_left <= 0:
+			_shake_amp_x = 0.0
+			_shake_amp_y = 0.0
+			_shake_ticks_total = 0
+			_shake_mode = HitFeedback.SHAKE_MODE_DEFAULT
+			_shake_impulse_ticks = 0
+			if arena != null:
+				arena.shake = 0.0
+		elif arena != null:
+			arena.shake = maxf(_shake_amp_x, _shake_amp_y) * (float(_shake_ticks_left) / float(maxi(1, _shake_ticks_total)))
+	elif arena != null:
+		arena.shake *= 0.72
+		if arena.shake < 0.25:
+			arena.shake = 0.0
+	_legacy_shake_seen = float(arena.shake) if arena != null else 0.0
+
+	if _kick_ticks_left > 0 or _kick_offset.length_squared() > 0.04 or _kick_vel.length_squared() > 1.0:
+		var sx: Vector2 = _spring(_kick_offset.x, _kick_vel.x, 0.0, KICK_OMEGA)
+		var sy: Vector2 = _spring(_kick_offset.y, _kick_vel.y, 0.0, KICK_OMEGA)
+		_kick_offset = Vector2(sx.x, sy.x)
+		_kick_vel = Vector2(sx.y, sy.y)
+		if _kick_ticks_left > 0:
+			_kick_ticks_left -= 1
+		if _kick_ticks_left <= 0 and _kick_offset.length_squared() < 0.09 and _kick_vel.length_squared() < 1.0:
+			_kick_offset = Vector2.ZERO
+			_kick_vel = Vector2.ZERO
+
+func get_impact_offset() -> Vector2:
+	return _shake_offset()
+
+func get_impact_state() -> Dictionary:
+	return {
+		"shake_amp_x": _shake_amp_x,
+		"shake_amp_y": _shake_amp_y,
+		"shake_ticks_left": _shake_ticks_left,
+		"shake_ticks_total": _shake_ticks_total,
+		"shake_mode": _shake_mode,
+		"impulse_ticks": _shake_impulse_ticks,
+		"kick_offset": _kick_offset,
+		"kick_ticks_left": _kick_ticks_left,
+		"offset": _shake_offset(),
+	}
 
 func projection_scale():
 	return arena.zoom_factor
@@ -259,7 +384,26 @@ func _boost_progress() -> float:
 	return clampf((theater_zoom_boost-1.0)/maxf(_boost_goal-1.0,0.0001),0.0,1.0)
 
 func _shake_offset() -> Vector2:
-	return Vector2(sin(arena.trace_tick*9.5+arena.tick),cos(arena.tick*3.7))*arena.shake
+	var shake_vec := Vector2.ZERO
+	if _shake_ticks_left > 0 and _shake_ticks_total > 0:
+		shake_vec = HitFeedback.screen_shake_offset(
+			_shake_amp_x,
+			_shake_ticks_left,
+			_shake_ticks_total,
+			_shake_amp_y,
+			_shake_mode,
+			_shake_impulse_ticks
+		)
+	elif arena != null and float(arena.shake) > 0.25:
+		var amp: float = clampf(float(arena.shake), 0.0, SHAKE_MAX)
+		var half: int = int(arena.tick) >> 1
+		var dir: float = 1.0 if half % 2 == 0 else -1.0
+		shake_vec = Vector2(roundf(dir * amp), roundf(dir * amp * HitFeedback.LEGACY_Y_RATIO))
+	var kick_vec := _kick_offset.round() if _kick_offset.length_squared() >= 0.25 else Vector2.ZERO
+	var total := shake_vec + kick_vec
+	if total == Vector2.ZERO:
+		return Vector2.ZERO
+	return Vector2(clampf(roundf(total.x), -SHAKE_MAX, SHAKE_MAX), clampf(roundf(total.y), -SHAKE_MAX, SHAKE_MAX))
 
 ## 舞台三层：far / mid 为背景视差层（以地平线为锚点向上绘制、高度随 projection 光学耦合、横向镜像平铺），
 ## ground 为 1:1 世界锁定层（parallax = 1.0、高度取 ground_world_height、与 scr() 同一套投影 → 脚底永不打滑）。
@@ -272,7 +416,9 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 	var scale=destination.size/VIEW
 	var anchor=stage_anchor(stage)
 	var live=is_equal_approx(float(stage_camera),float(arena.camera)) and is_equal_approx(float(projection),float(arena.zoom_factor))
-	var shake_x=_shake_offset().x if live else 0.0
+	var impact_ofs := _shake_offset() if live else Vector2.ZERO
+	var shake_x := impact_ofs.x
+	var shake_y := impact_ofs.y
 	var camera_x=anchor if is_equal_approx(float(stage_camera),LEGACY_CENTER) else roundf(float(stage_camera))
 	var ground_index=int(art.get("ground_index",art["keys"].size()-1))
 	var pan_limit=float(art.get("pan_limit",stage.get("pan_limit",1200.0)))
@@ -280,8 +426,8 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 		var texture=arena.pics[art["keys"][layer_index]]
 		var aspect=float(texture.get_width())/float(texture.get_height())
 		if layer_index==ground_index:
-			draw_corner_totems(stage,destination,camera_x,float(ground),float(projection),shake_x)
-			var horizon=float(ground)
+			var horizon=float(ground)+shake_y
+			draw_corner_totems(stage,destination,camera_x,horizon,float(projection),shake_x)
 			var locked=float(art.get("ground_world_height",art.height))*float(projection)
 			var tile_w=locked*aspect
 			var height=maxf(locked,(VIEW.y+SHAKE_MAX-horizon)/maxf(1.0-baseline,0.01))
@@ -291,8 +437,8 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 			# 远 / 中景以地平线为锚点向上生长：基准高 660 / 640 px，缩放系数按 0.35 / 0.65 与 projection 耦合，
 			# 建筑不再死锁屏幕高度；far 上缘之上由天空渐变无缝延展，任何缩放或浮空高度下 0 黑边。
 			# 与 ground 层共用动态地板线（实机 480），不再用死常数 stage.ground=514。
-			var horizon=float(ground)
 			var is_mid: bool=layer_index>0 and layer_index<ground_index
+			var horizon=float(ground)+roundf(shake_y*(0.55 if is_mid else 0.25))
 			var base_height: float=MID_BASE_HEIGHT if is_mid else FAR_BASE_HEIGHT
 			var coupling: float=MID_ZOOM_COUPLING if is_mid else FAR_ZOOM_COUPLING
 			var height: float=base_height*lerpf(1.0,float(projection)/maxf(zoom_near,0.01),coupling)
@@ -302,7 +448,7 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 			var top=horizon-height*baseline
 			if layer_index==0:
 				_draw_sky_fill(texture,destination,scale,top)
-			_tile_row(texture,400.0-pan-tile_w*0.5,tile_w,top,height,baseline,horizon,false,destination,scale)
+			_tile_row(texture,400.0-pan+roundf(shake_x*(0.5 if is_mid else 0.2))-tile_w*0.5,tile_w,top,height,baseline,horizon,false,destination,scale)
 	return true
 
 ## far 上缘之上的天空渐变：下缘取 far 贴图首行均值（与贴图上缘无缝），向上渐深至屏幕顶端。

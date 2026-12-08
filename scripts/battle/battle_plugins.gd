@@ -66,29 +66,130 @@ func reset() -> void:
 
 func hit_response(tier: Array, guard: bool, parry: bool, contact: Dictionary,
 		feedback: Dictionary) -> Dictionary:
-	var soften: bool = contact.has("combo_peak") and not contact.combo_peak and not guard
-	var severity := int(tier[0])
+	var soften: bool = contact.has("combo_peak") and not bool(contact.combo_peak) and not guard
+	var severity := int(tier[0]) if not tier.is_empty() and (tier[0] is int or tier[0] is float) else 5
 	var freeze := 3 if severity <= 4 else (5 if severity <= 5 else (7 if severity <= 8 else 9))
 	if guard: freeze = 3
 	if parry: freeze = 9
+	var raw_shake := float(tier[1]) if tier.size() > 1 else 2.0
+	var raw_flash := float(tier[2]) if tier.size() > 2 else 0.0
+	var raw_alpha := float(tier[3]) if tier.size() > 3 else 0.0
+	var raw_tint := int(tier[4]) if tier.size() > 4 else 3
+	var base_shake := raw_shake * (float(feedback.get("combo_shake", 0.7)) if soften else 1.0)
+	var hit_index := _extract_hit_index(contact)
+	var knockback := _extract_knockback(contact)
+	var axis := knockback.normalized() if knockback.length_squared() > 0.0001 else Vector2.RIGHT
 	var response := {
 		"freeze_ticks": freeze,
-		"shake": float(tier[1]) * (float(feedback.combo_shake) if soften else 1.0),
-		"flash_ticks": roundi(float(tier[2]) * (float(feedback.combo_flash) if soften else 1.0)),
-		"flash_alpha": float(tier[3]) * (float(feedback.combo_alpha) if soften else 1.0),
-		"tint_frames": int(tier[4]),
+		"defender_freeze_ticks": freeze,
+		"attacker_freeze_ticks": maxi(2, freeze - (0 if parry else 1)),
+		"shake": base_shake,
+		"shake_y": base_shake * 0.35,
+		"shake_mode": "alternate_2f",
+		"impulse_ticks": 0,
+		"shake_ticks": maxi(4, roundi(base_shake * 2.0)) if base_shake > 0.0 else 0,
+		"seismic": false,
+		"impact": "",
+		"flash_ticks": roundi(raw_flash * (float(feedback.get("combo_flash", 0.7)) if soften else 1.0)),
+		"flash_alpha": raw_alpha * (float(feedback.get("combo_alpha", 0.6)) if soften else 1.0),
+		"tint_frames": raw_tint,
 		"slow_frames": 0,
 		"hit_shake_target": 2 if guard else 3,
+		"hit_shake_ticks": freeze,
+		"hit_shake_vertical": 0.0,
+		"hit_shake_axis": axis,
+		"camera_kick_x": roundf(axis.x * clampf(base_shake * 0.8, 1.5, 8.0)) if base_shake > 0.0 else 0.0,
+		"camera_kick_y": 0.0,
+		"camera_kick_ticks": 4 if base_shake > 0.0 else 0,
+		"punch_zoom": 0,
+		"camera_locked": base_shake <= 0.0,
+		"sfx_tier": "parry" if parry else ("guard" if guard else ("S1_light" if severity <= 4 else ("S2_mid" if severity <= 5 else ("S3_heavy" if severity <= 12 else "S4_super")))),
+		"tier_name": "mid",
+		"tier_level": 1,
+		"slot": str(contact.get("slot", "")),
+		"is_guard": guard,
+		"is_parry": parry,
+		"multihit_index": hit_index,
+		"multihit_total": 0,
+		"multihit_final": false,
+		"flash_uniforms": {
+			"key": "parry" if parry else ("guard" if guard else "mid"),
+			"peak": 0.85 if parry else (0.55 if guard else 0.75),
+			"hold_ticks": 2,
+			"steps": 3 if (guard or parry) else 4,
+			"ticks": maxi(freeze, 3),
+			"color": Color("#FFD25A") if parry else (Color("#9FD8FF") if guard else Color.WHITE),
+		},
 	}
 	if hit_feedback != null:
-		var override = hit_feedback.compute_hit_response(tier.duplicate(), guard, parry, bool(contact.get("combo_peak", false)),
-			str(contact.get("slot", "")), str(contact.get("move_id", "")), int(contact.get("hit_index", -1)))
+		var combo_peak := bool(contact.get("combo_peak", true))
+		var override = hit_feedback.compute_hit_response(
+			tier.duplicate(),
+			guard,
+			parry,
+			combo_peak,
+			str(contact.get("slot", "")),
+			str(contact.get("move_id", "")),
+			hit_index,
+			knockback
+		)
 		if override is Dictionary:
-			for field in response:
-				var value = override.get(field)
-				if (value is int or value is float) and is_finite(float(value)):
-					response[field] = int(value) if response[field] is int else float(value)
+			for field in override.keys():
+				var value = override[field]
+				if value is int:
+					response[field] = int(value) if (not response.has(field) or response[field] is int) else float(value)
+				elif value is float:
+					if is_finite(value):
+						response[field] = int(roundi(value)) if (response.has(field) and response[field] is int) else value
+				elif value is Dictionary:
+					response[field] = (value as Dictionary).duplicate(true)
+				elif value is Array:
+					response[field] = (value as Array).duplicate(true)
+				elif value is bool or value is String or value is StringName or value is Vector2 or value is Color:
+					response[field] = value
 	return response
+
+func _extract_hit_index(contact: Dictionary) -> int:
+	if contact.has("hit_index"):
+		return int(contact.get("hit_index", -1))
+	if contact.has("segment_index"):
+		return int(contact.get("segment_index", -1))
+	if contact.has("audio_segment"):
+		var seg = contact.get("audio_segment")
+		if seg is int:
+			return seg
+		var s := str(seg)
+		if s.is_valid_int():
+			return int(s)
+	return -1
+
+func _extract_knockback(contact: Dictionary) -> Vector2:
+	var direct = contact.get("knockback_vec", null)
+	if direct is Vector2:
+		return direct
+	var face := 0.0
+	for fk in ["attacker_face", "face", "dir"]:
+		if contact.has(fk) and (contact[fk] is int or contact[fk] is float) and float(contact[fk]) != 0.0:
+			face = signf(float(contact[fk]))
+			break
+	var raw = contact.get("knockback", null)
+	if raw is Vector2:
+		var v: Vector2 = raw
+		if face != 0.0 and v.x > 0.0 and face < 0.0:
+			v.x = -v.x
+		return v
+	if raw is Array and raw.size() >= 2:
+		var kx := float(raw[0])
+		var ky := float(raw[1])
+		if face != 0.0:
+			kx = absf(kx) * face if kx >= 0.0 else kx
+		return Vector2(kx, ky)
+	if raw is int or raw is float:
+		var mag := float(raw)
+		return Vector2((absf(mag) * face if face != 0.0 else mag), 0.0)
+	if face != 0.0:
+		return Vector2(face, 0.0)
+	return Vector2.ZERO
 
 func decide(tick: int, rng: RandomNumberGenerator, difficulty: int,
 		actor, enemy, shots: Array, stage: Dictionary, side: int = 1, controller = null) -> Dictionary:

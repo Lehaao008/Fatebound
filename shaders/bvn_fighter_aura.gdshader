@@ -11,12 +11,13 @@ shader_type canvas_item;
 uniform float aura_strength : hint_range(0.0, 1.5) = 0.0;
 uniform vec4 aura_color : source_color = vec4(1.0, 0.35, 0.1, 1.0);
 uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float time_sec = 0.0;
 
 const float ALPHA_CUT = 0.5;        // 像素实心判定
 const float WAVE_STEPS = 3.0;       // 气浪亮度量化级数（像素色阶，不出现平滑渐变）
 const float PULSE_STEPS = 4.0;      // 整体呼吸量化级数
-const vec3 HOT_CORE = vec3(1.0, 0.95, 0.78);
+const vec3 HOT_CORE = vec3(1.0, 0.96, 0.82);
 
 varying vec4 v_modulate;
 
@@ -38,9 +39,14 @@ void fragment() {
 	vec4 src = texture(TEXTURE, uv_c) * in_bounds(uv_c);
 
 	vec4 col = src * v_modulate;
-	col.rgb = mix(col.rgb, vec3(1.0), flash_amount);
+	float f_amt = clamp(flash_amount, 0.0, 1.0);
+	if (f_amt > 0.001 && src.a >= ALPHA_CUT) {
+		// 受击 2~3 帧硬朗白闪 / 格挡冰蓝闪（高值略微过曝增强打击瞬间辨识度）
+		vec3 target_rgb = flash_color.rgb * (1.0 + 0.32 * step(0.75, f_amt));
+		col.rgb = mix(col.rgb, target_rgb, f_amt);
+	}
 
-	if (aura_strength > 0.0 && src.a < ALPHA_CUT) {
+	if (src.a < ALPHA_CUT && (aura_strength > 0.001 || f_amt > 0.20)) {
 		vec2 dx = vec2(ts.x, 0.0);
 		vec2 dy = vec2(0.0, ts.y);
 		// 4 邻域 alpha 边缘检测：1px 圈 / 2px 圈
@@ -48,32 +54,44 @@ void fragment() {
 		float r1 = SOLID(uv_c + dx);
 		float u1 = SOLID(uv_c - dy);
 		float d1 = SOLID(uv_c + dy);   // 下方是身体 → 本像素在头顶 / 肩上
-		float l2 = SOLID(uv_c - dx * 2.0);
-		float r2 = SOLID(uv_c + dx * 2.0);
-		float u2 = SOLID(uv_c - dy * 2.0);
-		float d2 = SOLID(uv_c + dy * 2.0);
 		float ring1 = max(max(l1, r1), max(u1, d1));
-		float ring2 = max(max(l2, r2), max(u2, d2)) * (1.0 - ring1);
 
-		if (ring1 + ring2 > 0.0) {
-			// 气浪：沿 y 向上滚动的像素带 + x 方向扰动，量化成 WAVE_STEPS 级
-			float wave = sin(px.y * 0.9 + time_sec * 9.0 + sin(px.x * 0.55 + time_sec * 3.1) * 1.6);
-			wave = floor((wave * 0.5 + 0.5) * WAVE_STEPS + 0.5) / WAVE_STEPS;
-			// 呼吸脉冲（1.5Hz），量化
-			float pulse = 0.78 + 0.22 * sin(time_sec * 9.42478);
-			pulse = floor(pulse * PULSE_STEPS + 0.5) / PULSE_STEPS;
-			// 方向：上方（下邻为身体）火舌更旺；纯脚底（上邻为身体）减弱
-			float up_bias = max(d1, d2 * ring2);
-			float down_bias = max(u1, u2 * ring2) * (1.0 - up_bias);
-			float dir_gain = 1.0 + 0.35 * up_bias - 0.35 * down_bias;
-			// 第 1 圈实心；第 2 圈只在气浪 ≥ 1/3 时出现 → 像素火舌闪烁
-			float tongue = step(0.34, wave) * (0.45 + 0.55 * wave);
-			float ring_a = ring1 * (0.85 + 0.15 * wave) + ring2 * tongue * (0.55 + 0.25 * up_bias);
-			float a = clamp(aura_strength * ring_a * pulse * dir_gain, 0.0, 1.0) * aura_color.a * v_modulate.a;
-			// 颜色：贴身圈向热白芯偏，外圈纯 aura_color；aura_strength > 1 时整体过曝
-			vec3 c = mix(aura_color.rgb, HOT_CORE, ring1 * wave * 0.4);
-			c *= 1.0 + max(aura_strength - 1.0, 0.0);
-			col = vec4(c, a);
+		if (aura_strength > 0.001) {
+			float l2 = SOLID(uv_c - dx * 2.0);
+			float r2 = SOLID(uv_c + dx * 2.0);
+			float u2 = SOLID(uv_c - dy * 2.0);
+			float d2 = SOLID(uv_c + dy * 2.0);
+			float ring2 = max(max(l2, r2), max(u2, d2)) * (1.0 - ring1);
+
+			if (ring1 + ring2 > 0.0) {
+				// 2px 像素块量化气浪：沿 y 向上滚动 + x 扰动，拒绝亚像素抖动
+				vec2 qpx = floor(px * 0.5) * 2.0;
+				float wave = sin(qpx.y * 0.55 + time_sec * 10.5 + sin(qpx.x * 0.42 + time_sec * 3.6) * 1.5);
+				wave = floor((wave * 0.5 + 0.5) * WAVE_STEPS + 0.5) / WAVE_STEPS;
+				// 2px 边缘呼吸脉冲（量化 4 阶）
+				float pulse = 0.76 + 0.24 * sin(time_sec * 9.42478);
+				pulse = floor(pulse * PULSE_STEPS + 0.5) / PULSE_STEPS;
+				// 方向：上方（下邻为身体）火舌更旺；纯脚底（上邻为身体）减弱
+				float up_bias = max(d1, d2 * ring2);
+				float down_bias = max(u1, u2 * ring2) * (1.0 - up_bias);
+				float dir_gain = 1.0 + 0.38 * up_bias - 0.35 * down_bias;
+				// 第 1 圈实心热芯；第 2 圈按 2px 气浪量化火舌闪烁
+				float tongue = step(0.32, wave) * (0.50 + 0.50 * wave);
+				float ring_a = ring1 * (0.88 + 0.12 * wave) + ring2 * tongue * (0.60 + 0.28 * up_bias);
+				float a = clamp(aura_strength * ring_a * pulse * dir_gain, 0.0, 1.0) * aura_color.a * v_modulate.a;
+				vec3 c = mix(aura_color.rgb, HOT_CORE, ring1 * (0.28 + 0.35 * wave));
+				c *= 1.0 + max(aura_strength - 0.85, 0.0) * 0.75;
+				// 受击瞬间给外缘也叠一点硬边闪光，增强打击对比
+				if (f_amt > 0.20) {
+					c = mix(c, flash_color.rgb, ring1 * f_amt * 0.65);
+					a = max(a, ring1 * f_amt * 0.85 * v_modulate.a);
+				}
+				col = vec4(c, a);
+			}
+		} else if (ring1 > 0.0 && f_amt > 0.20) {
+			// 纯受击 / 格挡瞬间 1px 硬朗外缘闪边，让无气焰基础形态也一眼爆出打击/防御光感
+			float rim_a = clamp(f_amt * 0.92, 0.0, 1.0) * flash_color.a * v_modulate.a;
+			col = vec4(flash_color.rgb * 1.15, rim_a);
 		}
 	}
 	COLOR = col;

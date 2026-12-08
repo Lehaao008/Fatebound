@@ -11,6 +11,7 @@ render_mode blend_premul_alpha;
 // pixel_snap：采样永远钉在 texel 中心（核心像素 1:1 硬边）；晕光按 pixel_snap×pixel_snap 像素块量化，形成块状像素 bloom。
 
 uniform float intensity : hint_range(0.0, 3.0) = 1.45;
+uniform float flash_boost : hint_range(0.0, 1.5) = 0.0;
 uniform vec4 tint_core : source_color = vec4(1.0);
 uniform float pixel_snap : hint_range(1.0, 4.0) = 2.0;
 uniform float ink_preserve : hint_range(0.0, 1.0) = 1.0;
@@ -54,11 +55,12 @@ void fragment() {
 	float outline_keep = smoothstep(OUTLINE_LUMA, OUTLINE_LUMA + OUTLINE_SOFT, lum);
 	float core = core_of(src);
 
-	// 本体：暗描边归零；亮核按 intensity 提亮并向 tint_core 偏色（核心越亮越接近 tint 白芯）
+	// 本体：暗描边归零；亮核按 intensity + flash_boost 提亮并向 tint_core 偏色（核心越亮越接近 tint 白芯）
+	float eff_intensity = clamp(intensity + flash_boost, 0.0, 3.5);
 	vec3 base = src.rgb * outline_keep;
-	vec3 lit = base * (1.0 + core * intensity);
-	lit = mix(lit, lit * tint_core.rgb + tint_core.rgb * core * 0.25 * intensity, core);
-	vec3 body = lit * src.a * intensity;
+	vec3 lit = base * (1.0 + core * eff_intensity);
+	lit = mix(lit, lit * tint_core.rgb + tint_core.rgb * core * 0.25 * eff_intensity, core);
+	vec3 body = lit * src.a * eff_intensity;
 
 	// 块状晕光：以 pixel_snap 块为单位取 4 邻域亮核（只认亮核，暗描边不会长晕）
 	float snap = max(floor(pixel_snap + 0.5), 1.0);
@@ -84,7 +86,7 @@ void fragment() {
 
 	// 暗描边像素上不叠晕光（保持 2px 描边干净）；透明区 / 亮区允许晕光
 	float is_outline = max(ink, opaque * (1.0 - outline_keep));
-	vec3 glow = halo_rgb * tint_core.rgb * halo * HALO_GAIN * intensity * (1.0 - is_outline);
+	vec3 glow = halo_rgb * tint_core.rgb * halo * HALO_GAIN * eff_intensity * (1.0 - is_outline);
 
 	vec3 rgb = (body + glow) * v_modulate.rgb * v_modulate.a * tint_core.a;
 	rgb = clamp(rgb, vec3(0.0), vec3(MAX_ADD)) * (1.0 - ink);
