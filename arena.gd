@@ -4,9 +4,11 @@ const PoseResolver = preload("res://scripts/battle/pose_resolver.gd")
 const ComboRhythm = preload("res://scripts/battle/combo_rhythm_controller.gd")
 const CameraRig = preload("res://scripts/battle/camera_rig.gd")
 const FallbackVFX = preload("res://scripts/battle/fallback_vfx.gd")
+const UIRouterScript = preload("res://scripts/ui/ui_router.gd")
 var pose = PoseResolver.new(self)
 var camera_rig = CameraRig.new(self)
 var fallback_vfx = FallbackVFX.new(self)
+var ui_router = UIRouterScript.new()
 var _battle_qa: RefCounted
 var battle_qa: RefCounted:
 	get:
@@ -40,7 +42,16 @@ const TITLES=["方源","龙公"]
 const KEYS=["up","down","left","right","attack","jump","dash","skill","super","assist"]
 const KEY_NAMES=["向上","防御","向左","向右","普攻","跳跃","瞬步","远程","必杀","助攻"]
 const DEFAULT_BINDINGS=[[KEY_W,KEY_S,KEY_A,KEY_D,KEY_J,KEY_K,KEY_L,KEY_U,KEY_I,KEY_O],[KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_KP_1,KEY_KP_2,KEY_KP_3,KEY_KP_4,KEY_KP_5,KEY_KP_6]]
+const DEFAULT_JOY_BINDINGS=[
+	[JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_X,JOY_BUTTON_A,JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_Y,JOY_BUTTON_B,JOY_BUTTON_LEFT_SHOULDER],
+	[JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_X,JOY_BUTTON_A,JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_Y,JOY_BUTTON_B,JOY_BUTTON_LEFT_SHOULDER]
+]
+const RESERVED_KEYS=[KEY_F2,KEY_F3,KEY_F4,KEY_F5,KEY_F6,KEY_F7,KEY_F8,KEY_F9,KEY_F10,KEY_F11,KEY_F12,KEY_PERIOD,KEY_6,KEY_KP_7]
 var bindings=DEFAULT_BINDINGS.duplicate(true)
+var joy_bindings=DEFAULT_JOY_BINDINGS.duplicate(true)
+var _joy_axis_dir=[{"x":0,"y":0},{"x":0,"y":0}]
+var ui_clock_ms: int = 0
+var shake_offset := Vector2.ZERO
 var held=[{},{}]
 var taps=[{},{}]
 var fighters=[]
@@ -264,13 +275,16 @@ func apply_stage5c_rules():
 				if index + 1 < Fighter.NORMAL_SLOTS.size():
 					cancels.append(Fighter.NORMAL_SLOTS[index + 1])
 				var active: int = 5 if index == 5 else 4
-				move.merge({"frames": frames, "hit_frames": [hit_frame], "startup": hit_frame - 1, "active": active,
+				var defaults := {"frames": frames, "hit_frames": [hit_frame], "startup": hit_frame - 1, "active": active,
 					"recovery": frames - hit_frame - active + 1, "cancel_window": [hit_frame + 2, frames],
 					"hit_cancel_window": [hit_frame, frames], "chain_buffer_window": [hit_frame - 3, frames],
 					"min_chain_commit_tick": beat, "cancel_into": cancels, "step": ComboRhythm.NORMAL_STEPS[index],
-					"hitstop": [5, 6, 7, 8, 10, 14][index], "hitstun": [26, 28, 30, 32, 36, 42][index],
-					"blockstun": [17, 18, 19, 20, 22, 24][index],
-					"knockback": [[18, 0], [22, 0], [26, 0], [32, 0], [40, 0], [26, -15]][index]}, true)
+					"knockback": [[18, 0], [22, 0], [26, 0], [32, 0], [40, 0], [26, -15]][index]}
+				# 不再静默覆写回 Stage 6 慢节奏 hitstop [5..14]，仅缺省补齐 BVN 节奏表。
+				if not move.has("hitstop"): defaults["hitstop"] = [3, 3, 4, 4, 6, 10][index]
+				if not move.has("hitstun"): defaults["hitstun"] = [20, 21, 22, 23, 26, 38][index]
+				if not move.has("blockstun"): defaults["blockstun"] = [11, 11, 12, 13, 15, 18][index]
+				move.merge(defaults, true)
 				if index == 5:move["hitType"]=5
 			definitions[slot]=move
 		for slot in definitions:
@@ -398,9 +412,14 @@ func _ready():
 			var stored=cfg.get_value("keys",str(s),bindings[s])
 			if stored is Array and stored.size()==KEYS.size() and stored.all(func(code):return code is int and code>0):
 				bindings[s]=stored
+			var stored_joy=cfg.get_value("joy",str(s),joy_bindings[s])
+			if stored_joy is Array and stored_joy.size()==KEYS.size() and stored_joy.all(func(btn):return btn is int and btn>=0):
+				joy_bindings[s]=stored_joy
 		stage_motion=cfg.get_value("display","motion",true)
 	source_rng.randomize()
 	load_round_config()
+	ui_router.setup(self)
+	ui_router.on_view_changed(view)
 	build_menu()
 	update_menu_audio()
 	for arg in user_args:
@@ -450,7 +469,7 @@ func change_round_config(index):
 	save_round_config()
 
 func save_settings():
-	save_user_config("keys.cfg",{"keys":{"0":bindings[0],"1":bindings[1]},"display":{"motion":stage_motion}})
+	save_user_config("keys.cfg",{"keys":{"0":bindings[0],"1":bindings[1]},"joy":{"0":joy_bindings[0],"1":joy_bindings[1]},"display":{"motion":stage_motion}})
 
 func save_user_config(name, changes):
 	settings_pending[name]=changes.duplicate(true)
@@ -474,6 +493,42 @@ func set_volume(index,value,persist=true):
 	impact_audio.set_mix(mix)
 	if persist:save_round_config()
 	queue_redraw()
+	if ui_router!=null:ui_router.queue_redraw()
+
+func key_label_for(side: int, slot: int) -> String:
+	return OS.get_keycode_string(bindings[side][slot])
+
+func joy_label_for(side: int, slot: int) -> String:
+	var btn := int(joy_bindings[side][slot])
+	match btn:
+		JOY_BUTTON_A: return "A"
+		JOY_BUTTON_B: return "B"
+		JOY_BUTTON_X: return "X"
+		JOY_BUTTON_Y: return "Y"
+		JOY_BUTTON_LEFT_SHOULDER: return "LB"
+		JOY_BUTTON_RIGHT_SHOULDER: return "RB"
+		JOY_BUTTON_DPAD_UP: return "D↑"
+		JOY_BUTTON_DPAD_DOWN: return "D↓"
+		JOY_BUTTON_DPAD_LEFT: return "D←"
+		JOY_BUTTON_DPAD_RIGHT: return "D→"
+		JOY_BUTTON_START: return "ST"
+		JOY_BUTTON_BACK: return "BK"
+	return "B%d" % btn
+
+func bind_settings_store(store) -> void:
+	if ui_router != null:
+		ui_router.bind_settings_store(store)
+
+func toggle_fullscreen() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var window := get_window()
+	if window == null:
+		return
+	window.borderless = false
+	window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+	if ui_router != null:
+		ui_router.settings_modal.window_mode_index = 2 if window.mode == Window.MODE_FULLSCREEN else 0
 
 func slider_value(x):
 	return roundi((x-554)*100.0/136.0)
@@ -646,9 +701,12 @@ func add_air_special(base,alt):
 					e[1]="air_"+e[1]
 		base.frames.append(row)
 func go(dest):
-	if settings_drag_channel>=0:
+	if settings_drag_channel>=0 or (ui_router!=null and not ui_router.settings_modal.drag_mode.is_empty()):
 		settings_drag_channel=-1
-		save_round_config()
+		if ui_router!=null:
+			ui_router.handle_mouse_release()
+		else:
+			save_round_config()
 	view=dest
 	held=[{},{}]
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
@@ -656,62 +714,31 @@ func go(dest):
 	rebinding=-1
 	taps=[{},{}]
 	step_request=false
+	if ui_router!=null:ui_router.on_view_changed(dest)
 	build_menu()
 	update_menu_audio()
 	queue_redraw()
+	if ui_router!=null:ui_router.queue_redraw()
 func item(label,x,y,w,h,cmd):menu.append([label,Rect2(x,y,w,h),cmd])
 func build_menu():
-	menu=[]
-	match view:
-		"title":
-			var modes=[["人机对决","cpu"],["同屏双人","pvp"],["训练模式","training"]]
-			modes.append(["设置与改键","settings"])
-			for i in modes.size():item(modes[i][0],52,265+i*53,254,46,modes[i][1])
-		"select":
-			for i in 3:item([TITLES[0],TITLES[1],"随机"][i],262+i*96,126,84,84,"pick"+str(i))
-			for i in 3:item(ASSIST_NAMES[i],257+i*97,264,92,82,"assist"+str(i))
-			item("选择 1P",280,367,110,44,"slot0")
-			item("选择 "+("人机" if mode==0 else "2P"),405,367,110,44,"slot1")
-			item("‹",253,468,44,47,"stage_prev")
-			item("›",503,468,44,47,"stage_next")
-			item("返回",29,540,115,46,"back")
-			item("对局设置",155,540,128,46,"match")
-			item("入场迎战",611,532,157,53,"start")
-		"settings":
-			item(["1P 键位","2P 键位"][bind_side],32,104,237,44,"side")
-			for i in 10:
-				var cap="按下新键…" if rebinding==i else OS.get_keycode_string(bindings[bind_side][i])
-				item(KEY_NAMES[i]+"  "+cap,32+(i%2)*206,161+floori(i/2.0)*57,194,48,"bind"+str(i))
-			for i in mix.size():
-				item("−",487,162+i*81,54,47,"lower"+str(i))
-				item("+",702,162+i*81,54,47,"raise"+str(i))
-			item("场景动态  "+on_off(stage_motion),487,410,269,49,"motion")
-			item("返回",32,533,129,47,"back")
-			item("撤销",177,533,104,47,"undo_keys")
-			item("默认键位",299,533,141,47,"default_keys")
-			if not settings_pending.is_empty():item("重试保存",487,533,269,47,"retry_settings")
-		"match":
-			var labels=["血量倍率  %d%%"%round_config.hp,"难度  %d"%(difficulty+1),"每局时间  %d 秒"%round_config.time,"判定框  "+on_off(round_config.boxes),"F2 单帧  "+on_off(round_config.step),"局制  "+("三局两胜" if round_config.get("wins",2)==2 else "一局定胜")]
-			for i in labels.size():item(labels[i],98+(i%2)*304,134+floori(i/2.0)*74,294,54,"rule"+str(i if i<3 else i+1))
-			item("返回",98,490,145,48,"back")
-		"pause":
-			item("继续对战",41,187,198,49,"resume")
-			item("对局设置",41,244,198,49,"match")
-			item("设置与改键",41,301,198,49,"settings")
-			item("再战一局",41,358,198,49,"start")
-			item("返回选人",41,415,198,49,"select")
-			item("查看 %dP"%((1-move_list_side)+1),41,476,95,38,"move_side")
-			item("%d / 2"%[move_list_page+1],144,476,95,38,"move_page")
-		"result":
-			item("再战一局",424,420,155,48,"start")
-			item("返回选人",424,484,155,48,"select")
-			item("返回主菜单",592,484,176,48,"back")
+	if ui_router != null and ui_router.arena == self:
+		menu = ui_router.build_menu()
+	else:
+		menu = []
 	if menu.is_empty():selected=0
 	else:selected=clampi(selected,0,menu.size()-1)
+	if ui_router != null:ui_router.queue_redraw()
 
 func dispatch(cmd):
 	var click=sounds[0]
-	if DisplayServer.get_name()!="headless" and mix[1]>0:click.play()
+	if ui_router != null:
+		ui_router.play_sfx("back" if cmd == "back" else "confirm", mix[1])
+	elif DisplayServer.get_name()!="headless" and mix[1]>0:
+		click.play()
+	if ui_router != null and ui_router.handle_command(cmd):
+		queue_redraw()
+		ui_router.queue_redraw()
+		return
 	match cmd:
 		"cpu","pvp","training":
 			training=cmd=="training"
@@ -758,7 +785,7 @@ func dispatch(cmd):
 			move_list_side=1-move_list_side
 			build_menu()
 		"move_page":
-			move_list_page=1-move_list_page
+			move_list_page=(move_list_page+1)%5
 			build_menu()
 		"undo_keys":
 			if not binding_undo.is_empty():
@@ -768,38 +795,142 @@ func dispatch(cmd):
 		"default_keys":
 			binding_undo.append(bindings.duplicate(true))
 			bindings=DEFAULT_BINDINGS.duplicate(true)
+			joy_bindings=DEFAULT_JOY_BINDINGS.duplicate(true)
 			save_settings()
 		"retry_settings":
 			for name in settings_pending.keys():save_user_config(name,settings_pending[name])
 		_:
-			var code=int(cmd.right(1))
-			if cmd.begins_with("rule"):change_round_config(code)
-			elif cmd.begins_with("pick"):select_heroes[selected_slot]=code
-			elif cmd.begins_with("assist"):supports[selected_slot]=code
-			elif cmd.begins_with("slot"):selected_slot=code
+			if cmd.begins_with("rule"):
+				change_round_config(int(cmd.trim_prefix("rule")))
+			elif cmd.begins_with("pick"):
+				var roster_n: int = ui_router.get_roster().size() if ui_router != null else ids.size()
+				select_heroes[selected_slot] = clampi(int(cmd.trim_prefix("pick")), 0, roster_n)
+			elif cmd.begins_with("assist"):
+				supports[selected_slot] = clampi(int(cmd.trim_prefix("assist")), 0, ASSIST_NAMES.size() - 1)
+			elif cmd.begins_with("slot"):
+				selected_slot = clampi(int(cmd.trim_prefix("slot")), 0, 1)
 			elif cmd.begins_with("bind"):
-				rebinding=code
-				settings_feedback="按下新键，Esc 取消"
+				rebinding = clampi(int(cmd.trim_prefix("bind")), 0, KEYS.size() - 1)
+				settings_feedback="按下新键或手柄按键，Esc 取消"
 				build_menu()
-			elif cmd.begins_with("lower") or cmd.begins_with("raise"):
-				mix[code]=clampi(mix[code]+(10 if cmd.begins_with("raise") else -10),0,100)
+			elif cmd.begins_with("lower"):
+				var ch := clampi(int(cmd.trim_prefix("lower")), 0, mix.size() - 1)
+				mix[ch]=clampi(mix[ch]-10,0,100)
+				impact_audio.set_mix(mix)
+				save_round_config()
+			elif cmd.begins_with("raise"):
+				var ch := clampi(int(cmd.trim_prefix("raise")), 0, mix.size() - 1)
+				mix[ch]=clampi(mix[ch]+10,0,100)
 				impact_audio.set_mix(mix)
 				save_round_config()
 			build_menu()
 	queue_redraw()
+	if ui_router != null:ui_router.queue_redraw()
+
+func _apply_player_input(side: int, input: String, pressed: bool) -> void:
+	held[side][input]=pressed
+	if pressed:
+		taps[side][input]=true
+		if input in ["attack","skill","super"]:
+			for direction in ["up","down","left","right"]:
+				if held[side].get(direction,false):taps[side][direction]=true
+
+func _handle_joypad_input(e: InputEvent) -> void:
+	var side := clampi(e.device, 0, 1)
+	if e is InputEventJoypadButton:
+		var btn := int(e.button_index)
+		if rebinding >= 0 and e.pressed:
+			if btn == JOY_BUTTON_BACK:
+				rebinding = -1
+				settings_feedback = "已取消改键"
+			else:
+				var prior: int = joy_bindings[bind_side].find(btn)
+				if prior >= 0:
+					joy_bindings[bind_side][prior] = joy_bindings[bind_side][rebinding]
+				joy_bindings[bind_side][rebinding] = btn
+				rebinding = -1
+				save_settings()
+				settings_feedback = "已保存手柄键位"
+			build_menu()
+			queue_redraw()
+			return
+		if view == "fight":
+			if e.pressed and btn == JOY_BUTTON_START:
+				go("pause")
+				return
+			for j in KEYS.size():
+				if btn == int(joy_bindings[side][j]):
+					_apply_player_input(side, KEYS[j], e.pressed)
+			return
+		if not e.pressed:
+			return
+		if btn == JOY_BUTTON_LEFT_SHOULDER and ui_router != null and ui_router.handle_tab_step(-1):
+			queue_redraw()
+			return
+		if btn == JOY_BUTTON_RIGHT_SHOULDER and ui_router != null and ui_router.handle_tab_step(1):
+			queue_redraw()
+			return
+		if btn == JOY_BUTTON_B or (btn == JOY_BUTTON_START and view == "pause"):
+			if view == "pause":resume_match()
+			else:dispatch("back")
+			return
+		if not menu.is_empty():
+			if btn == JOY_BUTTON_A or btn == JOY_BUTTON_START:
+				dispatch(menu[selected][2])
+			elif btn in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT]:
+				var delta := 1 if btn in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_RIGHT] else -1
+				selected = posmod(selected + delta, menu.size())
+				queue_redraw()
+				if ui_router != null:ui_router.queue_redraw()
+		return
+	if e is InputEventJoypadMotion:
+		var deadzone := 0.45
+		if e.axis == JOY_AXIS_LEFT_X:
+			var nx := -1 if e.axis_value < -deadzone else (1 if e.axis_value > deadzone else 0)
+			if nx == int(_joy_axis_dir[side].x):
+				return
+			_joy_axis_dir[side].x = nx
+			if view == "fight":
+				_apply_player_input(side, "left", nx < 0)
+				_apply_player_input(side, "right", nx > 0)
+			elif nx != 0 and not menu.is_empty():
+				selected = posmod(selected + (1 if nx > 0 else -1), menu.size())
+				queue_redraw()
+				if ui_router != null:ui_router.queue_redraw()
+		elif e.axis == JOY_AXIS_LEFT_Y:
+			var ny := -1 if e.axis_value < -deadzone else (1 if e.axis_value > deadzone else 0)
+			if ny == int(_joy_axis_dir[side].y):
+				return
+			_joy_axis_dir[side].y = ny
+			if view == "fight":
+				_apply_player_input(side, "up", ny < 0)
+				_apply_player_input(side, "down", ny > 0)
+			elif ny != 0 and not menu.is_empty():
+				selected = posmod(selected + (1 if ny > 0 else -1), menu.size())
+				queue_redraw()
+				if ui_router != null:ui_router.queue_redraw()
 
 func _input(e):
+	if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+		_handle_joypad_input(e)
+		return
 	if e is InputEventMouse and rebinding>=0:return
-	if settings_drag_channel>=0:
+	if settings_drag_channel>=0 or (ui_router!=null and not ui_router.settings_modal.drag_mode.is_empty()):
 		if e is InputEventMouseMotion:
-			set_volume(settings_drag_channel,slider_value(e.position.x),false)
+			if ui_router!=null and ui_router.handle_mouse_motion(e.position):
+				return
+			if settings_drag_channel>=0:
+				set_volume(settings_drag_channel,slider_value(e.position.x),false)
 			return
 		if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and not e.pressed:
 			settings_drag_channel=-1
-			save_round_config()
+			if ui_router!=null:
+				ui_router.handle_mouse_release()
+			else:
+				save_round_config()
 			return
 	if e is InputEventMouseMotion and view!="fight":
-		var over=view=="settings" and Rect2(553,145,138,245).has_point(e.position)
+		var over: bool = ui_router != null and ui_router.is_over_interactive(e.position)
 		for n in menu.size():
 			if menu[n][1].has_point(e.position):
 				selected=n
@@ -807,17 +938,12 @@ func _input(e):
 				break
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if over else Input.CURSOR_ARROW)
 		queue_redraw()
+		if ui_router != null:ui_router.queue_redraw()
 	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and e.pressed:
-		if view=="fight" and Rect2(366,56,68,29).has_point(e.position):go("pause")
-		elif view=="fight" and training and Rect2(12,96,170,25).has_point(e.position):
-			training_panel_open=not training_panel_open
+		if ui_router != null and ui_router.handle_click(e.position):
 			queue_redraw()
-		elif view=="settings" and Rect2(553,145,138,245).has_point(e.position):
-			var index=floori((e.position.y-145)/81.0)
-			if index in range(3):
-				settings_drag_channel=index
-				set_volume(index,slider_value(e.position.x),false)
-		elif view!="fight":
+			return
+		if view!="fight":
 			for m in menu:
 				if m[1].has_point(e.position):
 					dispatch(m[2])
@@ -828,10 +954,12 @@ func _input(e):
 		if code==KEY_ESCAPE:
 			rebinding=-1
 			settings_feedback="已取消改键"
-		elif code==0 or code in [KEY_F2,KEY_F3,KEY_F4,KEY_F5,KEY_F6,KEY_F7,KEY_F8,KEY_F9,KEY_F11,KEY_6,KEY_KP_7]:
+		elif code==0 or code in RESERVED_KEYS:
 			settings_feedback="该键用于固定操作，请另选一键"
+			if ui_router != null:ui_router.play_sfx("error", mix[1])
 		elif bindings[1-bind_side].has(code):
 			settings_feedback="与另一位玩家冲突，请另选一键"
+			if ui_router != null:ui_router.play_sfx("error", mix[1])
 		else:
 			binding_undo.append(bindings.duplicate(true))
 			var prior=bindings[bind_side].find(code)
@@ -840,12 +968,15 @@ func _input(e):
 			rebinding=-1
 			save_settings()
 			if prior>=0 and settings_pending.is_empty():settings_feedback="已保存并交换同玩家键位"
+			if ui_router != null:ui_router.play_sfx("confirm", mix[1])
 		build_menu()
 		queue_redraw()
 		return
+	if e.pressed and (code in [KEY_ENTER, KEY_KP_ENTER] and e.alt_pressed):
+		toggle_fullscreen()
+		return
 	if code==KEY_F11 and e.pressed and not (view=="fight" and training):
-		var window=get_window()
-		window.mode=Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		toggle_fullscreen()
 		return
 	if view=="fight":
 		if e.pressed and code==KEY_ESCAPE:
@@ -858,17 +989,15 @@ func _input(e):
 		for s in 2:
 			for j in 10:
 				if code==bindings[s][j]:
-					var input=KEYS[j]
-					held[s][input]=e.pressed
-					if e.pressed:
-						taps[s][input]=true
-						if input in ["attack","skill","super"]:
-							for direction in ["up","down","left","right"]:
-								if held[s].get(direction,false):taps[s][direction]=true
+					_apply_player_input(s, KEYS[j], e.pressed)
 		if code==KEY_6 and e.pressed:taps[0]["assist_alt"]=true
 		if code==KEY_KP_7 and e.pressed:taps[1]["assist_sword"]=true
 		if code==KEY_F2 and e.pressed:step_request=true
 	if not e.pressed:return
+	if code in [KEY_Q, KEY_E] and view in ["settings", "pause"] and ui_router != null:
+		if ui_router.handle_tab_step(-1 if code == KEY_Q else 1):
+			queue_redraw()
+			return
 	if code==KEY_ESCAPE:
 		match view:
 			"fight":go("pause")
@@ -879,6 +1008,7 @@ func _input(e):
 		elif code in [KEY_DOWN,KEY_RIGHT,KEY_UP,KEY_LEFT]:
 			selected=posmod(selected+(1 if code in [KEY_DOWN,KEY_RIGHT] else -1),menu.size())
 	queue_redraw()
+	if ui_router != null:ui_router.queue_redraw()
 
 
 
@@ -891,9 +1021,13 @@ func begin_match():
 	var seed_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	seed_rng.randomize()
 	match_seed=seed_rng.randi()
+	var roster_count: int = ui_router.get_roster().size() if ui_router != null else ids.size()
 	chosen=select_heroes.duplicate()
 	for s in 2:
-		if chosen[s]==2:chosen[s]=seed_rng.randi_range(0,1)
+		var pick_idx := int(chosen[s])
+		if pick_idx < 0 or pick_idx >= roster_count:
+			pick_idx = seed_rng.randi_range(0, maxi(0, roster_count - 1))
+		chosen[s] = ui_router.resolve_fighter_index(pick_idx) if ui_router != null else clampi(pick_idx, 0, ids.size() - 1)
 	stage_index=seed_rng.randi_range(0,1) if selected_stage==2 else selected_stage
 	match_config=[1,round_config.hp,round_config.time,0,round_config.get("wins",2),mode,difficulty]
 	stage_data=stages[stage_index]
@@ -954,14 +1088,14 @@ func new_round(carry=[]):
 	stage5c_effects.clear()
 	plugins.reset()
 	for s in 2:
-		var hero_index=int(chosen[s])
+		var hero_index=clampi(int(chosen[s]),0,ids.size()-1)
 		var f=Fighter.new(hero_index,databases[hero_index],stage_data.spawn[s][0],move_data.heroes[hero_index],combat_profiles,ids[hero_index])
 		f.locomotion.run_strides=run_strides
 		f.hp_max=1000.0*(match_config[1] if arcade_match else round_config.hp)/100.0
 		f.hp=f.hp_max
 		if not v5_rules.get("stage5a",false):
 			f.qi=carry[s] if not carry.is_empty() else (match_config[3] if arcade_match else 80.0)
-		f.movement=v5_rules
+		f.movement=v5_rules.duplicate(true)
 		f.world_top=f.movement.world_top
 		f.pushbox_half_width=f.movement.pushbox_half_width
 		if f.movement.get("stage5c", false):
@@ -984,6 +1118,9 @@ func new_round(carry=[]):
 	hp_sample=hp_trails.duplicate()
 	hp_wait=[0,0]
 	if training:reset_stage3c_training()
+	camera_rig.reset_state()
+	shake=0.0
+	shake_offset=Vector2.ZERO
 	camera=(fighters[0].x+fighters[1].x)*0.5
 	camera_y=0.0
 	zoom_factor=0.94
@@ -1141,6 +1278,12 @@ func _physics_process(_dt):
 	impact_audio.tick_audio(duck_frames>0)
 
 func advance_match():
+	ui_clock_ms = Time.get_ticks_msec()
+	if view not in ["fight", "loading"]:
+		if ui_router != null:
+			ui_router.step_ui(1.0 / 60.0)
+		queue_redraw()
+		return
 	tick+=1
 	if view=="loading":
 		loading_frames-=1
@@ -1250,7 +1393,8 @@ func advance_match():
 			else:
 				f.revive()
 				var threshold: float = float(f.profile.transform_rule.cpu_hp_threshold)
-				if s==1 and mode==0 and threshold>0 and f.hp<f.hp_max*threshold:
+				var can_cpu_transform: bool = f.stun <= 0 and f.y >= 0.0 and f.impact_hold <= 0 and f.action not in ["击飞", "击飞_落", "击飞_弹", "被打", "倒地", "击飞_倒"]
+				if s==1 and mode==0 and threshold>0 and f.hp<f.hp_max*threshold and can_cpu_transform:
 					f.transform_now()
 					f.signal_fx.append(["cut","万解"])
 			effects(s)
@@ -1828,8 +1972,8 @@ func cast_projectile(side,origin,velocity,extent,hit,kind,life,extra={}):
 	if owner.movement.get("stage5c",false) and str(fields.move_id).begins_with("fy") and hit.get("slot","")=="招1":
 		fields["stage5c_trail"]=true
 	if kind=="palm_press":fields["release_origin"]=origin
-	spawn_pooled(shots,shot_pool,96,fields)
-	release_events+=1
+	if spawn_pooled(shots,shot_pool,96,fields):
+		release_events+=1
 
 func advance_shots():
 	for helper in summons:
@@ -2000,14 +2144,32 @@ func advance_shots():
 				add_front("stage3a/five-swords-fx",7,1,shot.x,shot.y,Vector2(88,64),12,1 if shot.v>=0 else -1)
 	recycle_expired(shots,shot_pool,false)
 
-func spawn_pooled(active,pool,limit,fields):
-	if active.size()>=limit:return
+func spawn_pooled(active,pool,limit,fields) -> bool:
+	if active.size()>=limit:
+		# 满池时优先回收最老的普通投射物/特效，防止静默吞弹扣气；若全是高优先级物件则安全返回 false。
+		var evict_index := -1
+		if active == shots:
+			for idx in active.size():
+				var entry = active[idx]
+				if entry is Dictionary and not entry.has("sword_index") and not bool(entry.get("assist", false)) and str(entry.get("kind", "")) not in ["palm_press", "dragon_roar", "sword_wave"]:
+					evict_index = idx
+					break
+		else:
+			evict_index = 0
+		if evict_index < 0:
+			return false
+		var evicted = active[evict_index]
+		active.remove_at(evict_index)
+		if evicted is Dictionary:
+			evicted.clear()
+			pool.append(evicted)
 	var record={} if pool.is_empty() else pool.pop_back()
 	record.assign(fields)
 	if fields.has("v") and fields.has("side"):
 		record.life=int(record.life)*2
 		record.age=0
 	active.append(record)
+	return true
 
 func recycle_expired(active,pool,counts_up):
 	for index in range(active.size()-1,-1,-1):
@@ -2474,19 +2636,6 @@ func draw_phase_scene():
 func draw_cutin():
 	return fallback_vfx.draw_cutin()
 
-func slanted_hp(x,y,width,height,current,delayed,color,reverse):
-	var direction=-1.0 if reverse else 1.0
-	var start=x+width if reverse else x
-	for fill in [[1.0,Color("#0b1617"),0.0],[clampf(delayed,0,1),Color("#efd4ba"),2.0],[clampf(current,0,1),color,2.0]]:
-		var inset=float(fill[2])
-		var length=maxf(0.0,(width-18-2*inset)*fill[0])
-		if length<=0:continue
-		var edge=start+direction*inset
-		var top=y+inset
-		var bottom=y+height-inset
-		var end=edge+direction*length
-		draw_colored_polygon(PackedVector2Array([Vector2(edge,top),Vector2(end+direction*14,top),Vector2(end,bottom),Vector2(edge,bottom)]),fill[1])
-
 func battle():
 	if stage4_mask:
 		draw_rect(Rect2(0,0,800,600),Color.BLACK)
@@ -2527,108 +2676,6 @@ func battle():
 				cast=candidate
 		if cast.is_empty() and cinematic.get("cast",-1)==-1:cast=cinematic
 		if not cast.is_empty():draw_cinematic(cast)
-	if not suppress_hud:fight_hud()
-
-func hud_fill(rect,ratio,color,mirror=false):
-	var full=rect.size.x*clampf(ratio,0,1)
-	draw_rect(Rect2(rect.position+Vector2(rect.size.x-full if mirror else 0,0),Vector2(full,rect.size.y)),color)
-
-func score_emblem(center,lit):
-	var key="faces/score_on" if lit else "faces/score_off"
-	if pics.has(key):
-		pixel_tex(key,Rect2(center-Vector2(8,8),Vector2(16,16)))
-		return
-	var points=PackedVector2Array([center+Vector2(0,-7),center+Vector2(8,0),center+Vector2(0,7),center+Vector2(-8,0)])
-	draw_colored_polygon(points,Color("#a34226") if lit else Color("#222029"))
-	var border=PackedVector2Array([points[0],points[1],points[2],points[3],points[0]])
-	draw_polyline(border,GOLD if lit else Color("#6b5b52"),2)
-	if lit:
-		draw_line(center+Vector2(-2,0),center+Vector2(2,0),Color("#ffe3a5"),2)
-		draw_line(center+Vector2(0,-2),center+Vector2(0,2),Color("#ffe3a5"),2)
-
-func round_banner(label,detail=""):
-	draw_rect(Rect2(0,203,800,132),Color(0.04,0.025,0.027,0.82))
-	draw_line(Vector2(0,206),Vector2(800,206),Color("#8c6442"),2)
-	draw_line(Vector2(0,331),Vector2(800,331),Color("#8c6442"),2)
-	titlefont.draw_string_outline(get_canvas_item(),Vector2(0,280),label,HORIZONTAL_ALIGNMENT_CENTER,800,58,5,Color("#391716"))
-	txt(label,Vector2(0,280),58,GOLD,HORIZONTAL_ALIGNMENT_CENTER,800,true)
-	if detail!="":txt(detail,Vector2(0,311),16,PAPER,HORIZONTAL_ALIGNMENT_CENTER,800)
-
-func fight_hud():
-	draw_rect(Rect2(0,0,800,94),Color(0.055,0.044,0.052,0.93))
-	draw_rect(Rect2(0,550,800,50),Color(0.045,0.038,0.050,0.92))
-	for side in 2:
-		var f=fighters[side]
-		var mirror=side==1
-		var col=Color("#b9443d") if side==0 else Color("#a782c6")
-		var align=HORIZONTAL_ALIGNMENT_RIGHT if mirror else HORIZONTAL_ALIGNMENT_LEFT
-		var hp_x=448 if mirror else 66
-		var hp_rect=Rect2(hp_x,28,284,16)
-		slanted_hp(hp_rect.position.x,hp_rect.position.y,hp_rect.size.x,hp_rect.size.y,f.hp/f.hp_max,hp_trails[side]/f.hp_max,col,mirror)
-		var frame=Rect2(445 if mirror else 11,16,344,43)
-		pixel_tex("ui/hp_frame",frame,Color.WHITE,mirror)
-		var portrait=mugshot(ids[f.hero])
-		if pics.has(f.profile.hud_theme.portrait):portrait=f.profile.hud_theme.portrait
-		pixel_tex(portrait,Rect2(750 if mirror else 19,23,32,30))
-		var marker="" if status_frames[side][0]==0 else "parry"
-		if status_frames[side][1]>0:marker="break"
-		elif f.lg_exhausted or f.lg_berserk in range(1,61):marker="expiry"
-		stage4_marker(f.profile_id,Vector2(767 if mirror else 35,61),21)
-		if marker!="":stage4_marker(marker,Vector2(767 if mirror else 35,84),21)
-		txt(f.profile.hud_theme.title,Vector2(453 if mirror else 68,20),16,PAPER,align,279,true)
-		if f.movement.get("stage5c",false):
-			var guard=Rect2(453 if mirror else 68,51,278,3)
-			draw_rect(guard,Color("#273e38"))
-			hud_fill(guard,f.guard_meter/100.0,JADE,mirror)
-		var stamina=Rect2(453 if mirror else 68,58,278,5)
-		draw_rect(stamina,Color("#3f3326"))
-		hud_fill(stamina,f.stamina/100,GOLD,mirror)
-		if f.profile.hud_theme.gauge_type=="river":
-			var river=Rect2(596 if mirror else 68,70,135,13)
-			var hue=Color("#a9505a") if f.river_sealed else Color("#6ebbe0")
-			hud_fill(Rect2(river.position+Vector2(22,4),Vector2(92,5)),f.river_water/f.RIVER_MAX,hue,mirror)
-			pixel_tex("ui/river_frame",river,Color.WHITE,mirror)
-			var state=f.river_parry_state()
-			var label="逆流河水" if state=="" else "逆流·"+state
-			if f.river_sealed:label+=" / 封" if state!="" else "·封"
-			if state=="可弹反":hue=Color("#b4e7ff")
-			txt(label,Vector2(479 if mirror else 208,81),12,hue,align,112)
-		elif f.lg_phase>=2:
-			var label="寿尽" if f.lg_exhausted else ("三气归来 %.1fs"%(f.lg_berserk/60.0) if f.lg_phase==3 else "龙御上宾")
-			txt(label,Vector2(451 if mirror else 68,81),13,RED if f.lg_berserk in range(1,61) else GOLD,align,280)
-		for i in 2:
-			var x=454+i*19 if mirror else 346-i*19
-			score_emblem(Vector2(x,79),arcade_match and round_wins[side]>i)
-		var qi_x=566 if mirror else 39
-		for j in 3:
-			var opening=[31,76,121][j]
-			var inside=Rect2(qi_x+(195-opening-40 if mirror else opening),565,40,13)
-			hud_fill(inside,(f.qi-j*100)/100,col.lightened(0.18),mirror)
-		pixel_tex("ui/qi_frame",Rect2(qi_x,560,195,23),Color.WHITE,mirror)
-		txt("气 %d"%f.qi,Vector2(493 if mirror else 244,577),17,PAPER)
-		var assist=Rect2(752 if mirror else 8,555,40,39)
-		pixel_tex("ui/assist_hex",assist)
-		pixel_tex(mugshot(ASSIST_IDS[f.assist]),Rect2(assist.position+Vector2(9,7),Vector2(22,23)))
-		hud_fill(Rect2(qi_x+11,589,173,3),f.support/100,JADE,mirror)
-		var notification_offset=24 if training and mirror else 0
-		if f.notice_ticks>0:txt(f.notice,Vector2(438 if mirror else 21,120+notification_offset),15,GOLD,align,341)
-		if f.combo>=2:txt("%d 连击"%f.combo,Vector2(450 if mirror else 21,146+notification_offset),24,col,align,329,true)
-		var has_cinematic=int(theater_state.get("tier",0))>0 or cut>0 or active_casts.any(func(c):return not c.is_empty() and c.age<25 and c.move.slot in ["必杀","上必杀","超必杀","空中必杀","万解"])
-		if f.banner>0 and f.notice_ticks==0 and not has_cinematic and f.river_parry_state()=="":
-			txt(f.display_name,Vector2(450 if mirror else 21,116+notification_offset),14,PAPER,align,329,true)
-	pixel_tex("ui/timer_frame",Rect2(340,15,120,39))
-	txt(str(ceili(time_left/60.0)),Vector2(340,44),26,RED if time_left<=600 else GOLD,HORIZONTAL_ALIGNMENT_CENTER,120)
-	txt("暂停 Ⅱ",Vector2(340,73),12,PAPER,HORIZONTAL_ALIGNMENT_CENTER,120)
-	if training:draw_training_panel()
-	if view=="fight" and round_intro_ticks>0:
-		var label=["第 一 局","第 二 局","决 胜 局"][mini(2,round_index-1)]
-		if round_intro_ticks<=30:label="开 战 ！"
-		round_banner(label,stage_data.name if round_intro_ticks>30 else "")
-	elif view=="fight" and round_over_ticks>0:
-		var label="时间到" if round_timeout else "KO"
-		round_banner(label,"平局" if round_winner<0 else fighters[round_winner].profile.hud_theme.title+" 取得胜点")
-
-
 
 func cast_anchor_sample(caster):
 	var sample=actor_pose(caster)
@@ -2657,165 +2704,11 @@ func emitter(caster,move):
 func draw_cinematic(cast):
 	return fallback_vfx.draw_cinematic(cast)
 
-func ui_panel(rect,asset="ui/modal"):
-	draw_rect(rect,Color("#18141d"))
-	draw_rect(rect,Color("#503a36"),false,2)
-	draw_rect(rect.grow(-5),Color("#835d43"),false,1)
-	if pics.has(asset):pixel_tex(asset,rect)
-
-func ui_button(rect,label,active,size=17):
-	draw_rect(rect.grow(-3),Color("#3f211f") if active else Color("#24212a"))
-	if not stage4_frame(rect,"focus" if active else "panel"):
-		pixel_tex("ui/btn_hover" if active else "ui/btn_normal",rect)
-	if active:draw_rect(rect.grow(2),Color("#e9b76c"),false,1)
-	var font_size=fit_label(label,size,rect.size.x-14)
-	txt(label,rect.position+Vector2(0,rect.size.y*0.5+font_size*0.35),font_size,PAPER,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x)
-
 func fit_label(label,size,width):
 	var font_size=int(size)
 	while font_size>10 and font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>width:
 		font_size-=1
 	return font_size
-
-func face_badge(id,rect,active=false):
-	draw_rect(rect,Color("#29212b"))
-	draw_rect(rect,Color("#bd8455") if active else Color("#554449"),false,2)
-	var key=mugshot(id)
-	if pics.has(key):pixel_tex(key,rect.grow(-4))
-	else:txt("?" if id=="random" else "·",rect.position+Vector2(0,rect.size.y*0.72),31,GOLD,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,true)
-
-func select_portrait(side):
-	var id=select_heroes[side]
-	var x=24 if side==0 else 561
-	var rect=Rect2(x,123,215,325)
-	ui_panel(rect,"ui/select_left" if side==0 else "ui/select_right")
-	var on=side==selected_slot
-	var tint=Color("#d0a15d") if on else Color("#7e665c")
-	draw_line(Vector2(x+14,155),Vector2(x+201,155),tint,2)
-	txt("1P" if side==0 else ("CPU" if mode==0 else "2P"),Vector2(x+14,148),16,tint)
-	if id==2:
-		txt("?",Vector2(x,326),105,tint,HORIZONTAL_ALIGNMENT_CENTER,215,true)
-		txt("随机选人",Vector2(x,395),28,PAPER,HORIZONTAL_ALIGNMENT_CENTER,215,true)
-		return
-	var key=profile_select(ids[id])
-	contain(key if pics.has(key) else "stand_"+ids[id],Vector2(x+108,363),208,1 if side==0 else -1)
-	draw_rect(Rect2(x+8,369,199,69),Color(0.08,0.055,0.08,0.92))
-	txt(TITLES[id],Vector2(x+14,391),24,PAPER,HORIZONTAL_ALIGNMENT_LEFT,-1,true)
-	txt(["万我 · 魔道","气道 · 天庭"][id],Vector2(x+15,412),13,GOLD)
-	txt(["春秋蝉复生 · 逆流河攒水","四眼免控 · 三气归来"][id],Vector2(x+15,431),12,PAPER)
-
-func select_shell():
-	draw_stage_plate(0,Rect2(0,0,800,600))
-	draw_rect(Rect2(0,0,800,600),Color(0.05,0.039,0.06,0.92))
-	txt("选择出战蛊仙",Vector2(0,64),39,PAPER,HORIZONTAL_ALIGNMENT_CENTER,800,true)
-	txt("训练模式" if training else ("人机对决" if mode==0 else "同屏双人"),Vector2(0,96),14,GOLD,HORIZONTAL_ALIGNMENT_CENTER,800)
-	select_portrait(0)
-	select_portrait(1)
-	txt("出战角色",Vector2(0,118),12,GOLD,HORIZONTAL_ALIGNMENT_CENTER,800)
-	for side in 2:
-		var x=175 if side==0 else 568
-		var assist=ASSIST_NAMES[supports[side]]
-		txt(assist,Vector2(x-33,467),13,GOLD,HORIZONTAL_ALIGNMENT_CENTER,90)
-	for px in [250,531]:
-		var reserve=Rect2(px,218,19,19)
-		draw_rect(reserve,Color("#211a24"))
-		draw_rect(reserve,Color("#40323c"),false)
-		pixel_tex("faces/locked",reserve)
-	txt("选择援护",Vector2(0,250),13,GOLD,HORIZONTAL_ALIGNMENT_CENTER,800)
-	txt("战斗舞台",Vector2(0,447),12,GOLD,HORIZONTAL_ALIGNMENT_CENTER,800)
-	ui_panel(Rect2(305,454,190,75),"ui/stage_picker")
-	if selected_stage<2:
-		draw_stage_plate(selected_stage,Rect2(311,459,178,43))
-		draw_rect(Rect2(311,459,178,43),Color(0.05,0.02,0.06,0.17))
-	else:txt("?",Vector2(305,487),24,GOLD,HORIZONTAL_ALIGNMENT_CENTER,190,true)
-	txt(STAGE_NAMES[selected_stage],Vector2(305,518),13,PAPER,HORIZONTAL_ALIGNMENT_CENTER,190)
-
-func draw_select_item(m,active):
-	var rect=m[1]
-	var code=str(m[2])
-	var index=int(code.right(1))
-	if code.begins_with("pick"):
-		var chosen_here=select_heroes[selected_slot]==index
-		var slot_asset="ui/select_slot"
-		if chosen_here:slot_asset="ui/select_p1" if selected_slot==0 else "ui/select_p2"
-		face_badge(ids[index] if index<2 else "random",rect.grow(-4),active or chosen_here)
-		pixel_tex(slot_asset,rect)
-		var left=select_heroes[0]==index
-		var right=select_heroes[1]==index
-		draw_rect(Rect2(rect.position+Vector2(5,5),Vector2(29,14)),Color("#241c26"))
-		txt(["2+","3+","?"][index],rect.position+Vector2(9,16),11,GOLD)
-		if left or right:
-			var marker=("1P" if left else "")+(" · " if left and right else "")+(("CPU" if mode==0 else "2P") if right else "")
-			draw_rect(Rect2(rect.position+Vector2(4,63),Vector2(76,15)),Color("#281b23"))
-			txt(marker,rect.position+Vector2(0,74),10,GOLD,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x)
-		txt(m[0],rect.position+Vector2(0,104),14,PAPER,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x)
-	elif code.begins_with("assist"):
-		var chosen_here=supports[selected_slot]==index
-		var badge=Rect2(rect.position+Vector2(18,0),Vector2(56,53))
-		pixel_tex("ui/assist_hex",badge,Color.WHITE if chosen_here or active else Color("#979093"))
-		pixel_tex(mugshot(ASSIST_IDS[index]),Rect2(badge.position+Vector2(11,8),Vector2(35,35)))
-		txt(m[0],rect.position+Vector2(0,67),14,GOLD if chosen_here else PAPER,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x)
-		txt(["冰封","真武","拳心剑"][index],rect.position+Vector2(0,83),11,PAPER,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x)
-		if chosen_here:draw_rect(Rect2(rect.position+Vector2(16,52),Vector2(60,2)),GOLD)
-	else:
-		ui_button(rect,m[0],active or (code.begins_with("slot") and selected_slot==index))
-		return
-	if active:draw_rect(rect.grow(2),GOLD,false,1)
-
-func settings_shell():
-	draw_stage_plate(0,Rect2(0,0,800,600))
-	draw_rect(Rect2(0,0,800,600),Color("#131019e9"))
-	txt("设置与改键",Vector2(33,63),38,PAPER,HORIZONTAL_ALIGNMENT_LEFT,-1,true)
-	ui_panel(Rect2(458,101,318,392))
-	txt("音量",Vector2(484,130),21,GOLD)
-	for i in mix.size():
-		var center=181+i*81
-		var asset="stage4/menu-audio"
-		var icon=3 if mix[i]==0 else i
-		if pixel_atlases.has(asset):
-			draw_pixel_frame(asset,icon,Vector2(557,center-12),Vector2(21,21))
-		txt(["战斗音乐","战斗音效","角色配音"][i],Vector2(569,center-5),14,PAPER)
-		var track=Rect2(554,center+8,136,7)
-		var thumb=Vector2(track.position.x+track.size.x*mix[i]/100.0,track.get_center().y)
-		draw_rect(track,Color("#58404a"))
-		hud_fill(track,mix[i]/100.0,GOLD)
-		if pixel_atlases.has(asset):
-			draw_pixel_frame(asset,4,track.get_center(),track.size+Vector2(0,5))
-			draw_pixel_frame(asset,5,thumb,Vector2(17,17))
-		else:draw_circle(thumb,4,GOLD)
-		txt("%d%%"%mix[i],Vector2(554,center+33),13,GOLD,HORIZONTAL_ALIGNMENT_CENTER,136)
-	var feedback="↑ ↓ 移动焦点 · Enter 确认 · Esc 返回" if settings_feedback=="" else settings_feedback
-	txt(feedback,Vector2(32,495),15,GOLD)
-
-func move_list_shell():
-	draw_rect(Rect2(0,0,800,600),Color(0.04,0.03,0.05,0.78))
-	txt("暂停",Vector2(41,123),47,PAPER,HORIZONTAL_ALIGNMENT_LEFT,-1,true)
-	txt(stage_data.name,Vector2(45,156),15,GOLD)
-	ui_panel(Rect2(267,30,500,530),"")
-	stage4_frame(Rect2(267,30,500,530),"pause")
-	var fighter=fighters[move_list_side]
-	var portrait=profile_select(fighter.profile_id)
-	if not pics.has(portrait):portrait=profile_face(fighter.profile_id)
-	if pics.has(portrait):pixel_tex(portrait,Rect2(701,43,45,45))
-	stage4_marker(fighter.profile_id,Vector2(680,60),27)
-	txt("%dP · %s · 出招表"%[move_list_side+1,fighter.profile.title],Vector2(290,68),22,GOLD,HORIZONTAL_ALIGNMENT_LEFT,-1,true)
-	var rows=move_list_rows(fighter,move_list_side)
-	var start=0 if move_list_page==0 else 11
-	var finish_index=11 if move_list_page==0 else rows.size()
-	for i in range(start,finish_index):
-		var row=rows[i]
-		var y=101+(i-start)*34
-		if (i-start)%2==0:draw_rect(Rect2(283,y-16,466,31),Color("#29222d"))
-		txt(row[0],Vector2(291,y),fit_label(row[0],13,148),GOLD)
-		stage3c_icon(fighter,row[1],Vector2(453,y-1),21)
-		txt(row[2],Vector2(470,y),fit_label(row[2],15,270),PAPER)
-		if row[3]!="":txt(row[3],Vector2(470,y+12),fit_label(row[3],10,270),Color("#dfbd9a"))
-	var route_y=506
-	for route in fighter.profile.routes:
-		var names=route.map(func(slot):return fighter.moves.get(slot,{}).get("name",slot))
-		var label="命中派生  "+" → ".join(names)
-		txt(label,Vector2(290,route_y),fit_label(label,12,455),GOLD)
-		route_y+=21
 
 func move_list_rows(f,side):
 	var keys=bindings[side].map(func(code):return OS.get_keycode_string(code))
@@ -2852,40 +2745,6 @@ func result_portrait(profile):
 	if pics.has(key):return key
 	return {"fy":"portraits/big_fy","fy2":"portraits/win_fy","lg":"portraits/big_lg","lg3":"portraits/win_lg"}.get(profile,"")
 
-func result_shell():
-	draw_stage_plate(stage_index,Rect2(0,0,800,600))
-	draw_rect(Rect2(0,0,800,600),Color(0.05,0.038,0.06,0.88))
-	ui_panel(Rect2(26,44,362,508),"")
-	ui_panel(Rect2(403,44,373,508),"")
-	var summary=match_stats if match_stats.size()==2 else [{"combo":0,"damage":0.0,"parries":0,"ticks":0},{"combo":0,"damage":0.0,"parries":0,"ticks":0}]
-	if match_winner>=0:
-		var f=fighters[match_winner]
-		var id=ids[f.hero]
-		var profile=result_profiles[match_winner] if result_profiles.size()==2 else f.profile_id
-		var portrait=result_portrait(profile)
-		var texture=pics.get(portrait)
-		if texture==null:
-			var winner_pose=stage3c_pose(f,true,profile)
-			texture=winner_pose.texture if not winner_pose.is_empty() else (pixel_motion["lg-combat"][11] if f.profile.animation.use_legacy_variant and pixel_motion.has("lg-combat") else pixel_pose(f,true))
-		if texture==null:texture=pics.get("stand_"+id)
-		if texture!=null:
-			var size=texture.get_size()*minf(288.0/texture.get_height(),306.0/texture.get_width())
-			draw_texture_rect(texture,Rect2(Vector2(207-size.x*0.5,430-size.y),size),false)
-		txt(f.profile.hud_theme.quote,Vector2(35,492),17,GOLD,HORIZONTAL_ALIGNMENT_CENTER,345,true)
-	txt(finish,Vector2(35,106),42,PAPER,HORIZONTAL_ALIGNMENT_CENTER,345,true)
-	txt("%d   :   %d"%[round_wins[0],round_wins[1]],Vector2(35,535),23,GOLD,HORIZONTAL_ALIGNMENT_CENTER,345)
-	txt("对局战绩",Vector2(429,95),31,PAPER,HORIZONTAL_ALIGNMENT_LEFT,-1,true)
-	txt("1P",Vector2(604,134),13,GOLD,HORIZONTAL_ALIGNMENT_CENTER,59)
-	txt("2P",Vector2(681,134),13,GOLD,HORIZONTAL_ALIGNMENT_CENTER,59)
-	for i in 4:
-		var y=177+i*48
-		draw_rect(Rect2(426,y-26,324,38),Color("#27202c"))
-		txt(["最大连击","总伤害","成功弹反 / 护印","实际战斗用时"][i],Vector2(439,y),15,PAPER)
-		for s in 2:
-			var stats=summary[s]
-			var values=[str(stats.combo),str(roundi(stats.damage)),str(stats.parries),"%.1f 秒"%(stats.ticks/60.0)]
-			txt(values[i],Vector2(594+s*77,y),16,GOLD,HORIZONTAL_ALIGNMENT_CENTER,82)
-
 func _draw():
 	theater.clear_overlay()
 	if plugins.vfx!=null:plugins.vfx.clear_portrait()
@@ -2895,45 +2754,25 @@ func _draw():
 		for atlas in warm_textures:draw_texture_rect(atlas,Rect2(0,0,2,2),false)
 	if stage_only:
 		stage()
+		if ui_router != null:ui_router.sync_layers()
 		return
 	match view:
 		"title":
 			var background="title_bg" if pics.has("title_bg") else "fallback_title"
 			if pics.has(background):pixel_tex(background,Rect2(0,0,800,600))
 			else:tex("poster",Rect2(0,0,800,600))
-			for x in range(0,470,2):
-				draw_rect(Rect2(x,0,2,600),Color(0.045,0.023,0.04,0.90-0.0018*x))
-			txt("蛊 真 人",Vector2(55,91),17,GOLD)
-			txt("宿命决战",Vector2(46,170),62,PAPER,HORIZONTAL_ALIGNMENT_LEFT,-1,true)
-			txt("王 庭 之 役",Vector2(55,219),24,GOLD,HORIZONTAL_ALIGNMENT_LEFT,-1,true)
-		"select":select_shell()
-		"settings":settings_shell()
+		"select","settings","match":
+			draw_stage_plate(0,Rect2(0,0,800,600))
 		"fight":
 			if not fighters.is_empty():battle()
 		"pause":
-			if not fighters.is_empty():
-				battle()
-				move_list_shell()
-		"result":result_shell()
-		"match":
-			draw_stage_plate(0,Rect2(0,0,800,600))
-			draw_rect(Rect2(0,0,800,600),Color("#130f18e8"))
-			txt("对局设置",Vector2(96,88),41,PAPER,HORIZONTAL_ALIGNMENT_LEFT,-1,true)
-			txt("局制、血量与起始气在下一场对局生效",Vector2(100,454),15,GOLD)
+			if not fighters.is_empty():battle()
+		"result":
+			draw_stage_plate(stage_index,Rect2(0,0,800,600))
 		"loading":
 			draw_stage_plate(stage_index,Rect2(0,0,800,600))
-			round_banner("入场中")
-	for i in menu.size():
-		var m=menu[i]
-		if view=="select":draw_select_item(m,i==selected)
-		elif view=="settings" and m[2].begins_with("bind") and pixel_atlases.has("stage4/menu-audio"):
-			var pending=rebinding==int(m[2].right(1))
-			var cap=pixel_atlases["stage4/menu-audio"][7 if pending else 6]
-			draw_rect(m[1],Color("#301f2a"))
-			draw_texture_rect(cap,m[1],false)
-			if i==selected or pending:draw_rect(m[1],GOLD,false,1)
-			txt(m[0],m[1].position+Vector2(4,30),fit_label(m[0],16,m[1].size.x-10),PAPER,HORIZONTAL_ALIGNMENT_CENTER,m[1].size.x-8)
-		else:ui_button(m[1],m[0],i==selected)
+	if ui_router != null:
+		ui_router.sync_layers()
 
 
 
@@ -3383,35 +3222,6 @@ func trace_training_input(f,down,pressed,previous_cast,previous_action):
 	elif "skill" in buttons:slot="跳招" if f.y<0 else ("招2" if down.get("down",false) else ("招3" if down.get("up",false) else "招1"))
 	training_trace["required"]=int(f.moves.get(slot,{}).get("qi",0))
 	training_trace["status"]="接受" if f.cast_serial!=previous_cast or f.action!=previous_action else ("缓冲" if buttons.any(func(button):return f.pending.has(button)) else "拒绝")
-
-func draw_training_panel():
-	var header=Rect2(655,100,133,23)
-	draw_rect(header,Color("#211a25"))
-	draw_rect(header,Color("#79634d"),false,1)
-	txt("训练 %s · F8"%("−" if training_panel_open else "+"),Vector2(655,116),13,GOLD,HORIZONTAL_ALIGNMENT_CENTER,133)
-	if not training_panel_open:return
-	var f=fighters[training_side]
-	var panel=Rect2(12,154,292,154)
-	draw_rect(panel,Color("#17121be8"))
-	stage4_frame(panel,"panel")
-	var portrait=profile_select(f.profile_id)
-	if pics.has(portrait):pixel_tex(portrait,Rect2(21,164,39,39))
-	else:stage4_marker(f.profile_id,Vector2(41,183),34)
-	txt(f.profile.title+" · "+stage4b_move_name(f,f.action),Vector2(66,178),14,PAPER)
-	txt("动作 F%d · 气 %d / 需求 %d"%[f.elapsed+1,roundi(f.qi),training_trace.get("required",0)],Vector2(66,198),13,GOLD)
-	var status=training_trace.get("status","—")
-	var tag=Rect2(19,208,62,21)
-	stage4_frame(tag,{"接受":"accept","缓冲":"neutral","拒绝":"reject"}.get(status,"neutral"))
-	txt(status,Vector2(20,223),12,GOLD,HORIZONTAL_ALIGNMENT_CENTER,61)
-	var command=training_trace.get("direction","中立")+"  "+training_trace.get("input","—")
-	txt(command,Vector2(90,223),fit_label(command,13,201),PAPER)
-	var contact=training_contact if training_contact!="" else "—"
-	if "防御" in contact:stage4_frame(Rect2(18,229,274,20),"guard")
-	txt("上次命中  "+contact,Vector2(22,244),fit_label(contact,12,220),PAPER)
-	txt("F3 形态  F4 重置  F5 %d跳  F6 %d气"%[training_jumps,training_qi],Vector2(22,265),12,GOLD)
-	if training_step_mode:stage4_frame(Rect2(21,270,59,19),"step")
-	txt("F2 步进(.推帧)  F7 %s  F9 判定"%[["静止","防御","低波","反击","自动防御"][training_dummy]],Vector2(22,283),12,GOLD)
-	txt("F10 %s  F11 %d距  F12 %dP"%[["自动","近","中","远"][training_camera],training_distance,training_side+1],Vector2(22,301),12,GOLD)
 
 func load_stage3c_art():
 	return pose.load_stage3c_art()
