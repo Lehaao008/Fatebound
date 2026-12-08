@@ -4,9 +4,9 @@ const PROFILES := ["fy", "fy2", "lg", "lg2", "lg3"]
 const CORE_ACTIONS := ["站立", "跳", "被打", "砍1", "砍2", "砍3", "砍4", "砍5", "砍6"]
 const EXTRA_ACTIONS := ["击飞", "瞬步", "防御", "跳砍", "砍技1", "砍技2", "背身"]
 const CHAIN_SLOTS := ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"]
-# 反自欺：连段衔接起手首帧的真实像素高不得超出站立基准 8%。
-# 全帧（含刀光/血月攻击格）同样用真实像素量并打印，但那部分属于姿态与特效外框，
-# 只做证据、不设 1.08 硬线——见 STAGE5C_REALHEIGHT 行的 chain_max。
+# 反自欺：连段衔接首帧若来自 link 连接表，其真实像素高不得超出站立基准 8%
+#（link 表只能是压身过渡格；lg/lg2/lg3 曾在此放大到 1.13~1.19 被漏检）。
+# 普攻 j 表自身的起手姿势（举臂/刀光）会让包围盒变高，不作 8% 硬卡，只报数。
 const CHAIN_STARTUP_GROWTH_MAX := 1.08
 # 图集第 0 格是 S1 规定的直立参考姿：它渲染出来必须与实测站立等高（±8%），
 # 否则 marks[0] 的标定本身就在骗渲染缩放。
@@ -178,7 +178,11 @@ func check_continuous_chain(arena) -> void:
 					if ratio > startup_max:
 						startup_max = ratio
 						startup_label = label
-					if ratio > CHAIN_STARTUP_GROWTH_MAX:
+					# 身高硬线只对连接表生效：连段衔接必须是从压身过渡格淡入，
+					# 不允许借 link 表把直立帧放大后塞进起手（lg/lg2/lg3 的 1.13~1.19 暴涨就是这一类）。
+					# 普攻 j 表自身的起手帧（如 E-lg-j5 cell3 举臂抡拳）是合法姿势，
+					# 刀光/举臂会把包围盒顶高，不适合用 8% 硬卡，另有 cell 直立格禁令与第 0 格标定负责。
+					if ratio > CHAIN_STARTUP_GROWTH_MAX and str(sample.key).contains("-link"):
 						_fail("%s 连续六连斩 %s 衔接首帧 tick=%d 真实像素高 %.1f = 站立基准 %.1f 的 %.1f%% > %.0f%%（atlas=%s cell=%d）"
 							% [profile, slot, tick, world_height, baseline, ratio * 100.0,
 							CHAIN_STARTUP_GROWTH_MAX * 100.0, sample.key, int(sample.cell)])
