@@ -13,10 +13,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 GROUPS = {
     "run_garments_strip": ("Sprint cycle / five forms", 4, 20),
-    "jump_air_hit_scale_strip": ("Standing, jump and aerial hit", 3, 5),
+    "jump_air_hit_scale_strip": ("Standing, jump, airborne, hitstun, launch and Skill2 (W+J) / FY & LG", 3, 12),
     "normal_6hit_contact_strip": ("Six clean contacts / Fang Yuan and Duke Long", 3, 12),
     "camera_near_far_stage_strip": ("Camera travel / near, wide and near again", 3, 5),
-    "shunpo_vanish_and_air_chase_strip": ("Shunpo disappearance, arrival and air chase", 3, 7),
+    "shunpo_vanish_and_air_chase_strip": ("Shunpo ground, close cross-up auto-turn and real launch air chase", 3, 12),
 }
 
 
