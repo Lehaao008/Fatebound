@@ -66,6 +66,7 @@ func run() -> void:
 	test_input_bindings()
 	test_training_settings()
 	test_end_to_end_subsystem_roundtrip()
+	test_default_bindings_and_user_dir_unpolluted()
 	_cleanup_dir(_tmp_dir)
 	print("STAGE8_SETTINGS_QA passed=%d failures=%d" % [passed, failures])
 	if failures == 0:
@@ -648,3 +649,44 @@ func test_end_to_end_subsystem_roundtrip() -> void:
 	expect(int(loaded["round"]["hp"]) == 150 and int(loaded["round"]["wins"]) == 3, "roundtrip round config")
 
 	_cleanup_dir(sub)
+
+
+func test_default_bindings_and_user_dir_unpolluted() -> void:
+	# 硬门禁 ①：运行时校验 1P 默认键位严格为 W/S/A/D + J/K/L/U/I/O，普攻键严格等于 KEY_J (74)
+	var expected_p1: Array = [KEY_W, KEY_S, KEY_A, KEY_D, KEY_J, KEY_K, KEY_L, KEY_U, KEY_I, KEY_O]
+	expect(InputBindingsScript.SLOT_LABELS[4] == "普攻", "slot 4 label must be 普攻")
+	expect(InputBindingsScript.DEFAULT_KEYBOARD_BINDINGS[0] == expected_p1, "1P DEFAULT_KEYBOARD_BINDINGS must be W/S/A/D/J/K/L/U/I/O")
+	expect(int(InputBindingsScript.DEFAULT_KEYBOARD_BINDINGS[0][4]) == KEY_J and KEY_J == 74, "1P default attack key must be KEY_J (74)")
+
+	var fresh_ib := InputBindingsScript.new()
+	expect(int(fresh_ib.keyboard_bindings[0][4]) == KEY_J, "fresh InputBindings 1P attack == KEY_J (74)")
+	expect(InputBindingsScript.format_key_short(int(fresh_ib.keyboard_bindings[0][4])) == "J", "1P attack short label == J")
+
+	var fresh_audio := AudioSettingsScript.new()
+	expect(fresh_audio.volumes == [100, 100, 100, 100] and not fresh_audio.muted, "fresh AudioSettings volumes == [100,100,100,100]")
+
+	# 硬门禁 ②：校验真实 user://keys.cfg 与 user://settings.cfg 未被 qa-stage4 测试指纹污染
+	var real_keys_cfg := ConfigFile.new()
+	var has_real_keys := real_keys_cfg.load("user://keys.cfg") == OK
+	var real_settings_cfg := ConfigFile.new()
+	var has_real_settings := real_settings_cfg.load("user://settings.cfg") == OK
+
+	if has_real_keys:
+		expect(
+			str(real_keys_cfg.get_value("legacy", "proof", "")) != "retained",
+			"real user://keys.cfg must not contain qa-stage4 [legacy] proof=retained"
+		)
+	if has_real_settings:
+		expect(
+			str(real_settings_cfg.get_value("legacy", "proof", "")) != "retained",
+			"real user://settings.cfg must not contain qa-stage4 [legacy] proof=retained"
+		)
+	if has_real_keys and has_real_settings:
+		var p1_keys = real_keys_cfg.get_value("keys", "0", [])
+		var p1_atk_is_h: bool = (p1_keys is Array and p1_keys.size() > 4 and int(p1_keys[4]) == KEY_H)
+		var mix_is_qa_fixture: bool = (
+			int(real_settings_cfg.get_value("volume", "bgm", -1)) == 62
+			and int(real_settings_cfg.get_value("volume", "sfx", -1)) == 30
+			and int(real_settings_cfg.get_value("volume", "voice", -1)) == 0
+		)
+		expect(not (p1_atk_is_h and mix_is_qa_fixture), "real user:// configs must not contain qa-stage4 fingerprint (KEY_H=72 + [62,30,0])")

@@ -2,9 +2,11 @@
 """Stage 5D inherits the 12 Stage 5C gates and adds pixel and cut-in checks."""
 
 import argparse
+import configparser
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import statistics
@@ -472,10 +474,14 @@ def gate_15(root, sprites, godot):
         try:
             with tempfile.TemporaryDirectory() as directory:
                 log = Path(directory) / "godot.log"
+                sandbox_env = os.environ.copy()
+                sandbox_env["APPDATA"] = directory
+                sandbox_env["LOCALAPPDATA"] = directory
                 run = subprocess.run(
                     [godot, "--headless", "--path", str(root), "--log-file", str(log),
                      "--script", "res://tools/qa-stage5d.gd"],
                     capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
+                    env=sandbox_env,
                 )
             run_output = run.stdout + run.stderr
             error_lines = [line for line in run_output.splitlines() if re.search(r"^(SCRIPT ERROR|ERROR):", line)]
@@ -629,6 +635,98 @@ def strike_preference_contract(root):
     return errors, details
 
 
+def _parse_cfg_relaxed(path):
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.read_string(path.read_text(encoding="utf-8", errors="replace"))
+    return parser
+
+
+def _scan_appdata_cfg_dir(cfg_dir, errors):
+    keys_path = cfg_dir / "keys.cfg"
+    settings_path = cfg_dir / "settings.cfg"
+    keys_cfg = None
+    settings_cfg = None
+    if keys_path.is_file():
+        try:
+            keys_cfg = _parse_cfg_relaxed(keys_path)
+            if keys_cfg.get("legacy", "proof", fallback="").strip('"') == "retained":
+                errors.append(f"真实存档被 QA 污染（含 [legacy] proof=retained）: {keys_path}")
+        except (OSError, configparser.Error):
+            pass
+    if settings_path.is_file():
+        try:
+            settings_cfg = _parse_cfg_relaxed(settings_path)
+            if settings_cfg.get("legacy", "proof", fallback="").strip('"') == "retained":
+                errors.append(f"真实存档被 QA 污染（含 [legacy] proof=retained）: {settings_path}")
+        except (OSError, configparser.Error):
+            pass
+    if keys_cfg is not None and settings_cfg is not None:
+        raw_p1 = keys_cfg.get("keys", "0", fallback="")
+        nums = [int(tok) for tok in re.findall(r"\d+", raw_p1)]
+        p1_atk_is_72 = len(nums) > 4 and nums[4] == 72
+        bgm = settings_cfg.get("volume", "bgm", fallback="").strip()
+        sfx = settings_cfg.get("volume", "sfx", fallback="").strip()
+        voice = settings_cfg.get("volume", "voice", fallback="").strip()
+        if p1_atk_is_72 and (bgm, sfx, voice) == ("62", "30", "0"):
+            errors.append(
+                f"真实存档命中 qa-stage4 污染指纹（1P 普攻=72(H) + 音量 [62, 30, 0]）: {cfg_dir}"
+            )
+
+
+def default_bindings_and_appdata_contract(root):
+    """Gate 15 追加：1P 默认普攻键硬门禁（KEY_J = 74）+ QA 沙盒隔离 + 真实 APPDATA 零污染校验。"""
+    errors, details = [], []
+
+    # 1. 静态校验 arena.gd 与 scripts/settings/input_bindings.gd 默认 1P 键位严格为 W/S/A/D/J/K/L/U/I/O
+    expected_seq = ["KEY_W", "KEY_S", "KEY_A", "KEY_D", "KEY_J", "KEY_K", "KEY_L", "KEY_U", "KEY_I", "KEY_O"]
+    arena_src = legacy.read_text(root / "arena.gd")
+    m_arena = re.search(r"const\s+DEFAULT_BINDINGS\s*=\s*\[\s*\[([^\]]+)\]", arena_src)
+    if not m_arena:
+        errors.append("arena.gd 缺少 DEFAULT_BINDINGS 常量定义")
+    else:
+        tokens = [tok.strip() for tok in m_arena.group(1).split(",") if tok.strip()]
+        if tokens != expected_seq or len(tokens) <= 4 or tokens[4] != "KEY_J":
+            errors.append(f"arena.gd 1P DEFAULT_BINDINGS 异常: {tokens}（预期 普攻=KEY_J(74)）")
+
+    ib_src = legacy.read_text(root / "scripts/settings/input_bindings.gd")
+    m_ib = re.search(r"const\s+DEFAULT_KEYBOARD_BINDINGS\s*:\s*Array\s*=\s*\[\s*\[([^\]]+)\]", ib_src)
+    if not m_ib:
+        errors.append("input_bindings.gd 缺少 DEFAULT_KEYBOARD_BINDINGS 常量定义")
+    else:
+        tokens = [tok.strip() for tok in m_ib.group(1).split(",") if tok.strip()]
+        if tokens != expected_seq or len(tokens) <= 4 or tokens[4] != "KEY_J":
+            errors.append(f"input_bindings.gd 1P DEFAULT_KEYBOARD_BINDINGS 异常: {tokens}（预期 普攻=KEY_J(74)）")
+
+    # 2. 校验 qa-stage4.gd 已强制沙盒隔离，严禁直接读写 user://keys.cfg / user://settings.cfg
+    qa4_src = legacy.read_text(root / "tools/qa-stage4.gd")
+    if "_qa_stage4_sandbox" not in qa4_src or "set_base_dir(" not in qa4_src:
+        errors.append("tools/qa-stage4.gd 缺少 _qa_stage4_sandbox 沙盒重定向隔离")
+    if re.search(r'["\']user://(keys|settings)\.cfg["\']', qa4_src):
+        errors.append("tools/qa-stage4.gd 仍直接硬编码读写 user://keys.cfg 或 user://settings.cfg")
+
+    # 3. 校验宿主机真实 %APPDATA%\FateCourtDuel 与 %APPDATA%\Godot\app_userdata\* 未被测试指纹污染
+    appdata = os.environ.get("APPDATA", "")
+    scanned = 0
+    if appdata:
+        appdata_path = Path(appdata)
+        custom_dir = appdata_path / "FateCourtDuel"
+        if custom_dir.is_dir():
+            scanned += 1
+            _scan_appdata_cfg_dir(custom_dir, errors)
+        userdata_root = appdata_path / "Godot" / "app_userdata"
+        if userdata_root.is_dir():
+            for child in userdata_root.iterdir():
+                if child.is_dir():
+                    scanned += 1
+                    _scan_appdata_cfg_dir(child, errors)
+
+    if not errors:
+        details.append(
+            f"1P 默认普攻键严格锁死 KEY_J(74) [W/S/A/D/J/K/L/U/I/O]，qa-stage4 沙盒隔离生效，扫描 {scanned} 个本机存档目录零污染"
+        )
+    return errors, details
+
+
 def main():
     parser = argparse.ArgumentParser(description="Stage 5D 十五项门禁")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
@@ -666,6 +764,7 @@ def main():
         7: camera_clamp_contract(root),
         11: anti_tautology_scale_contract(args.scale_log.resolve() if args.scale_log else None),
         13: strike_preference_contract(root),
+        15: default_bindings_and_appdata_contract(root),
     }
     for result in results:
         if result.gate_id in contracts:
