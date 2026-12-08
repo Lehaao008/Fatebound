@@ -490,6 +490,145 @@ def gate_15(root, sprites, godot):
     return result
 
 
+def _gd_function_body(source, name):
+    """取 GDScript 函数体（按顶层缩进收尾），用于静态契约检查。"""
+    lines = source.splitlines()
+    start = None
+    for index, line in enumerate(lines):
+        if re.match(rf"^\s*func\s+{re.escape(name)}\s*\(", line):
+            start = index + 1
+            break
+    if start is None:
+        return ""
+    body = []
+    for line in lines[start:]:
+        if line.strip() and not line[0].isspace():
+            break
+        body.append(line)
+    return "\n".join(body)
+
+
+def camera_clamp_contract(root):
+    """Gate 07 追加：_clamp_camera_x 不得再用 a→b 两句覆盖式 clampf。
+
+    S6 拒签实测：sep=1202 wpx 时第二句对 2P 的 clampf 覆盖第一句对 1P 的保护，
+    1P 被甩到屏左 -141.5 px 整段消失。修复必须是对称包络或瞬态中点居中。
+    """
+    errors, details = [], []
+    path = root / "scripts/battle/camera_rig.gd"
+    try:
+        source = legacy.read_text(path)
+    except OSError as exc:
+        return [f"读取 camera_rig.gd 失败: {exc}"], details
+    body = _gd_function_body(source, "_clamp_camera_x")
+    if not body:
+        return ["camera_rig.gd 缺少 _clamp_camera_x()，无法核验 1P 脱框回归"], details
+    clamp_a = re.search(r"clampf\(\s*arena\.camera\s*,\s*a\.x\s*[-+]", body)
+    clamp_b = re.search(r"clampf\(\s*arena\.camera\s*,\s*b\.x\s*[-+]", body)
+    if clamp_a and clamp_b:
+        errors.append(
+            "camera_rig.gd:_clamp_camera_x 仍为 a→b 两句覆盖式 clampf："
+            "第二句对 2P 的夹取会覆盖第一句对 1P 的保护（S6 拒签 tick 838 1P 被甩出屏左 -141.5px 的根因）"
+        )
+        return errors, details
+    symmetric_min = re.search(r"min[f]?\(\s*[ab]\.x\s*,\s*[ab]\.x\s*\)", body)
+    symmetric_max = re.search(r"max[f]?\(\s*[ab]\.x\s*,\s*[ab]\.x\s*\)", body)
+    centered = (
+        re.search(r"\(\s*a\.x\s*\+\s*b\.x\s*\)\s*\*\s*0\.5", body)
+        or re.search(r"lerpf\([^)]*a\.x[^)]*b\.x", body)
+        or re.search(r"clampf\(\s*arena\.camera\s*,\s*[a-z_]+_x\s*-\s*reach\s*,\s*[a-z_]+_x\s*\+\s*reach\s*\)", body)
+    )
+    if not ((symmetric_min and symmetric_max) or centered):
+        errors.append(
+            "camera_rig.gd:_clamp_camera_x 未对 [a.x, b.x] 做对称处理（既无 min/max 包络，也无中点居中），"
+            "无法证明 1P/2P 受同等保护"
+        )
+    else:
+        details.append("camera_rig.gd:_clamp_camera_x 已改为对称夹取，无 a→b 覆盖式 clampf")
+    return errors, details
+
+
+def _read_log_text(path):
+    """Godot 日志可能被 PowerShell 重定向成 UTF-16，这里按 BOM 自适应解码。"""
+    data = path.read_bytes()
+    for encoding in ("utf-8-sig", "utf-16", "utf-8"):
+        try:
+            return data.decode(encoding)
+        except (UnicodeDecodeError, ValueError):
+            continue
+    return data.decode("utf-8", errors="replace")
+
+
+def anti_tautology_scale_contract(scale_log):
+    """Gate 11 追加：scale-log 必须来自带反自欺门禁的新脚本，且真实跑过、真实通过。
+
+    旧日志只看 STAGE5C_HEIGHT 45 行（marks[0]×自算缩放 的恒等式），
+    对新加的连续六连斩真实像素高度与镜头脱框回归一无所知，不能复用。
+    """
+    errors, details = [], []
+    log = ""
+    if scale_log is not None:
+        try:
+            log = _read_log_text(scale_log)
+        except OSError as exc:
+            errors.append(f"读取 scale-log 失败: {exc}")
+            return errors, details
+    if not log:
+        errors.append("缺少 --scale-log：反自欺身高门禁没有本次真实运行记录")
+        return errors, details
+    if "STAGE5C_REALHEIGHT_PASS 5/5" not in log:
+        errors.append(
+            "scale-log 缺少 STAGE5C_REALHEIGHT_PASS 5/5：连续六连斩真实像素高度门禁未通过，"
+            "或日志来自未带该门禁的旧脚本（必须用当前 tools/qa-stage5c-scale.gd 重跑）"
+        )
+    elif "STAGE5C_REALHEIGHT " not in log:
+        errors.append("scale-log 缺少 STAGE5C_REALHEIGHT 逐形态明细，无法核对最坏帧")
+    if "STAGE5C_CAMERA_EDGE_PASS" not in log:
+        errors.append(
+            "scale-log 缺少 STAGE5C_CAMERA_EDGE_PASS：S6 拒签第 6 项（1202 wpx 极端间距 1P 脱框）回归未通过"
+        )
+    if not errors:
+        details.append("连续六连斩真实像素高度 5/5、镜头极端间距回归均实测通过")
+    return errors, details
+
+
+STRIKE_PREFERENCE_IDS = [
+    f"E-{profile}-j{segment}"
+    for profile in ("fy", "fy2", "lg", "lg2", "lg3")
+    for segment in range(1, 7)
+]
+
+
+def strike_preference_contract(root):
+    """Gate 13 追加：五形态 30 张 E-*-j1..j6 必须声明 prefer_strike=true。
+
+    否则各段起手会回放 E-*-link* 连接表的直立桥接格，造成 S6 拒签的
+    「6 连斩中途 5 次立正抽搐」。
+    """
+    errors, details = [], []
+    path = root / "data/config/stage5c-atlases.json"
+    try:
+        manifest = json.loads(legacy.read_text(path))
+    except (OSError, ValueError) as exc:
+        return [f"读取 stage5c-atlases.json 失败: {exc}"], details
+    sheets = manifest.get("sheets", []) if isinstance(manifest, dict) else []
+    by_id = {str(sheet.get("id")): sheet for sheet in sheets if isinstance(sheet, dict)}
+    missing = [sheet_id for sheet_id in STRIKE_PREFERENCE_IDS if sheet_id not in by_id]
+    if missing:
+        errors.append(f"stage5c-atlases.json 缺少普攻表条目: {', '.join(missing)}")
+    off = [
+        sheet_id for sheet_id in STRIKE_PREFERENCE_IDS
+        if sheet_id in by_id and by_id[sheet_id].get("prefer_strike") is not True
+    ]
+    if off:
+        errors.append(
+            "以下普攻表未声明 prefer_strike=true（连段起手会回放 link 直立桥接格）: " + ", ".join(off)
+        )
+    if not errors:
+        details.append("30/30 张 E-*-j1..j6 均已声明 prefer_strike=true（连段起手强制走压身格）")
+    return errors, details
+
+
 def main():
     parser = argparse.ArgumentParser(description="Stage 5D 十五项门禁")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
@@ -523,6 +662,17 @@ def main():
             results.append(legacy.GateResult(number, title, False, errors=[str(exc)]))
     # Gate 13 已实测 640/640 格全绿（最大头宽比 0.308 < 0.34），取消警告豁免：
     # 豁免集合留空，任何 FAIL 都是真 FAIL，不再出现「带警告也算过」的自欺分。
+    contracts = {
+        7: camera_clamp_contract(root),
+        11: anti_tautology_scale_contract(args.scale_log.resolve() if args.scale_log else None),
+        13: strike_preference_contract(root),
+    }
+    for result in results:
+        if result.gate_id in contracts:
+            contract_errors, contract_details = contracts[result.gate_id]
+            result.details.extend(contract_details)
+            result.errors.extend(contract_errors)
+            result.passed = not result.errors
     warning_gates = set()
     count = sum(result.passed for result in results)
     passed = all(result.passed or result.gate_id in warning_gates for result in results)
