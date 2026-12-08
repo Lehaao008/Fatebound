@@ -55,7 +55,7 @@ func on_parry_success(f, source, hit: Dictionary, projectile: bool) -> void:
 	var previous_hp: float = source.hp
 	var previous_water: float = f.river_water
 	f.parry_count += 1
-	f.qi = minf(300.0, f.qi + (18.0 if f.movement.get("stage5a", false) else 20.0))
+	f.qi = minf(300.0, f.qi + f.get_parry_qi_gain())
 	f.hit_color = Color.GOLD
 	f.profile_parry_spent = true
 	f.invul = 4

@@ -117,7 +117,7 @@ func on_parry_success(f, source, hit: Dictionary, projectile: bool) -> void:
 	var previous_water: float = float(f.ext.get("river_water", 0.0))
 	var previous_hp: float = source.hp
 	f.parry_count += 1
-	f.qi = minf(300.0, f.qi + (18.0 if f.movement.get("stage5a", false) else 20.0))
+	f.qi = minf(300.0, f.qi + f.get_parry_qi_gain())
 	f.hit_color = Color.GOLD
 	f.ext["river_parry_spent"] = true
 	if f.movement.get("stage4d", false):
