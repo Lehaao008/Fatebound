@@ -30,7 +30,10 @@ func run():
 	check_clashes()
 	check_guard_and_wall()
 	check_stages()
+	var failures_before_assets := failures.size()
 	check_assets()
+	if "--require-stage5c-assets" in OS.get_cmdline_user_args() and failures.size() == failures_before_assets:
+		print("STAGE5C_ASSETS_READY")
 	check_skill_pacing()
 	arena.queue_free()
 	await process_frame

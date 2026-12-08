@@ -80,5 +80,22 @@ STAGE5C_HEIGHT_EXTENDED lg3 跳砍 frames=2 idle=122.0 low=122.0 high=122.0 drif
 STAGE5C_HEIGHT_EXTENDED lg3 砍技1 frames=4 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3c/C-lg3-s2/0 landmark_frames=0
 STAGE5C_HEIGHT_EXTENDED lg3 砍技2 frames=4 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3c/C-lg3-s1/4 landmark_frames=0
 STAGE5C_HEIGHT_EXTENDED lg3 背身 frames=4 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3c/C-lg3-s1/0 landmark_frames=0
+STAGE5C_REALHEIGHT fy chain_frames=159 standing_atlas=stage4b/E-fy-idle/7 standing_px=89 baseline=121.36 startup_max=1.0112 at=砍5/tick1/cell3/stage5c/E-fy-j5 chain_max=1.1685 at=砍5/tick8/cell9/stage5c/E-fy-j5
+STAGE5C_REALHEIGHT fy2 chain_frames=159 standing_atlas=stage4b/E-fy2-idle/7 standing_px=88 baseline=120.0 startup_max=1.0511 at=砍5/tick0/cell2/stage5c/E-fy2-j5 chain_max=1.2159 at=砍5/tick12/cell10/stage5c/E-fy2-j5
+STAGE5C_REALHEIGHT lg chain_frames=159 standing_atlas=stage4b/E-lg-idle/7 standing_px=101 baseline=122.0 startup_max=1.2486 at=砍5/tick1/cell3/stage5c/E-lg-j5 chain_max=1.326 at=砍2/tick9/cell10/stage5c/E-lg-j2
+STAGE5C_REALHEIGHT lg2 chain_frames=159 standing_atlas=stage4b/E-lg2-idle/7 standing_px=102 baseline=122.0 startup_max=1.006 at=砍2/tick0/cell2/stage5c/E-lg2-j2 chain_max=1.006 at=砍1/tick0/cell0/stage5c/E-lg2-j1
+STAGE5C_REALHEIGHT lg3 chain_frames=159 standing_atlas=stage4b/E-lg3-idle/7 standing_px=102 baseline=122.0 startup_max=1.012 at=砍5/tick0/cell2/stage5c/E-lg3-j5 chain_max=1.012 at=砍5/tick0/cell2/stage5c/E-lg3-j5
+STAGE5C_REALHEIGHT_PASS 5/5
+STAGE5C_CAMERA_EDGE_PASS sep900_scr=41.5/716.5 sep1202_dev=0.0 zoom=0.75
+STAGE5C_REALHEIGHT_EXTENDED fy/击飞 max_ratio=0.9545 at=tick0/cell6/stage5c/E-fy-hit
+STAGE5C_REALHEIGHT_EXTENDED fy/砍技2 max_ratio=1.0471 at=tick9/cell6/stage3b/fy-directionals
+STAGE5C_REALHEIGHT_EXTENDED fy2/击飞 max_ratio=0.7784 at=tick6/cell9/stage5c/E-fy2-hit
+STAGE5C_REALHEIGHT_EXTENDED fy2/砍技2 max_ratio=1.1798 at=tick17/cell6/stage3c/C-fy2-s1
+STAGE5C_REALHEIGHT_EXTENDED lg/击飞 max_ratio=0.9448 at=tick0/cell6/stage5c/E-lg-hit
+STAGE5C_REALHEIGHT_EXTENDED lg/砍技2 max_ratio=1.0247 at=tick9/cell6/stage3b/lg-directionals
+STAGE5C_REALHEIGHT_EXTENDED lg2/击飞 max_ratio=0.8785 at=tick6/cell9/stage5c/E-lg2-hit
+STAGE5C_REALHEIGHT_EXTENDED lg2/砍技2 max_ratio=1.0198 at=tick17/cell6/stage3c/C-lg2-s1
+STAGE5C_REALHEIGHT_EXTENDED lg3/击飞 max_ratio=0.8398 at=tick6/cell9/stage5c/E-lg3-hit
+STAGE5C_REALHEIGHT_EXTENDED lg3/砍技2 max_ratio=1.0189 at=tick17/cell6/stage3c/C-lg3-s1
 STAGE5C_SCALE_PASS 45/45
 STAGE5C_SCALE_EXTENDED_PASS 35/35

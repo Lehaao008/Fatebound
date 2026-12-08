@@ -9,7 +9,70 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 [  83% ] first_scan_filesystem | 正在启动文件扫描……
 [ DONE ] first_scan_filesystem
 
+[   0% ] update_scripts_classes | Started 正在注册全局类…… (8 steps)
+[   0% ] update_scripts_classes | 
+[  11% ] update_scripts_classes | 
+[  22% ] update_scripts_classes | 
+[  33% ] update_scripts_classes | 
+[  44% ] update_scripts_classes | 
+[  55% ] update_scripts_classes | 
+[  66% ] update_scripts_classes | 
+[  77% ] update_scripts_classes | 
+[ DONE ] update_scripts_classes
+
+[   0% ] _update_scan_actions | Started 正在扫描动作…… (13 steps)
+[   0% ] _update_scan_actions | E-fy2-j1.png
+[   7% ] _update_scan_actions | E-fy2-j2.png
+[  14% ] _update_scan_actions | E-fy2-j3.png
+[  21% ] _update_scan_actions | E-fy2-j4.png
+[  28% ] _update_scan_actions | E-fy2-j5.png
+[  35% ] _update_scan_actions | E-fy2-j6.png
+[  42% ] _update_scan_actions | E-fy-j1.png
+[  50% ] _update_scan_actions | E-fy-j2.png
+[  57% ] _update_scan_actions | E-fy-j3.png
+[  64% ] _update_scan_actions | E-fy-j4.png
+[  71% ] _update_scan_actions | E-fy-j5.png
+[  78% ] _update_scan_actions | E-fy-j6.png
+[  85% ] _update_scan_actions | E-lg-j6.png
+[ DONE ] _update_scan_actions
+
+[   0% ] reimport | Started 正在导入或重新导入资产 (13 steps)
+[   0% ] reimport | 正在准备重新导入文件……
+[   7% ] reimport | 正在准备重新导入文件……
+[  14% ] reimport | 正在准备重新导入文件……
+[  21% ] reimport | 正在准备重新导入文件……
+[  28% ] reimport | 正在准备重新导入文件……
+[  35% ] reimport | 正在准备重新导入文件……
+[  42% ] reimport | 正在准备重新导入文件……
+[  50% ] reimport | 正在准备重新导入文件……
+[  57% ] reimport | 正在准备重新导入文件……
+[  64% ] reimport | 正在准备重新导入文件……
+[  71% ] reimport | 正在准备重新导入文件……
+[  78% ] reimport | 正在准备重新导入文件……
+[  85% ] reimport | 正在准备重新导入文件……
+[   0% ] reimport | 正在执行重新导入的前置操作……
+[   0% ] reimport | E-fy2-j1.png
+[   7% ] reimport | E-fy2-j2.png
+[  14% ] reimport | E-fy2-j3.png
+[  21% ] reimport | E-fy2-j4.png
+[  28% ] reimport | E-fy2-j5.png
+[  35% ] reimport | E-fy2-j6.png
+[  42% ] reimport | E-fy-j1.png
+[  50% ] reimport | E-fy-j2.png
+[  57% ] reimport | E-fy-j3.png
+[  64% ] reimport | E-fy-j4.png
+[  71% ] reimport | E-fy-j5.png
+[  78% ] reimport | E-fy-j6.png
+[  85% ] reimport | E-lg-j6.png
+[  92% ] reimport | 正在结束资产导入……
+[ DONE ] reimport
+
+[   0% ] reimport | Started 正在导入或重新导入资产 (13 steps)
+[   0% ] reimport | 正在执行重新导入的后置操作……
+[ DONE ] reimport
+
 [   0% ] loading_editor_layout | Started 正在加载编辑器 (5 steps)
 [   0% ] loading_editor_layout | 正在加载编辑器布局……
 [  16% ] loading_editor_layout | 正在加载停靠面板……
 [ DONE ] loading_editor_layout
+
