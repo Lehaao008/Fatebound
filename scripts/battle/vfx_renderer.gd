@@ -18,15 +18,29 @@ extends RefCounted
 ##   5. Pre-Baked Quantized Pixel-Art Stamp Fallback (`_init`):
 ##      - Strict 2px `#0A0B12` outlines and 4x4 Bayer-dithered cores; ZERO raw vector polygons!
 
+const FighterRegistryScript = preload("res://scripts/fighter_manifest/fighter_registry.gd")
+
 const GROUND_OFFSET := 22.0
 const SCREEN := Vector2(800.0, 600.0)
-const MAX_PARTICLES := 460
+const MAX_PARTICLES := 560
 const MAX_CASTS := 6
-const MAX_SWINGS := 14
-const MAX_BURSTS := 20
-const MAX_CRATERS := 12
-const MAX_EVENTS := 28
+const MAX_SWINGS := 16
+const MAX_BURSTS := 22
+const MAX_CRATERS := 14
+const MAX_EVENTS := 32
 const MAX_SIGILS := 8
+const MAX_GUARD_IMPACTS := 12
+const MAX_GUARD_SHATTERS := 56
+const MAX_MOTION_GHOSTS := 14
+
+const NORMAL_SLOT_INDEX := {"砍1": 1, "砍2": 2, "砍3": 3, "砍4": 4, "砍5": 5, "砍6": 6, "跳砍": 2}
+const DEFAULT_REACH_SCALES := {
+	"fy": Vector2(1.0, 1.0),
+	"fy2": Vector2(1.12, 1.0),
+	"lg": Vector2(1.0, 1.0),
+	"lg2": Vector2(1.25, 1.12),
+	"lg3": Vector2(1.48, 1.28),
+}
 
 const OUTLINE_INK := Color(0.0392, 0.0431, 0.0706, 1.0) # #0A0B12
 
@@ -326,13 +340,27 @@ var _events: Array = []
 var _cutins: Array = []
 var _shunpo_ghosts: Array[Dictionary] = []
 var _shunpo_flashes: Array[Dictionary] = []
+var _motion_ghosts: Array = []
+var _guard_impacts: Array = []
+var _guard_shatters: Array = []
+var _guard_pulse: Dictionary = {}
+var _shot_emit_tick: Dictionary = {}
 var _parts: Array = []
 var _shine_alpha := 0.0
 var _shine_color := Color.WHITE
 var _serial := 0
 var _clock := 0
 var _last_tick := -2147483648
+var _current_tick := 0
+var _last_ghost_tick := -2147483648
+var _last_guard_impact_tick := -2147483648
 var _glow_sig_cache: Dictionary = {}
+var _manifest_vfx_cache: Dictionary = {}
+var _manifest_reach_cache: Dictionary = {}
+var _add_swing_open := false
+var _fighters: Array = []
+var _actor_pose_fn: Callable
+var _has_actor_pose_fn := false
 
 var _portrait_item := RID()
 var _portrait_parent := RID()
@@ -374,10 +402,21 @@ func reset() -> void:
 	_cutins.clear()
 	_shunpo_ghosts.clear()
 	_shunpo_flashes.clear()
+	_motion_ghosts.clear()
+	_guard_impacts.clear()
+	_guard_shatters.clear()
+	_guard_pulse.clear()
+	_shot_emit_tick.clear()
 	_parts.clear()
 	_shine_alpha = 0.0
 	_clock = 0
 	_last_tick = -2147483648
+	_current_tick = 0
+	_last_ghost_tick = -2147483648
+	_last_guard_impact_tick = -2147483648
+	_add_swing_open = false
+	_fighters = []
+	_has_actor_pose_fn = false
 	clear_portrait()
 	if _add_swing_item.is_valid():
 		RenderingServer.canvas_item_clear(_add_swing_item)
@@ -590,6 +629,62 @@ func on_clash(x, y = -68.0) -> void:
 	_spray(p, 14, 0.0, TAU, 13.5, 16, 4.2, [Color("#FFFDF0"), Color("#FFD84D"), Color("#2EE6FF"), Color("#FF5238")], K_SPARK, 0.08, seed)
 	_trigger_shine(Color("#FFFDF0"), 0.22)
 
+func on_guard_impact(point: Vector2, face: int, profile_id: String = "", guard_ratio: float = 1.0, is_projectile: bool = false) -> void:
+	var f := -1 if face < 0 else 1
+	var ratio := clampf(guard_ratio, 0.0, 1.0)
+	_serial += 1
+	var seed := (_serial * 73856093 + int(absf(point.x)) * 37 + int(absf(point.y)) * 19) & 0x7fffffff
+	var tier_cols := _guard_tier_colors(ratio)
+	var proj_pal := _resolve_palette_for(profile_id, {}) if profile_id != "" else PALETTES["neutral"]
+	if _guard_impacts.size() >= MAX_GUARD_IMPACTS:
+		_guard_impacts.pop_front()
+	_guard_impacts.append({
+		"p": point,
+		"face": f,
+		"ratio": ratio,
+		"is_projectile": is_projectile,
+		"outer": tier_cols["outer"],
+		"rim": tier_cols["rim"],
+		"core": tier_cols["core"],
+		"proj_col": proj_pal["glow"],
+		"age": 0,
+		"life": 20 if is_projectile else 16,
+		"seed": seed,
+	})
+	_last_guard_impact_tick = _clock
+	# Trigger shield recoil pulse on nearest guarding fighter
+	for idx in _fighters.size():
+		var fighter = _fighters[idx]
+		if fighter != null and absf(float(fighter.x) - point.x) <= 96.0:
+			_guard_pulse[idx] = 1.0
+	# Deflection sparks fanning along the shield tangent plane
+	var base_ang := 0.0 if f > 0 else PI
+	var spark_cols := [Color("#FFFDF0"), Color("#8CF5FF"), tier_cols["rim"], tier_cols["outer"]]
+	_spray(point, 14 if is_projectile else 9, base_ang - 1.38, base_ang + 1.38, 12.5 if is_projectile else 9.8, 13, 3.8, spark_cols, K_SPARK, 0.06, seed)
+	_spray(point, 6 if is_projectile else 4, base_ang - 1.05, base_ang + 1.05, 8.2, 14, 3.2, [tier_cols["outer"], Color("#FFFDF0")], K_EMBER, 0.14, seed + 173)
+	# Projectile shatter fragments exploding off the shield surface
+	if is_projectile:
+		var shard_count := 10
+		for i in shard_count:
+			if _guard_shatters.size() >= MAX_GUARD_SHATTERS:
+				_guard_shatters.pop_front()
+			var ang := lerpf(base_ang - 1.25, base_ang + 1.25, _h(seed, i + 400))
+			var spd := 6.5 + _h(seed, i + 440) * 9.0
+			var scol: Color = proj_pal["glow"] if i % 2 == 0 else Color("#E8FFFF")
+			_guard_shatters.append({
+				"p": point + Vector2(float(f) * 6.0, (_h(seed, i + 480) - 0.5) * 38.0),
+				"v": Vector2.from_angle(ang) * spd + Vector2(0.0, -2.5 - _h(seed, i + 520) * 3.5),
+				"rot": _h(seed, i + 560) * TAU,
+				"vrot": (_h(seed, i + 600) - 0.5) * 0.55,
+				"size": 7.5 + _h(seed, i + 640) * 7.5,
+				"col": scol,
+				"rim": Color("#FFFDF0"),
+				"age": 0,
+				"life": 18 + int(_h(seed, i + 680) * 10.0),
+				"sides": 3 if i % 2 == 0 else 4,
+			})
+		_trigger_shine(Color("#D4FCFF"), 0.12)
+
 func on_guard_crush(x, y = -68.0, face: int = 1) -> void:
 	var p := _extract_xy(x, y, -68.0)
 	var f := face
@@ -607,15 +702,51 @@ func on_guard_crush(x, y = -68.0, face: int = 1) -> void:
 		"age": 0,
 		"life": 44,
 		"ft": 4,
-		"size": Vector2(340.0, 340.0),
+		"size": Vector2(368.0, 368.0),
 		"ang": 0.0,
 		"tint": Color.WHITE,
-		"glow": Color("#5AF2D6"),
-		"glow_pw": 0.94,
+		"glow": Color("#FF4655"),
+		"glow_pw": 0.98,
 	})
-	_add_crater(Vector2(p.x, 0.0), f, 6, 6, Vector2(260.0, 102.0), 24, Color("#5AF2D6"), 0.48)
-	_spray(p, 16, -2.6, 0.5, 12.5, 20, 5.0, [Color("#5AF2D6"), Color("#FFC83B"), Color("#FFFDF0")], K_DEBRIS, 0.36, seed)
-	_trigger_shine(Color("#FFE888"), 0.20)
+	if _guard_impacts.size() >= MAX_GUARD_IMPACTS:
+		_guard_impacts.pop_front()
+	_guard_impacts.append({
+		"p": p,
+		"face": f,
+		"ratio": 0.0,
+		"is_projectile": true,
+		"is_crush": true,
+		"outer": Color("#FF3448"),
+		"rim": Color("#FFD84D"),
+		"core": Color("#FFFDF0"),
+		"proj_col": Color("#FF5A42"),
+		"age": 0,
+		"life": 28,
+		"seed": seed + 77,
+	})
+	# Exploding jade/glass hexagonal shield fragments
+	for i in 18:
+		if _guard_shatters.size() >= MAX_GUARD_SHATTERS:
+			_guard_shatters.pop_front()
+		var ang := float(i) * TAU / 18.0 + (_h(seed, i + 10) - 0.5) * 0.28
+		var spd := 6.8 + _h(seed, i + 60) * 10.5
+		var cols := [Color("#5AF2D6"), Color("#FFC83B"), Color("#FF4252"), Color("#FFFDF0")]
+		_guard_shatters.append({
+			"p": p + Vector2.from_angle(ang) * (10.0 + _h(seed, i + 110) * 18.0),
+			"v": Vector2.from_angle(ang) * spd + Vector2(float(f) * 2.5, -4.0 - _h(seed, i + 150) * 4.5),
+			"rot": _h(seed, i + 200) * TAU,
+			"vrot": (_h(seed, i + 250) - 0.5) * 0.48,
+			"size": 10.5 + _h(seed, i + 300) * 10.5,
+			"col": cols[i % cols.size()],
+			"rim": Color("#FFFDF0"),
+			"age": 0,
+			"life": 24 + int(_h(seed, i + 350) * 12.0),
+			"sides": 5 if i % 3 == 0 else (4 if i % 2 == 0 else 3),
+		})
+	_add_crater(Vector2(p.x, 0.0), f, 6, 6, Vector2(288.0, 110.0), 26, Color("#5AF2D6"), 0.54)
+	_spray(p, 20, -2.8, 0.6, 13.5, 22, 5.2, [Color("#5AF2D6"), Color("#FFC83B"), Color("#FF4252"), Color("#FFFDF0")], K_DEBRIS, 0.36, seed)
+	_spray(p, 16, 0.0, TAU, 13.0, 14, 4.2, [Color("#FFFDF0"), Color("#FFD84D"), Color("#FF5248")], K_SPARK, 0.05, seed + 901)
+	_trigger_shine(Color("#FFE888"), 0.24)
 
 func on_shunpo(profile: String, origin: Vector2, travel: Vector2, face: int, sample: Dictionary) -> void:
 	if sample.get("texture") is Texture2D:
@@ -802,9 +933,9 @@ func on_melee_swing(payload: Dictionary) -> void:
 	var profile := _profile_of(payload, move_id)
 	var key := _move_key(slot, move_id)
 	var full_key := profile + "." + key
-	var preset: Dictionary = ARC_PRESETS.get(full_key, {})
-	if bool(payload.get("stage5c", true)) and NORMAL_SPARK_SIZES.has(slot) and preset.is_empty():
-		return
+	var pal := _resolve_palette_for(profile, payload)
+	var reach := _resolve_reach_scales(profile, payload)
+	var preset := _resolve_arc_preset(profile, key, slot, full_key, pal, reach)
 	var arc_hint := str(payload.get("arc_kind", payload.get("melee_arc_kind", "")))
 	var spec := _resolve_swing_spec(profile, key, arc_hint, slot)
 	if spec.is_empty():
@@ -812,8 +943,16 @@ func on_melee_swing(payload: Dictionary) -> void:
 	var face := 1 if float(payload.get("face", 1.0)) >= 0.0 else -1
 	var side := int(payload.get("side", 0))
 	var feet := Vector2(float(payload.get("x", 0.0)), float(payload.get("y", 0.0)))
-	var origin := _vec(payload, "origin", feet + Vector2(float(face) * float(spec[6]), float(spec[7])))
-	var life := clampi(int(payload.get("duration", 16 if not preset.is_empty() else 14)), 12, 22)
+	var base_off_x := float(spec[6]) * lerpf(1.0, reach.x, 0.65)
+	var base_off_y := float(spec[7]) * lerpf(1.0, reach.y, 0.50)
+	var origin := _vec(payload, "origin", feet + Vector2(float(face) * base_off_x, base_off_y))
+	var life := clampi(int(payload.get("duration", 16 if not preset.is_empty() else 14)), 12, 24)
+	var stage_idx := int(preset.get("stage_idx", int(NORMAL_SLOT_INDEX.get(slot, 2))))
+	var raw_size := Vector2(float(spec[3]), float(spec[4]))
+	var scaled_size := Vector2(raw_size.x * reach.x, raw_size.y * reach.y)
+	# Avoid double-scaling lg3 whose SWING_SPECS already includes ~1.22x base enlargement
+	if profile == "lg3":
+		scaled_size = Vector2(raw_size.x * maxf(1.0, reach.x / 1.22), raw_size.y * maxf(1.0, reach.y / 1.18))
 	_serial += 1
 	if _swings.size() >= MAX_SWINGS:
 		_swings.pop_front()
@@ -822,13 +961,16 @@ func on_melee_swing(payload: Dictionary) -> void:
 		"sheet": str(spec[0]),
 		"start": int(spec[1]),
 		"count": int(spec[2]),
-		"size": Vector2(float(spec[3]), float(spec[4])),
+		"size": scaled_size,
 		"ang": float(spec[5]),
 		"glow": Color(str(preset.get("primary", spec[8]))),
-		"dust": _flag(spec[9], false),
+		"dust": _flag(spec[9], false) or bool(preset.get("skid_dust", false)),
 		"full_key": full_key,
-		"additive": bool(preset.get("additive", false)),
+		"slot": slot,
+		"stage_idx": stage_idx,
+		"additive": bool(preset.get("additive", true)),
 		"preset": preset,
+		"pal": pal,
 		"p": origin,
 		"feet": feet,
 		"face": face,
@@ -837,8 +979,9 @@ func on_melee_swing(payload: Dictionary) -> void:
 		"life": life,
 		"seed": seed,
 	})
-	if _flag(spec[9], false):
-		_add_crater(Vector2(feet.x + float(face) * 48.0, 0.0), face, 0, 6, Vector2(188.0, 88.0), 18, Color.WHITE, 0.0)
+	if _flag(spec[9], false) or bool(preset.get("skid_dust", false)):
+		_add_crater(Vector2(feet.x + float(face) * (46.0 * reach.x), 0.0), face, 0, 6, Vector2(188.0 * reach.x, 88.0), 18, pal["smoke"], 0.0)
+		_spawn_skid_dust(feet + Vector2(float(face) * 24.0, 0.0), face, seed + 51, 1.0 + float(maxi(0, stage_idx - 3)) * 0.22, pal["smoke"])
 
 func on_hit_confirm(payload: Dictionary) -> void:
 	var fallback := Vector2(float(payload.get("x", 0.0)), float(payload.get("y", -81.0)))
@@ -851,7 +994,7 @@ func on_hit_confirm(payload: Dictionary) -> void:
 	var parry := _flag(payload.get("is_parry", false), false)
 	var guard_crush := result_str == "破防" or _flag(payload.get("is_guard_crush", false), false)
 	var level := _resolve_level(payload)
-	var pal: Dictionary = _palette(profile) if profile != "" else PALETTES["neutral"]
+	var pal: Dictionary = _resolve_palette_for(profile, payload) if profile != "" else PALETTES["neutral"]
 	var side := int(payload.get("side", -1))
 	var victim := int(payload.get("target_side", -1))
 
@@ -872,6 +1015,14 @@ func on_hit_confirm(payload: Dictionary) -> void:
 	var is_lg_parry := result_str.contains("九龙") or target_prof.begins_with("lg")
 	if guard_crush:
 		on_guard_crush(point.x, point.y, face)
+	elif guard and not parry and _last_guard_impact_tick != _clock:
+		var g_ratio := float(payload.get("guard_ratio", -1.0))
+		if g_ratio < 0.0 and victim >= 0 and victim < _fighters.size():
+			g_ratio = _fighter_guard_ratio(_fighters[victim])
+		if g_ratio < 0.0:
+			g_ratio = 1.0
+		var is_proj := _flag(payload.get("is_projectile", payload.get("projectile", false)), false)
+		on_guard_impact(point, -face, profile, g_ratio, is_proj)
 	if parry:
 		on_parry_counter(point.x, point.y, -face, target_prof if target_prof != "" else ("lg" if is_lg_parry else "fy"))
 	elif not guard and level >= 2:
@@ -915,6 +1066,37 @@ func step(tick: int) -> void:
 		flash.age += 1
 	_shunpo_flashes = _shunpo_flashes.filter(func(flash): return int(flash.age) < int(flash.life))
 
+	for mg in _motion_ghosts:
+		mg["age"] = int(mg["age"]) + 1
+	_motion_ghosts = _motion_ghosts.filter(func(o): return int(o["age"]) < int(o["life"]))
+
+	for gi in _guard_impacts:
+		gi["age"] = int(gi["age"]) + 1
+	_guard_impacts = _guard_impacts.filter(func(o): return int(o["age"]) < int(o["life"]))
+
+	var alive_shatters: Array = []
+	for sh in _guard_shatters:
+		sh["age"] = int(sh["age"]) + 1
+		if int(sh["age"]) >= int(sh["life"]):
+			continue
+		var sv: Vector2 = sh["v"]
+		sh["p"] = (sh["p"] as Vector2) + sv
+		sv *= 0.94
+		sv.y += 0.42
+		sh["v"] = sv
+		sh["rot"] = float(sh["rot"]) + float(sh["vrot"])
+		alive_shatters.append(sh)
+	_guard_shatters = alive_shatters
+
+	for k in _guard_pulse.keys():
+		var nv := maxf(0.0, float(_guard_pulse[k]) - 0.14)
+		if nv <= 0.001:
+			_guard_pulse.erase(k)
+		else:
+			_guard_pulse[k] = nv
+	if _shot_emit_tick.size() > 64:
+		_shot_emit_tick.clear()
+
 	for w in _swings:
 		w["age"] = int(w["age"]) + 1
 		_step_swing(w)
@@ -950,6 +1132,10 @@ func step(tick: int) -> void:
 func draw_back(canvas: CanvasItem, helpers: Dictionary) -> void:
 	if canvas == null or not _ctx(canvas, helpers):
 		return
+	if _add_swing_item.is_valid():
+		RenderingServer.canvas_item_clear(_add_swing_item)
+	_add_swing_open = true
+	_sample_motion_ghosts()
 
 	var theater_freezing := bool(helpers.get("theater_freeze_active", false))
 	var dim := get_dim_alpha()
@@ -970,19 +1156,24 @@ func draw_back(canvas: CanvasItem, helpers: Dictionary) -> void:
 		_draw_cast_back(canvas, c)
 
 	_draw_events(canvas, 0)
+	_draw_motion_ghosts(canvas)
 	_draw_shunpo_ghosts(canvas)
+	_draw_guard_shields_back(canvas)
 	_draw_particles(canvas, 0)
 
 func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 	if canvas == null or not _ctx(canvas, helpers):
 		return
-	if _add_swing_item.is_valid():
+	if not _add_swing_open and _add_swing_item.is_valid():
 		RenderingServer.canvas_item_clear(_add_swing_item)
 	for c in _casts:
 		if int(c["freeze_age"]) >= int(c["freeze_dur"]):
 			_draw_cast_front(canvas, c)
 	for w in _swings:
 		_draw_swing(canvas, w)
+	_draw_guard_shields_front(canvas)
+	_draw_guard_impacts(canvas)
+	_draw_guard_shatters(canvas)
 	_draw_events(canvas, 1)
 	_draw_shunpo_flashes(canvas)
 	_draw_particles(canvas, 1)
@@ -990,6 +1181,7 @@ func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 		_draw_burst(canvas, b)
 	if _shine_alpha > 0.005 and not _no_dim and not _mask_mode:
 		canvas.draw_rect(_viewport, Color(_shine_color.r, _shine_color.g, _shine_color.b, _shine_alpha))
+	_add_swing_open = false
 
 func draw_custom_shot(canvas: CanvasItem, shot: Dictionary, helpers: Dictionary) -> bool:
 	if canvas == null or shot.is_empty():
@@ -1000,14 +1192,17 @@ func draw_custom_shot(canvas: CanvasItem, shot: Dictionary, helpers: Dictionary)
 	var handled := kind in ["sword_wave", "palm_press", "dragon_roar", "ground_wave", "air_shear"] or has_sword_idx
 	var is_u := false
 	if not handled:
-		if profile.begins_with("fy") or profile.begins_with("lg"):
-			is_u = SHOT_U_KINDS.has(kind) or _shot_str(shot, "slot") == "招1"
+		if profile != "" and (SHOT_U_KINDS.has(kind) or _shot_str(shot, "slot") == "招1"):
+			is_u = true
 		elif kind in ["anqisha", "boomerang_fang"]:
 			is_u = true
 	if not (handled or is_u):
 		return false
 	if not _ctx(canvas, helpers):
 		return true
+	if not _add_swing_open and _add_swing_item.is_valid():
+		RenderingServer.canvas_item_clear(_add_swing_item)
+		_add_swing_open = true
 
 	var age := int(shot.get("age", 0))
 	var life_left := int(shot.get("life", 28))
@@ -1025,89 +1220,140 @@ func draw_custom_shot(canvas: CanvasItem, shot: Dictionary, helpers: Dictionary)
 		tangent = Vector2(float(face), 0.0)
 	var dir := tangent.normalized()
 	var orient := (tangent if face > 0 else -tangent).angle()
+	var pal := _resolve_palette_for(profile, {}) if profile != "" else PALETTES["fy"]
+	var shot_key := str(shot.get("serial", int(shot.get("side", 0)) * 10000 + int(shot.get("stage", 0)) * 100 + age))
+	var can_emit := int(_shot_emit_tick.get(shot_key, -99999)) != _current_tick
+	if can_emit:
+		_shot_emit_tick[shot_key] = _current_tick
 
 	if kind == "sword_wave":
 		var h := float(shot.get("height", 124.0))
-		var stage := clampi(int(round((h - 113.0) / 41.0)), 0, 2)
-		var grow := clampf(float(age + 1) / 5.0, 0.58, 1.0)
-		var span := Vector2(196.0 + stage * 40.0, maxf(172.0, h * 1.50)) * _s * grow
-		var cell := clampi(2 + int(age / 4) % 8, 0, 11)
+		var stage := clampi(int(shot.get("stage", int(round((h - 113.0) / 41.0)))), 0, 2)
+		var grow := clampf(float(age + 1) / 4.0, 0.62, 1.0)
+		var pulse := 1.0 + sin(float(age) * 0.55 + float(stage) * 1.4) * 0.06
+		var vel_stretch := lerpf(0.94, 1.18, clampf(absf(vx) / 24.0, 0.0, 1.0)) * (1.0 + float(stage) * 0.06)
+		var span := Vector2((194.0 + float(stage) * 38.0) * vel_stretch, maxf(168.0, h * 1.48) * pulse) * _s * grow
 		var gnd := _w(Vector2(wpos.x, 0.0))
-		_draw_vfx_frame(canvas, VFX_CRATERS, int(age / 4) % 6, gnd - Vector2(float(face) * 28.0 * _s, 8.0 * _s), Vector2(174.0, 76.0) * _s, face, 0.0, Color(1, 1, 1, 0.74 * alpha), 0.0, Color.WHITE)
-		_draw_vfx_frame(canvas, VFX_FY_TSUNAMI, maxi(0, cell - 1), pos - Vector2(float(face) * 36.0 * _s, 0.0), span * 0.90, face, 0.0, Color(0.55, 0.85, 1.0, 0.44 * alpha), 0.0, Color.WHITE)
-		_draw_vfx_frame(canvas, VFX_FY_TSUNAMI, cell, pos, span, face, 0.0, Color(1, 1, 1, alpha), 0.78, Color("#2EE6FF"))
+		var is_fy2 := profile == "fy2"
+		var c_outer: Color = Color("#125E54") if is_fy2 else Color("#183E9E")
+		var c_mid: Color = pal["glow"] if profile != "" else Color("#2EE6FF")
+		var c_core: Color = pal["core"] if profile != "" else Color("#F2FAFF")
+
+		# Layer 2 (Back): Dynamic Multi-Node Curved Ribbon Slash Trail (流光丝带拖尾)
+		_draw_shot_ribbon(canvas, shot, wpos, dir, face, span.y * 0.44, c_outer, c_mid, c_core, alpha, 0.58 + float(stage) * 0.10)
+
+		# Layer 3: Ground-Plowing Mist / Debris / Spray Wake (贴地犁地碎石水雾尾迹)
+		var crater_cell := float(age) * 0.52
+		_draw_vfx_frame_smooth(canvas, VFX_CRATERS, crater_cell, gnd - Vector2(float(face) * 26.0 * _s, 8.0 * _s), Vector2(184.0 + float(stage) * 28.0, 78.0 + float(stage) * 10.0) * _s, face, 0.0, Color(0.86, 0.96, 1.0, 0.78 * alpha), 0.36 * alpha, c_mid, 0, 5, true)
+		_draw_wave_ground_foam(canvas, gnd, face, span, c_mid, c_core, age, alpha)
+		if can_emit and not _mask_mode:
+			var wseed := (_current_tick * 977 + stage * 131 + int(absf(wpos.x))) & 0x7fffffff
+			var wake_base := Vector2(wpos.x - float(face) * 14.0, -4.0)
+			_emit(wake_base + Vector2(0.0, -_h(wseed, 1) * 18.0), Vector2(-float(face) * (3.2 + _h(wseed, 2) * 4.5), -3.8 - _h(wseed, 3) * 4.2), 12 + stage * 2, 3.6 + float(stage) * 0.6, c_mid, K_SPARK, 1, 0.24, 0.93)
+			_emit(wake_base + Vector2(-float(face) * 10.0, -2.0), Vector2(-float(face) * (2.2 + _h(wseed, 4) * 3.2), -2.4 - _h(wseed, 5) * 3.0), 15, 4.0 + float(stage) * 0.5, c_core if (age % 2 == 0) else c_outer, K_DEBRIS, 1, 0.36, 0.94)
+			if age % 2 == 0:
+				_emit(wake_base + Vector2(-float(face) * 18.0, 0.0), Vector2(-float(face) * 1.8, -0.6), 14, 5.5 + float(stage) * 1.1, Color(0.76, 0.92, 0.98, 0.72), K_DUST, 0, 0.0, 0.92)
+
+		# Layer 1: 60fps Sub-Frame Cross-Blended Dynamic Breathing Wave Blade (动态呼吸主浪刃)
+		var exact_cell := 2.0 + float(age) * 0.52
+		# Tapered ghost echo trailing smoothly behind the wave
+		_draw_additive_vfx_frame_smooth(canvas, VFX_FY_TSUNAMI, exact_cell - 0.65, pos - Vector2(float(face) * 28.0 * _s, 4.0 * _s), span * Vector2(0.92, 0.88), face, -0.04 * float(face), Color(c_mid.r, c_mid.g, c_mid.b, 0.30 * alpha), 2, 10, true)
+		_draw_vfx_frame_smooth(canvas, VFX_FY_TSUNAMI, exact_cell, pos, span, face, 0.0, Color(1, 1, 1, alpha), 0.58, c_mid, 2, 10, true)
+		_draw_additive_vfx_frame_smooth(canvas, VFX_FY_TSUNAMI, exact_cell + 0.35, pos + Vector2(float(face) * 8.0 * _s, 0.0), span * 1.03, face, 0.0, Color(c_mid.r, c_mid.g, c_mid.b, 0.24 * alpha), 2, 10, true)
+
+		# Layer 4: Incandescent Piercing Crescent Leading Edge (浪尖高亮破空月牙锋芒)
+		_draw_wave_crescent_edge(canvas, pos, gnd, face, span, c_mid, c_core, age, stage, alpha)
 		return true
 
 	if kind == "palm_press":
 		var pstage := clampi(int(shot.get("stage", 0)), 0, 2)
 		var pspan := Vector2([348.0, 428.0, 504.0][pstage], [308.0, 376.0, 444.0][pstage]) * _s
-		var pcell := clampi(3 + mini(6, int(age / 4)), 3, 9)
-		_draw_vfx_frame(canvas, VFX_FY_PALM, maxi(3, pcell - 1), pos - dir * 34.0 * _s, pspan * 0.92, face, 0.0, Color(0.92, 0.78, 0.42, 0.40 * alpha), 0.0, Color.WHITE)
-		_draw_vfx_frame(canvas, VFX_FY_PALM, pcell, pos, pspan, face, 0.0, Color(1, 1, 1, alpha), 0.84, Color("#E8C468"))
+		var pcell := clampf(3.0 + float(age) * 0.42, 3.0, 9.0)
+		_draw_shot_ribbon(canvas, shot, wpos, dir, face, pspan.y * 0.28, Color("#7A5218"), Color("#E8C468"), Color("#FFF8DC"), alpha, 0.52)
+		_draw_additive_vfx_frame_smooth(canvas, VFX_FY_PALM, maxf(3.0, pcell - 0.8), pos - dir * 32.0 * _s, pspan * 0.92, face, 0.0, Color(0.95, 0.82, 0.44, 0.46 * alpha), 3, 9, false)
+		_draw_vfx_frame_smooth(canvas, VFX_FY_PALM, pcell, pos, pspan, face, 0.0, Color(1, 1, 1, alpha), 0.88, Color("#E8C468"), 3, 9, false)
 		if wpos.y >= -36.0:
 			var pg := _w(Vector2(wpos.x, 0.0))
-			_draw_vfx_frame(canvas, VFX_CRATERS, 6 + mini(5, int(age / 4)), pg, Vector2(328.0, 120.0) * _s, face, 0.0, Color(1, 1, 1, 0.86 * alpha), 0.36, Color("#E8C468"))
+			_draw_vfx_frame_smooth(canvas, VFX_CRATERS, 6.0 + minf(5.0, float(age) * 0.45), pg, Vector2(328.0, 120.0) * _s, face, 0.0, Color(1, 1, 1, 0.86 * alpha), 0.42, Color("#E8C468"), 6, 11, false)
 		return true
 
 	if has_sword_idx:
 		var sidx := int(shot.get("sword_index", 0))
 		var finisher := sidx >= 4
 		var sspan := (Vector2(376.0, 216.0) if finisher else Vector2(226.0, 138.0)) * _s
-		var scell := clampi((5 if finisher else 4) + int(age / 4) % 4, 4, 8)
-		_draw_vfx_frame(canvas, VFX_FY2_SWORDS, scell, pos - dir * 48.0 * _s, sspan * 0.86, face, orient, Color(0.75, 1.0, 0.92, 0.46 * alpha), 0.0, Color.WHITE)
-		_draw_vfx_frame(canvas, VFX_FY2_SWORDS, scell, pos, sspan, face, orient, Color(1, 1, 1, alpha), 0.92 if finisher else 0.72, Color("#FFFDF0"))
+		var scell := (5.0 if finisher else 4.0) + float(age) * 0.58
+		_draw_shot_ribbon(canvas, shot, wpos, dir, face, sspan.y * 0.30, Color("#146E5A"), Color("#46E0B8"), Color("#FFFDF0"), alpha, 0.68 if finisher else 0.54)
+		_draw_additive_vfx_frame_smooth(canvas, VFX_FY2_SWORDS, scell - 0.6, pos - dir * 44.0 * _s, sspan * 0.88, face, orient, Color(0.75, 1.0, 0.92, 0.52 * alpha), 4, 8, true)
+		_draw_vfx_frame_smooth(canvas, VFX_FY2_SWORDS, scell, pos, sspan, face, orient, Color(1, 1, 1, alpha), 0.94 if finisher else 0.76, Color("#FFFDF0"), 4, 8, true)
+		if can_emit and not _mask_mode:
+			_emit(wpos - dir * 24.0, -dir * 3.5 + Vector2(0.0, -1.2), 10, 3.2, Color("#7CF5DA"), K_SPARK, 1, 0.04, 0.90)
 		return true
 
 	if kind == "dragon_roar":
-		var rscale := 0.84 + minf(1.0, float(age) / 12.0) * 0.42
-		var rspan := Vector2(348.0, 232.0) * _s * rscale
-		var rcell := 4 + int(age / 4) % 6
-		_draw_vfx_frame(canvas, VFX_LG_ROAR, rcell, pos - Vector2(float(face) * 74.0 * _s, 0.0), rspan * 0.88, face, 0.0, Color(1.0, 0.72, 0.32, 0.46 * alpha), 0.0, Color.WHITE)
-		_draw_vfx_frame(canvas, VFX_LG_ROAR, rcell, pos, rspan, face, 0.0, Color(1, 1, 1, alpha), 0.88, Color("#FFD84D"))
+		var rscale := 0.86 + minf(1.0, float(age) / 10.0) * 0.42
+		var rpulse := 1.0 + sin(float(age) * 0.62) * 0.05
+		var rspan := Vector2(354.0, 236.0 * rpulse) * _s * rscale
+		var rcell := 4.0 + float(age) * 0.56
+		_draw_shot_ribbon(canvas, shot, wpos, dir, face, rspan.y * 0.34, Color("#9E2A0A"), pal["mid"], Color("#FFFDF0"), alpha, 0.64)
+		_draw_additive_vfx_frame_smooth(canvas, VFX_LG_ROAR, rcell - 0.7, pos - Vector2(float(face) * 68.0 * _s, 0.0), rspan * 0.90, face, 0.0, Color(1.0, 0.74, 0.34, 0.52 * alpha), 4, 9, true)
+		_draw_vfx_frame_smooth(canvas, VFX_LG_ROAR, rcell, pos, rspan, face, 0.0, Color(1, 1, 1, alpha), 0.92, Color("#FFD84D"), 4, 9, true)
+		if can_emit and not _mask_mode:
+			_emit(wpos - Vector2(float(face) * 28.0, 0.0), Vector2(-float(face) * 4.0, -1.8), 11, 3.8, Color("#FFD84D"), K_EMBER, 1, 0.05, 0.92)
 		return true
 
 	if kind == "ground_wave":
-		var gspan := Vector2(242.0, 188.0) * _s
-		var gcell := 7 + mini(4, int(age / 4))
-		_draw_vfx_frame(canvas, VFX_CRATERS, 6 + int(age / 4) % 6, pos + Vector2(0.0, 12.0 * _s), Vector2(226.0, 94.0) * _s, face, 0.0, Color(1, 1, 1, 0.85 * alpha), 0.0, Color.WHITE)
-		_draw_vfx_frame(canvas, VFX_LG_HAMMER, gcell, pos - Vector2(0.0, 34.0 * _s), gspan, face, 0.0, Color(1, 1, 1, alpha), 0.82, Color("#FFAE19"))
+		var gspan := Vector2(246.0, 192.0) * _s
+		var gcell := clampf(7.0 + float(age) * 0.48, 7.0, 11.0)
+		_draw_shot_ribbon(canvas, shot, wpos, dir, face, gspan.y * 0.28, Color("#7A3408"), pal["mid"], Color("#FFF6D6"), alpha, 0.56)
+		_draw_vfx_frame_smooth(canvas, VFX_CRATERS, 6.0 + float(age) * 0.52, pos + Vector2(0.0, 12.0 * _s), Vector2(232.0, 96.0) * _s, face, 0.0, Color(1, 1, 1, 0.88 * alpha), 0.25, pal["mid"], 6, 11, true)
+		_draw_vfx_frame_smooth(canvas, VFX_LG_HAMMER, gcell, pos - Vector2(0.0, 34.0 * _s), gspan, face, 0.0, Color(1, 1, 1, alpha), 0.86, Color("#FFAE19"), 7, 11, false)
+		if can_emit and not _mask_mode:
+			_emit(Vector2(wpos.x, -4.0), Vector2(-float(face) * 3.0, -4.5), 14, 4.2, pal["mid"], K_DEBRIS, 1, 0.36, 0.94)
 		return true
 
 	if kind == "air_shear":
 		var lg_air := profile.begins_with("lg")
 		var asheet := VFX_LG_CLAWS if lg_air else VFX_FY_BLOOD_ARC
-		var acell := int(age / 4) % 6
-		_draw_vfx_frame(canvas, asheet, acell, pos, Vector2(218.0, 188.0) * _s, face, orient, Color(1, 1, 1, alpha), 0.68, Color("#FFAE19") if lg_air else Color("#FF6B6B"))
+		var acell := float(age) * 0.58
+		var aglow: Color = pal["glow"] if profile != "" else (Color("#FFAE19") if lg_air else Color("#FF6B6B"))
+		_draw_shot_ribbon(canvas, shot, wpos, dir, face, 52.0 * _s, pal["dark"].lightened(0.25), aglow, pal["core"], alpha, 0.54)
+		_draw_vfx_frame_smooth(canvas, asheet, acell, pos, Vector2(224.0, 192.0) * _s, face, orient, Color(1, 1, 1, alpha), 0.76, aglow, 0, 5, true)
 		return true
 
-	# U Ranged Projectiles (`bolt_speed = 20.0`, ~0.70s transit) + Readable `E-vfx-fy-u-trail` Wake
+	# U Ranged Projectiles (`anqisha`, `boomerang_fang`, `profile_bolt` & future fighters) — 60fps Ribbon + Cross-Blend
 	var is_lg_u := profile.begins_with("lg") or kind == "boomerang_fang"
 	var trail_segs := mini(3, 1 + int(age / 2))
+	var exact_trail := float(age) * 0.56
 	if is_lg_u:
+		var u_glow: Color = pal["mid"] if profile != "" else Color("#FFD84D")
+		_draw_shot_ribbon(canvas, shot, wpos, dir, face, 44.0 * _s, Color("#8A3A0A"), u_glow, Color("#FFFDF0"), alpha, 0.60)
 		for seg in range(trail_segs, 0, -1):
-			var w_cell := (int(age / 4) + seg) % 12
-			var w_pos := pos - dir * (float(seg) * 46.0 * _s)
+			var w_cell := exact_trail + float(seg) * 1.4
+			var w_pos := pos - dir * (float(seg) * 44.0 * _s)
 			var w_span := Vector2(188.0, 118.0) * _s * (1.0 - float(seg) * 0.16)
-			var w_a := (0.62 - float(seg) * 0.14) * alpha
-			_draw_vfx_frame(canvas, VFX_FY_U_TRAIL, w_cell, w_pos, w_span, face, orient, Color(1.0, 0.80, 0.32, w_a), 0.42 * w_a, Color("#FFD84D"))
-		var fcell := 6 + int(age / 4) % 6
-		var fspan := Vector2(198.0, 182.0) * _s
-		_draw_vfx_frame(canvas, VFX_LG_SONIC, fcell, pos - dir * 28.0 * _s, fspan * 0.84, face, orient, Color(1.0, 0.82, 0.38, 0.46 * alpha), 0.0, Color.WHITE)
-		_draw_vfx_frame(canvas, VFX_LG_SONIC, fcell, pos, fspan, face, orient, Color(1, 1, 1, alpha), 0.78, Color("#FFD84D"))
+			var w_a := (0.60 - float(seg) * 0.14) * alpha
+			_draw_additive_vfx_frame_smooth(canvas, VFX_FY_U_TRAIL, w_cell, w_pos, w_span, face, orient, Color(u_glow.r, u_glow.g, u_glow.b, w_a), 0, 11, true)
+		var fcell := 6.0 + float(age) * 0.62
+		var fspan := Vector2(202.0, 186.0) * _s
+		_draw_additive_vfx_frame_smooth(canvas, VFX_LG_SONIC, fcell - 0.6, pos - dir * 24.0 * _s, fspan * 0.86, face, orient, Color(1.0, 0.84, 0.40, 0.52 * alpha), 6, 11, true)
+		_draw_vfx_frame_smooth(canvas, VFX_LG_SONIC, fcell, pos, fspan, face, orient, Color(1, 1, 1, alpha), 0.82, u_glow, 6, 11, true)
 	else:
 		var is_fy2 := profile == "fy2"
-		var wake_tint := Color(0.45, 0.98, 0.86, 1.0) if is_fy2 else Color(0.92, 0.86, 1.0, 1.0)
-		var wake_glow := Color("#46E0B8") if is_fy2 else Color("#2EE6FF")
+		var wake_glow: Color = Color("#46E0B8") if is_fy2 else (pal["glow"] if profile != "" else Color("#2EE6FF"))
+		var wake_tint: Color = Color(0.45, 0.98, 0.86, 1.0) if is_fy2 else wake_glow.lightened(0.28)
+		_draw_shot_ribbon(canvas, shot, wpos, dir, face, 46.0 * _s, pal["accent"], wake_glow, pal["core"], alpha, 0.62)
 		for seg in range(trail_segs, 0, -1):
-			var t_cell := (int(age / 4) + seg) % 12
-			var t_pos := pos - dir * (float(seg) * 52.0 * _s)
-			var t_span := Vector2(228.0, 134.0) * _s * (1.0 - float(seg) * 0.15)
-			var t_a := (0.78 - float(seg) * 0.18) * alpha
-			_draw_vfx_frame(canvas, VFX_FY_U_TRAIL, t_cell, t_pos, t_span, face, orient, Color(wake_tint.r, wake_tint.g, wake_tint.b, t_a), 0.62 * t_a, wake_glow)
-		var dcell := int(age / 4) % 12
-		var dspan := Vector2(220.0, 168.0) * _s
-		_draw_vfx_frame(canvas, VFX_FY_DARKSWORD, maxi(0, dcell - 1), pos - dir * 32.0 * _s, dspan * 0.86, face, orient, Color(0.54, 0.36, 1.0, 0.45 * alpha), 0.0, Color.WHITE)
-		_draw_vfx_frame(canvas, VFX_FY_DARKSWORD, dcell, pos, dspan, face, orient, Color(1, 1, 1, alpha), 0.82, wake_glow)
+			var t_cell := exact_trail + float(seg) * 1.4
+			var t_pos := pos - dir * (float(seg) * 48.0 * _s)
+			var t_span := Vector2(226.0, 134.0) * _s * (1.0 - float(seg) * 0.15)
+			var t_a := (0.72 - float(seg) * 0.17) * alpha
+			_draw_additive_vfx_frame_smooth(canvas, VFX_FY_U_TRAIL, t_cell, t_pos, t_span, face, orient, Color(wake_tint.r, wake_tint.g, wake_tint.b, t_a), 0, 11, true)
+		var dcell := float(age) * 0.62
+		var dspan := Vector2(224.0, 172.0) * _s
+		_draw_additive_vfx_frame_smooth(canvas, VFX_FY_DARKSWORD, dcell - 0.6, pos - dir * 28.0 * _s, dspan * 0.88, face, orient, Color(pal["accent"].r, pal["accent"].g, pal["accent"].b, 0.50 * alpha), 0, 11, true)
+		_draw_vfx_frame_smooth(canvas, VFX_FY_DARKSWORD, dcell, pos, dspan, face, orient, Color(1, 1, 1, alpha), 0.86, wake_glow, 0, 11, true)
+	if can_emit and not _mask_mode and age % 2 == 0:
+		_emit(wpos - dir * 18.0, -dir * 2.8 + Vector2(0.0, -0.8), 9, 2.8, pal["spark"], K_SPARK, 1, 0.02, 0.90)
 	return true
 
 func get_caster_offset(side: int) -> Vector2:
@@ -1145,6 +1391,9 @@ func is_active() -> bool:
 		and _craters.is_empty()
 		and _events.is_empty()
 		and _cutins.is_empty()
+		and _guard_impacts.is_empty()
+		and _guard_shatters.is_empty()
+		and _motion_ghosts.is_empty()
 		and _parts.is_empty()
 		and _shine_alpha <= 0.005
 	)
@@ -1202,6 +1451,19 @@ func _resolve_swing_spec(profile: String, key: String, arc_kind: String, slot: S
 		for kw in ARC_KEYWORDS:
 			if ak.contains(str(kw[0])):
 				return [kw[1], kw[2], kw[3], kw[4], kw[5], 0.0, 52.0, -64.0, kw[6], kw[7]]
+	# Universal fallback for any un-hardcoded future fighter!
+	var stage_idx := int(NORMAL_SLOT_INDEX.get(slot, 0))
+	if stage_idx == 0 and key.begins_with("j") and key.length() == 2:
+		stage_idx = clampi(int(key.substr(1, 1)), 1, 6)
+	if stage_idx > 0 or key in ["kj", "sj", "sfj", "wj", "a", "b"]:
+		var s_idx := maxi(1, stage_idx)
+		var size_x := 204.0 + float(s_idx - 1) * 22.0
+		var size_y := 184.0 + float(s_idx - 1) * 18.0
+		var off_x := 44.0 + float(s_idx - 1) * 6.0
+		var ang := -0.22 + float(s_idx % 3 - 1) * 0.22
+		var sheet := VFX_FY_BLOOD_ARC if s_idx <= 2 else (VFX_FY2_SOUL if s_idx <= 4 else VFX_FY_GHOST_HAND)
+		var start_c := 0 if (s_idx % 2 == 1) else 6
+		return [sheet, start_c, 6, size_x, size_y, ang, off_x, -66.0, "#66E0FF", s_idx >= 4]
 	if key != "" or slot != "" or base == "":
 		return []
 	if base == "lg":
@@ -1407,13 +1669,13 @@ func _draw_sigil_entry(canvas: CanvasItem, sg: Dictionary) -> void:
 func _render_cast_sigil(canvas: CanvasItem, feet: Vector2, face: int, profile: String, tick_age: int, vis: float, is_super: bool, flare: float) -> void:
 	var is_lg := profile.begins_with("lg")
 	var sheet := VFX_LG_CAST_SIGIL if is_lg else VFX_FY_CAST_SIGIL
-	var glow_c := Color("#38C4FF") if profile == "lg3" else (Color("#FFC83B") if is_lg else (Color("#46E0B8") if profile == "fy2" else Color("#E8C468")))
-	# 4 ticks per 512x512 cell for crisp rune rotation readability
-	var cell := int(tick_age / 4) % 12
+	var pal := _resolve_palette_for(profile, {})
+	var glow_c: Color = Color("#38C4FF") if profile == "lg3" else (Color("#FFC83B") if is_lg else (Color("#46E0B8") if profile == "fy2" else pal["mid"]))
+	var exact_cell := float(tick_age) * 0.34
 	var gnd := _w(Vector2(feet.x, feet.y))
 	var base_span := Vector2(386.0, 238.0) if is_super else Vector2(304.0, 188.0)
 	var span := base_span * _s * flare * lerpf(0.84, 1.04, clampf(float(tick_age) / 8.0, 0.0, 1.0))
-	_draw_vfx_frame(canvas, sheet, cell, gnd - Vector2(0.0, 18.0 * _s), span, face, 0.0, Color(1, 1, 1, 0.94 * vis), 0.82 * vis, glow_c)
+	_draw_vfx_frame_smooth(canvas, sheet, exact_cell, gnd - Vector2(0.0, 18.0 * _s), span, face, 0.0, Color(1, 1, 1, 0.94 * vis), 0.82 * vis, glow_c, 0, 11, true)
 
 # BlackBackView portrait layer
 
@@ -1603,35 +1865,30 @@ func _draw_hammer(canvas: CanvasItem, c: Dictionary) -> void:
 	if a < st:
 		var u := clampf(float(a) / float(maxi(1, st)), 0.0, 1.0)
 		if u < 0.66:
-			# Cells 0..3 (~4t/cell): Colossal purple-gold dragon warhammer manifesting overhead
-			var cell := clampi(int(u / 0.66 * 4.0), 0, 3)
 			var span := Vector2(368.0, 368.0) * _s * lerpf(0.68, 1.06, u / 0.66)
-			_draw_vfx_frame(canvas, VFX_LG_HAMMER, cell, overhead, span, face, 0.0, Color(1, 1, 1, 0.96), 0.64, Color("#FFAE19"))
+			_draw_vfx_frame_smooth(canvas, VFX_LG_HAMMER, u / 0.66 * 3.0, overhead, span, face, 0.0, Color(1, 1, 1, 0.96), 0.64, Color("#FFAE19"), 0, 3, false)
 		else:
-			# Cells 4..6: Meteoric downward smash arc from sky to ground impact point
 			var su := clampf((u - 0.66) / 0.34, 0.0, 1.0)
-			var cell2 := clampi(4 + int(su * 3.0), 4, 6)
+			var cell2 := 4.0 + su * 2.0
 			var cur := overhead.lerp(imp_scr - Vector2(0.0, 98.0 * _s), su * su)
 			var span2 := Vector2(418.0, 418.0) * _s
-			_draw_vfx_frame(canvas, VFX_LG_HAMMER, maxi(4, cell2 - 1), overhead.lerp(cur, 0.55), span2 * 0.90, face, 0.0, Color(0.75, 0.35, 1.0, 0.46), 0.0, Color.WHITE)
-			_draw_vfx_frame(canvas, VFX_LG_HAMMER, cell2, cur, span2, face, 0.0, Color(1, 1, 1, 1.0), 0.90, Color("#FFD84D"))
+			_draw_additive_vfx_frame_smooth(canvas, VFX_LG_HAMMER, maxf(4.0, cell2 - 0.8), overhead.lerp(cur, 0.55), span2 * 0.90, face, 0.0, Color(0.75, 0.35, 1.0, 0.48), 4, 6, false)
+			_draw_vfx_frame_smooth(canvas, VFX_LG_HAMMER, cell2, cur, span2, face, 0.0, Color(1, 1, 1, 1.0), 0.90, Color("#FFD84D"), 4, 6, false)
 		return
 
 	var t := a - st
-	# Cells 7..9 (5 ticks/cell = 15t + hold): Massive ground-shattering magma/lightning explosion dome
 	if t < 24:
-		var dcell := clampi(7 + int(t / 5), 7, 9)
+		var dcell := clampf(7.0 + float(t) * 0.22, 7.0, 9.0)
 		var da := clampf(1.0 - float(maxi(0, t - 15)) / 9.0, 0.0, 1.0) * fade
 		var dspan := Vector2(452.0, 412.0) * _s * lerpf(0.86, 1.14, clampf(float(t) / 7.0, 0.0, 1.0))
-		_draw_vfx_frame(canvas, VFX_LG_HAMMER, dcell, imp_scr - Vector2(0.0, 120.0 * _s), dspan, face, 0.0, Color(1, 1, 1, da), 0.96 * da, Color("#FFF6D6"))
+		_draw_vfx_frame_smooth(canvas, VFX_LG_HAMMER, dcell, imp_scr - Vector2(0.0, 120.0 * _s), dspan, face, 0.0, Color(1, 1, 1, da), 0.96 * da, Color("#FFF6D6"), 7, 9, false)
 
-	# Cells 10..11 (5 ticks/cell): Towering vertical purple-gold shockwave pillar through active & aftermath
 	if t >= 3:
 		var pt := t - 3
-		var pcell := 10 + int(pt / 5) % 2
+		var pcell := 10.0 + float(pt) * 0.25
 		var pgrow := clampf(float(pt + 1) / 6.0, 0.48, 1.0)
 		var pspan := Vector2(332.0 * lerpf(1.0, 0.56, 1.0 - fade), 478.0 * pgrow) * _s
-		_draw_vfx_frame(canvas, VFX_LG_HAMMER, pcell, imp_scr - Vector2(0.0, pspan.y * 0.44), pspan, face, 0.0, Color(1, 1, 1, fade), 0.86 * fade, Color("#C06CFF"))
+		_draw_vfx_frame_smooth(canvas, VFX_LG_HAMMER, pcell, imp_scr - Vector2(0.0, pspan.y * 0.44), pspan, face, 0.0, Color(1, 1, 1, fade), 0.86 * fade, Color("#C06CFF"), 10, 11, true)
 
 	if str(c["profile"]) == "lg3" and t <= ac:
 		var fa := clampf(1.0 - float(t) / float(maxi(1, ac)), 0.0, 1.0) * fade
@@ -1710,23 +1967,23 @@ func _draw_roar(canvas: CanvasItem, c: Dictionary) -> void:
 	var total_w := maxf(190.0 * _s, absf(end_x - muzzle.x))
 
 	if t <= ac:
-		var bcell := 5 + int(t / 4) % 5
+		var bcell := 5.0 + float(t) * 0.34
 		var segs := clampi(int(ceil(total_w / (240.0 * _s))), 1, 4)
 		for i in segs:
 			var su := (float(i) + 0.5) / float(segs)
 			var sx := lerpf(muzzle.x + float(face) * 44.0 * _s, end_x, su)
 			var seg_w := (total_w / float(segs)) * 1.28
 			var seg_size := Vector2(maxf(240.0 * _s, seg_w), 242.0 * _s * thin)
-			_draw_vfx_frame(canvas, VFX_LG_ROAR, bcell, Vector2(sx, muzzle.y), seg_size, face, 0.0, Color(1, 1, 1, fade), 0.90 * fade, Color("#FFD84D"))
+			_draw_vfx_frame_smooth(canvas, VFX_LG_ROAR, bcell, Vector2(sx, muzzle.y), seg_size, face, 0.0, Color(1, 1, 1, fade), 0.90 * fade, Color("#FFD84D"), 5, 9, true)
 			if str(c["profile"]) == "lg3":
 				var tri_cols := [Color("#E61938"), Color("#D98218"), Color("#38C4FF")]
 				var tc: Color = tri_cols[(i + int(t / 4)) % 3]
-				_draw_vfx_frame(canvas, VFX_LG3_SANQI, 4 + (int(t / 4) + i) % 5, Vector2(sx, muzzle.y), seg_size * Vector2(0.75, 0.72), face, 0.0, Color(tc.r, tc.g, tc.b, 0.54 * fade), 0.66 * fade, tc)
-		_draw_vfx_frame(canvas, VFX_LG_ROAR, 3 + int(t / 4) % 2, muzzle + Vector2(float(face) * 42.0 * _s, -4.0 * _s), Vector2(316.0, 284.0) * _s * thin, face, 0.0, Color(1, 1, 1, fade), 0.94 * fade, Color("#FFFDF0"))
+				_draw_vfx_frame_smooth(canvas, VFX_LG3_SANQI, 4.0 + float(t) * 0.34 + float(i), Vector2(sx, muzzle.y), seg_size * Vector2(0.75, 0.72), face, 0.0, Color(tc.r, tc.g, tc.b, 0.54 * fade), 0.66 * fade, tc, 4, 8, true)
+		_draw_vfx_frame_smooth(canvas, VFX_LG_ROAR, 3.0 + float(t) * 0.34, muzzle + Vector2(float(face) * 42.0 * _s, -4.0 * _s), Vector2(316.0, 284.0) * _s * thin, face, 0.0, Color(1, 1, 1, fade), 0.94 * fade, Color("#FFFDF0"), 3, 4, true)
 	else:
-		var rcell := 10 + int((t - ac) / 5) % 2
+		var rcell := 10.0 + float(t - ac) * 0.28
 		var mid_x := lerpf(muzzle.x, end_x, 0.5)
-		_draw_vfx_frame(canvas, VFX_LG_ROAR, rcell, Vector2(mid_x, muzzle.y), Vector2(total_w * 0.92, 214.0 * _s * thin), face, 0.0, Color(1, 1, 1, fade), 0.56 * fade, Color("#FF4D0A"))
+		_draw_vfx_frame_smooth(canvas, VFX_LG_ROAR, rcell, Vector2(mid_x, muzzle.y), Vector2(total_w * 0.92, 214.0 * _s * thin), face, 0.0, Color(1, 1, 1, fade), 0.56 * fade, Color("#FF4D0A"), 10, 11, true)
 
 # ── 气盖山河 (`lg.si` 94t) & 龙门崩界 (`lg2.si` 96t) ──
 func _draw_pillars(canvas: CanvasItem, c: Dictionary, front: bool) -> void:
@@ -1887,28 +2144,74 @@ func _draw_wanjiao_pack(canvas: CanvasItem, c: Dictionary, front: bool) -> void:
 		var u := float(js["k"])
 		var wy := lerpf(-60.0, -248.0, sin(u * PI * 0.74)) if up else lerpf(-348.0, -84.0, u)
 		var jpos := _w(Vector2(jx, wy))
-		var cell := clampi((0 if up else 6) + int(jt / 4) % 6, 0, 11)
+		var cell := (0.0 if up else 6.0) + float(jt) * 0.36
 		var ja := float(js["alpha"]) * cut
 		var jspan := Vector2(284.0, 332.0) * _s * (0.86 if not front else 1.0)
 		var flip := face if (i % 2 == 0) else -face
-		_draw_vfx_frame(canvas, VFX_FY_WANJIAO, cell, jpos, jspan, flip, 0.0 if up else PI * 0.08 * float(flip), Color(1, 1, 1, ja), 0.74 * ja, Color("#5AF2D6"))
+		_draw_vfx_frame_smooth(canvas, VFX_FY_WANJIAO, cell, jpos, jspan, flip, 0.0 if up else PI * 0.08 * float(flip), Color(1, 1, 1, ja), 0.74 * ja, Color("#5AF2D6"), 0 if up else 6, 5 if up else 11, true)
 
 # ── 剑浪三叠 (`fy.i`, `fy2.i` · `[16, 30, 20]` = 66t) ──
+# Strictly in-place startup converging sword-vortex + foot-ground sword-qi eruption!
+# (Zero duplicate translating VFX_FY_TSUNAMI square — projectiles own all forward motion!)
 func _draw_wave_cast(canvas: CanvasItem, c: Dictionary) -> void:
 	var a := int(c["age"])
 	var st := int(c["st"])
 	var face := int(c["face"])
+	var fade := _cast_fade(c)
+	if fade <= 0.01:
+		return
 	var hits: Array = c["hits"]
 	var wh: Array = hits if hits.size() >= 3 else [st, st + 10, st + 20]
 	var feet: Vector2 = c["feet"]
+	var palm: Vector2 = c["palm"]
+	var pal: Dictionary = c["pal"]
+	var c_glow: Color = pal["glow"]
+	var c_core: Color = pal["core"]
+	var gnd := _w(Vector2(feet.x, 0.0))
+	var pp := _w(palm)
+
+	# 1. In-place startup & release converging sword-qi vortex around caster
+	var last_wh := int(wh[-1])
+	if a <= last_wh + 12:
+		var vortex_fade := clampf(float(a + 1) / 4.0, 0.0, 1.0) * (1.0 - smoothstep(float(last_wh + 2), float(last_wh + 12), float(a))) * fade
+		if vortex_fade > 0.02:
+			var v_pulse := 1.0 + sin(float(a) * 0.45) * 0.08
+			var sigil_sz := Vector2(316.0, 148.0) * _s * v_pulse
+			_draw_additive_vfx_frame_smooth(canvas, VFX_FY_CAST_SIGIL, float(a) * 0.48, gnd - Vector2(0.0, 10.0 * _s), sigil_sz, face, 0.0, Color(c_glow.r, c_glow.g, c_glow.b, 0.72 * vortex_fade), 0, 11, true)
+			# Converging rotating sword-qi vortex arcs around palm
+			var ring_r := lerpf(62.0, 34.0, clampf(float(a) / float(maxi(1, st)), 0.0, 1.0)) * _s * v_pulse
+			for k in 3:
+				var base_a := float(a) * 0.24 * float(face) + float(k) * TAU / 3.0
+				var arc_pts := PackedVector2Array()
+				for s_i in 9:
+					var u := float(s_i) / 8.0
+					var ang := base_a + u * 1.45 * float(face)
+					var rr := ring_r * (1.14 - u * 0.32)
+					arc_pts.append(pp + Vector2(cos(ang) * rr, sin(ang) * rr * 0.72))
+				canvas.draw_polyline(arc_pts, Color(c_glow.r, c_glow.g, c_glow.b, 0.78 * vortex_fade), maxf(2.0, 4.2 * _s), true)
+				canvas.draw_polyline(arc_pts, Color(c_core.r, c_core.g, c_core.b, 0.88 * vortex_fade), maxf(1.2, 1.8 * _s), true)
+
+	# 2. In-place foot-ground sword-qi eruption on each of the 3 wave releases
+	var erupt_base := _w(Vector2(feet.x + float(face) * 34.0, 0.0))
 	for i in wh.size():
 		var t := a - int(wh[i])
-		if t < 0 or t >= 18:
+		if t < 0 or t >= 14:
 			continue
-		var fade := 1.0 - smoothstep(10.0, 18.0, float(t))
-		var wpos := _w(feet + Vector2(float(face) * (56.0 + float(t) * 14.0), -86.0 - float(i) * 16.0))
-		var wspan := Vector2(236.0 + i * 36.0, 248.0 + i * 40.0) * _s
-		_draw_vfx_frame(canvas, VFX_FY_TSUNAMI, clampi(i * 4 + int(t / 4), 0, 11), wpos, wspan, face, 0.0, Color(1, 1, 1, fade), 0.78 * fade, Color("#2EE6FF"))
+		var u := clampf(float(t) / 14.0, 0.0, 1.0)
+		var efade := (1.0 - smoothstep(0.35, 1.0, u)) * fade
+		var tier_mul := 1.0 + float(i) * 0.22
+		# Ground rupture crater + additive upward sword-qi fan anchored at launch point
+		_draw_vfx_frame_smooth(canvas, VFX_CRATERS, 6.0 + float(t) * 0.55, erupt_base, Vector2(210.0 * tier_mul, 86.0 * tier_mul) * _s, face, 0.0, Color(0.86, 0.96, 1.0, 0.84 * efade), 0.62 * efade, c_glow, 6, 11, false)
+		var fan_h := lerpf(58.0, 134.0, 1.0 - pow(1.0 - u, 2.0)) * tier_mul * _s
+		var fan_w := lerpf(24.0, 68.0, u) * tier_mul * _s
+		for ray in 3:
+			var r_ang := (-PI * 0.5) + float(face) * (0.16 + float(ray) * 0.26)
+			var tip := erupt_base + Vector2(cos(r_ang) * fan_w * 1.4, sin(r_ang) * fan_h)
+			var perp := Vector2(-sin(r_ang), cos(r_ang)) * (5.5 * (1.0 - u * 0.55) * _s)
+			var poly := PackedVector2Array([erupt_base - perp, erupt_base + perp, tip])
+			canvas.draw_colored_polygon(poly, Color(c_glow.r, c_glow.g, c_glow.b, 0.62 * efade))
+			var core_poly := PackedVector2Array([erupt_base - perp * 0.45, erupt_base + perp * 0.45, erupt_base.lerp(tip, 0.88)])
+			canvas.draw_colored_polygon(core_poly, Color(c_core.r, c_core.g, c_core.b, 0.88 * efade))
 
 # ── 逆流护身印 (`fy.su`) & 九龙纹护身 (`lg.su` · `[16, 28, 20]` = 64t) ──
 func _draw_ward(canvas: CanvasItem, c: Dictionary, front: bool) -> void:
@@ -1921,12 +2224,14 @@ func _draw_ward(canvas: CanvasItem, c: Dictionary, front: bool) -> void:
 	var sheet := VFX_LG_NINE_DRAG if is_lg else VFX_FY_RIVER
 	var glow_c := Color("#FFC83B") if is_lg else Color("#2B9CFF")
 	var center := _w((c["feet"] as Vector2) + Vector2(0.0, -68.0))
-	var cell := int(a / 4) % 5 if a <= total - 6 else clampi(9 + int((a - (total - 6)) / 4), 9, 11)
+	var cell := float(a) * 0.34 if a <= total - 6 else (9.0 + float(a - (total - 6)) * 0.30)
 	var span := Vector2(268.0, 268.0) * _s * (0.86 + 0.14 * k)
+	var lo_c := 0 if a <= total - 6 else 9
+	var hi_c := 4 if a <= total - 6 else 11
 	if not front:
-		_draw_vfx_frame(canvas, sheet, cell, center, span * 1.06, int(c["face"]), 0.0, Color(1, 1, 1, 0.48 * k), 0.0, Color.WHITE)
+		_draw_vfx_frame_smooth(canvas, sheet, cell, center, span * 1.06, int(c["face"]), 0.0, Color(1, 1, 1, 0.48 * k), 0.0, Color.WHITE, lo_c, hi_c, a <= total - 6)
 	else:
-		_draw_vfx_frame(canvas, sheet, cell, center, span, int(c["face"]), 0.0, Color(1, 1, 1, 0.90 * k), 0.65 * k, glow_c)
+		_draw_vfx_frame_smooth(canvas, sheet, cell, center, span, int(c["face"]), 0.0, Color(1, 1, 1, 0.90 * k), 0.65 * k, glow_c, lo_c, hi_c, a <= total - 6)
 
 # ── 春秋蝉重生觉醒 / 龙公狂暴觉醒 (`vortex` / `万解` · `[18, 36, 22]` = 76t) ──
 func _draw_vortex(canvas: CanvasItem, c: Dictionary, front: bool) -> void:
@@ -1941,9 +2246,9 @@ func _draw_vortex(canvas: CanvasItem, c: Dictionary, front: bool) -> void:
 		_draw_vfx_frame(canvas, VFX_CRATERS, int(a / 4) % 6, gnd, Vector2(312.0, 112.0) * _s, int(c["face"]), 0.0, Color(1, 1, 1, 0.74 * fade), 0.0, Color.WHITE)
 		return
 	var sheet := VFX_LG_QIGAI if is_lg else VFX_FY_AWAKEN
-	var cell := int(a / 4) % 12
+	var cell := float(a) * 0.36
 	var glow_c := Color("#FFC83B") if is_lg else Color("#46E0B8")
-	_draw_vfx_frame(canvas, sheet, cell, center, Vector2(372.0, 432.0) * _s, int(c["face"]), 0.0, Color(1, 1, 1, fade), 0.88 * fade, glow_c)
+	_draw_vfx_frame_smooth(canvas, sheet, cell, center, Vector2(372.0, 432.0) * _s, int(c["face"]), 0.0, Color(1, 1, 1, fade), 0.88 * fade, glow_c, 0, 11, true)
 
 # ───────────────────────────── Draw Events, Swings, Craters, Bursts, Particles ─────────────────────────────
 
@@ -1959,16 +2264,16 @@ func _draw_events(canvas: CanvasItem, layer: int) -> void:
 		var fade := 1.0 - smoothstep(0.62, 1.0, t)
 		if fade <= 0.01:
 			continue
-		var ft := maxi(1, int(ev.get("ft", 4)))
+		var ft := maxf(1.0, float(ev.get("ft", 4)))
 		var start_c := int(ev.get("start_cell", 0))
 		var count_c := int(ev.get("cell_count", 12))
-		var cell := start_c + mini(count_c - 1, int(age / ft))
+		var exact_cell := float(start_c) + minf(float(count_c - 1), float(age) / ft)
 		var pos := _w(ev["p"])
 		var grow := lerpf(0.86, 1.05, clampf(float(age + 1) / 4.0, 0.0, 1.0))
 		var sz: Vector2 = (ev["size"] as Vector2) * _s * grow
 		var tint: Color = ev["tint"]
 		var glow_pw := float(ev["glow_pw"]) * (1.0 - smoothstep(0.35, 1.0, t))
-		_draw_vfx_frame(canvas, str(ev["sheet"]), cell, pos, sz, int(ev["face"]), float(ev["ang"]), Color(tint.r, tint.g, tint.b, tint.a * fade), glow_pw, ev["glow"])
+		_draw_vfx_frame_smooth(canvas, str(ev["sheet"]), exact_cell, pos, sz, int(ev["face"]), float(ev["ang"]), Color(tint.r, tint.g, tint.b, tint.a * fade), glow_pw, ev["glow"], start_c, start_c + count_c - 1, false)
 
 func _ensure_additive_swing_item(canvas: CanvasItem) -> RID:
 	var parent := canvas.get_canvas_item()
@@ -2004,54 +2309,66 @@ func _draw_swing(canvas: CanvasItem, w: Dictionary) -> void:
 	var a := int(w["age"])
 	var life := maxi(1, int(w["life"]))
 	var t := clampf(float(a) / float(life), 0.0, 1.0)
-	var fade := 1.0 - smoothstep(0.58, 1.0, t)
+	var fade := 1.0 - smoothstep(0.54, 1.0, t)
 	if fade <= 0.01:
 		return
 	var start := int(w["start"])
 	var count := maxi(1, int(w["count"]))
-	var cell := start + clampi(int(floor(t * float(count))), 0, count - 1)
+	var exact_cell := float(start) + clampf(t * float(count - 1), 0.0, float(maxi(0, count - 1)))
+	var max_c := start + count - 1
 	var face := int(w["face"])
 	var ang := float(w["ang"]) * float(face)
 	var pos := _w(w["p"])
-	var sz: Vector2 = (w["size"] as Vector2) * _s * lerpf(0.84, 1.06, clampf(float(a + 1) / 3.0, 0.0, 1.0))
+	var grow := lerpf(0.84, 1.08, clampf(float(a + 1) / 3.0, 0.0, 1.0))
+	var sz: Vector2 = (w["size"] as Vector2) * _s * grow
 	var glow_c: Color = w["glow"]
-	var glow_pw := (0.76 if a <= 5 else 0.34) * fade
+	var glow_pw := (0.82 if a <= 5 else 0.38) * fade
+	var stage_idx := int(w.get("stage_idx", 2))
 
 	if bool(w.get("additive", false)):
 		var preset: Dictionary = w.get("preset", {})
 		var c_primary := Color(str(preset.get("primary", "#38C4FF")))
 		var c_secondary := Color(str(preset.get("secondary", "#FFD84D")))
-		var c_tertiary := Color(str(preset.get("tertiary", "#E61938")))
-		var off := float(preset.get("offset_px", 20.0)) * _s
-		var rift_scale := float(preset.get("scale", 1.16))
-		var prev_cell := maxi(start, cell - 1)
+		var c_tertiary := Color(str(preset.get("tertiary", "#FFFDF0")))
+		var off := float(preset.get("offset_px", 16.0)) * _s
+		var rift_scale := float(preset.get("scale", 1.12))
+		var is_tri_qi := str(w.get("full_key", "")).begins_with("lg3.")
 		var sheet := str(w["sheet"])
-		# Layer 1: Dual-color offset BLEND_MODE_ADD rift afterimages (back & forward shear)
-		_draw_additive_vfx_frame(canvas, sheet, prev_cell, pos - Vector2(float(face) * off, 6.0 * _s), sz * 0.96, face, ang - 0.08 * float(face), Color(c_secondary.r, c_secondary.g, c_secondary.b, 0.62 * fade))
-		_draw_additive_vfx_frame(canvas, sheet, cell, pos + Vector2(float(face) * off * 0.68, 4.0 * _s), sz * rift_scale * 0.96, face, ang + 0.07 * float(face), Color(c_primary.r, c_primary.g, c_primary.b, 0.56 * fade))
-		if preset.has("quaternary"):
-			var c_quat := Color(str(preset["quaternary"]))
-			_draw_additive_vfx_frame(canvas, sheet, cell, pos + Vector2(float(face) * off * 0.32, -10.0 * _s), sz * rift_scale * 1.04, face, ang - 0.04 * float(face), Color(c_quat.r, c_quat.g, c_quat.b, 0.44 * fade))
-		# Layer 2: Base cel-shaded pass + boosted shader bloom + hot BLEND_MODE_ADD core over-pass
-		_draw_vfx_frame(canvas, sheet, cell, pos, sz, face, ang, Color(1, 1, 1, fade), minf(1.0, glow_pw * 1.25), c_primary)
-		_draw_additive_vfx_frame(canvas, sheet, cell, pos, sz * 1.04, face, ang, Color(c_primary.r, c_primary.g, c_primary.b, 0.72 * fade))
-		# Layer 3: Escalating E-vfx-lg3-sanqi-storm shockwave ring for lg3.j3..j6
+		if is_tri_qi:
+			# Awakening lg3 Tri-Qi Rift: full-intensity multi-color additive storm
+			_draw_additive_vfx_frame_smooth(canvas, sheet, maxf(float(start), exact_cell - 0.85), pos - Vector2(float(face) * off, 5.0 * _s), sz * 0.96, face, ang - 0.07 * float(face), Color(c_secondary.r, c_secondary.g, c_secondary.b, 0.56 * fade), start, max_c, false)
+			_draw_additive_vfx_frame_smooth(canvas, sheet, exact_cell, pos + Vector2(float(face) * off * 0.62, 3.0 * _s), sz * rift_scale * 0.96, face, ang + 0.06 * float(face), Color(c_primary.r, c_primary.g, c_primary.b, 0.50 * fade), start, max_c, false)
+			if preset.has("quaternary"):
+				var c_quat := Color(str(preset["quaternary"]))
+				_draw_additive_vfx_frame_smooth(canvas, sheet, exact_cell, pos + Vector2(float(face) * off * 0.30, -9.0 * _s), sz * rift_scale * 1.04, face, ang - 0.04 * float(face), Color(c_quat.r, c_quat.g, c_quat.b, 0.38 * fade), start, max_c, false)
+			_draw_vfx_frame_smooth(canvas, sheet, exact_cell, pos, sz, face, ang, Color(1, 1, 1, fade), minf(1.0, glow_pw * 1.15), c_primary, start, max_c, false)
+			_draw_additive_vfx_frame_smooth(canvas, sheet, exact_cell, pos, sz * 1.04, face, ang, Color(c_primary.r, c_primary.g, c_primary.b, 0.58 * fade), start, max_c, false)
+		else:
+			# Crisp non-whiteout dual-layer BLEND_MODE_ADD slash arcs preserving vibrant hue & fighter readability
+			var size_trim := lerpf(0.76, 0.96, clampf(float(stage_idx - 1) / 5.0, 0.0, 1.0))
+			var csz := sz * size_trim
+			_draw_additive_vfx_frame_smooth(canvas, sheet, maxf(float(start), exact_cell - 0.85), pos - Vector2(float(face) * off * 0.72, 4.0 * _s), csz * 0.94, face, ang - 0.06 * float(face), Color(c_secondary.r, c_secondary.g, c_secondary.b, 0.28 * fade), start, max_c, false)
+			_draw_vfx_frame_smooth(canvas, sheet, exact_cell, pos, csz, face, ang, Color(1, 1, 1, 0.88 * fade), glow_pw * 0.52, c_primary, start, max_c, false)
+			_draw_additive_vfx_frame_smooth(canvas, sheet, exact_cell, pos + Vector2(float(face) * off * 0.42, 2.0 * _s), csz * minf(1.10, rift_scale * 0.92), face, ang + 0.05 * float(face), Color(c_primary.r, c_primary.g, c_primary.b, 0.32 * fade), start, max_c, false)
+		# Layer 3: Razor-sharp 60fps procedural incandescent blade-crescent accent
+		_draw_swing_crescent_ribbon(canvas, pos, sz * (1.0 if is_tri_qi else 0.86), face, ang, t, fade, stage_idx, c_primary, c_secondary, c_tertiary)
+		# Layer 4: Escalating storm ring for lg3.j3..j6 or high-stage finishers
 		var storm_tier := int(preset.get("storm_tier", 0))
 		if storm_tier >= 1:
 			var ring_base: Vector2 = preset.get("storm_size", Vector2(240.0, 200.0))
 			var ring_grow := lerpf(0.74, 1.24 + float(storm_tier) * 0.06, clampf(t * 1.25, 0.0, 1.0))
 			var ring_sz := ring_base * _s * ring_grow
-			var ring_cell := clampi(2 + int(floor(t * 7.0)), 2, 8)
+			var ring_exact := 2.0 + t * 6.5
 			var ring_pos := pos + Vector2(float(face) * (16.0 + float(storm_tier) * 6.0) * _s, 0.0)
 			var ring_alpha := (0.48 + float(storm_tier) * 0.10) * (1.0 - smoothstep(0.45, 1.0, t))
-			_draw_additive_vfx_frame(canvas, VFX_LG3_SANQI, ring_cell, ring_pos, ring_sz, face, ang * 0.5, Color(c_secondary.r, c_secondary.g, c_secondary.b, ring_alpha))
+			_draw_additive_vfx_frame_smooth(canvas, VFX_LG3_SANQI, ring_exact, ring_pos, ring_sz, face, ang * 0.5, Color(c_secondary.r, c_secondary.g, c_secondary.b, ring_alpha), 2, 8, false)
 			if storm_tier >= 3:
-				_draw_additive_vfx_frame(canvas, VFX_LG3_SANQI, clampi(ring_cell + 1, 2, 9), ring_pos + Vector2(float(face) * 10.0 * _s, -4.0 * _s), ring_sz * 1.12, face, -ang * 0.4, Color(c_tertiary.r, c_tertiary.g, c_tertiary.b, ring_alpha * 0.72))
+				_draw_additive_vfx_frame_smooth(canvas, VFX_LG3_SANQI, ring_exact + 0.8, ring_pos + Vector2(float(face) * 10.0 * _s, -4.0 * _s), ring_sz * 1.12, face, -ang * 0.4, Color(c_tertiary.r, c_tertiary.g, c_tertiary.b, ring_alpha * 0.72), 2, 9, false)
 		return
 
 	if a >= 1 and a <= 5:
-		_draw_vfx_frame(canvas, str(w["sheet"]), maxi(start, cell - 1), pos - Vector2(float(face) * 18.0 * _s, 0.0), sz * 0.94, face, ang, Color(glow_c.r, glow_c.g, glow_c.b, 0.36 * fade), 0.0, Color.WHITE)
-	_draw_vfx_frame(canvas, str(w["sheet"]), cell, pos, sz, face, ang, Color(1, 1, 1, fade), glow_pw, glow_c)
+		_draw_vfx_frame_smooth(canvas, str(w["sheet"]), maxf(float(start), exact_cell - 0.8), pos - Vector2(float(face) * 18.0 * _s, 0.0), sz * 0.94, face, ang, Color(glow_c.r, glow_c.g, glow_c.b, 0.36 * fade), 0.0, Color.WHITE, start, max_c, false)
+	_draw_vfx_frame_smooth(canvas, str(w["sheet"]), exact_cell, pos, sz, face, ang, Color(1, 1, 1, fade), glow_pw, glow_c, start, max_c, false)
 
 func _draw_crater(canvas: CanvasItem, cr: Dictionary) -> void:
 	var age := int(cr["age"])
@@ -2078,40 +2395,50 @@ func _draw_burst(canvas: CanvasItem, b: Dictionary) -> void:
 	var pos := _w(b["p"])
 	var guard := _flag(b["guard"], false)
 	var parry := _flag(b["parry"], false)
+	var slot_str := str(b.get("slot", ""))
+	var is_cross_finisher := bool(b.get("cross_finisher", false))
 
 	if a <= life:
 		var t := clampf(float(a) / float(life), 0.0, 1.0)
-		var fade := 1.0 - smoothstep(0.55, 1.0, t)
+		var fade := 1.0 - smoothstep(0.52, 1.0, t)
 		if parry:
 			var psheet := VFX_LG_NINE_DRAG if _flag(b["lg_parry"], false) else VFX_FY_RIVER
-			var pcell := clampi(5 + int(t * 4.0), 5, 8)
+			var pcell := 5.0 + t * 3.0
 			var pglow := Color("#FFC83B") if _flag(b["lg_parry"], false) else Color("#2B9CFF")
-			_draw_vfx_frame(canvas, psheet, pcell, pos, Vector2(280.0, 280.0) * _s, face, 0.0, Color(1, 1, 1, fade), 0.94 * fade, pglow)
-			_draw_vfx_frame(canvas, VFX_HITSPARKS, clampi(8 + int(t * 4.0), 8, 11), pos, Vector2(210.0, 210.0) * _s, face, 0.0, Color(1, 1, 1, fade), 0.80 * fade, Color("#FFFDF0"))
+			_draw_vfx_frame_smooth(canvas, psheet, pcell, pos, Vector2(280.0, 280.0) * _s, face, 0.0, Color(1, 1, 1, fade), 0.94 * fade, pglow, 5, 8, false)
+			_draw_vfx_frame_smooth(canvas, VFX_HITSPARKS, 8.0 + t * 3.0, pos, Vector2(210.0, 210.0) * _s, face, 0.0, Color(1, 1, 1, fade), 0.80 * fade, Color("#FFFDF0"), 8, 11, false)
 		elif float(b["normal_size"]) > 0.0:
-			var first := 8 if guard else (4 if b["slot"]=="砍6" else 0)
-			var cell := first + mini(3, int(t * 4.0))
+			var first := 8 if guard else (4 if slot_str == "砍6" else 0)
+			var exact_c := float(first) + t * 3.0
 			var glow: Color = Color("#66CCFF") if guard else pal["glow"]
 			var span := Vector2.ONE * float(b["normal_size"]) * _s
-			_draw_vfx_frame(canvas, VFX_HITSPARKS, cell, pos, span, face, 0.0, Color(1, 1, 1, fade), 0.78 * fade, glow)
+			_draw_vfx_frame_smooth(canvas, VFX_HITSPARKS, exact_c, pos, span, face, 0.0, Color(1, 1, 1, fade), 0.84 * fade, glow, first, first + 3, false)
+			if not guard:
+				var st_idx := int(NORMAL_SLOT_INDEX.get(slot_str, 2))
+				_draw_impact_shock_cone(canvas, pos, face, t, fade, 0.72 + float(st_idx) * 0.14, pal)
 		elif guard:
-			var gcell := clampi(8 + int(t * 4.0), 8, 11)
-			_draw_vfx_frame(canvas, VFX_HITSPARKS, gcell, pos, Vector2(182.0, 182.0) * _s, face, 0.0, Color(1, 1, 1, fade), 0.68 * fade, Color("#66CCFF"))
+			var gcell := 8.0 + t * 3.0
+			_draw_vfx_frame_smooth(canvas, VFX_HITSPARKS, gcell, pos, Vector2(182.0, 182.0) * _s, face, 0.0, Color(1, 1, 1, fade), 0.68 * fade, Color("#66CCFF"), 8, 11, false)
 		elif lvl <= 1:
-			var scell := clampi(int(t * 4.0), 0, 3)
+			var scell := t * 3.0
 			var sang := float(b["rot"])
 			var sspan := Vector2(168.0 + lvl * 24.0, 168.0 + lvl * 24.0) * _s
-			_draw_vfx_frame(canvas, VFX_HITSPARKS, scell, pos, sspan, face, sang, Color(1, 1, 1, fade), 0.78 * fade, pal["glow"])
+			_draw_vfx_frame_smooth(canvas, VFX_HITSPARKS, scell, pos, sspan, face, sang, Color(1, 1, 1, fade), 0.82 * fade, pal["glow"], 0, 3, false)
+			_draw_impact_shock_cone(canvas, pos, face, t, fade, 0.90 + float(lvl) * 0.16, pal)
 		else:
-			var hcell := clampi(4 + int(t * 4.0), 4, 7)
+			var hcell := 4.0 + t * 3.0
 			var hspan := Vector2(228.0 + lvl * 28.0, 228.0 + lvl * 28.0) * _s
-			_draw_vfx_frame(canvas, VFX_HITSPARKS, hcell, pos, hspan, face, float(b["rot"]) * 0.35, Color(1, 1, 1, fade), 0.95 * fade, pal["core"])
+			_draw_vfx_frame_smooth(canvas, VFX_HITSPARKS, hcell, pos, hspan, face, float(b["rot"]) * 0.35, Color(1, 1, 1, fade), 0.96 * fade, pal["core"], 4, 7, false)
+			_draw_impact_shock_cone(canvas, pos, face, t, fade, 1.10 + float(lvl) * 0.18, pal)
+		# Finisher Cross Sky-Split Slash (终结技十字裂空斩)
+		if is_cross_finisher and not guard and not parry:
+			_draw_cross_sky_split(canvas, pos, face, t, fade, pal)
 
 	var ta := float(a - int(b["delay"])) / float(maxi(1, int(b["after_life"])))
 	if int(b["after_life"]) > 0 and ta >= 0.0 and ta < 1.0 and (lvl >= 2 or guard or parry):
-		var acell := clampi(int(ta * 6.0), 0, 5)
+		var acell := ta * 5.0
 		var afade := (1.0 - smoothstep(0.45, 1.0, ta)) * 0.72
-		_draw_vfx_frame(canvas, VFX_CRATERS, acell, pos, Vector2(172.0 + lvl * 18.0, 120.0 + lvl * 12.0) * _s, face, 0.0, Color(1, 1, 1, afade), 0.0, Color.WHITE)
+		_draw_vfx_frame_smooth(canvas, VFX_CRATERS, acell, pos, Vector2(172.0 + lvl * 18.0, 120.0 + lvl * 12.0) * _s, face, 0.0, Color(1, 1, 1, afade), 0.0, Color.WHITE, 0, 5, false)
 
 func _draw_particles(canvas: CanvasItem, layer: int) -> void:
 	for q in _parts:
@@ -2170,6 +2497,689 @@ func _draw_vfx_frame(canvas: CanvasItem, id: String, cell: int, pos: Vector2, si
 			canvas.draw_set_transform(p, angle, Vector2(fsign, 1.0))
 			canvas.draw_texture_rect(tex, Rect2(-glow_size * 0.5, glow_size), false, Color(glow_col.lightened(0.35), ga * 0.28))
 			canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## 60fps Sub-Frame Cross-Blend Renderer (`frac = fmod(exact_cell, 1.0)` + `BLEND_MODE_ADD` optical-flow morph)
+func _draw_vfx_frame_smooth(canvas: CanvasItem, id: String, exact_cell: float, pos: Vector2, size: Vector2, face: int = 1, angle: float = 0.0, tint: Color = Color.WHITE, glow_power: float = 0.0, glow_col: Color = Color.WHITE, min_cell: int = 0, max_cell: int = -1, loop: bool = false) -> void:
+	if tint.a <= 0.01 or size.x <= 1.0 or size.y <= 1.0:
+		return
+	var frames := _frames(id)
+	if frames.is_empty():
+		return
+	var hi := (frames.size() - 1) if max_cell < 0 else mini(max_cell, frames.size() - 1)
+	var lo := clampi(min_cell, 0, hi)
+	var span_len := maxi(1, hi - lo + 1)
+	var c0 := lo
+	var c1 := lo
+	var frac := 0.0
+	if span_len > 1:
+		var rel := exact_cell - float(lo)
+		if loop:
+			rel = fposmod(rel, float(span_len))
+			var base_i := int(floor(rel))
+			c0 = lo + (base_i % span_len)
+			c1 = lo + ((base_i + 1) % span_len)
+			frac = rel - floor(rel)
+		else:
+			rel = clampf(rel, 0.0, float(span_len - 1))
+			var base_i2 := int(floor(rel))
+			c0 = lo + base_i2
+			c1 = mini(hi, c0 + 1)
+			frac = rel - floor(rel)
+	var w0 := 1.0 - frac * 0.44
+	_draw_vfx_frame(canvas, id, c0, pos, size, face, angle, Color(tint.r, tint.g, tint.b, tint.a * w0), glow_power * (1.0 - frac * 0.48), glow_col)
+	if c1 != c0 and frac > 0.04:
+		var smooth_f := smoothstep(0.0, 1.0, frac)
+		_draw_vfx_frame(canvas, id, c1, pos, size, face, angle, Color(tint.r, tint.g, tint.b, tint.a * smooth_f * 0.86), glow_power * smooth_f * 0.65, glow_col)
+		# Luminous additive cross-blend bridge during mid-transition for silky 60fps flow
+		var bridge := sin(frac * PI) * 0.34 * tint.a
+		if bridge > 0.02:
+			var bcol := glow_col.lightened(0.24)
+			_draw_additive_vfx_frame(canvas, id, c1, pos, size * 1.02, face, angle, Color(bcol.r, bcol.g, bcol.b, bridge))
+
+func _draw_additive_vfx_frame_smooth(canvas: CanvasItem, id: String, exact_cell: float, pos: Vector2, size: Vector2, face: int, angle: float, tint: Color, min_cell: int = 0, max_cell: int = -1, loop: bool = false) -> void:
+	if tint.a <= 0.01 or size.x <= 1.0 or size.y <= 1.0:
+		return
+	var frames := _frames(id)
+	if frames.is_empty():
+		return
+	var hi := (frames.size() - 1) if max_cell < 0 else mini(max_cell, frames.size() - 1)
+	var lo := clampi(min_cell, 0, hi)
+	var span_len := maxi(1, hi - lo + 1)
+	var c0 := lo
+	var c1 := lo
+	var frac := 0.0
+	if span_len > 1:
+		var rel := exact_cell - float(lo)
+		if loop:
+			rel = fposmod(rel, float(span_len))
+			var base_i := int(floor(rel))
+			c0 = lo + (base_i % span_len)
+			c1 = lo + ((base_i + 1) % span_len)
+			frac = rel - floor(rel)
+		else:
+			rel = clampf(rel, 0.0, float(span_len - 1))
+			var base_i2 := int(floor(rel))
+			c0 = lo + base_i2
+			c1 = mini(hi, c0 + 1)
+			frac = rel - floor(rel)
+	_draw_additive_vfx_frame(canvas, id, c0, pos, size, face, angle, Color(tint.r, tint.g, tint.b, tint.a * (1.0 - frac * 0.62)))
+	if c1 != c0 and frac > 0.04:
+		_draw_additive_vfx_frame(canvas, id, c1, pos, size, face, angle, Color(tint.r, tint.g, tint.b, tint.a * (0.28 + frac * 0.72)))
+
+# ───────────────────────────── Stage 9 Fluid Ribbon, Slash, Impact & Guard Shield Painters ─────────────────────────────
+
+func _draw_shot_ribbon(canvas: CanvasItem, shot: Dictionary, wpos: Vector2, dir: Vector2, face: int, half_w: float, c_outer: Color, c_mid: Color, c_core: Color, alpha: float, intensity: float) -> void:
+	if alpha <= 0.02 or half_w <= 2.0:
+		return
+	var spine: Array[Vector2] = []
+	var raw_trail = shot.get("trail", [])
+	if raw_trail is Array:
+		for pt in raw_trail:
+			if pt is Vector2:
+				spine.append(_w(pt))
+	var head_scr := _w(wpos)
+	if spine.is_empty() or spine[-1].distance_to(head_scr) > 2.0:
+		spine.append(head_scr)
+	if spine.size() < 4:
+		spine.clear()
+		var seg_len := maxf(24.0, half_w * 0.58)
+		for k in range(5, -1, -1):
+			spine.append(head_scr - dir * (float(k) * seg_len))
+	var n := spine.size()
+	if n < 2:
+		return
+	var age_f := float(int(shot.get("age", 0)))
+	# Draw 3 layered tapered fluid ribbons (outer envelope -> mid luminous band -> incandescent core)
+	var layers := [
+		[1.00, c_outer, 0.34 * intensity * alpha],
+		[0.62, c_mid, 0.58 * intensity * alpha],
+		[0.24, c_core, 0.82 * intensity * alpha],
+	]
+	for layer_cfg in layers:
+		var w_mul := float(layer_cfg[0])
+		var lcol: Color = layer_cfg[1]
+		var lalpha := float(layer_cfg[2])
+		var upper: Array[Vector2] = []
+		var lower: Array[Vector2] = []
+		var u_cols: Array[Color] = []
+		var l_cols: Array[Color] = []
+		for i in n:
+			var u := float(i) / float(n - 1)
+			var tan_v: Vector2
+			if i == 0:
+				tan_v = spine[1] - spine[0]
+			elif i == n - 1:
+				tan_v = spine[n - 1] - spine[n - 2]
+			else:
+				tan_v = spine[i + 1] - spine[i - 1]
+			if tan_v.length_squared() < 0.001:
+				tan_v = Vector2(float(face), 0.0)
+			else:
+				tan_v = tan_v.normalized()
+			var nrm := Vector2(-tan_v.y, tan_v.x)
+			var wave_off := sin(u * 6.5 - age_f * 0.52) * half_w * 0.10 * (1.0 - u)
+			var taper := pow(u, 0.72) * (1.0 - maxf(0.0, (u - 0.86) / 0.14) * 0.25)
+			var hw := maxf(1.5, half_w * w_mul * taper)
+			var center := spine[i] + nrm * wave_off
+			upper.append(center + nrm * hw)
+			lower.append(center - nrm * hw)
+			var c_pt := Color(lcol.r, lcol.g, lcol.b, lalpha * pow(u, 1.15))
+			u_cols.append(c_pt)
+			l_cols.append(c_pt)
+		for i in range(n - 1):
+			var quad := PackedVector2Array([upper[i], upper[i + 1], lower[i + 1], lower[i]])
+			var qcols := PackedColorArray([u_cols[i], u_cols[i + 1], l_cols[i + 1], l_cols[i]])
+			canvas.draw_polygon(quad, qcols)
+
+func _draw_wave_ground_foam(canvas: CanvasItem, gnd: Vector2, face: int, span: Vector2, c_mid: Color, c_core: Color, age: int, alpha: float) -> void:
+	var f := float(face)
+	var base_w := span.x * 0.68
+	var plow := gnd + Vector2(f * span.x * 0.14, -4.0 * _s)
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	for i in 8:
+		var u := float(i) / 7.0
+		var x := plow.x - f * base_w * u
+		var lift := (1.0 - u) * (20.0 + sin(float(age) * 0.7 + u * 7.0) * 6.0) * _s
+		pts.append(Vector2(x, plow.y - lift))
+		cols.append(Color(c_core.r, c_core.g, c_core.b, (1.0 - u) * 0.72 * alpha))
+	if pts.size() >= 2:
+		canvas.draw_polyline(pts, Color(c_mid.r, c_mid.g, c_mid.b, 0.70 * alpha), maxf(2.0, 5.0 * _s), true)
+		canvas.draw_polyline(pts, Color(c_core.r, c_core.g, c_core.b, 0.85 * alpha), maxf(1.2, 2.2 * _s), true)
+
+func _draw_wave_crescent_edge(canvas: CanvasItem, pos: Vector2, gnd: Vector2, face: int, span: Vector2, c_mid: Color, c_core: Color, age: int, stage: int, alpha: float) -> void:
+	var f := float(face)
+	var rx := span.x * 0.42
+	var ry := span.y * 0.48
+	var cx := pos.x + f * span.x * 0.06
+	var cy := pos.y
+	var segs := 14
+	var outer_pts: Array[Vector2] = []
+	var inner_pts: Array[Vector2] = []
+	var thick := (12.0 + float(stage) * 3.5) * _s * (1.0 + sin(float(age) * 0.65) * 0.14)
+	for i in range(segs + 1):
+		var u := float(i) / float(segs)
+		var ang := lerpf(-1.28, 1.24, u)
+		var tip_taper := sin(u * PI)
+		var ox := cx + f * cos(ang) * rx
+		var oy := minf(gnd.y - 2.0 * _s, cy + sin(ang) * ry)
+		var ix := ox - f * thick * tip_taper
+		var iy := oy + sin(ang) * thick * 0.18 * tip_taper
+		outer_pts.append(Vector2(ox, oy))
+		inner_pts.append(Vector2(ix, iy))
+	for i in segs:
+		var u0 := float(i) / float(segs)
+		var u1 := float(i + 1) / float(segs)
+		var a0 := sin(u0 * PI) * alpha
+		var a1 := sin(u1 * PI) * alpha
+		var quad := PackedVector2Array([outer_pts[i], outer_pts[i + 1], inner_pts[i + 1], inner_pts[i]])
+		var qcols := PackedColorArray([
+			Color(c_core.r, c_core.g, c_core.b, 0.96 * a0),
+			Color(c_core.r, c_core.g, c_core.b, 0.96 * a1),
+			Color(c_mid.r, c_mid.g, c_mid.b, 0.56 * a1),
+			Color(c_mid.r, c_mid.g, c_mid.b, 0.56 * a0),
+		])
+		canvas.draw_polygon(quad, qcols)
+	# Tapered 4-point diamond star glint at crest apex
+	var crest := outer_pts[3]
+	var glint_r := (14.0 + float(stage) * 4.5) * _s * (0.86 + 0.24 * absf(sin(float(age) * 0.72)))
+	var w_core := maxf(2.0, glint_r * 0.20)
+	var h_diamond := PackedVector2Array([
+		crest - Vector2(glint_r * 1.15, 0.0),
+		crest - Vector2(0.0, w_core),
+		crest + Vector2(glint_r * 1.15, 0.0),
+		crest + Vector2(0.0, w_core),
+	])
+	canvas.draw_polygon(h_diamond, PackedColorArray([
+		Color(c_mid.r, c_mid.g, c_mid.b, 0.0),
+		Color(c_core.r, c_core.g, c_core.b, 0.94 * alpha),
+		Color(c_mid.r, c_mid.g, c_mid.b, 0.0),
+		Color(c_core.r, c_core.g, c_core.b, 0.94 * alpha),
+	]))
+	var v_diamond := PackedVector2Array([
+		crest - Vector2(0.0, glint_r * 0.85),
+		crest + Vector2(w_core * 0.85, 0.0),
+		crest + Vector2(0.0, glint_r * 0.85),
+		crest - Vector2(w_core * 0.85, 0.0),
+	])
+	canvas.draw_polygon(v_diamond, PackedColorArray([
+		Color(c_mid.r, c_mid.g, c_mid.b, 0.0),
+		Color(c_core.r, c_core.g, c_core.b, 0.90 * alpha),
+		Color(c_mid.r, c_mid.g, c_mid.b, 0.0),
+		Color(c_core.r, c_core.g, c_core.b, 0.90 * alpha),
+	]))
+
+func _draw_swing_crescent_ribbon(canvas: CanvasItem, pos: Vector2, sz: Vector2, face: int, ang: float, t: float, fade: float, stage_idx: int, c_pri: Color, c_sec: Color, c_core: Color) -> void:
+	var vis := sin(clampf(t, 0.0, 1.0) * PI) * fade
+	if vis <= 0.05:
+		return
+	var f := float(face)
+	var rx := sz.x * 0.40
+	var ry := sz.y * 0.36
+	var sweep_span := lerpf(1.65, 2.35, clampf(float(stage_idx - 1) / 5.0, 0.0, 1.0))
+	var head_ang := lerpf(-sweep_span * 0.52, sweep_span * 0.54, clampf(t * 1.18, 0.0, 1.0))
+	var tail_ang := head_ang - sweep_span * lerpf(0.75, 0.35, t)
+	var thick := (7.0 + float(stage_idx) * 2.1) * _s
+	var segs := 10
+	var outer: Array[Vector2] = []
+	var inner: Array[Vector2] = []
+	for i in range(segs + 1):
+		var u := float(i) / float(segs)
+		var a := lerpf(tail_ang, head_ang, u)
+		var local_o := Vector2(cos(a) * rx, sin(a) * ry).rotated(ang)
+		var local_i := Vector2(cos(a) * maxf(4.0, rx - thick * sin(u * PI)), sin(a) * maxf(4.0, ry - thick * sin(u * PI))).rotated(ang)
+		outer.append(pos + Vector2(local_o.x * f, local_o.y))
+		inner.append(pos + Vector2(local_i.x * f, local_i.y))
+	for i in segs:
+		var u0 := float(i) / float(segs)
+		var u1 := float(i + 1) / float(segs)
+		var w0 := pow(u0, 0.85) * vis
+		var w1 := pow(u1, 0.85) * vis
+		var quad := PackedVector2Array([outer[i], outer[i + 1], inner[i + 1], inner[i]])
+		var qcols := PackedColorArray([
+			Color(c_core.r, c_core.g, c_core.b, 0.88 * w0),
+			Color(c_core.r, c_core.g, c_core.b, 0.88 * w1),
+			Color(c_pri.r, c_pri.g, c_pri.b, 0.42 * w1),
+			Color(c_sec.r, c_sec.g, c_sec.b, 0.28 * w0),
+		])
+		canvas.draw_polygon(quad, qcols)
+
+func _draw_impact_shock_cone(canvas: CanvasItem, pos: Vector2, face: int, t: float, fade: float, power: float, pal: Dictionary) -> void:
+	if fade <= 0.03:
+		return
+	var f := float(face)
+	var grow := clampf(t * 2.2 + 0.25, 0.25, 1.35)
+	var cone_len := (66.0 + 38.0 * grow) * power * _s
+	var cone_w := (20.0 + 18.0 * grow) * power * _s * (1.0 - t * 0.35)
+	var c_glow: Color = pal["glow"]
+	var c_core: Color = pal["core"]
+	var tip := pos - Vector2(f * 8.0 * _s, 0.0)
+	var far_u := pos + Vector2(f * cone_len, -cone_w)
+	var far_d := pos + Vector2(f * cone_len, cone_w)
+	var outer_poly := PackedVector2Array([tip, far_u, pos + Vector2(f * cone_len * 0.72, 0.0), far_d])
+	var outer_cols := PackedColorArray([
+		Color(c_core.r, c_core.g, c_core.b, 0.78 * fade),
+		Color(c_glow.r, c_glow.g, c_glow.b, 0.0),
+		Color(c_glow.r, c_glow.g, c_glow.b, 0.36 * fade),
+		Color(c_glow.r, c_glow.g, c_glow.b, 0.0),
+	])
+	canvas.draw_polygon(outer_poly, outer_cols)
+	var core_poly := PackedVector2Array([tip, pos + Vector2(f * cone_len * 0.72, -cone_w * 0.42), pos + Vector2(f * cone_len * 0.92, 0.0), pos + Vector2(f * cone_len * 0.72, cone_w * 0.42)])
+	var core_cols := PackedColorArray([
+		Color(c_core.r, c_core.g, c_core.b, 0.92 * fade),
+		Color(c_core.r, c_core.g, c_core.b, 0.14 * fade),
+		Color(c_glow.r, c_glow.g, c_glow.b, 0.0),
+		Color(c_core.r, c_core.g, c_core.b, 0.14 * fade),
+	])
+	canvas.draw_polygon(core_poly, core_cols)
+
+func _draw_cross_sky_split(canvas: CanvasItem, pos: Vector2, face: int, t: float, fade: float, pal: Dictionary) -> void:
+	if fade <= 0.03:
+		return
+	var expand := lerpf(0.45, 1.38, 1.0 - pow(1.0 - clampf(t * 1.4, 0.0, 1.0), 2.4))
+	var c_glow: Color = pal["glow"]
+	var c_mid: Color = pal["mid"]
+	var c_core: Color = pal["core"]
+	var angles := [-0.56 * float(face), 0.78 * float(face)]
+	for idx in angles.size():
+		var ang := float(angles[idx])
+		var len_arm := (156.0 if idx == 0 else 128.0) * expand * _s
+		var thick := (12.0 if idx == 0 else 9.0) * (1.0 - t * 0.58) * _s
+		var d := Vector2.from_angle(ang)
+		var n := Vector2(-d.y, d.x)
+		var p0 := pos - d * len_arm
+		var p1 := pos + d * len_arm
+		var outer := PackedVector2Array([p0, pos + n * thick, p1, pos - n * thick])
+		var ocol: Color = c_glow if idx == 0 else c_mid
+		canvas.draw_polygon(outer, PackedColorArray([
+			Color(ocol.r, ocol.g, ocol.b, 0.0),
+			Color(ocol.r, ocol.g, ocol.b, 0.82 * fade),
+			Color(ocol.r, ocol.g, ocol.b, 0.0),
+			Color(ocol.r, ocol.g, ocol.b, 0.82 * fade),
+		]))
+		var inner := PackedVector2Array([pos - d * len_arm * 0.82, pos + n * thick * 0.42, pos + d * len_arm * 0.82, pos - n * thick * 0.42])
+		canvas.draw_polygon(inner, PackedColorArray([
+			Color(c_core.r, c_core.g, c_core.b, 0.0),
+			Color(c_core.r, c_core.g, c_core.b, 0.96 * fade),
+			Color(c_core.r, c_core.g, c_core.b, 0.0),
+			Color(c_core.r, c_core.g, c_core.b, 0.96 * fade),
+		]))
+
+func _spawn_skid_dust(pos: Vector2, face: int, seed: int, strength: float, col: Color) -> void:
+	var f := float(face)
+	for i in 5:
+		var v := Vector2(f * (2.6 + _h(seed, i + 11) * 3.8) * strength, -0.55 - _h(seed, i + 17) * 0.95)
+		_emit(Vector2(pos.x + f * float(i) * 8.0, -2.0), v, 15 + int(_h(seed, i + 23) * 7.0), (5.5 + _h(seed, i + 29) * 3.5) * minf(strength, 1.5), col, K_DUST, 0, 0.02, 0.91)
+
+# ───────────────────────────── S-Key True Guard Shield & Shatter Painters ─────────────────────────────
+
+func _guard_tier_colors(ratio: float) -> Dictionary:
+	var r := clampf(ratio, 0.0, 1.0)
+	if r >= 0.55:
+		return {"outer": Color("#38E8C6"), "rim": Color("#FFE082"), "core": Color("#EEFFF9"), "crack": Color("#7CF5DA")}
+	if r >= 0.25:
+		var u := (r - 0.25) / 0.30
+		return {
+			"outer": Color("#FFB028").lerp(Color("#38E8C6"), u * 0.35),
+			"rim": Color("#FFF0A4"),
+			"core": Color("#FFF8DC"),
+			"crack": Color("#FF8822"),
+		}
+	return {"outer": Color("#FF3448"), "rim": Color("#FFAA58"), "core": Color("#FFF0EC"), "crack": Color("#FF1E32")}
+
+func _fighter_guard_ratio(fighter) -> float:
+	if fighter == null:
+		return 1.0
+	var gm := 100.0
+	var gmax := 100.0
+	if "guard_meter" in fighter:
+		gm = float(fighter.get("guard_meter"))
+	if "guard_meter_max" in fighter:
+		gmax = float(fighter.get("guard_meter_max"))
+	if gmax <= 0.001:
+		gmax = 100.0
+	return clampf(gm / gmax, 0.0, 1.0)
+
+func _hex_points(center: Vector2, rx: float, ry: float, rot: float = 0.0) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 6:
+		var a := rot + float(i) * TAU / 6.0 + PI / 6.0
+		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
+	return pts
+
+func _draw_guard_shields_back(canvas: CanvasItem) -> void:
+	if _mask_mode or _fighters.is_empty():
+		return
+	for idx in _fighters.size():
+		var f = _fighters[idx]
+		if f == null or not ("action" in f):
+			continue
+		var act := str(f.action)
+		if act != "防御" and act != "防御恢复":
+			continue
+		var ratio := _fighter_guard_ratio(f)
+		var cols := _guard_tier_colors(ratio)
+		var face := -1 if int(f.face) < 0 else 1
+		var pulse := float(_guard_pulse.get(idx, 0.0))
+		var center := _w(Vector2(float(f.x) + float(face) * 14.0, float(f.y) - 66.0))
+		var rx := (48.0 + pulse * 10.0) * _s
+		var ry := (76.0 + pulse * 10.0) * _s
+		var outer_c: Color = cols["outer"]
+		var hex_back := _hex_points(center, rx, ry, sin(float(_current_tick) * 0.08) * 0.04)
+		canvas.draw_colored_polygon(hex_back, Color(outer_c.r, outer_c.g, outer_c.b, 0.14 + pulse * 0.12))
+
+func _draw_guard_shields_front(canvas: CanvasItem) -> void:
+	if _mask_mode or _fighters.is_empty():
+		return
+	for idx in _fighters.size():
+		var f = _fighters[idx]
+		if f == null or not ("action" in f):
+			continue
+		var act := str(f.action)
+		if act != "防御" and act != "防御恢复":
+			continue
+		var is_rec := act == "防御恢复"
+		var ratio := _fighter_guard_ratio(f)
+		var cols := _guard_tier_colors(ratio)
+		var outer_c: Color = cols["outer"]
+		var rim_c: Color = cols["rim"]
+		var core_c: Color = cols["core"]
+		var crack_c: Color = cols["crack"]
+		var face := -1 if int(f.face) < 0 else 1
+		var pulse := float(_guard_pulse.get(idx, 0.0))
+		var danger := clampf((0.30 - ratio) / 0.30, 0.0, 1.0)
+		var jitter := Vector2(sin(float(_current_tick) * 1.9 + float(idx) * 3.1), cos(float(_current_tick) * 2.3)) * (2.6 * danger * _s)
+		var breathe := 1.0 + sin(float(_current_tick) * 0.16 + float(idx)) * 0.03 + pulse * 0.14
+		var alpha_mul := 0.58 if is_rec else 1.0
+		var center := _w(Vector2(float(f.x) + float(face) * 34.0, float(f.y) - 68.0)) + jitter
+		var rx := 34.0 * breathe * _s
+		var ry := 64.0 * breathe * _s
+
+		# 1. Translucent Hexagonal Spirit Barrier Fill
+		var hex := _hex_points(center, rx, ry, 0.0)
+		canvas.draw_colored_polygon(hex, Color(outer_c.r, outer_c.g, outer_c.b, (0.20 + pulse * 0.18) * alpha_mul))
+		var inner_hex := _hex_points(center + Vector2(float(face) * 3.0 * _s, 0.0), rx * 0.66, ry * 0.66, 0.0)
+		canvas.draw_colored_polygon(inner_hex, Color(core_c.r, core_c.g, core_c.b, (0.14 + pulse * 0.20) * alpha_mul))
+
+		# 2. Outer Hexagonal Rim + Inner Honeycomb Lattice Lines
+		var closed := PackedVector2Array(hex)
+		closed.append(hex[0])
+		canvas.draw_polyline(closed, Color(rim_c.r, rim_c.g, rim_c.b, (0.86 + pulse * 0.14) * alpha_mul), maxf(1.8, 2.8 * _s), true)
+		var closed_in := PackedVector2Array(inner_hex)
+		closed_in.append(inner_hex[0])
+		canvas.draw_polyline(closed_in, Color(outer_c.r, outer_c.g, outer_c.b, 0.68 * alpha_mul), maxf(1.0, 1.5 * _s), true)
+		for v_i in 6:
+			canvas.draw_line(hex[v_i], inner_hex[v_i], Color(rim_c.r, rim_c.g, rim_c.b, 0.42 * alpha_mul), maxf(1.0, 1.2 * _s), true)
+
+		# 3. Forward-Curving Crescent Aura Arc hugging the incoming attack face
+		var arc_pts := PackedVector2Array()
+		for s_i in 11:
+			var u := float(s_i) / 10.0
+			var a := lerpf(-1.26, 1.26, u)
+			arc_pts.append(center + Vector2(float(face) * cos(a) * rx * 1.18, sin(a) * ry * 1.08))
+		canvas.draw_polyline(arc_pts, Color(outer_c.r, outer_c.g, outer_c.b, (0.52 + pulse * 0.35) * alpha_mul), maxf(2.4, 5.2 * _s), true)
+		canvas.draw_polyline(arc_pts, Color(core_c.r, core_c.g, core_c.b, (0.88 + pulse * 0.12) * alpha_mul), maxf(1.2, 2.0 * _s), true)
+
+		# 4. Dynamic Fracture Cracks scaling inversely with guard_ratio (< 0.72)
+		if ratio < 0.72:
+			var crack_sev := clampf((0.72 - ratio) / 0.72, 0.0, 1.0)
+			var branch_cnt := clampi(2 + int(crack_sev * 5.0), 2, 7)
+			for b_i in branch_cnt:
+				var ca := float(b_i) * TAU / float(branch_cnt) + 0.35
+				var mid := center + Vector2(cos(ca) * rx * 0.46, sin(ca) * ry * 0.46)
+				var bend := center + Vector2(cos(ca + 0.24) * rx * (0.62 + crack_sev * 0.32), sin(ca + 0.24) * ry * (0.62 + crack_sev * 0.32))
+				canvas.draw_line(center, mid, Color(crack_c.r, crack_c.g, crack_c.b, (0.55 + crack_sev * 0.45) * alpha_mul), maxf(1.4, (1.6 + crack_sev * 1.6) * _s), true)
+				canvas.draw_line(mid, bend, Color(core_c.r, core_c.g, core_c.b, (0.65 + crack_sev * 0.35) * alpha_mul), maxf(1.0, 1.4 * _s), true)
+
+func _draw_guard_impacts(canvas: CanvasItem) -> void:
+	for gi in _guard_impacts:
+		var age := int(gi["age"])
+		var life := maxi(1, int(gi["life"]))
+		var t := clampf(float(age) / float(life), 0.0, 1.0)
+		var fade := 1.0 - smoothstep(0.35, 1.0, t)
+		if fade <= 0.02:
+			continue
+		var pos := _w(gi["p"])
+		var face := int(gi["face"])
+		var is_proj := bool(gi.get("is_projectile", false))
+		var is_crush := bool(gi.get("is_crush", false))
+		var c_out: Color = gi["outer"]
+		var c_rim: Color = gi["rim"]
+		var c_core: Color = gi["core"]
+		var grow := lerpf(0.35, 1.65 if is_crush else (1.35 if is_proj else 1.12), 1.0 - pow(1.0 - t, 2.2))
+		var rx := 42.0 * grow * _s
+		var ry := 64.0 * grow * _s
+		# Dual-layer expanding hexagonal rune ripples on the shield contact plane
+		var hex1 := _hex_points(pos, rx, ry, t * 0.35 * float(face))
+		var c1 := PackedVector2Array(hex1)
+		c1.append(hex1[0])
+		canvas.draw_polyline(c1, Color(c_out.r, c_out.g, c_out.b, 0.88 * fade), maxf(2.0, (4.8 - t * 2.4) * _s), true)
+		var hex2 := _hex_points(pos + Vector2(float(face) * 6.0 * _s * t, 0.0), rx * 0.72, ry * 0.72, -t * 0.45 * float(face))
+		var c2 := PackedVector2Array(hex2)
+		c2.append(hex2[0])
+		canvas.draw_polyline(c2, Color(c_rim.r, c_rim.g, c_rim.b, 0.94 * fade), maxf(1.4, (3.0 - t * 1.4) * _s), true)
+		if is_proj:
+			var c_proj: Color = gi.get("proj_col", c_rim)
+			var hex3 := _hex_points(pos, rx * 1.24, ry * 1.18, t * 0.2)
+			var c3 := PackedVector2Array(hex3)
+			c3.append(hex3[0])
+			canvas.draw_polyline(c3, Color(c_proj.r, c_proj.g, c_proj.b, 0.65 * fade), maxf(1.4, 2.4 * _s), true)
+		# Core incandescent contact flash star
+		if t < 0.45:
+			var sf := (1.0 - t / 0.45) * fade
+			var sr := (28.0 if is_proj else 20.0) * (1.0 + t * 0.8) * _s
+			canvas.draw_line(pos - Vector2(sr, 0.0), pos + Vector2(sr, 0.0), Color(c_core.r, c_core.g, c_core.b, sf), maxf(1.6, 3.0 * _s), true)
+			canvas.draw_line(pos - Vector2(0.0, sr * 1.3), pos + Vector2(0.0, sr * 1.3), Color(c_core.r, c_core.g, c_core.b, sf), maxf(1.6, 3.0 * _s), true)
+
+func _draw_guard_shatters(canvas: CanvasItem) -> void:
+	for sh in _guard_shatters:
+		var age := int(sh["age"])
+		var life := maxi(1, int(sh["life"]))
+		var t := clampf(float(age) / float(life), 0.0, 1.0)
+		var fade := 1.0 - smoothstep(0.45, 1.0, t)
+		if fade <= 0.02:
+			continue
+		var pos := _w(sh["p"])
+		var sz := float(sh["size"]) * _s * (1.0 - t * 0.25)
+		var rot := float(sh["rot"])
+		var sides := clampi(int(sh.get("sides", 4)), 3, 5)
+		var poly := PackedVector2Array()
+		for i in sides:
+			var a := rot + float(i) * TAU / float(sides)
+			var r_mod := 1.0 if i % 2 == 0 else 0.64
+			poly.append(pos + Vector2(cos(a) * sz * r_mod, sin(a) * sz * 0.85))
+		var col: Color = sh["col"]
+		var rim: Color = sh["rim"]
+		canvas.draw_colored_polygon(poly, Color(col.r, col.g, col.b, 0.82 * fade))
+		var outline := PackedVector2Array(poly)
+		outline.append(poly[0])
+		canvas.draw_polyline(outline, Color(rim.r, rim.g, rim.b, 0.92 * fade), maxf(1.0, 1.5 * _s), true)
+
+# ───────────────────────────── Heavy-Swing & Rush Motion Ghosts (Separate from _shunpo_ghosts!) ─────────────────────────────
+
+func _sample_motion_ghosts() -> void:
+	if _mask_mode or not _has_actor_pose_fn or _fighters.is_empty():
+		return
+	if _current_tick == _last_ghost_tick:
+		return
+	_last_ghost_tick = _current_tick
+	for idx in _fighters.size():
+		var f = _fighters[idx]
+		if f == null:
+			continue
+		var sample = _actor_pose_fn.call(f)
+		if not (sample is Dictionary):
+			continue
+		if not bool((sample as Dictionary).get("motion_ghost", false)):
+			continue
+		if not ((sample as Dictionary).get("texture", null) is Texture2D):
+			continue
+		# Sample every 2 ticks and cap to 3 ghosts per fighter for clean 2~3 frame trails
+		if (_current_tick + idx) % 2 != 0:
+			continue
+		var per_side := 0
+		for mg in _motion_ghosts:
+			if int(mg["side"]) == idx:
+				per_side += 1
+		if per_side >= 3:
+			for k in _motion_ghosts.size():
+				if int(_motion_ghosts[k]["side"]) == idx:
+					_motion_ghosts.remove_at(k)
+					break
+		if _motion_ghosts.size() >= MAX_MOTION_GHOSTS:
+			_motion_ghosts.pop_front()
+		var prof := str(f.profile.id) if ("profile" in f and f.profile != null and "id" in f.profile) else ""
+		var pal := _resolve_palette_for(prof, {})
+		var tint: Color = (sample as Dictionary).get("ghost_tint", pal["glow"])
+		_motion_ghosts.append({
+			"side": idx,
+			"sample": sample,
+			"p": Vector2(float(f.x), float(f.y)),
+			"face": -1 if int(f.face) < 0 else 1,
+			"tint": tint,
+			"lean_rad": float((sample as Dictionary).get("lean_rad", 0.0)),
+			"micro_scale": (sample as Dictionary).get("micro_scale", Vector2.ONE),
+			"age": 0,
+			"life": 6,
+		})
+
+func _draw_motion_ghosts(canvas: CanvasItem) -> void:
+	for mg in _motion_ghosts:
+		var sample: Dictionary = mg["sample"]
+		var tex: Texture2D = sample.get("texture", null)
+		if tex == null:
+			continue
+		var age := int(mg["age"])
+		var life := maxi(1, int(mg["life"]))
+		var fade := (1.0 - float(age) / float(life)) * 0.40
+		if fade <= 0.02:
+			continue
+		var face := float(mg["face"])
+		var ms: Vector2 = mg.get("micro_scale", Vector2.ONE)
+		var scale := float(sample.get("render_scale", 1.0)) * _s
+		var foot := _w(mg["p"]) + Vector2(0.0, float(sample.get("stride_bob", 0.0)) * _s)
+		var lean_ang := (float(sample.get("lean", 0.0)) + float(mg.get("lean_rad", 0.0))) * face
+		var tint: Color = mg["tint"]
+		canvas.draw_set_transform(foot.round(), lean_ang, Vector2(face * ms.x, ms.y))
+		canvas.draw_texture_rect(tex, Rect2(-sample.foot * scale, tex.get_size() * scale), false, Color(tint.r, tint.g, tint.b, fade))
+		canvas.draw_set_transform(Vector2.ZERO)
+
+# ───────────────────────────── Universal Data-Driven FighterManifest Palette & Reach Resolver ─────────────────────────────
+
+func _parse_color_safe(val, fallback: Color) -> Color:
+	if val is Color:
+		return val
+	if val is String and not (val as String).is_empty():
+		return Color.from_string(val as String, fallback)
+	return fallback
+
+func _resolve_palette_for(profile: String, payload: Dictionary = {}) -> Dictionary:
+	var base: Dictionary
+	if PALETTES.has(profile):
+		base = (PALETTES[profile] as Dictionary).duplicate(true)
+	elif profile != "":
+		if not _manifest_vfx_cache.has(profile):
+			var built: Dictionary = {}
+			var registry = FighterRegistryScript.shared()
+			var manifest = registry.get_manifest_for_profile(profile) if registry != null else null
+			if manifest != null and manifest.has_method("get_vfx_config"):
+				var vcfg: Dictionary = manifest.get_vfx_config(profile)
+				var sub_pal = vcfg.get("palette", {})
+				var src: Dictionary = sub_pal if (sub_pal is Dictionary and not (sub_pal as Dictionary).is_empty()) else vcfg
+				if not src.is_empty():
+					var c_glow := _parse_color_safe(src.get("glow", src.get("swing", src.get("primary", src.get("tint", "")))), Color("#2EE6FF"))
+					var c_mid := _parse_color_safe(src.get("mid", src.get("cast", src.get("secondary", src.get("tint", "")))), c_glow.lerp(Color("#FFD84D"), 0.35))
+					var c_accent := _parse_color_safe(src.get("accent", src.get("cinematic", src.get("tertiary", ""))), c_glow.darkened(0.25))
+					var c_core := _parse_color_safe(src.get("core", ""), c_glow.lightened(0.75))
+					var c_spark := _parse_color_safe(src.get("spark", ""), c_mid.lightened(0.55))
+					built = {
+						"dark": _parse_color_safe(src.get("dark", ""), OUTLINE_INK),
+						"mid": c_mid,
+						"glow": c_glow,
+						"core": c_core,
+						"accent": c_accent,
+						"smoke": _parse_color_safe(src.get("smoke", ""), Color("#6A6D76")),
+						"spark": c_spark,
+					}
+			_manifest_vfx_cache[profile] = built
+		var cached: Dictionary = _manifest_vfx_cache[profile]
+		if not cached.is_empty():
+			base = cached.duplicate(true)
+		else:
+			base = (PALETTES["lg"] if profile.begins_with("lg") else (PALETTES["fy"] if profile.begins_with("fy") else PALETTES["neutral"])).duplicate(true)
+	else:
+		base = (PALETTES["neutral"] as Dictionary).duplicate(true)
+
+	# Overlay any live payload palette (passed by arena.gd from fighter.profile.vfx_palette)
+	var ppal = payload.get("palette", null)
+	if ppal is Dictionary and not (ppal as Dictionary).is_empty():
+		var pd: Dictionary = ppal
+		if pd.has("swing"):
+			base["glow"] = _parse_color_safe(pd["swing"], base["glow"])
+		if pd.has("tint"):
+			base["mid"] = _parse_color_safe(pd["tint"], base["mid"])
+		if pd.has("cast"):
+			base["accent"] = _parse_color_safe(pd["cast"], base["accent"])
+		for k in ["dark", "mid", "glow", "core", "accent", "smoke", "spark"]:
+			if pd.has(k):
+				base[k] = _parse_color_safe(pd[k], base[k])
+	return base
+
+func _resolve_reach_scales(profile: String, payload: Dictionary = {}) -> Vector2:
+	if payload.has("normal_reach_scale") or payload.has("normal_height_scale"):
+		return Vector2(
+			maxf(0.75, float(payload.get("normal_reach_scale", 1.0))),
+			maxf(0.75, float(payload.get("normal_height_scale", 1.0)))
+		)
+	if profile != "" and not _manifest_reach_cache.has(profile):
+		var def_v: Vector2 = DEFAULT_REACH_SCALES.get(profile, Vector2.ONE)
+		var rx := def_v.x
+		var ry := def_v.y
+		var registry = FighterRegistryScript.shared()
+		var manifest = registry.get_manifest_for_profile(profile) if registry != null else null
+		if manifest != null and manifest.has_method("get_transform_config"):
+			var tcfg: Dictionary = manifest.get_transform_config(profile)
+			if tcfg.has("normal_reach_scale"):
+				rx = maxf(0.75, float(tcfg["normal_reach_scale"]))
+			if tcfg.has("normal_height_scale"):
+				ry = maxf(0.75, float(tcfg["normal_height_scale"]))
+		_manifest_reach_cache[profile] = Vector2(rx, ry)
+	return _manifest_reach_cache.get(profile, DEFAULT_REACH_SCALES.get(profile, Vector2.ONE))
+
+func _resolve_arc_preset(profile: String, key: String, slot: String, full_key: String, pal: Dictionary, reach: Vector2) -> Dictionary:
+	var stage_idx := int(NORMAL_SLOT_INDEX.get(slot, 0))
+	if stage_idx == 0 and key.begins_with("j") and key.length() == 2:
+		stage_idx = clampi(int(key.substr(1, 1)), 1, 6)
+	if ARC_PRESETS.has(full_key):
+		var p: Dictionary = (ARC_PRESETS[full_key] as Dictionary).duplicate(true)
+		p["stage_idx"] = maxi(1, stage_idx)
+		p["skid_dust"] = stage_idx >= 4
+		return p
+	if stage_idx <= 0:
+		stage_idx = 4 if key in ["wj", "sfj", "a", "b"] else 2
+	var c_glow: Color = pal["glow"]
+	var c_mid: Color = pal["mid"]
+	var c_acc: Color = pal["accent"]
+	var c_core: Color = pal["core"]
+	# Escalate primary/secondary/tertiary harmoniously across j1..j6 for any fighter!
+	var pri: Color = c_glow if stage_idx <= 2 else (c_mid if stage_idx <= 4 else c_core.lerp(c_glow, 0.35))
+	var sec: Color = c_mid if stage_idx <= 2 else (c_acc if stage_idx <= 4 else c_glow)
+	var ter: Color = c_core if stage_idx <= 4 else c_mid
+	var base_scale: float = float([0.92, 0.96, 1.00, 1.06, 1.12, 1.22][clampi(stage_idx - 1, 0, 5)])
+	var storm_t := 0
+	return {
+		"additive": true,
+		"primary": "#" + pri.to_html(false),
+		"secondary": "#" + sec.to_html(false),
+		"tertiary": "#" + ter.to_html(false),
+		"scale": base_scale * lerpf(1.0, reach.x, 0.20),
+		"offset_px": (10.0 + float(stage_idx) * 2.2) * lerpf(1.0, reach.x, 0.35),
+		"storm_tier": storm_t,
+		"storm_size": Vector2.ZERO,
+		"sparks": 5 + stage_idx * 2,
+		"stage_idx": stage_idx,
+		"skid_dust": stage_idx >= 4,
+	}
 
 func _invoke_glow(id: String, frame_idx: int, tex: Texture2D, pos: Vector2, size: Vector2, face: int, angle: float, tint: Color) -> bool:
 	if not _has_glow_fn or not _glow_fn.is_valid():
@@ -2415,11 +3425,12 @@ func _add_crater(world_p: Vector2, face: int, start_cell: int, count: int, size:
 func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: bool, parry: bool, lg_parry: bool, slot := "", can_finish := true) -> void:
 	var after_frames := 4 if (guard or parry) else clampi(4 + int(round(float(level) * 0.8)), 4, 6)
 	var life := 9 if (guard or parry) else 9 + level * 2
-	var finisher := slot=="砍6" and not guard and not parry and can_finish
-	var normal_size := float(NORMAL_SPARK_SIZES.get(slot, 0.0)) if not parry and (slot!="砍6" or finisher) else 0.0
+	var finisher := slot == "砍6" and not guard and not parry and can_finish
+	var cross_finisher := (finisher or (level >= 4 and can_finish)) and not guard and not parry
+	var normal_size := float(NORMAL_SPARK_SIZES.get(slot, 0.0)) if not parry and (slot != "砍6" or finisher) else 0.0
 	if normal_size > 0.0:
 		after_frames = 0
-		life = 10 if finisher else 7
+		life = 11 if finisher else 8
 	_serial += 1
 	var seed := (_serial * 15485863 + int(absf(point.x)) * 131 + int(absf(point.y)) * 17) & 0x7fffffff
 	if _bursts.size() >= MAX_BURSTS:
@@ -2433,6 +3444,7 @@ func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: b
 		"lg_parry": lg_parry,
 		"slot": slot,
 		"normal_size": normal_size,
+		"cross_finisher": cross_finisher,
 		"pal": pal,
 		"seed": seed,
 		"rot": (_h(seed, 3) - 0.5) * 1.1,
@@ -2443,8 +3455,15 @@ func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: b
 		"end": maxi(life, 4 + after_frames * 3),
 	})
 	if finisher:
-		_add_crater(Vector2(point.x, 0.0), face, 0, 6, Vector2(180.0, 72.0), 18, pal["glow"], 0.40)
+		_add_crater(Vector2(point.x, 0.0), face, 0, 6, Vector2(196.0, 78.0), 20, pal["glow"], 0.45)
+	if not guard and not parry and (slot in ["砍4", "砍5", "砍6"] or level >= 3):
+		_spawn_skid_dust(Vector2(point.x, 0.0), face, seed + 511, 1.0 + float(level) * 0.14, pal["smoke"])
 	if normal_size > 0.0:
+		if not guard:
+			var st_i := int(NORMAL_SLOT_INDEX.get(slot, 1))
+			var n_sparks := 3 + st_i
+			var base_a := 0.0 if face > 0 else PI
+			_spray(point, n_sparks, base_a - 0.95, base_a + 0.95, 8.5 + float(st_i) * 1.1, 8 + st_i, 3.0 + float(st_i) * 0.22, [pal["core"], pal["glow"], pal["spark"]], K_SPARK, 0.08, seed + 73)
 		return
 	var debris := 4 if guard else (3 + level if level <= 1 else 6 + level * 2)
 	for i in debris:
@@ -2545,6 +3564,14 @@ func _ctx(canvas: CanvasItem, helpers: Dictionary) -> bool:
 	_no_dim = _flag(helpers.get("suppress_dimming", false), false)
 	_mask_mode = _flag(helpers.get("mask", false), false)
 	_pix = maxf(2.0, roundf(2.0 * _s))
+	_current_tick = int(helpers.get("tick", _clock))
+	var flist = helpers.get("fighters", null)
+	if flist is Array:
+		_fighters = flist
+	var apf = helpers.get("actor_pose", null)
+	if apf is Callable and (apf as Callable).is_valid():
+		_actor_pose_fn = apf
+		_has_actor_pose_fn = true
 	return true
 
 func _extract_xy(x, y, def_y: float) -> Vector2:

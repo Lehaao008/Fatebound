@@ -164,6 +164,8 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 		"world_vx": velocity_world,
 		"age": next_age,
 		"dash_dust": _dust_due(next_phase, next_tick),
+		"run_frac": fposmod(run_phase, 1.0),
+		"lean_rad": 0.045 if next_phase == PHASE_RUN else (0.025 if next_phase == PHASE_START else (-0.030 if next_phase == PHASE_STOP else 0.0)),
 	}
 	_states[fid] = snap
 	_sync_to_fighter(f, snap)
@@ -310,6 +312,8 @@ func _blank_state(pid: String, face: int, family: String = "") -> Dictionary:
 		"world_vx": 0.0,
 		"age": 0,
 		"dash_dust": false,
+		"run_frac": 0.0,
+		"lean_rad": 0.0,
 	}
 
 func _apply_snapshot(snap: Dictionary) -> void:
