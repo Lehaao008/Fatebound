@@ -9,7 +9,7 @@
   3. `s9/w3-balance-data` (`ec81487`)
   4. `s9/w4-vfx-anim` (`7bd1bbd`)
   5. `s9/w5-hitfeel-qa` (`1ed2360`)
-- Clean `source_commit`: `88a6f3528716a023898e76ccf604eefa0c58b879`
+- Clean `source_commit`: `e8f3819b5d2d9686ffc24b86b087cbff29f9b319`
 
 ## 2. Cross-Branch Seam Fixes Sealed in W6
 1. **Guard Crush VFX Signature & Dedup (`arena.gd:2049`, `vfx_renderer.gd:688`)**: Fixed runtime type mismatch where `arena.gd` passed `(Vector2, int, String)` to `on_guard_crush(x, y, face: int)`, and added same-tick dedup so guard crush glass shatter triggers cleanly once.
@@ -19,14 +19,15 @@
 5. **PCK Font Inclusion (`export_presets.cfg`)**: Added `assets/fonts/*.ttf` to `include_filter` and verified both `.ttf` files and `.fontdata` imported resources inside `FateCourtDuel.pck`.
 6. **Golden G8 Guard-180 Calibration (`tools/qa-golden-match.gd`)**: Extended G8 pressure duration to drain Stage 9's 180-point guard meter cleanly to 0 and recorded fresh 60Hz canonical golden snapshots (`G1..G12`).
 7. **Clash Qi Alignment (`scripts/battle/combat_theater.gd`)**: Updated `CLASH_QI := 24.0` to match Stage 9 `qi_economy.clash_bonus = 24.0` while keeping Gate 08 15/15 PASS.
+8. **Audit R2 Polish (`scripts/ui/select_view.gd`, `scripts/fighter_manifest/fighter_manifest.gd`)**: Dynamic name/badge width & `P.fit_font_size` spacing guaranteeing `>= 10px` clean gap for 2–6 char fighter names on both 1P/2P cards (visually verified on `01_pixel_ui_title_and_select.png` panel 03 「太白剑仙」 vs 「剑道 · 试炼」); removed residual hardcoded fighter-ID reach/height fallback dictionaries from `FighterManifest` (generic default `1.0`).
 
 ## 3. Standalone Release Build Hashes
 - `build/Stage9-Windows/FateCourtDuel.exe` (mirrored to `build/Stage8-Windows/` & `build/Stage7-Windows/`)
   - Bytes: `109268480`
   - SHA-256: `D34D36F3BE1A6C49C56525AE86469B92E4F417DDF0B43CF00DD80C385C4B0562`
 - `build/Stage9-Windows/FateCourtDuel.pck` (mirrored to `build/Stage8-Windows/` & `build/Stage7-Windows/`)
-  - Bytes: `163777504`
-  - SHA-256: `10863317CB912025B88EBA004BC0FC3003673C2299359B8FAA406E346D4969FB`
+  - Bytes: `163777584`
+  - SHA-256: `282565CDD344FD2749F11E6BAD3038485A7890719706B1269173CFB0B52FC058`
 - Standalone isolated OpenGL smoke test (`$env:TEMP`): `exit=0`, `0 stderr lines`, `180 frames`.
 
 ## 4. QA Gates (18/18 PASS)

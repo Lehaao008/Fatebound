@@ -1,14 +1,14 @@
 {
   "stage": "Stage 9",
   "branch": "s9/overhaul-rc",
-  "source_commit": "88a6f3528716a023898e76ccf604eefa0c58b879",
-  "commit": "88a6f3528716a023898e76ccf604eefa0c58b879",
+  "source_commit": "e8f3819b5d2d9686ffc24b86b087cbff29f9b319",
+  "commit": "e8f3819b5d2d9686ffc24b86b087cbff29f9b319",
   "pck_path": "build/Stage8-Windows/FateCourtDuel.pck",
   "exe_path": "build/Stage8-Windows/FateCourtDuel.exe",
   "compat_pck_path": "build/Stage7-Windows/FateCourtDuel.pck",
   "compat_exe_path": "build/Stage7-Windows/FateCourtDuel.exe",
-  "pck_bytes": 163777504,
-  "pck_sha256": "10863317CB912025B88EBA004BC0FC3003673C2299359B8FAA406E346D4969FB",
+  "pck_bytes": 163777584,
+  "pck_sha256": "282565CDD344FD2749F11E6BAD3038485A7890719706B1269173CFB0B52FC058",
   "exe_bytes": 109268480,
   "exe_sha256": "D34D36F3BE1A6C49C56525AE86469B92E4F417DDF0B43CF00DD80C385C4B0562",
   "gates": {
