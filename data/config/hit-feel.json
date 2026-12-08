@@ -68,7 +68,13 @@
     "B":   { "tier": "mid", "freeze": 6, "shake": 2.0, "shake_ticks": 6 }
   },
   "move_overrides": {
-    "lg.i": { "name": "撼世龙锤", "tier": "hammer_impact", "freeze": 12, "shake": 7.0, "shake_y": 10.0, "shake_ticks": 18, "flash_alpha": 0.26, "slow": 10 }
+    "lg.i": { "name": "撼世龙锤", "tier": "hammer_impact", "freeze": 12, "shake": 7.0, "shake_y": 10.0, "shake_ticks": 18, "flash_alpha": 0.26, "slow": 10 },
+    "lg3.j1": { "name": "三气裂空·一式", "tier": "mid",   "freeze": 4,  "shake": 0.8, "shake_ticks": 3,  "flash_ticks": 0, "flash_alpha": 0.0,  "tint": 4,  "slow": 0, "target_shake": 6,  "punch_zoom": 0, "sfx": "S2_mid" },
+    "lg3.j2": { "name": "三气裂空·二式", "tier": "mid",   "freeze": 4,  "shake": 1.4, "shake_ticks": 4,  "flash_ticks": 0, "flash_alpha": 0.0,  "tint": 5,  "slow": 0, "target_shake": 7,  "punch_zoom": 0, "sfx": "S2_mid" },
+    "lg3.j3": { "name": "三气裂空·三式", "tier": "mid",   "freeze": 5,  "shake": 2.0, "shake_ticks": 5,  "flash_ticks": 0, "flash_alpha": 0.0,  "tint": 6,  "slow": 0, "target_shake": 8,  "punch_zoom": 0, "sfx": "S2_mid" },
+    "lg3.j4": { "name": "三气裂空·四式", "tier": "heavy", "freeze": 5,  "shake": 2.8, "shake_ticks": 6,  "flash_ticks": 1, "flash_alpha": 0.14, "tint": 7,  "slow": 0, "target_shake": 9,  "punch_zoom": 0, "sfx": "S3_heavy" },
+    "lg3.j5": { "name": "三气裂空·五式", "tier": "heavy", "freeze": 7,  "shake": 3.6, "shake_ticks": 8,  "flash_ticks": 1, "flash_alpha": 0.18, "tint": 9,  "slow": 0, "target_shake": 10, "punch_zoom": 0, "sfx": "S3_heavy" },
+    "lg3.j6": { "name": "三气裂空·终式", "tier": "super", "freeze": 11, "shake": 4.8, "shake_ticks": 12, "flash_ticks": 2, "flash_alpha": 0.22, "tint": 11, "slow": 0, "target_shake": 12, "punch_zoom": 0, "sfx": "S4_super" }
   },
   "multihit": {
     "lg3.si": {

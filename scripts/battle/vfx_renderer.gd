@@ -236,14 +236,42 @@ const SWING_SPECS := {
 	"lg2.j6": [VFX_LG2_GATE, 4, 6, 336.0, 316.0, 0.0, 76.0, -88.0, "#FFC83B", true],
 	"lg2.wu": [VFX_LG_FISTS, 6, 6, 286.0, 250.0, 0.0, 64.0, -68.0, "#FFC83B", true],
 
-	"lg3.j1": [VFX_LG_CLAWS, 0, 4, 228.0, 206.0, 0.0, 50.0, -66.0, "#38C4FF", false],
-	"lg3.j2": [VFX_LG_FISTS, 0, 6, 244.0, 216.0, 0.0, 54.0, -66.0, "#D98218", false],
-	"lg3.j3": [VFX_LG_RISING, 0, 6, 252.0, 298.0, 0.0, 50.0, -100.0, "#38C4FF", false],
-	"lg3.j4": [VFX_LG_SONIC, 6, 6, 258.0, 236.0, 0.0, 56.0, -68.0, "#E61938", false],
-	"lg3.j5": [VFX_LG_FISTS, 6, 6, 300.0, 262.0, 0.0, 70.0, -70.0, "#38C4FF", true],
-	"lg3.j6": [VFX_LG3_SANQI, 4, 5, 344.0, 324.0, 0.0, 78.0, -90.0, "#FFFDF0", true],
+	"lg3.j1": [VFX_LG_CLAWS, 0, 4, 260.0, 236.0, 0.0, 54.0, -68.0, "#38C4FF", false],
+	"lg3.j2": [VFX_LG_FISTS, 0, 6, 280.0, 248.0, 0.0, 58.0, -68.0, "#FFD84D", false],
+	"lg3.j3": [VFX_LG_RISING, 0, 6, 296.0, 340.0, 0.0, 54.0, -104.0, "#C06CFF", false],
+	"lg3.j4": [VFX_LG_SONIC, 6, 6, 308.0, 280.0, 0.0, 60.0, -70.0, "#E61938", false],
+	"lg3.j5": [VFX_LG_FISTS, 6, 6, 352.0, 308.0, 0.0, 74.0, -74.0, "#38C4FF", true],
+	"lg3.j6": [VFX_LG3_SANQI, 4, 5, 408.0, 384.0, 0.0, 82.0, -94.0, "#FFFDF0", true],
 	"lg3.wu": [VFX_LG_RISING, 0, 12, 272.0, 332.0, 0.0, 52.0, -118.0, "#38C4FF", true],
 	"lg3.sj": [VFX_LG_SONIC, 0, 6, 244.0, 224.0, 0.0, 30.0, -64.0, "#E61938", false],
+}
+
+## Stage 8 Awakening Tri-Qi Normal Rift Presets (`lg3.j1..j6`): BLEND_MODE_ADD + tri-qi palette + storm rings
+const ARC_PRESETS := {
+	"lg3.j1": {
+		"additive": true, "primary": "#38C4FF", "secondary": "#FFD84D", "tertiary": "#FFFDF0",
+		"scale": 1.14, "offset_px": 18.0, "storm_tier": 0, "storm_size": Vector2.ZERO, "sparks": 6,
+	},
+	"lg3.j2": {
+		"additive": true, "primary": "#FFD84D", "secondary": "#E61938", "tertiary": "#38C4FF",
+		"scale": 1.16, "offset_px": 20.0, "storm_tier": 0, "storm_size": Vector2.ZERO, "sparks": 8,
+	},
+	"lg3.j3": {
+		"additive": true, "primary": "#C06CFF", "secondary": "#38C4FF", "tertiary": "#FFD84D",
+		"scale": 1.20, "offset_px": 22.0, "storm_tier": 1, "storm_size": Vector2(220.0, 186.0), "sparks": 10,
+	},
+	"lg3.j4": {
+		"additive": true, "primary": "#E61938", "secondary": "#C06CFF", "tertiary": "#FFD84D",
+		"scale": 1.24, "offset_px": 24.0, "storm_tier": 2, "storm_size": Vector2(268.0, 228.0), "sparks": 12,
+	},
+	"lg3.j5": {
+		"additive": true, "primary": "#38C4FF", "secondary": "#FFD84D", "tertiary": "#E61938",
+		"scale": 1.28, "offset_px": 28.0, "storm_tier": 3, "storm_size": Vector2(324.0, 276.0), "sparks": 15,
+	},
+	"lg3.j6": {
+		"additive": true, "primary": "#FFFDF0", "secondary": "#38C4FF", "tertiary": "#E61938", "quaternary": "#FFD84D",
+		"scale": 1.36, "offset_px": 32.0, "storm_tier": 4, "storm_size": Vector2(396.0, 344.0), "sparks": 20,
+	},
 }
 
 const ARC_KEYWORDS := [
@@ -308,6 +336,9 @@ var _glow_sig_cache: Dictionary = {}
 
 var _portrait_item := RID()
 var _portrait_parent := RID()
+var _add_swing_item := RID()
+var _add_swing_parent := RID()
+var _add_swing_mat: CanvasItemMaterial
 
 var _scr: Callable
 var _glow_fn: Callable
@@ -326,8 +357,11 @@ func _init() -> void:
 	_ensure_baked_stamps()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and _portrait_item.is_valid():
-		RenderingServer.free_rid(_portrait_item)
+	if what == NOTIFICATION_PREDELETE:
+		if _portrait_item.is_valid():
+			RenderingServer.free_rid(_portrait_item)
+		if _add_swing_item.is_valid():
+			RenderingServer.free_rid(_add_swing_item)
 
 # ───────────────────────────── Public API ─────────────────────────────
 func reset() -> void:
@@ -345,6 +379,8 @@ func reset() -> void:
 	_clock = 0
 	_last_tick = -2147483648
 	clear_portrait()
+	if _add_swing_item.is_valid():
+		RenderingServer.canvas_item_clear(_add_swing_item)
 
 func owns_major_cast(style: String) -> bool:
 	return style.to_lower() in MAJOR_CAST_STYLES
@@ -760,13 +796,15 @@ const NORMAL_SPARK_SIZES := {"砍1":84.0, "砍2":90.0, "砍3":96.0, "砍4":102.0
 
 func on_melee_swing(payload: Dictionary) -> void:
 	var slot := str(payload.get("slot", ""))
-	if bool(payload.get("stage5c", true)) and NORMAL_SPARK_SIZES.has(slot):
-		return
 	if slot in ["瞬步", "走", "起跳", "跳", "跳中", "落", "落地"]:
 		return
 	var move_id := str(_mv(payload, "move_id", ""))
 	var profile := _profile_of(payload, move_id)
 	var key := _move_key(slot, move_id)
+	var full_key := profile + "." + key
+	var preset: Dictionary = ARC_PRESETS.get(full_key, {})
+	if bool(payload.get("stage5c", true)) and NORMAL_SPARK_SIZES.has(slot) and preset.is_empty():
+		return
 	var arc_hint := str(payload.get("arc_kind", payload.get("melee_arc_kind", "")))
 	var spec := _resolve_swing_spec(profile, key, arc_hint, slot)
 	if spec.is_empty():
@@ -775,7 +813,7 @@ func on_melee_swing(payload: Dictionary) -> void:
 	var side := int(payload.get("side", 0))
 	var feet := Vector2(float(payload.get("x", 0.0)), float(payload.get("y", 0.0)))
 	var origin := _vec(payload, "origin", feet + Vector2(float(face) * float(spec[6]), float(spec[7])))
-	var life := clampi(int(payload.get("duration", 14)), 12, 20)
+	var life := clampi(int(payload.get("duration", 16 if not preset.is_empty() else 14)), 12, 22)
 	_serial += 1
 	if _swings.size() >= MAX_SWINGS:
 		_swings.pop_front()
@@ -786,8 +824,11 @@ func on_melee_swing(payload: Dictionary) -> void:
 		"count": int(spec[2]),
 		"size": Vector2(float(spec[3]), float(spec[4])),
 		"ang": float(spec[5]),
-		"glow": Color(str(spec[8])),
+		"glow": Color(str(preset.get("primary", spec[8]))),
 		"dust": _flag(spec[9], false),
+		"full_key": full_key,
+		"additive": bool(preset.get("additive", false)),
+		"preset": preset,
 		"p": origin,
 		"feet": feet,
 		"face": face,
@@ -935,6 +976,8 @@ func draw_back(canvas: CanvasItem, helpers: Dictionary) -> void:
 func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 	if canvas == null or not _ctx(canvas, helpers):
 		return
+	if _add_swing_item.is_valid():
+		RenderingServer.canvas_item_clear(_add_swing_item)
 	for c in _casts:
 		if int(c["freeze_age"]) >= int(c["freeze_dur"]):
 			_draw_cast_front(canvas, c)
@@ -1297,9 +1340,26 @@ func _step_tri_union(c: Dictionary, a: int) -> void:
 		_trigger_shine(Color("#FFFDF0"), 0.25)
 
 func _step_swing(w: Dictionary) -> void:
-	if int(w["age"]) != 3:
-		return
+	var a := int(w["age"])
 	var f := float(w["face"])
+	var preset: Dictionary = w.get("preset", {})
+	if not preset.is_empty():
+		var storm_tier := int(preset.get("storm_tier", 0))
+		var origin: Vector2 = (w["p"] as Vector2) + Vector2(f * (38.0 + storm_tier * 8.0), 0.0)
+		var tri_cols: Array = [
+			Color(str(preset.get("primary", "#38C4FF"))),
+			Color(str(preset.get("secondary", "#FFD84D"))),
+			Color(str(preset.get("tertiary", "#E61938"))),
+			Color("#FFFDF0"),
+		]
+		var sp_cnt := int(preset.get("sparks", 8))
+		if a == 2:
+			_spray(origin, sp_cnt, -1.05 if f > 0.0 else PI - 1.05, 1.05 if f > 0.0 else PI + 1.05, 10.0 + storm_tier * 1.4, 11 + storm_tier, 3.8 + storm_tier * 0.25, tri_cols, K_SPARK, 0.10, int(w["seed"]))
+		elif a == 5 and storm_tier >= 1:
+			_spray(origin + Vector2(f * 16.0, -8.0), maxi(6, sp_cnt - 2), 0.0, TAU, 11.5 + storm_tier * 1.5, 12 + storm_tier, 4.2, tri_cols, K_SPARK, 0.06, int(w["seed"]) + 1337)
+		return
+	if a != 3:
+		return
 	var gcol: Color = w["glow"]
 	_spray((w["p"] as Vector2) + Vector2(f * 36.0, 0.0), 5, -0.85 if f > 0.0 else PI - 0.85, 0.85 if f > 0.0 else PI + 0.85, 8.0, 8, 3.5, [gcol, Color.WHITE], K_SPARK, 0.18, int(w["seed"]))
 
@@ -1910,6 +1970,36 @@ func _draw_events(canvas: CanvasItem, layer: int) -> void:
 		var glow_pw := float(ev["glow_pw"]) * (1.0 - smoothstep(0.35, 1.0, t))
 		_draw_vfx_frame(canvas, str(ev["sheet"]), cell, pos, sz, int(ev["face"]), float(ev["ang"]), Color(tint.r, tint.g, tint.b, tint.a * fade), glow_pw, ev["glow"])
 
+func _ensure_additive_swing_item(canvas: CanvasItem) -> RID:
+	var parent := canvas.get_canvas_item()
+	if not _add_swing_item.is_valid() or parent != _add_swing_parent:
+		if _add_swing_item.is_valid():
+			RenderingServer.free_rid(_add_swing_item)
+		if _add_swing_mat == null:
+			_add_swing_mat = CanvasItemMaterial.new()
+			_add_swing_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_add_swing_item = RenderingServer.canvas_item_create()
+		_add_swing_parent = parent
+		RenderingServer.canvas_item_set_parent(_add_swing_item, parent)
+		RenderingServer.canvas_item_set_material(_add_swing_item, _add_swing_mat.get_rid())
+	return _add_swing_item
+
+func _draw_additive_vfx_frame(canvas: CanvasItem, id: String, cell: int, pos: Vector2, size: Vector2, face: int, angle: float, tint: Color) -> void:
+	if tint.a <= 0.01 or size.x <= 1.0 or size.y <= 1.0:
+		return
+	var frames := _frames(id)
+	if frames.is_empty():
+		return
+	var tex: Texture2D = frames[clampi(cell, 0, frames.size() - 1)]
+	if tex == null:
+		return
+	var item := _ensure_additive_swing_item(canvas)
+	var fsign := -1.0 if face < 0 else 1.0
+	var xf := Transform2D(angle, pos.round()) * Transform2D(Vector2(fsign, 0.0), Vector2(0.0, 1.0), Vector2.ZERO)
+	RenderingServer.canvas_item_add_set_transform(item, xf)
+	tex.draw_rect(item, Rect2(-size * 0.5, size), false, tint)
+	RenderingServer.canvas_item_add_set_transform(item, Transform2D.IDENTITY)
+
 func _draw_swing(canvas: CanvasItem, w: Dictionary) -> void:
 	var a := int(w["age"])
 	var life := maxi(1, int(w["life"]))
@@ -1926,6 +2016,38 @@ func _draw_swing(canvas: CanvasItem, w: Dictionary) -> void:
 	var sz: Vector2 = (w["size"] as Vector2) * _s * lerpf(0.84, 1.06, clampf(float(a + 1) / 3.0, 0.0, 1.0))
 	var glow_c: Color = w["glow"]
 	var glow_pw := (0.76 if a <= 5 else 0.34) * fade
+
+	if bool(w.get("additive", false)):
+		var preset: Dictionary = w.get("preset", {})
+		var c_primary := Color(str(preset.get("primary", "#38C4FF")))
+		var c_secondary := Color(str(preset.get("secondary", "#FFD84D")))
+		var c_tertiary := Color(str(preset.get("tertiary", "#E61938")))
+		var off := float(preset.get("offset_px", 20.0)) * _s
+		var rift_scale := float(preset.get("scale", 1.16))
+		var prev_cell := maxi(start, cell - 1)
+		var sheet := str(w["sheet"])
+		# Layer 1: Dual-color offset BLEND_MODE_ADD rift afterimages (back & forward shear)
+		_draw_additive_vfx_frame(canvas, sheet, prev_cell, pos - Vector2(float(face) * off, 6.0 * _s), sz * 0.96, face, ang - 0.08 * float(face), Color(c_secondary.r, c_secondary.g, c_secondary.b, 0.62 * fade))
+		_draw_additive_vfx_frame(canvas, sheet, cell, pos + Vector2(float(face) * off * 0.68, 4.0 * _s), sz * rift_scale * 0.96, face, ang + 0.07 * float(face), Color(c_primary.r, c_primary.g, c_primary.b, 0.56 * fade))
+		if preset.has("quaternary"):
+			var c_quat := Color(str(preset["quaternary"]))
+			_draw_additive_vfx_frame(canvas, sheet, cell, pos + Vector2(float(face) * off * 0.32, -10.0 * _s), sz * rift_scale * 1.04, face, ang - 0.04 * float(face), Color(c_quat.r, c_quat.g, c_quat.b, 0.44 * fade))
+		# Layer 2: Base cel-shaded pass + boosted shader bloom + hot BLEND_MODE_ADD core over-pass
+		_draw_vfx_frame(canvas, sheet, cell, pos, sz, face, ang, Color(1, 1, 1, fade), minf(1.0, glow_pw * 1.25), c_primary)
+		_draw_additive_vfx_frame(canvas, sheet, cell, pos, sz * 1.04, face, ang, Color(c_primary.r, c_primary.g, c_primary.b, 0.72 * fade))
+		# Layer 3: Escalating E-vfx-lg3-sanqi-storm shockwave ring for lg3.j3..j6
+		var storm_tier := int(preset.get("storm_tier", 0))
+		if storm_tier >= 1:
+			var ring_base: Vector2 = preset.get("storm_size", Vector2(240.0, 200.0))
+			var ring_grow := lerpf(0.74, 1.24 + float(storm_tier) * 0.06, clampf(t * 1.25, 0.0, 1.0))
+			var ring_sz := ring_base * _s * ring_grow
+			var ring_cell := clampi(2 + int(floor(t * 7.0)), 2, 8)
+			var ring_pos := pos + Vector2(float(face) * (16.0 + float(storm_tier) * 6.0) * _s, 0.0)
+			var ring_alpha := (0.48 + float(storm_tier) * 0.10) * (1.0 - smoothstep(0.45, 1.0, t))
+			_draw_additive_vfx_frame(canvas, VFX_LG3_SANQI, ring_cell, ring_pos, ring_sz, face, ang * 0.5, Color(c_secondary.r, c_secondary.g, c_secondary.b, ring_alpha))
+			if storm_tier >= 3:
+				_draw_additive_vfx_frame(canvas, VFX_LG3_SANQI, clampi(ring_cell + 1, 2, 9), ring_pos + Vector2(float(face) * 10.0 * _s, -4.0 * _s), ring_sz * 1.12, face, -ang * 0.4, Color(c_tertiary.r, c_tertiary.g, c_tertiary.b, ring_alpha * 0.72))
+		return
 
 	if a >= 1 and a <= 5:
 		_draw_vfx_frame(canvas, str(w["sheet"]), maxi(start, cell - 1), pos - Vector2(float(face) * 18.0 * _s, 0.0), sz * 0.94, face, ang, Color(glow_c.r, glow_c.g, glow_c.b, 0.36 * fade), 0.0, Color.WHITE)
