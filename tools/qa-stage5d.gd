@@ -18,6 +18,7 @@ func run() -> void:
 	arena.mode = 1
 	check_shunpo()
 	check_tactical_shunpo()
+	check_launch_chase()
 	check_atlases()
 	check_banner()
 	var args := OS.get_cmdline_user_args()
@@ -128,6 +129,38 @@ func check_tactical_shunpo() -> void:
 		"100 Qi substitution lands behind the attacker")
 	print("STAGE5D_TACTICAL_SHUNPO cross-up, point blank, air chase, substitution and arrival cancels")
 
+func check_launch_chase() -> void:
+	var pair: Array = arena.core_setup(100)
+	var attacker = pair[0]
+	var defender = pair[1]
+	expect(attacker.act("砍6"), "Could not start launch finisher")
+	for tick in 24:
+		press({})
+		if defender.action == "击飞":
+			break
+	expect(defender.action == "击飞" and defender.y < 0.0 and attacker.combo == 1,
+		"Finisher must launch on clean contact before pursuit")
+	# The first actionable tick after hitstop must accept the dash input.
+	while arena.freeze_ticks > 0:
+		press({})
+	press({"dash": true})
+	expect(attacker.action == "瞬步" and attacker.air_chain, "Dash did not cancel the launch on contact")
+	for tick in 8:
+		if attacker.dash_cancel_open():
+			break
+		press({})
+	expect(attacker.dash_cancel_open() and absf(attacker.x - defender.x) < 80.0
+		and absf(attacker.y - defender.y) < 32.0, "Air chase did not arrive within striking distance")
+	press({"attack": true})
+	expect(attacker.action == "跳砍", "Air chase did not cancel into jump attack")
+	for tick in 24:
+		if attacker.combo >= 2:
+			break
+		press({})
+	expect(attacker.combo == 2, "Jump attack did not extend the launch combo")
+	if attacker.combo == 2:
+		print("STAGE5D_LAUNCH_CHASE combo=2")
+
 func check_atlases() -> void:
 	var vfx = arena.plugins.vfx
 	vfx._atlases = arena.pixel_atlases
@@ -145,13 +178,22 @@ func check_atlases() -> void:
 			fighter.elapsed = 0
 			var key := "E-%s-link%d%d" % [profile, segment - 1, segment]
 			expect(arena.stage5c_atlases.has(key), "Missing manifest entry: " + key)
+			var strike_key := "E-%s-j%d" % [profile, segment]
+			var prefer_strike: bool = arena.stage5c_atlases.get(strike_key, {}).get("prefer_strike", false)
+			var marks: Array = arena.stage5c_loaded.get(key, [])
 			var sample: Dictionary = arena.actor_pose(fighter)
-			if arena.stage5c_loaded.has(key):
-				expect(sample.key == "stage5c/" + key, "Registered dedicated link did not win: " + key)
-				count += 1
+			if prefer_strike:
+				expect(marks.size() == 16, "Dedicated link must retain all 16 landmarks: " + key)
+				for cell in marks.size():
+					expect(marks[cell] is Dictionary and int(marks[cell].get("index", -1)) == cell,
+						"Dedicated link missing landmark at cell %d: %s" % [cell, key])
+				expect(sample.get("key", "") == "stage5c/" + strike_key, "Preferred strike did not win: " + strike_key)
+			elif arena.stage5c_loaded.has(key):
+				expect(sample.get("key", "") == "stage5c/" + key, "Registered dedicated link did not win: " + key)
 			else:
-				var fallback := "stage5c/E-%s-j%d" % [profile, segment]
-				expect(sample.key == fallback, "%s should use %s, found %s" % [key, fallback, sample.key])
+				var fallback := "stage5c/" + strike_key
+				expect(sample.get("key", "") == fallback, "%s should use %s, found %s" % [key, fallback, sample.get("key", "")])
+			count += int(arena.stage5c_loaded.has(key))
 	print("STAGE5D_ATLASES dedicated links loaded=", count, "/8, FY2 loaded=", not registered_fy2.is_empty())
 
 func check_banner() -> void:

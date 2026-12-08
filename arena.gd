@@ -1391,12 +1391,12 @@ func torso_box(f):
 	return Rect2(f.x-27,f.y-height,54,height-16)
 
 func solve_pushbox(a,b,was_left):
-	if a.pass_through_frames>0 or b.pass_through_frames>0:return
-	if absf(a.y-b.y)>=float(v5_rules.get("pushbox_height",125)):return
+	var colliding: bool = a.pass_through_frames <= 0 and b.pass_through_frames <= 0 \
+		and absf(a.y-b.y) < float(v5_rules.get("pushbox_height",125))
 	var width=a.pushbox_half_width+b.pushbox_half_width
 	var left=a if a.x<b.x or (is_equal_approx(a.x,b.x) and was_left) else b
 	var right=b if left==a else a
-	if right.x-left.x<width:
+	if colliding and right.x-left.x<width:
 		var center=(left.x+right.x)*0.5
 		left.x=center-width*0.5
 		right.x=center+width*0.5
@@ -1406,7 +1406,14 @@ func solve_pushbox(a,b,was_left):
 		if right.x>right.right_edge:
 			right.x=right.right_edge
 			left.x=right.x-width
-	minimum_spacing=minf(minimum_spacing,absf(a.x-b.x))
+	if not diagnostic_mode:
+		var max_sep := minf(920.0, 2.0 * ((400.0 - 44.0) / maxf(zoom_factor, 0.75)))
+		if right.x - left.x > max_sep:
+			var center: float = (left.x + right.x) * 0.5
+			left.x = clampf(center - max_sep * 0.5, left.left_edge, left.right_edge)
+			right.x = clampf(center + max_sep * 0.5, right.left_edge, right.right_edge)
+	if colliding:
+		minimum_spacing=minf(minimum_spacing,absf(a.x-b.x))
 
 func strike_hit(a,b,hit):
 	hit=hit.duplicate()

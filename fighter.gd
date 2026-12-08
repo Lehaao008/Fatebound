@@ -26,6 +26,7 @@ var dash_remaining := 0
 var dash_cross_direction := 0
 var dash_arrival_face := 0
 var dash_target_y := INF
+var dash_follow_launch := false
 var fast_fall := false
 var last_juggle_hit := 0
 var tick := 0
@@ -332,6 +333,7 @@ func play(label: String):
 	dash_cross_direction=0
 	dash_arrival_face=0
 	dash_target_y=INF
+	dash_follow_launch=false
 	normal_previous=""
 	normal_previous_age=0
 	normal_previous_shared=0
@@ -567,7 +569,11 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 	elif jump_windup>0 or landing_frames>0:
 		pass
 	elif y<0:
-		if (air_chain or dash_cancel_open()) and (try_command("super") or try_command("skill") or try_command("attack")):pass
+		var follow_launch := dash_follow_launch and dash_cancel_open()
+		if (air_chain or dash_cancel_open()) and (try_command("super") or try_command("skill") or try_command("attack")):
+			if follow_launch and action == "跳砍":
+				vx = other.vx
+				vy = other.vy
 		elif dash and try_dash(other,dir,low,up):consume(["dash"])
 		elif k and (not locked or dash_cancel_open() or (not modern and action=="瞬步" and animation_step>=int(movement.get("dash_cancel_tick",7)))):
 			if modern and low:
@@ -655,7 +661,8 @@ func try_dash(other,dir,low,up):
 	var modern=movement.get("stage4d",false)
 	if movement.get("stage5c",false):
 		var guarding=action=="防御"
-		if space_lock>0 or (not guarding and not can("瞬步")) or stamina<float(movement.dash_stamina_cost):
+		var launch_chase: bool = not low and can_chase_launch(other)
+		if space_lock>0 or (not guarding and not launch_chase and not can("瞬步")) or stamina<float(movement.dash_stamina_cost):
 			return false
 		if y<0 and air_dashes_used>=int(movement.max_air_dashes):return false
 		stamina-=float(movement.dash_stamina_cost)
@@ -663,7 +670,7 @@ func try_dash(other,dir,low,up):
 			stun=0
 			hurt_alternator=0
 			impact_hold=0
-		begin_stage5c_dash(other,dir,low,up,int(movement.dash_invul_ticks))
+		begin_stage5c_dash(other, dir, low, up, int(movement.dash_invul_ticks), false, launch_chase)
 		return true
 	if space_lock>0 or (locked and not (can("瞬步") if modern else (action=="瞬步" or next.has("瞬步")))):return false
 	var air=y<0
@@ -706,7 +713,11 @@ func try_dash(other,dir,low,up):
 	signal_fx.append(["move","瞬步",moves.get("瞬步",{})])
 	return true
 
-func begin_stage5c_dash(other, dir: int, low: bool, up: bool, immunity: int, substitution := false) -> void:
+func can_chase_launch(other) -> bool:
+	return move_clean_contact and absf(other.x - x) <= 520.0 and other.stun > 0 \
+		and other.y < 0.0 and other.action in ["击飞", "击飞_落", "击飞_弹"]
+
+func begin_stage5c_dash(other, dir: int, low: bool, up: bool, immunity: int, substitution := false, launch_chase := false) -> void:
 	var origin := Vector2(x, y)
 	var airborne := y < 0.0
 	var direction := dir if dir != 0 else face
@@ -727,7 +738,7 @@ func begin_stage5c_dash(other, dir: int, low: bool, up: bool, immunity: int, sub
 			target_x = other.x + toward * 135.0
 			arrival_face = -toward
 			cross_direction = toward
-		elif other.y < -36.0 and (up or combo > 0 or move_clean_contact):
+		elif launch_chase or (other.y < -36.0 and (up or combo > 0 or move_clean_contact)):
 			target_x = other.x - toward * 52.0
 			target_y = clampf(other.y + 8.0, -360.0, -24.0)
 			arrival_face = toward
@@ -744,6 +755,7 @@ func begin_stage5c_dash(other, dir: int, low: bool, up: bool, immunity: int, sub
 	move = {}
 	dash_destination = clampf(target_x, left_edge, right_edge)
 	dash_target_y = target_y
+	dash_follow_launch = launch_chase
 	dash_remaining = int(movement.dash_travel_ticks)
 	dash_cross_direction = cross_direction
 	dash_arrival_face = arrival_face
@@ -1023,6 +1035,9 @@ func advance(other):
 	var modern=movement.get("stage4d",false)
 	var prior_x=x
 	var stage5c_dash: bool = movement.get("stage5c", false) and dash_remaining > 0
+	if stage5c_dash and dash_remaining > 1 and dash_follow_launch:
+		dash_destination = clampf(other.x - dash_arrival_face * 52.0, left_edge, right_edge)
+		dash_target_y = clampf(other.y + 8.0, -360.0, -24.0)
 	var steer_dash_height := stage5c_dash and dash_remaining > 1 and is_finite(dash_target_y)
 	if dash_remaining>0:
 		var arrival_tick := 1 if stage5c_dash else 0
