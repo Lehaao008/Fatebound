@@ -83,6 +83,21 @@ var _sky_seam_colors: Dictionary = {}
 func _init(owner):
 	arena=owner
 
+## 跨回合清理剧场聚焦缩放与弹簧状态，防止上一回合大招缩放残留至下一局。
+func reset_state() -> void:
+	theater_zoom_boost=1.0
+	_boost_goal=1.0
+	_focus_x=NAN
+	_base=NAN
+	_v_z=0.0
+	_goal_x=NAN
+	_v_x=0.0
+	_lift=0.0
+	_v_lift=0.0
+	_last_zoom=NAN
+	_last_camera=NAN
+	_last_camera_y=NAN
+
 func update_camera():
 	if arena.theater.is_freezing():
 		step_freeze_camera()

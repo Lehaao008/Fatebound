@@ -1,0 +1,77 @@
+{
+  "version": "stage8-roster-v1",
+  "characters": [
+    {
+      "id": "fy",
+      "base_id": "fy",
+      "fighter_index": 0,
+      "name": "方源",
+      "title": "古月方源",
+      "school": "万我 · 魔道",
+      "archetype": "逆流攒水 · 复生反杀",
+      "summary": "春秋蝉复生 · 逆流河攒水",
+      "seal": "魔",
+      "accent": "#3CA385",
+      "forms": [
+        { "id": "fy", "label": "玄袍本尊" },
+        { "id": "fy2", "label": "春秋蝉" }
+      ],
+      "unlocked": true
+    },
+    {
+      "id": "lg",
+      "base_id": "lg",
+      "fighter_index": 1,
+      "name": "龙公",
+      "title": "天庭龙公",
+      "school": "气道 · 天庭",
+      "archetype": "霸体压制 · 三气决死",
+      "summary": "四眼免控 · 三气归来",
+      "seal": "天",
+      "accent": "#D8A94B",
+      "forms": [
+        { "id": "lg", "label": "紫鬃龙威" },
+        { "id": "lg2", "label": "龙御上宾" },
+        { "id": "lg3", "label": "三气归来" }
+      ],
+      "unlocked": true
+    }
+  ],
+  "assists": [
+    {
+      "id": "bai",
+      "name": "白凝冰",
+      "tag": "冰封",
+      "desc": "寒霜封路 · 广域压制"
+    },
+    {
+      "id": "hei",
+      "name": "黑楼兰",
+      "tag": "真武",
+      "desc": "力道破阵 · 聚敌拉扯"
+    },
+    {
+      "id": "qin",
+      "name": "秦百胜",
+      "tag": "拳心剑",
+      "desc": "五剑齐发 · 远程封走"
+    }
+  ],
+  "stages": [
+    {
+      "id": "wangting",
+      "name": "王庭福地 · 真阳楼",
+      "subtitle": "北原风雪 · 八十八角真阳楼"
+    },
+    {
+      "id": "tianting",
+      "name": "天庭 · 宿命战场",
+      "subtitle": "中洲仙阙 · 宿命大战遗址"
+    },
+    {
+      "id": "random",
+      "name": "随机战场",
+      "subtitle": "宿命择地 · 未知战场"
+    }
+  ]
+}
