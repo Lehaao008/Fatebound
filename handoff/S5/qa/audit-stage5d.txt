@@ -24,6 +24,7 @@
   + stages.json.wangting: right=4400, pan_limit=1800（Stage5C 兼容下限 right >= 3000 / pan_limit >= 1000 已同时满足）
   + stages.json.tianting: right=4400, pan_limit=1800（Stage5C 兼容下限 right >= 3000 / pan_limit >= 1000 已同时满足）
   + scripts\battle\camera_rig.gd: ground_parallax=1.0 且零 width=520 缩放断崖
+  + camera_rig.gd:_clamp_camera_x 已改为对称夹取，无 a→b 覆盖式 clampf
 [08/15] PASS Clash (拼刀): 双方攻击判定框 ±3t 内碰撞触发（+12 气、10t 拼刀定帧、互推与冲击波）
   + check_clash 接口、arena 接线与 ±3t/+12气/10t定帧仿真校验全部通过
 [09/15] PASS Guard-Crush & Wall-Bounce: 破防 42t 硬直与单连段一次墙角反弹（x=120 / 4280，4400 舞台内缩 120）确定性验证
@@ -32,18 +33,21 @@
   + 4 张施法法阵/HQ Cut-In 像素非空且已全部挂接至 scripts/battle & BlackBackView
 [11/15] PASS Zero Size Drift: idle/jump/attack/hit 人物显示高度偏差 <= 5%（疾奔压低姿态豁免）
   + 45/45 组运行时姿态通过，最大逐帧高度差 0.00%
+  + 连续六连斩真实像素高度 5/5、镜头极端间距回归均实测通过
 [12/15] PASS 180s Hard AI vs AI Stress Test + Deterministic Replay Match + Windows .pck <= 2048 MiB
-  + reports\stage6-hard-stress-180s.json: 180s (10815t) AI 压测 + 确定性回放 100% 一致
-  + build\Stage7-Windows\FateCourtDuel.pck: 146.85 MiB <= 2048.00 MiB
+  + reports\stage6-hard-stress-180s.json: 180s (10813t) AI 压测 + 确定性回放 100% 一致
+  + build\Stage7-Windows\FateCourtDuel.pck: 148.63 MiB <= 2048.00 MiB
 [13/15] PASS 逐格头身比例与龙公紫鬃
   + 兼容核验 10 张 E-*-air / E-*-hit 新图集（94 个横置格按实际不透明主轴放行），其中 10 张有哈希绑定目检 → 断言头宽比 ≤ 0.34，其余 0 张以「主轴连续 + 紫鬃取色」核验
   + 测量 640/640 格，最大头宽比 0.308，阈值 0.34
   + 480 格使用与 PNG 哈希绑定的目检头骨区域，龙公在鬃毛根部单独取色
+  + 30/30 张 E-*-j1..j6 均已声明 prefer_strike=true（连段起手强制走压身格）
 [14/15] PASS 无人物特效与图腾透明边缘
   + 24 格无人物逐格目检与 PNG 哈希一致，12 格图腾外圈完全透明
 [15/15] PASS 特写层级与长招名字形边界
   + STAGE5D_SHUNPO three real sprites / 10 ticks / 480 px, both directions
   + STAGE5D_TACTICAL_SHUNPO cross-up, point blank, air chase, substitution and arrival cancels
+  + STAGE5D_LAUNCH_CHASE combo=2
   + STAGE5D_ATLASES dedicated links loaded=8/8, FY2 loaded=true
   + STAGE5D_CUTIN_PASS z=90/91/92, 480/800/1280 px, centered glyph bounds with outline
   + STAGE5D_ENGINE_PASS
