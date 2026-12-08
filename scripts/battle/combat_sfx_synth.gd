@@ -5,11 +5,14 @@ extends RefCounted
 ## with zero external binary assets and 100% bit-exact deterministic output.
 
 const MIX_RATE := 48000
-const PEAK_TARGET := 0.63 # ~ -4.0 dBFS (matches audio-manifest.json -5 dBFS headroom)
+const PEAK_TARGET := 0.76 # ~ -2.4 dBFS punchy martial headroom with soft-clip protection
 
 const CORE_CUES := [
 	"blade_swing",
+	"light_hit",
+	"mid_hit",
 	"heavy_hit",
+	"guard_clang",
 	"clash_clang",
 	"super_freeze_boom",
 	"guard_crush_shatter",
@@ -23,21 +26,25 @@ const ALIAS_CUES := {
 	"guard_crush": "guard_crush_shatter",
 	"dash": "dash_whoosh",
 	"parry_counter": "parry_gong",
+	"S1_light": "light_hit",
+	"S2_mid": "mid_hit",
+	"S3_heavy": "heavy_hit",
+	"S4_super": "heavy_hit",
 }
 
 const MANIFEST_FALLBACK_MAP := {
 	"sword_swing": ["blade_swing", 1.04],
 	"sword_fly": ["blade_swing", 1.18],
-	"hit_light": ["blade_swing", 0.86],
-	"hit_mid": ["heavy_hit", 1.16],
+	"hit_light": ["light_hit", 1.00],
+	"hit_mid": ["mid_hit", 1.00],
 	"hit_heavy": ["heavy_hit", 1.00],
 	"hit_launch": ["heavy_hit", 0.90],
 	"hit_break": ["guard_crush_shatter", 0.96],
-	"guard": ["clash_clang", 0.82],
+	"guard": ["guard_clang", 1.00],
 	"parry": ["parry_gong", 1.00],
 	"ult_charge": ["super_freeze_boom", 1.00],
 	"blood_dash": ["dash_whoosh", 0.94],
-	"dragon_punch": ["heavy_hit", 0.84],
+	"dragon_punch": ["heavy_hit", 0.86],
 	"dragon_roar": ["super_freeze_boom", 1.12],
 	"water_seal": ["cast_sigil", 0.96],
 	"jump": ["dash_whoosh", 1.22],
@@ -103,8 +110,14 @@ func synthesize_cue(cue_id: String, variant_idx: int = 0) -> AudioStreamWAV:
 	match canonical:
 		"blade_swing":
 			samples = _gen_blade_swing(detune, seed_base)
-		"heavy_hit":
+		"light_hit", "hit_light":
+			samples = _gen_light_hit(detune, seed_base)
+		"mid_hit", "hit_mid":
+			samples = _gen_mid_hit(detune, seed_base)
+		"heavy_hit", "hit_heavy":
 			samples = _gen_heavy_hit(detune, seed_base)
+		"guard_clang", "guard":
+			samples = _gen_guard_clang(detune, seed_base)
 		"clash_clang":
 			samples = _gen_clash_clang(detune, seed_base)
 		"super_freeze_boom":
@@ -179,8 +192,49 @@ func _gen_blade_swing(detune: float, seed_val: int) -> PackedFloat32Array:
 		out[i] = draw_sig + bp_band * wind_env * 1.45 + edge_sig
 	return out
 
-func _gen_heavy_hit(detune: float, seed_val: int) -> PackedFloat32Array:
-	var dur := 0.26
+func _gen_light_hit(detune: float, seed_val: int) -> PackedFloat32Array:
+	var dur := 0.15
+	var n := int(dur * float(MIX_RATE))
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var inv_sr := 1.0 / float(MIX_RATE)
+	var state := seed_val
+	var ph_chest := 0.0
+	var ph_body := 0.0
+	var bp_l := 0.0
+	var bp_b := 0.0
+	var lp := 0.0
+
+	for i in n:
+		var t := float(i) * inv_sr
+		state = _xorshift(state)
+		var wn := _noise_from_state(state)
+
+		# 1. 皮肉脆响瞬态 (0..6ms, resonant slap around 2250 Hz)
+		var slap_env := exp(-t * 255.0)
+		var f_slap := clampf(2.0 * sin(PI * (2250.0 * detune) * inv_sr), 0.04, 0.72)
+		bp_l += f_slap * bp_b
+		var bp_h := wn - bp_l - 0.34 * bp_b
+		bp_b += f_slap * bp_h
+		var slap := (bp_b * 1.55 + wn * 0.42) * slap_env
+
+		# 2. 135Hz 胸腔短促低频鼓点 (135 Hz -> 76 Hz fast punch thump)
+		var chest_hz := (76.0 + 59.0 * exp(-t * 48.0)) * detune
+		ph_chest += TAU * chest_hz * inv_sr
+		var chest_env := exp(-t * 23.0)
+		var chest := (sin(ph_chest) + 0.38 * sin(ph_chest * 2.0 + 0.25)) * chest_env
+
+		# 3. 拳肉实打中频骨感 (410 Hz -> 175 Hz)
+		var body_hz := (175.0 + 235.0 * exp(-t * 42.0)) * detune
+		ph_body += TAU * body_hz * inv_sr
+		lp += 0.24 * (wn - lp)
+		var body := (sin(ph_body + lp * 1.6) * 0.50 + lp * 0.65) * exp(-t * 34.0)
+
+		out[i] = _soft_clip((slap * 0.92 + chest * 1.32 + body * 0.72) * 1.28)
+	return out
+
+func _gen_mid_hit(detune: float, seed_val: int) -> PackedFloat32Array:
+	var dur := 0.21
 	var n := int(dur * float(MIX_RATE))
 	var out := PackedFloat32Array()
 	out.resize(n)
@@ -188,6 +242,48 @@ func _gen_heavy_hit(detune: float, seed_val: int) -> PackedFloat32Array:
 	var state := seed_val
 	var ph_sub := 0.0
 	var ph_body := 0.0
+	var bp_l := 0.0
+	var bp_b := 0.0
+	var lp := 0.0
+
+	for i in n:
+		var t := float(i) * inv_sr
+		state = _xorshift(state)
+		var wn := _noise_from_state(state)
+
+		# 1. 骨骼闷脆瞬态 (0..8ms, 1550 Hz crack)
+		var snap_env := exp(-t * 215.0)
+		var f_snap := clampf(2.0 * sin(PI * (1550.0 * detune) * inv_sr), 0.04, 0.65)
+		bp_l += f_snap * bp_b
+		var bp_h := wn - bp_l - 0.36 * bp_b
+		bp_b += f_snap * bp_h
+		var snap := (bp_b * 1.60 + wn * 0.48) * snap_env
+
+		# 2. 95Hz 沉重冲击低音 (195 Hz -> 95 Hz -> 56 Hz)
+		var sub_hz := (56.0 + 39.0 * exp(-t * 18.0) + 100.0 * exp(-t * 52.0)) * detune
+		ph_sub += TAU * sub_hz * inv_sr
+		var sub_env := exp(-t * 14.5)
+		var sub_wave := (sin(ph_sub) + 0.46 * sin(ph_sub * 2.0 + 0.3) + 0.16 * sin(ph_sub * 3.0)) * sub_env
+
+		# 3. 拳劲穿透沉闷躯体回响 (320 Hz -> 122 Hz)
+		var body_hz := (122.0 + 198.0 * exp(-t * 30.0)) * detune
+		ph_body += TAU * body_hz * inv_sr
+		lp += 0.18 * (wn - lp)
+		var body_sig := (sin(ph_body + lp * 2.1) * 0.56 + lp * 0.85) * exp(-t * 21.0)
+
+		out[i] = _soft_clip((snap * 0.96 + sub_wave * 1.38 + body_sig * 0.82) * 1.32)
+	return out
+
+func _gen_heavy_hit(detune: float, seed_val: int) -> PackedFloat32Array:
+	var dur := 0.28
+	var n := int(dur * float(MIX_RATE))
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var inv_sr := 1.0 / float(MIX_RATE)
+	var state := seed_val
+	var ph_sub := 0.0
+	var ph_body := 0.0
+	var ph_tear := 0.0
 	var lp := 0.0
 	var bp_l := 0.0
 	var bp_b := 0.0
@@ -197,28 +293,75 @@ func _gen_heavy_hit(detune: float, seed_val: int) -> PackedFloat32Array:
 		state = _xorshift(state)
 		var wn := _noise_from_state(state)
 
-		# 1. Bone/leather impact crack transient (0..9ms)
-		var snap_env := exp(-t * 210.0)
+		# 1. 重拳破甲骨裂瞬态 (0..10ms)
+		var snap_env := exp(-t * 195.0)
 		var f_snap := 0.34
 		bp_l += f_snap * bp_b
-		var bp_h := wn - bp_l - 0.38 * bp_b
+		var bp_h := wn - bp_l - 0.36 * bp_b
 		bp_b += f_snap * bp_h
-		var snap := (bp_b * 1.6 + wn * 0.5) * snap_env
+		var snap := (bp_b * 1.70 + wn * 0.55) * snap_env
 
-		# 2. Martial seismic chest/earth sub-drop (182 Hz -> 41 Hz)
-		var sub_hz := (41.0 + 141.0 * exp(-t * 36.0)) * detune
+		# 2. 70Hz 重锤地震震荡 (210 Hz -> 70 Hz -> 36 Hz)
+		var sub_hz := (36.0 + 34.0 * exp(-t * 12.0) + 140.0 * exp(-t * 42.0)) * detune
 		ph_sub += TAU * sub_hz * inv_sr
-		var sub_env := exp(-t * 11.5)
-		var sub_wave := (sin(ph_sub) + 0.38 * sin(ph_sub * 2.0 + 0.3)) * sub_env
+		var sub_env := exp(-t * 10.2)
+		var sub_wave := (sin(ph_sub) + 0.48 * sin(ph_sub * 2.0 + 0.3) + 0.22 * sin(ph_sub * 3.0)) * sub_env
 
-		# 3. Mid-low Gu-energy punch & grit tail (390 Hz -> 115 Hz)
-		var body_hz := (115.0 + 275.0 * exp(-t * 28.0)) * detune
+		# 3. 气劲撕裂与胸腔轰鸣 (460 Hz -> 108 Hz)
+		var body_hz := (108.0 + 352.0 * exp(-t * 26.0)) * detune
 		ph_body += TAU * body_hz * inv_sr
 		lp += 0.16 * (wn - lp)
-		var grit_env := exp(-t * 19.0)
-		var body_sig := (sin(ph_body + lp * 2.4) * 0.55 + lp * 0.9) * grit_env
+		var grit_env := exp(-t * 16.5)
+		var body_sig := (sin(ph_body + lp * 2.6) * 0.58 + lp * 0.96) * grit_env
 
-		out[i] = _soft_clip((snap * 0.95 + sub_wave * 1.25 + body_sig * 0.78) * 1.25)
+		# 4. 气爆撕裂高频尾波 (980 Hz -> 260 Hz)
+		var tear_hz := (260.0 + 720.0 * exp(-t * 34.0)) * detune
+		ph_tear += TAU * tear_hz * inv_sr
+		var tear_sig := sin(ph_tear + wn * 1.8) * exp(-t * 28.0) * 0.34
+
+		out[i] = _soft_clip((snap * 1.02 + sub_wave * 1.48 + body_sig * 0.88 + tear_sig) * 1.35)
+	return out
+
+func _gen_guard_clang(detune: float, seed_val: int) -> PackedFloat32Array:
+	var dur := 0.24
+	var n := int(dur * float(MIX_RATE))
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var inv_sr := 1.0 / float(MIX_RATE)
+	var state := seed_val
+	# 玄玉金罡盾防：厚实青铜玄玉共鸣模态（比拼刀更沉稳干脆，绝不尖刺）
+	var modes := [640.0, 1085.0, 1690.0, 2480.0, 3520.0]
+	var decays := [14.5, 17.5, 22.0, 28.0, 36.0]
+	var amps := [0.46, 0.40, 0.32, 0.22, 0.14]
+	var phases := [0.0, 0.5, 1.2, 2.1, 3.0]
+	var ph_mod := 0.0
+	var ph_brace := 0.0
+	var hp_prev := 0.0
+
+	for i in n:
+		var t := float(i) * inv_sr
+		state = _xorshift(state)
+		var wn := _noise_from_state(state)
+		var hp := wn - hp_prev
+		hp_prev = wn * 0.85
+
+		# 1. 金铁格挡脆击火花 (0..6ms)
+		var spark := hp * exp(-t * 275.0) * 0.92
+
+		# 2. 玄玉金罡共鸣铿锵
+		ph_mod += TAU * (1620.0 * detune) * inv_sr
+		var fm_sig := sin(ph_mod) * 1.9 * exp(-t * 48.0)
+		var clang := 0.0
+		for m in modes.size():
+			phases[m] = float(phases[m]) + TAU * (float(modes[m]) * detune) * inv_sr
+			clang += sin(float(phases[m]) + fm_sig * (0.32 + float(m) * 0.14)) * float(amps[m]) * exp(-t * float(decays[m]))
+
+		# 3. 稳固扎马承力低频顿感 (148 Hz -> 62 Hz)
+		var brace_hz := (62.0 + 86.0 * exp(-t * 42.0)) * detune
+		ph_brace += TAU * brace_hz * inv_sr
+		var brace := (sin(ph_brace) + 0.32 * sin(ph_brace * 2.0)) * exp(-t * 21.0) * 0.86
+
+		out[i] = _soft_clip((spark + clang * 0.96 + brace) * 1.28)
 	return out
 
 func _gen_clash_clang(detune: float, seed_val: int) -> PackedFloat32Array:
@@ -313,17 +456,18 @@ func _gen_super_freeze_boom(detune: float, seed_val: int) -> PackedFloat32Array:
 	return out
 
 func _gen_guard_crush_shatter(detune: float, seed_val: int) -> PackedFloat32Array:
-	var dur := 0.42
+	var dur := 0.44
 	var n := int(dur * float(MIX_RATE))
 	var out := PackedFloat32Array()
 	out.resize(n)
 	var inv_sr := 1.0 / float(MIX_RATE)
 	var state := seed_val
 	var ph_sub := 0.0
-	var shard_times := [0.0, 0.019, 0.041, 0.068, 0.102, 0.144]
+	var shard_times := [0.0, 0.017, 0.038, 0.064, 0.096, 0.138]
 	var shard_freqs := [2240.0, 3120.0, 3890.0, 4680.0, 2760.0, 5280.0]
 	var shard_ph := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 	var hp_last := 0.0
+	var lp_boom := 0.0
 
 	for i in n:
 		var t := float(i) * inv_sr
@@ -331,11 +475,13 @@ func _gen_guard_crush_shatter(detune: float, seed_val: int) -> PackedFloat32Arra
 		var wn := _noise_from_state(state)
 		var hp := wn - hp_last
 		hp_last = wn * 0.84
+		lp_boom += 0.14 * (wn - lp_boom)
 
-		# 1. Heavy barrier-buckle low impact (196 Hz -> 42 Hz)
-		var sub_hz := (42.0 + 154.0 * exp(-t * 30.0)) * detune
+		# 1. Heavy barrier-buckle low impact (215 Hz -> 36 Hz)
+		var sub_hz := (36.0 + 179.0 * exp(-t * 28.0)) * detune
 		ph_sub += TAU * sub_hz * inv_sr
-		var buckle := (sin(ph_sub) + 0.45 * sin(ph_sub * 2.5)) * exp(-t * 9.5) * 0.95
+		var buckle := (sin(ph_sub) + 0.50 * sin(ph_sub * 2.0) + 0.25 * sin(ph_sub * 3.0)) * exp(-t * 8.4) * 1.18
+		var blast := lp_boom * exp(-t * 14.0) * 0.75
 
 		# 2. Staggered hexagonal jade/gold barrier fracture chimes + glass grit bursts
 		var shards := 0.0
@@ -344,12 +490,12 @@ func _gen_guard_crush_shatter(detune: float, seed_val: int) -> PackedFloat32Arra
 			if dt >= 0.0:
 				var f_hz := float(shard_freqs[s_i]) * detune
 				shard_ph[s_i] = float(shard_ph[s_i]) + TAU * f_hz * inv_sr
-				var s_env := exp(-dt * (26.0 + float(s_i) * 3.0))
+				var s_env := exp(-dt * (25.0 + float(s_i) * 3.0))
 				var chime := (sin(float(shard_ph[s_i])) + 0.52 * sin(float(shard_ph[s_i]) * 1.414)) * s_env
-				var burst := hp * exp(-dt * 150.0) * 0.62
-				shards += (chime * 0.32 + burst) * (1.0 - float(s_i) * 0.10)
+				var burst := hp * exp(-dt * 145.0) * 0.68
+				shards += (chime * 0.34 + burst) * (1.0 - float(s_i) * 0.09)
 
-		out[i] = _soft_clip((buckle + shards) * 1.18)
+		out[i] = _soft_clip((buckle + blast + shards) * 1.28)
 	return out
 
 func _gen_dash_whoosh(detune: float, seed_val: int) -> PackedFloat32Array:
