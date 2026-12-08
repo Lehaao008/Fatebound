@@ -2,8 +2,10 @@ extends SceneTree
 
 const AIR_CASES=[["lg2","跳砍"],["lg2","跳招"],["lg2","空中必杀"],["lg3","跳招"],["lg3","空中必杀"]]
 const PROFILES=["fy","fy2","lg","lg2","lg3"]
+const QA_SANDBOX_DIR := "user://_qa_stage4_sandbox/"
 var arena
 var failures=0
+var _sandbox_dir := QA_SANDBOX_DIR
 
 func _initialize():
 	call_deferred("run")
@@ -13,12 +15,42 @@ func expect(condition,label):
 	failures+=1
 	push_error(label)
 
+func _cleanup_sandbox(dir_path: String) -> void:
+	if dir_path.is_empty() or dir_path == "user://" or dir_path == "user:":
+		return
+	var abs_dir: String = ProjectSettings.globalize_path(dir_path)
+	var da := DirAccess.open(abs_dir)
+	if da != null:
+		da.list_dir_begin()
+		var fname := da.get_next()
+		while not fname.is_empty():
+			if fname != "." and fname != "..":
+				DirAccess.remove_absolute(abs_dir.path_join(fname))
+			fname = da.get_next()
+		da.list_dir_end()
+	DirAccess.remove_absolute(abs_dir)
+
 func run():
 	var args=OS.get_cmdline_user_args()
 	if args.is_empty():
 		quit(2)
 		return
+	var is_restart := args.size()>1 and args[1]=="restart"
+	_sandbox_dir = QA_SANDBOX_DIR
+	for arg in args:
+		if str(arg).begins_with("--settings-dir="):
+			_sandbox_dir = str(arg).trim_prefix("--settings-dir=")
+	if _sandbox_dir.is_empty() or _sandbox_dir == "user://" or _sandbox_dir == "user:":
+		push_error("qa-stage4.gd refuses to touch real user:// configs; sandbox dir required")
+		quit(2)
+		return
+	if not _sandbox_dir.ends_with("/") and not _sandbox_dir.ends_with("\\"):
+		_sandbox_dir += "/"
+	if not is_restart:
+		_cleanup_sandbox(_sandbox_dir)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_sandbox_dir))
 	arena=load("res://main.tscn").instantiate()
+	arena.settings_store.set_base_dir(_sandbox_dir)
 	root.add_child(arena)
 	arena.set_physics_process(false)
 	arena.diagnostic_mode=true
@@ -27,8 +59,9 @@ func run():
 	arena.arcade_match=false
 	arena.round_config.merge({"hp":100,"time":99,"boxes":false,"step":false,"wins":1},true)
 	arena.go("fight")
-	if args.size()>1 and args[1]=="restart":
+	if is_restart:
 		check_saved_settings()
+		_cleanup_sandbox(_sandbox_dir)
 		quit(int(failures>0))
 		return
 	var rows=FileAccess.open(args[0]+"/air-and-reactions.tsv",FileAccess.WRITE)
@@ -126,11 +159,13 @@ func key(code,pressed=true):
 	arena._input(event)
 
 func test_settings():
+	expect(arena.DEFAULT_BINDINGS[0][4]==KEY_J,"1P default attack is KEY_J (74)")
+	expect(arena.bindings[0][4]==KEY_J,"fresh 1P attack starts at KEY_J (74)")
 	arena.go("settings")
 	var old=ConfigFile.new()
 	old.set_value("legacy","proof","retained")
-	expect(old.save("user://keys.cfg")==OK,"settings old keys fixture")
-	expect(old.save("user://settings.cfg")==OK,"settings old mix fixture")
+	expect(old.save(_sandbox_dir+"keys.cfg")==OK,"settings old keys fixture")
+	expect(old.save(_sandbox_dir+"settings.cfg")==OK,"settings old mix fixture")
 	key(KEY_DOWN)
 	key(KEY_ENTER)
 	expect(arena.rebinding>=0,"keyboard focus activates binding")
@@ -169,7 +204,7 @@ func check_saved_settings():
 	expect(arena.mix==[62,30,0],"saved volumes at startup "+str(arena.mix))
 	for name in ["keys.cfg","settings.cfg"]:
 		var config=ConfigFile.new()
-		expect(config.load("user://"+name)==OK and config.get_value("legacy","proof","")=="retained","retains old section "+name)
+		expect(config.load(_sandbox_dir+name)==OK and config.get_value("legacy","proof","")=="retained","retains old section "+name)
 	print("STAGE4_SETTINGS_RECORD ",arena.bindings[0][4]," ",arena.mix)
 
 func check_anchors(folder):

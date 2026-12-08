@@ -222,7 +222,11 @@ def parse_approval(approval_path: Path, fixture_meta: dict[str, dict[str, Any]])
 
 def run_godot(godot: str, root: Path, script_rel: str, user_args: list[str], timeout: int = 120) -> subprocess.CompletedProcess[str]:
     cmd = [godot, "--headless", "--path", str(root), "--script", script_rel, "--", *user_args]
-    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    with tempfile.TemporaryDirectory(prefix="s8-golden-appdata-") as appdata_sandbox:
+        env = os.environ.copy()
+        env["APPDATA"] = appdata_sandbox
+        env["LOCALAPPDATA"] = appdata_sandbox
+        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, env=env)
 
 
 def main() -> int:

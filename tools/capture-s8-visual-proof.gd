@@ -6,36 +6,25 @@ var arena
 var output_dir := ""
 var meta: Array[Dictionary] = []
 var errors: Array[String] = []
-var saved_user_settings := ""
-var saved_user_keys := ""
-var had_user_settings := false
-var had_user_keys := false
+var _sandbox_dir := "user://_qa_visual_proof_sandbox/"
 
 
 func _initialize() -> void:
 	call_deferred("run")
 
 
-func _backup_user_configs() -> void:
-	if FileAccess.file_exists("user://settings.cfg"):
-		had_user_settings = true
-		saved_user_settings = FileAccess.get_file_as_string("user://settings.cfg")
-	if FileAccess.file_exists("user://keys.cfg"):
-		had_user_keys = true
-		saved_user_keys = FileAccess.get_file_as_string("user://keys.cfg")
-
-
-func _restore_user_configs() -> void:
-	if had_user_settings:
-		var f := FileAccess.open("user://settings.cfg", FileAccess.WRITE)
-		if f != null:
-			f.store_string(saved_user_settings)
-			f.close()
-	if had_user_keys:
-		var f := FileAccess.open("user://keys.cfg", FileAccess.WRITE)
-		if f != null:
-			f.store_string(saved_user_keys)
-			f.close()
+func _cleanup_sandbox() -> void:
+	var abs_dir: String = ProjectSettings.globalize_path(_sandbox_dir)
+	var da := DirAccess.open(abs_dir)
+	if da != null:
+		da.list_dir_begin()
+		var fname := da.get_next()
+		while not fname.is_empty():
+			if fname != "." and fname != "..":
+				DirAccess.remove_absolute(abs_dir.path_join(fname))
+			fname = da.get_next()
+		da.list_dir_end()
+	DirAccess.remove_absolute(abs_dir)
 
 
 func run() -> void:
@@ -49,9 +38,11 @@ func run() -> void:
 		quit(2)
 		return
 
-	_backup_user_configs()
+	_cleanup_sandbox()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_sandbox_dir))
 
 	arena = load("res://main.tscn").instantiate()
+	arena.settings_store.set_base_dir(_sandbox_dir)
 	root.add_child(arena)
 	arena.set_physics_process(false)
 	arena.diagnostic_mode = true
@@ -321,7 +312,7 @@ func run() -> void:
 		report.store_string(JSON.stringify({"frames": meta, "errors": errors}, "\t"))
 		report.close()
 
-	_restore_user_configs()
+	_cleanup_sandbox()
 	for p in arena.impact_audio.voices + arena.impact_audio.speech + [arena.impact_audio.bgm_player]:
 		p.stop()
 	arena.queue_free()

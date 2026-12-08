@@ -31,7 +31,7 @@ $priorRoaming=$env:APPDATA
 $priorLocal=$env:LOCALAPPDATA
 $priorTemp=$env:TEMP
 $priorTmp=$env:TMP
-$cacheBase=Split-Path -Parent $dst
+$cacheBase=if(![string]::IsNullOrWhiteSpace($priorTemp)){$priorTemp}else{[IO.Path]::GetTempPath()}
 $buildCache=Join-Path $cacheBase (".fate-stage4-"+[guid]::NewGuid().ToString("N"))
 New-Item -Force -ItemType Directory $buildCache|Out-Null
 try {
