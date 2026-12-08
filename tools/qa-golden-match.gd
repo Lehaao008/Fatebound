@@ -487,17 +487,17 @@ func scenario(id: String) -> Dictionary:
 			hold(inputs, 200, 1, 1, ["skill"])
 		"G8":
 			# 破防 + 弹墙 (Guard crush in right corner -> 砍1..砍6 launcher -> wall bounce)
-			data.ticks = 600
+			data.ticks = 780
 			# Stage 0 right edge = 4400 -> right wall = 4280
 			data.positions = [4130, 4210]
 			data.qi = [200, 0]
-			# P2 holds guard continuously until guard crush (~ticks 5..210)
-			hold(inputs, 5, 220, 1, ["down"])
-			# P1 applies relentless guard pressure (normals + 招1) to drain guard_meter from 100 to 0
-			for tick: int in range(10, 210, 4):
+			# P2 holds guard continuously until Stage 9 180-guard crush (~ticks 5..390)
+			hold(inputs, 5, 395, 1, ["down"])
+			# P1 applies relentless guard pressure (normals) to drain guard_meter from 180 to 0
+			for tick: int in range(10, 386, 4):
 				hold(inputs, tick, 1, 0, ["attack"])
 			# After guard crush (stun=42, weakened=90), walk/re-align and land full 6-hit combo ending in 砍6 (kb_x=28 > 22 -> wall bounce!)
-			for tick: int in range(230, 420, 3):
+			for tick: int in range(410, 620, 3):
 				hold(inputs, tick, 1, 0, ["attack"])
 		"G9":
 			# 五形态变身链 fy->fy2 / lg->lg2->lg3
@@ -673,7 +673,7 @@ func execute_run(arena: Node, data: Dictionary, recording: bool, simulate_pause:
 	var fast_fall_seen: bool = false
 	var clash_count: int = 0
 	var prev_clash_left: int = 0
-	var min_guard_meter: Array[float] = [100.0, 100.0]
+	var min_guard_meter: Array[float] = [999.0, 999.0]
 	var max_weakened: Array[int] = [0, 0]
 	var wall_bounce_seen: bool = false
 	var profiles_seen: Array[Dictionary] = [{}, {}]

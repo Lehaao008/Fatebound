@@ -2046,7 +2046,7 @@ func effects(side):
 				spawn_pooled(shots,shot_pool,96,shot)
 			"guard_crush":
 				if plugins.vfx != null and plugins.vfx.has_method("on_guard_crush"):
-					plugins.vfx.on_guard_crush(Vector2(float(e[1]), float(e[2])), int(e[3]), a.profile_id)
+					plugins.vfx.on_guard_crush(float(e[1]), float(e[2]), int(e[3]))
 				write_log("guard_crush side=%d profile=%s" % [side, a.profile_id])
 			"hit":
 				var tier=e[2]
@@ -2406,7 +2406,7 @@ func advance_shots():
 			var push_dir: float = float(signf(shot.v)) if not is_zero_approx(float(shot.v)) else float(a.face)
 			b.vx = push_dir * maxf(absf(b.vx), 4.2)
 			if plugins.vfx != null and plugins.vfx.has_method("on_guard_impact"):
-				plugins.vfx.on_guard_impact(point, b.face, b.profile_id, b.guard_meter / maxf(1.0, b.guard_meter_max), true)
+				plugins.vfx.on_guard_impact(point, b.face, str(shot.get("profile_id", a.profile_id)), b.guard_meter / maxf(1.0, b.guard_meter_max), true)
 			shot.life = 0
 			continue
 		if kind=="boomerang_fang":

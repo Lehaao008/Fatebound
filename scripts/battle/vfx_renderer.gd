@@ -354,6 +354,7 @@ var _last_tick := -2147483648
 var _current_tick := 0
 var _last_ghost_tick := -2147483648
 var _last_guard_impact_tick := -2147483648
+var _last_guard_crush_tick := -2147483648
 var _glow_sig_cache: Dictionary = {}
 var _manifest_vfx_cache: Dictionary = {}
 var _manifest_reach_cache: Dictionary = {}
@@ -414,6 +415,7 @@ func reset() -> void:
 	_current_tick = 0
 	_last_ghost_tick = -2147483648
 	_last_guard_impact_tick = -2147483648
+	_last_guard_crush_tick = -2147483648
 	_add_swing_open = false
 	_fighters = []
 	_has_actor_pose_fn = false
@@ -685,9 +687,16 @@ func on_guard_impact(point: Vector2, face: int, profile_id: String = "", guard_r
 			})
 		_trigger_shine(Color("#D4FCFF"), 0.12)
 
-func on_guard_crush(x, y = -68.0, face: int = 1) -> void:
+func on_guard_crush(x, y = -68.0, face = 1) -> void:
+	if _last_guard_crush_tick == _clock:
+		return
+	_last_guard_crush_tick = _clock
 	var p := _extract_xy(x, y, -68.0)
-	var f := face
+	var f := 1
+	if x is Vector2 and (y is int or y is float):
+		f = int(y)
+	elif face is int or face is float:
+		f = int(face)
 	if x is Dictionary and (x as Dictionary).has("face"):
 		f = int((x as Dictionary)["face"])
 	f = -1 if f < 0 else 1
@@ -1210,7 +1219,15 @@ func draw_custom_shot(canvas: CanvasItem, shot: Dictionary, helpers: Dictionary)
 	var vx := float(shot.get("v", 20.0))
 	var vy := float(shot.get("vy", 0.0))
 	var face := -1 if vx < 0.0 else 1
-	var wpos := Vector2(float(shot.get("x", 0.0)), float(shot.get("y", 0.0)))
+	var sx := float(shot.get("x", 0.0))
+	var sy := float(shot.get("y", 0.0))
+	var interp := clampf(float(helpers.get("render_interp_alpha", 1.0)), 0.0, 1.0)
+	var wpos := Vector2(sx, sy)
+	if interp < 0.999 and shot.has("prev_x"):
+		var px := float(shot.get("prev_x", sx))
+		var py := float(shot.get("prev_y", sy))
+		if absf(sx - px) <= 120.0 and absf(sy - py) <= 120.0:
+			wpos = Vector2(lerpf(px, sx, interp), lerpf(py, sy, interp))
 	var pos := _w(wpos)
 	var prev := _vec(shot, "previous", wpos - Vector2(vx, vy))
 	var tangent := wpos - prev
@@ -2627,9 +2644,15 @@ func _draw_shot_ribbon(canvas: CanvasItem, shot: Dictionary, wpos: Vector2, dir:
 			u_cols.append(c_pt)
 			l_cols.append(c_pt)
 		for i in range(n - 1):
-			var quad := PackedVector2Array([upper[i], upper[i + 1], lower[i + 1], lower[i]])
-			var qcols := PackedColorArray([u_cols[i], u_cols[i + 1], l_cols[i + 1], l_cols[i]])
-			canvas.draw_polygon(quad, qcols)
+			var p0: Vector2 = upper[i]
+			var p1: Vector2 = upper[i + 1]
+			var p2: Vector2 = lower[i + 1]
+			var p3: Vector2 = lower[i]
+			# Draw two simple non-degenerate triangles to prevent bowtie triangulation errors on turning projectiles
+			if absf((p1 - p0).cross(p2 - p0)) > 0.5:
+				canvas.draw_polygon(PackedVector2Array([p0, p1, p2]), PackedColorArray([u_cols[i], u_cols[i + 1], l_cols[i + 1]]))
+			if absf((p2 - p0).cross(p3 - p0)) > 0.5:
+				canvas.draw_polygon(PackedVector2Array([p0, p2, p3]), PackedColorArray([u_cols[i], l_cols[i + 1], l_cols[i]]))
 
 func _draw_wave_ground_foam(canvas: CanvasItem, gnd: Vector2, face: int, span: Vector2, c_mid: Color, c_core: Color, age: int, alpha: float) -> void:
 	var f := float(face)
@@ -2672,14 +2695,18 @@ func _draw_wave_crescent_edge(canvas: CanvasItem, pos: Vector2, gnd: Vector2, fa
 		var u1 := float(i + 1) / float(segs)
 		var a0 := sin(u0 * PI) * alpha
 		var a1 := sin(u1 * PI) * alpha
-		var quad := PackedVector2Array([outer_pts[i], outer_pts[i + 1], inner_pts[i + 1], inner_pts[i]])
-		var qcols := PackedColorArray([
-			Color(c_core.r, c_core.g, c_core.b, 0.96 * a0),
-			Color(c_core.r, c_core.g, c_core.b, 0.96 * a1),
-			Color(c_mid.r, c_mid.g, c_mid.b, 0.56 * a1),
-			Color(c_mid.r, c_mid.g, c_mid.b, 0.56 * a0),
-		])
-		canvas.draw_polygon(quad, qcols)
+		var p0: Vector2 = outer_pts[i]
+		var p1: Vector2 = outer_pts[i + 1]
+		var p2: Vector2 = inner_pts[i + 1]
+		var p3: Vector2 = inner_pts[i]
+		var c0 := Color(c_core.r, c_core.g, c_core.b, 0.96 * a0)
+		var c1 := Color(c_core.r, c_core.g, c_core.b, 0.96 * a1)
+		var c2 := Color(c_mid.r, c_mid.g, c_mid.b, 0.56 * a1)
+		var c3 := Color(c_mid.r, c_mid.g, c_mid.b, 0.56 * a0)
+		if absf((p1 - p0).cross(p2 - p0)) > 0.5:
+			canvas.draw_polygon(PackedVector2Array([p0, p1, p2]), PackedColorArray([c0, c1, c2]))
+		if absf((p2 - p0).cross(p3 - p0)) > 0.5:
+			canvas.draw_polygon(PackedVector2Array([p0, p2, p3]), PackedColorArray([c0, c2, c3]))
 	# Tapered 4-point diamond star glint at crest apex
 	var crest := outer_pts[3]
 	var glint_r := (14.0 + float(stage) * 4.5) * _s * (0.86 + 0.24 * absf(sin(float(age) * 0.72)))

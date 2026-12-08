@@ -121,7 +121,8 @@ func draw_foreground(canvas: CanvasItem, arena, router) -> void:
 			var guard_max: float = maxf(1.0, float(guard_max_raw) if guard_max_raw != null else 100.0)
 			var guard_ratio: float = clampf(guard_val / guard_max, 0.0, 1.0)
 			var guard_broken_raw = f.get("guard_broken")
-			var guard_broken: bool = guard_ratio <= 0.005 or int(arena.status_frames[side][1]) > 0 or (guard_broken_raw != null and bool(guard_broken_raw)) or str(f.action) in ["破防", "晕眩"]
+			var guard_crushed_raw = f.get("guard_crushed")
+			var guard_broken: bool = guard_ratio <= 0.005 or int(arena.status_frames[side][1]) > 0 or (guard_broken_raw != null and bool(guard_broken_raw)) or (guard_crushed_raw != null and bool(guard_crushed_raw)) or str(f.action) in ["破防", "晕眩"]
 			var guard_rect := Rect2(462.0 if mirror else 68.0, 45.0, 270.0, 7.0)
 			P.draw_guard_gauge(canvas, font, guard_rect, guard_ratio, guard_broken, ui_time, mirror)
 

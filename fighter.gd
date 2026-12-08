@@ -366,7 +366,7 @@ static func resolve_guard_config(rules: Dictionary) -> Dictionary:
 	var defaults := {
 		"max": 180.0,
 		"chip_rate": 0.0,
-		"super_chip_rate": 0.03,
+		"super_chip_rate": 0.0,
 		"recovery_delay": 45,
 		"recovery_rate": 1.6,
 		"crush_stun_ticks": int(rules.get("guard_crush_stun_ticks", 42)),
@@ -1684,10 +1684,10 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	var non_lethal_chip := false
 	if guard and not broken:
 		if stage5c:
-			factor = float(gcfg.get("super_chip_rate", 0.03)) if slot == "超必杀" else float(gcfg.get("chip_rate", 0.0))
+			factor = float(gcfg.get("super_chip_rate", 0.0)) if slot == "超必杀" else float(gcfg.get("chip_rate", 0.0))
 			non_lethal_chip = factor > 0.0
 		else:
-			factor = float(movement.get("defense_hp_chip_rate", 0.05))
+			factor = float(movement.get("defense_hp_chip_rate", 0.0))
 	elif armor:
 		factor = float(movement.get("steel_hurt_rate", 0.65))
 	var damage=source.damage_target(self,power*factor*scaling*improved*(1.35 if weakened>0 else 1.0),

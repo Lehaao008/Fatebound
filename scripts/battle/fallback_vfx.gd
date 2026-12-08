@@ -86,7 +86,8 @@ func draw_projectiles():
 			"draw_pixel_frame":draw_pixel_frame, "tick":arena.tick,
 			"stage_bounds":Vector2(arena.stage_data.left,arena.stage_data.right),
 			"draw_glow":arena.battle_shaders.glow,
-			"stage5b":arena.fighters[0].movement.get("stage5b",false)
+			"stage5b":arena.fighters[0].movement.get("stage5b",false),
+			"render_interp_alpha":arena.render_interp_alpha
 		}
 		for shot in arena.shots:
 			if not plugin.draw_custom_shot(arena,shot,helpers):
@@ -99,7 +100,8 @@ func draw_projectiles():
 			draw_shot(shot)
 
 func draw_shot(shot):
-	var pos=arena.scr(shot.x,shot.y+22)
+	var rp: Vector2 = arena.get_shot_render_pos(shot)
+	var pos=arena.scr(rp.x,rp.y+22)
 	var owner=arena.fighters[shot.side]
 	var direction=-1 if shot.v<0 else 1
 	var age=int(shot.get("age",0))

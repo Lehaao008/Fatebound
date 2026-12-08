@@ -118,7 +118,7 @@ func detect_merged_modules() -> void:
 		var form_list: Array = raw_forms.values() if raw_forms is Dictionary else (raw_forms if raw_forms is Array else [])
 		for form in form_list:
 			if form is Dictionary:
-				var tr = (form as Dictionary).get("transform_rule", null)
+				var tr = (form as Dictionary).get("transform_rule", (form as Dictionary).get("transform", null))
 				if tr is Dictionary and (tr as Dictionary).has("normal_reach_scale"):
 					has_reach_scale = true
 					break
@@ -460,6 +460,18 @@ func check_p2_s_guard_and_crush() -> void:
 		"Sword Wave guard drain unreasonable: drained=%.1f remaining=%.1f/%.1f" % [guard_drained, float(b.guard_meter), guard_max], tag)
 	expect(guard_drops == 0, "Defender dropped out of guard between Sword Wave hits (%d ticks)" % guard_drops, tag)
 	expect(saw_guard_color or guard_drain_events >= 1, "No guard feedback observed during Sword Wave", tag)
+
+	# 额外核验：格挡 300气超必杀 (slot="超必杀") 在未破防时也严格 0 削血（零掉血铁律）
+	pair = arena.core_setup(120)
+	a = pair[0]
+	b = pair[1]
+	var hp_super_before: float = float(b.hp)
+	b.play("防御")
+	b.invul = 0
+	b.take_hit(a, {"power": 180, "hitType": 3, "slot": "超必杀"})
+	var hp_super_lost: float = hp_super_before - float(b.hp)
+	expect(is_zero_approx(hp_super_lost) and b.guard_meter > 0.0,
+		"Guarding 300-qi Super while guard_meter > 0 must deal 0 HP chip (lost %.2f, guard=%.1f)" % [hp_super_lost, float(b.guard_meter)], tag)
 
 	# 连续过量受压触发 42t 破防 + 恢复后回满盾
 	pair = arena.core_setup(120)
