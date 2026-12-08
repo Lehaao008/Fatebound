@@ -151,8 +151,17 @@ var rhythm
 var rhythm_id: String
 var queued_normal_slot := ""
 var sprint_pose: Dictionary = {}
-var guard_meter := 100.0
+var guard_meter_max := 180.0
+var guard_meter := 180.0
 var guard_recovery_delay := 0
+var guard_crushed := false
+var prev_x := 0.0
+var prev_y := 0.0
+var hit_flash_ticks := 0
+var hit_flash_total := 0
+var hit_flash_peak := 0.0
+var hit_flash_color := Color.WHITE
+var hit_shake_axis := Vector2.RIGHT
 var wall_bounce_spent := false
 var wall_launch_direction := 0
 var impact_hold := 0
@@ -216,6 +225,8 @@ func _init(index: int, packs: Array, start_x: float, rules: Dictionary, combat_p
 	forms = packs if not packs.is_empty() else [_build_fallback_pack()]
 	data = forms[0]
 	x = start_x
+	prev_x = start_x
+	prev_y = 0.0
 	rhythm_id = str(get_instance_id())
 	if ResourceLoader.exists(RHYTHM_SCRIPT):
 		rhythm = load(RHYTHM_SCRIPT).new()
@@ -332,6 +343,155 @@ func get_peak_cell(segment: int) -> int:
 func get_air_chase_stop_dist() -> float:
 	return float(get_combat_config().get("air_chase_stop_dist", 52.0))
 
+func get_normal_reach_scale() -> float:
+	return maxf(0.5, float(get_transform_config().get("normal_reach_scale", 1.0)))
+
+func get_normal_height_scale() -> float:
+	return maxf(0.5, float(get_transform_config().get("normal_height_scale", 1.0)))
+
+func get_normal_damage_scale() -> float:
+	return maxf(0.1, float(get_transform_config().get("normal_damage_scale", 1.0)))
+
+func snapshot_prev_render_pos() -> void:
+	prev_x = x
+	prev_y = y
+
+func render_pos(alpha: float) -> Vector2:
+	if alpha >= 0.999 or absf(x - prev_x) > 120.0 or absf(y - prev_y) > 120.0:
+		return Vector2(x, y)
+	var t: float = clampf(alpha, 0.0, 1.0)
+	return Vector2(lerpf(prev_x, x, t), lerpf(prev_y, y, t))
+
+static func resolve_guard_config(rules: Dictionary) -> Dictionary:
+	var defaults := {
+		"max": 180.0,
+		"chip_rate": 0.0,
+		"super_chip_rate": 0.03,
+		"recovery_delay": 45,
+		"recovery_rate": 1.6,
+		"crush_stun_ticks": int(rules.get("guard_crush_stun_ticks", 42)),
+		"drain_normal_min": 8.0,
+		"drain_normal_max": 15.0,
+		"drain_special_min": 14.0,
+		"drain_special_max": 22.0,
+		"drain_super100_min": 16.0,
+		"drain_super100_max": 24.0,
+		"drain_super300_min": 20.0,
+		"drain_super300_max": 28.0,
+	}
+	var raw = rules.get("guard_config", {})
+	if not (raw is Dictionary) or raw.is_empty():
+		return defaults
+	var out := defaults.duplicate()
+	for k in out:
+		if raw.has(k):
+			out[k] = int(raw[k]) if out[k] is int else float(raw[k])
+	if raw.has("max_guard") and not raw.has("max"):
+		out["max"] = float(raw["max_guard"])
+	return out
+
+func guard_cfg() -> Dictionary:
+	return resolve_guard_config(movement)
+
+func sync_guard_config(reset_meter: bool = false) -> float:
+	var cfg: Dictionary = guard_cfg()
+	guard_meter_max = maxf(1.0, float(cfg.get("max", 180.0)))
+	if reset_meter:
+		guard_meter = guard_meter_max
+		guard_recovery_delay = 0
+		guard_crushed = false
+	else:
+		guard_meter = clampf(guard_meter, 0.0, guard_meter_max)
+	return guard_meter_max
+
+func compute_guard_drain(source, slot: String, power: float, _hit_type: int, is_projectile: bool) -> float:
+	var cfg: Dictionary = guard_cfg()
+	if slot == "超必杀":
+		return clampf(18.0 + power * 0.08, float(cfg.get("drain_super300_min", 20.0)), float(cfg.get("drain_super300_max", 28.0)))
+	if slot in ["必杀", "上必杀", "空中必杀"]:
+		return clampf(14.0 + power * 0.06, float(cfg.get("drain_super100_min", 16.0)), float(cfg.get("drain_super100_max", 24.0)))
+	var is_norm: bool = (source != null and source.is_normal_slot(slot)) or slot in NORMAL_SLOTS or slot == "跳砍"
+	if is_norm and not is_projectile:
+		return clampf(6.0 + power * 0.14, float(cfg.get("drain_normal_min", 8.0)), float(cfg.get("drain_normal_max", 15.0)))
+	return clampf(12.0 + power * 0.12, float(cfg.get("drain_special_min", 14.0)), float(cfg.get("drain_special_max", 22.0)))
+
+static func _is_stage9_qi_config(qe: Dictionary) -> bool:
+	if qe.is_empty():
+		return false
+	for k in ["hit_base", "hit_per_power", "hit_cap", "block_atk_base", "block_def_base", "hurt_base", "hurt_per_dmg", "passive_active", "round_carry_ratio", "clash_qi", "parry_qi"]:
+		if qe.has(k):
+			return true
+	if float(qe.get("start_qi", 0.0)) > 0.0 or float(qe.get("hit_qi_gain_cap", 0.0)) > 10.0 or float(qe.get("parry_qi_gain", 0.0)) > 18.0 or float(qe.get("passive_qi_per_tick", 0.0)) > 0.0:
+		return true
+	return false
+
+static func resolve_qi_economy(rules: Dictionary) -> Dictionary:
+	var defaults := {
+		"max_qi": 300.0,
+		"start_qi": 50.0,
+		"round_carry_ratio": 0.65,
+		"hit_base": 7.0,
+		"hit_per_power": 0.20,
+		"hit_cap": 22.0,
+		"block_atk_base": 4.0,
+		"block_atk_per_power": 0.10,
+		"block_atk_cap": 12.0,
+		"block_def_base": 5.0,
+		"block_def_per_power": 0.12,
+		"block_def_cap": 14.0,
+		"hurt_base": 5.0,
+		"hurt_per_dmg": 0.14,
+		"hurt_cap": 22.0,
+		"passive_active": 0.04,
+		"clash_qi": 24.0,
+		"parry_qi": 32.0,
+		"super_gives_qi": false,
+	}
+	var raw = rules.get("qi_economy", {})
+	if not (raw is Dictionary) or not _is_stage9_qi_config(raw):
+		return defaults
+	var out := defaults.duplicate()
+	var aliases := {
+		"max_qi": ["max_qi"],
+		"start_qi": ["start_qi"],
+		"round_carry_ratio": ["round_carry_ratio", "carry_ratio"],
+		"hit_base": ["hit_base", "hit_qi_gain_base"],
+		"hit_per_power": ["hit_per_power", "hit_qi_gain_per_power"],
+		"hit_cap": ["hit_cap", "hit_qi_gain_cap"],
+		"block_atk_base": ["block_atk_base", "guard_atk_qi_base", "block_attacker_base"],
+		"block_atk_per_power": ["block_atk_per_power", "guard_atk_qi_per_power", "block_attacker_per_power"],
+		"block_atk_cap": ["block_atk_cap", "guard_atk_qi_cap", "block_attacker_cap"],
+		"block_def_base": ["block_def_base", "guard_qi_gain_base", "block_defender_base"],
+		"block_def_per_power": ["block_def_per_power", "guard_qi_gain_per_power", "block_defender_per_power"],
+		"block_def_cap": ["block_def_cap", "guard_qi_gain_cap", "block_defender_cap"],
+		"hurt_base": ["hurt_base", "hurt_qi_gain_base"],
+		"hurt_per_dmg": ["hurt_per_dmg", "hurt_qi_gain_per_damage", "hurt_qi_gain_per_dmg"],
+		"hurt_cap": ["hurt_cap", "hurt_qi_gain_cap"],
+		"passive_active": ["passive_active", "passive_qi_per_tick"],
+		"clash_qi": ["clash_qi", "clash_qi_gain"],
+		"parry_qi": ["parry_qi", "parry_qi_gain"],
+	}
+	for canonical in aliases:
+		for k in aliases[canonical]:
+			if raw.has(k):
+				out[canonical] = float(raw[k])
+				break
+	if raw.has("super_gives_qi"):
+		out["super_gives_qi"] = bool(raw["super_gives_qi"])
+	if not raw.has("clash_qi") and not raw.has("clash_qi_gain") and rules.has("clash_qi_gain"):
+		var cg := float(rules["clash_qi_gain"])
+		if cg > 12.0:
+			out["clash_qi"] = cg
+	return out
+
+func qi_cfg() -> Dictionary:
+	return resolve_qi_economy(movement)
+
+func get_parry_qi_gain() -> float:
+	if not movement.get("stage5a", false):
+		return 20.0
+	return float(qi_cfg().get("parry_qi", 32.0))
+
 func is_exhausted() -> bool:
 	return phase_handler.is_exhausted(self) if phase_handler != null else bool(ext.get("exhausted", false))
 
@@ -346,8 +506,7 @@ func reset_transient() -> void:
 	combo_time = 0
 	prior_combo.clear()
 	wall_bounce_spent = false
-	guard_meter = 100.0
-	guard_recovery_delay = 0
+	sync_guard_config(true)
 	normal_previous = ""
 	normal_previous_age = 0
 	normal_previous_shared = 0
@@ -360,6 +519,11 @@ func reset_transient() -> void:
 	hit_shake_ticks = 0
 	hit_shake_amp = 0.0
 	hit_shake_total = 0
+	hit_flash_ticks = 0
+	hit_flash_total = 0
+	hit_flash_peak = 0.0
+	hit_flash_color = Color.WHITE
+	hit_shake_axis = Vector2.RIGHT
 	if rhythm != null:
 		rhythm.reset(rhythm_id)
 
@@ -372,7 +536,7 @@ func replay_snapshot() -> Dictionary:
 		"transformed": transformed,
 		"x": x, "y": y, "vx": vx, "vy": vy, "face": face,
 		"hp": hp, "hp_max": hp_max, "qi": qi,
-		"stamina": stamina, "guard_meter": guard_meter,
+		"stamina": stamina, "guard_meter": guard_meter, "guard_meter_max": guard_meter_max,
 		"support": support, "action": action, "frame": frame,
 		"elapsed": elapsed, "stun": stun, "invul": invul,
 		"combo": combo, "max_combo": max_combo,
@@ -778,6 +942,8 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 		if dash and qi>=100.0 and space_lock==0:
 			qi-=100.0
 			stun=0
+			if guard_crushed:
+				sync_guard_config(true)
 			hurt_alternator=0
 			impact_hold=0
 			cumulative_hurt=0.0
@@ -794,6 +960,8 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 		if (dash or (k and airborne)) and qi>=price and space_lock==0:
 			qi-=price
 			stun=0
+			if guard_crushed:
+				sync_guard_config(true)
 			cumulative_hurt=0
 			flight_age=0
 			juggle_hits=0
@@ -809,7 +977,10 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 			invul=40
 			consume(["dash","jump"])
 	elif jump_windup>0 or landing_frames>0:
-		pass
+		if landing_frames>0 and low and not dash:
+			landing_frames=0
+			if action!="防御":play("防御")
+			vx=0
 	elif y<0:
 		var follow_launch := dash_follow_launch and dash_cancel_open()
 		if (air_chain or dash_cancel_open()) and (try_command("super") or try_command("skill") or try_command("attack")):
@@ -1156,8 +1327,7 @@ func advance_normal_step(other: RefCounted, hit_frame: int) -> void:
 func replenish_training_resources() -> void:
 	qi = minf(300.0, qi + 8.0)
 	stamina = 100.0
-	guard_meter = 100.0
-	guard_recovery_delay = 0
+	sync_guard_config(true)
 	support = 100.0
 	cooldown = 0
 	river_water = RIVER_MAX
@@ -1201,17 +1371,31 @@ func advance(other):
 		prior_combo.clear()
 		wall_bounce_spent=false
 	if movement.get("stage5c",false):
+		var gcfg: Dictionary = guard_cfg()
+		guard_meter_max = maxf(1.0, float(gcfg.get("max", 180.0)))
 		guard_recovery_delay=maxi(0,guard_recovery_delay-1)
-		if guard_recovery_delay==0 and action!="防御":guard_meter=minf(100.0,guard_meter+0.85)
+		if guard_recovery_delay==0 and action!="防御" and not guard_crushed:
+			guard_meter=minf(guard_meter_max,guard_meter+float(gcfg.get("recovery_rate",1.6)))
 	river_frames=maxi(0,river_frames-1)
 	cooldown=maxi(0,cooldown-1)
 	space_lock=maxi(0,space_lock-1)
 	weakened=maxi(0,weakened-1)
 	if not training_resources:
+		var qe: Dictionary = qi_cfg()
+		var max_qi: float = float(qe.get("max_qi", 300.0))
 		var passive_qi_per_tick=PASSIVE_QI_PER_TICK
 		if not movement.get("stage5a",false):
 			passive_qi_per_tick=0.5*(1.0 if action=="防御" else (0.5 if locked and stun==0 else 0.35))
-		qi=minf(300.0,qi+passive_qi_per_tick)
+		else:
+			var active_combat: bool = stun == 0 and not is_exhausted() and (
+				action == "走"
+				or (y < 0.0 and action != "瞬步")
+				or (locked and action != "瞬步" and not SUPER_QI_COST.has(action) and not action.begins_with("击飞") and action != "被打")
+				or (action == "防御" and absf(other.x - x) <= 360.0)
+			)
+			if active_combat:
+				passive_qi_per_tick = float(qe.get("passive_active", 0.04))
+		qi=minf(max_qi,qi+passive_qi_per_tick)
 	support=minf(100,support+100.0/720)
 	history.append(Vector2(x,y))
 	if history.size()>180:history.pop_front()
@@ -1268,7 +1452,7 @@ func advance(other):
 		else:return
 	if landing_frames>0:
 		landing_frames-=1
-		if landing_frames==0 and stun==0:play("站立")
+		if landing_frames==0 and stun==0:play("防御" if held.get("down",false) else "站立")
 		return
 	if not steer_dash_height and (y<0 or vy!=0):
 		jump_age+=1
@@ -1329,12 +1513,16 @@ func advance(other):
 		if stun==0:
 			hurt_alternator=0
 			cumulative_hurt=0.0
+			if guard_crushed:
+				sync_guard_config(true)
 			if modern and y<0:
 				play("落")
 				air_chain=true
 			elif action.begins_with("击飞"):
 				play("起身")
 				invul=40
+			elif action in ["防御","防御恢复"] and held.get("down",false):
+				if action!="防御":play("防御")
 			else:play("站立")
 		return
 	if movement.get("stage5b",false) and action=="走":return
@@ -1415,9 +1603,9 @@ func damage_taken_multiplier() -> float:
 		return phase_handler.damage_taken_multiplier(self)
 	return float(get_transform_config().get("damage_taken_multiplier",1.0))
 
-func damage_target(target, power: float, tally: bool=true) -> float:
+func damage_target(target, power: float, tally: bool=true, non_lethal: bool=false) -> float:
 	var damage=maxf(0.0,power*target.damage_taken_multiplier())
-	var hp_floor: float = 1.0 if target.training_resources else 0.0
+	var hp_floor: float = 1.0 if (target.training_resources or non_lethal) else 0.0
 	var loss=minf(maxf(0.0,target.hp-hp_floor),damage)
 	target.hp-=loss
 	if tally:damage_dealt+=loss
@@ -1434,7 +1622,10 @@ func nine_dragon_counter(source):
 
 func gain_hurt_qi(damage: float):
 	if movement.get("stage5a",false):
-		qi=minf(300.0,qi+minf(14.0,2.0+damage*0.07))
+		var qe: Dictionary = qi_cfg()
+		var max_qi: float = float(qe.get("max_qi", 300.0))
+		var gain: float = minf(float(qe.get("hurt_cap", 22.0)), float(qe.get("hurt_base", 5.0)) + damage * float(qe.get("hurt_per_dmg", 0.14)))
+		qi=minf(max_qi,qi+gain)
 
 func take_hit(source, h: Dictionary, projectile: bool=false):
 	reflected_projectile=false
@@ -1450,21 +1641,34 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 		return true
 	impact_type=type
 	var failed=counter_handler != null and counter_handler.is_counter_fail_state(self)
-	var guard=action=="防御" and type!=11
-	var broken=guard and (h.get("isBreakDef",false) or type in [5,6])
+	var slot=str(h.get("slot",source.action))
 	var stage5c=movement.get("stage5c",false)
+	var guard_stance: bool = action in ["防御","防御恢复"] or (landing_frames > 0 and y >= 0.0 and held.get("down", false))
+	var guard=guard_stance and type!=11
+	var broken=guard and bool(h.get("isBreakDef",false))
+	var gcfg: Dictionary = guard_cfg()
 	if stage5c and guard:
-		guard_meter=maxf(0.0,guard_meter-maxf(8.0,power*0.4))
-		guard_recovery_delay=84
+		sync_guard_config(false)
+		var drain: float = compute_guard_drain(source, slot, power, type, projectile)
+		guard_meter=maxf(0.0,guard_meter-drain)
+		guard_recovery_delay=int(gcfg.get("recovery_delay",45))
 		broken=broken or guard_meter<=0.0
-		if broken:guard_meter=0.0
+		if broken:
+			guard_meter=0.0
+			guard_crushed=true
 	elif guard and not broken:
 		stamina=maxf(0.0,stamina-power*float(movement.get("defense_stamina_rate",0.35)))
 		broken=stamina<=0
+	if guard and not broken and action != "防御":
+		landing_frames = 0
+		play("防御")
 	if flight_age>0 and not modern:power*=pow(0.85,juggle_hits+1)
-	var slot=str(h.get("slot",source.action))
-	var attacker_profile=profiles.get(h.get("profile_id",source.profile_id),source.profile)
-	var improved=float(attacker_profile.get("transform_rule",{}).get("damage_multiplier",1.0))
+	var hit_pid: String = str(h.get("profile_id", source.profile_id))
+	var attacker_profile: Dictionary = source.profile if hit_pid == source.profile_id else profiles.get(hit_pid, source.profile)
+	var tr_rule: Dictionary = attacker_profile.get("transform_rule", {})
+	var improved=float(tr_rule.get("damage_multiplier",1.0))
+	if source.is_normal_slot(slot):
+		improved *= float(tr_rule.get("normal_damage_scale", 1.0))
 	var cast_move=attacker_profile.get("moves",{}).get(slot,source.base_moves.get(slot,source.moves.get(slot,{})))
 	var raw_kb = h.get("knockback", cast_move.get("knockback", null)) if stage5c else null
 	var analyze=counter_handler != null and counter_handler.should_analyze_special(self, slot, guard)
@@ -1476,18 +1680,35 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 		if int(source.prior_combo.get(slot,0))>source.tick and not source.contact:scaling*=0.85
 		scaling=maxf(float(movement.get("combo_scaling_floor",0.4)),scaling)
 	elif not guard and source.prior_combo.has(slot) and not source.contact:scaling*=0.85
-	var factor=float(movement.get("defense_hp_chip_rate",0.05)) if guard and not broken else (float(movement.get("steel_hurt_rate",0.65)) if armor else 1.0)
+	var factor: float = 1.0
+	var non_lethal_chip := false
+	if guard and not broken:
+		if stage5c:
+			factor = float(gcfg.get("super_chip_rate", 0.03)) if slot == "超必杀" else float(gcfg.get("chip_rate", 0.0))
+			non_lethal_chip = factor > 0.0
+		else:
+			factor = float(movement.get("defense_hp_chip_rate", 0.05))
+	elif armor:
+		factor = float(movement.get("steel_hurt_rate", 0.65))
 	var damage=source.damage_target(self,power*factor*scaling*improved*(1.35 if weakened>0 else 1.0),
-		not guard or broken)
+		not guard or broken, non_lethal_chip)
 	clean_hit=not guard or broken
 	if clean_hit:hurt_alternator=(hurt_alternator if stun>0 else 0)+1
 	if movement.get("stage5a",false):
+		var qe: Dictionary = qi_cfg()
+		var max_qi: float = float(qe.get("max_qi", 300.0))
+		var allow_atk_qi: bool = (not SUPER_QI_COST.has(slot)) or bool(qe.get("super_gives_qi", false))
 		if clean_hit:
 			gain_hurt_qi(damage)
-			if not SUPER_QI_COST.has(slot):
-				source.qi=minf(300.0,source.qi+minf(10.0,2.5+qi_power*0.11))
+			if allow_atk_qi:
+				var atk_gain: float = minf(float(qe.get("hit_cap", 22.0)), float(qe.get("hit_base", 7.0)) + qi_power * float(qe.get("hit_per_power", 0.20)))
+				source.qi=minf(max_qi,source.qi+atk_gain)
 		else:
-			qi=minf(300.0,qi+minf(9.0,3.0+qi_power*0.08))
+			var def_gain: float = minf(float(qe.get("block_def_cap", 14.0)), float(qe.get("block_def_base", 5.0)) + qi_power * float(qe.get("block_def_per_power", 0.12)))
+			qi=minf(max_qi,qi+def_gain)
+			if allow_atk_qi:
+				var blk_atk_gain: float = minf(float(qe.get("block_atk_cap", 12.0)), float(qe.get("block_atk_base", 4.0)) + qi_power * float(qe.get("block_atk_per_power", 0.10)))
+				source.qi=minf(max_qi,source.qi+blk_atk_gain)
 	else:
 		qi=minf(300,qi+4+0.08*damage)
 		source.qi=minf(300,source.qi+6+0.12*damage)
@@ -1514,6 +1735,8 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	if guard and not broken:tier=[4,2,2,0.08,2,4]
 	hit_color=Color("#92c7ff") if guard and not broken else Color.WHITE
 	signal_fx.append(["hit","破防" if broken else ("防御" if guard else ""),tier,damage,h])
+	if broken:
+		signal_fx.append(["guard_crush", x, y - 58.0, face])
 	if failed:signal_fx.append(["log","parry_fail frame=%d"%river_parry_tick])
 	if broken:weakened=90
 	if analyze and counter_handler != null:
@@ -1549,7 +1772,8 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 			duration=roundi(duration*float(movement.get("air_hitstun_scale",1.0)))
 			if flight_age>0:
 				duration=maxi(int(movement.get("juggle_hitstun_floor",8)),roundi(duration*pow(float(movement.get("juggle_hitstun_decay",0.82)),juggle_hits+1)))
-		stun=42 if stage5c and broken else maxi(old,duration)
+		var crush_stun: int = int(gcfg.get("crush_stun_ticks", 42))
+		stun=crush_stun if stage5c and broken else maxi(old,duration)
 		if stun==0 and not (guard and not broken):play("落" if y<0 else "站立")
 		source.combo_time=int(movement.get("combo_scaling_reset_ticks",90))
 	else:
@@ -1618,6 +1842,8 @@ func recover_phase(ratio: float, immunity: int, title: String):
 	landing_frames=0
 	cumulative_hurt=0
 	invul=immunity
+	sync_guard_config(true)
+	snapshot_prev_render_pos()
 	play("站立" if y>=0 else "落")
 	display_name=title
 	banner=36

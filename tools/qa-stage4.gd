@@ -142,8 +142,13 @@ func test_reactions(profile,rows):
 		arena.strike_hit(b,a,{"power":34.0,"hitType":1,"slot":"砍1"})
 		var parries=a.parry_count-past
 		var damage=initial_hp-a.hp
-		var ok=(parries==1 and is_zero_approx(damage)) if scenario=="open" else (parries==0 and damage>0)
-		if scenario=="guard":ok=ok and is_equal_approx(source_damage,b.damage_dealt)
+		var ok=false
+		if scenario=="open":
+			ok=parries==1 and is_zero_approx(damage)
+		elif scenario=="guard":
+			ok=parries==0 and is_zero_approx(damage) and a.guard_meter<a.guard_meter_max and is_equal_approx(source_damage,b.damage_dealt)
+		else:
+			ok=parries==0 and damage>0
 		expect(ok,profile+" SU "+scenario)
 		rows.store_line("%s\tSU\t%s\t%s\t%.0f\t%d\t0\t%.2f\t%.2f\t%.2f\t%.2f\t%.2f\t%d\t%s"%
 			[profile,scenario,"down+skill / injected J" if scenario!="guard" else "down / injected J",case_range,measured_frame,a.x,a.y,b.x,b.y,damage,parries,ok])

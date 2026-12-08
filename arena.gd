@@ -69,6 +69,7 @@ var joy_bindings=DEFAULT_JOY_BINDINGS.duplicate(true)
 var _joy_axis_dir=[{"x":0,"y":0},{"x":0,"y":0}]
 var ui_clock_ms: int = 0
 var shake_offset := Vector2.ZERO
+var render_interp_alpha: float = 1.0
 var held=[{},{}]
 var taps=[{},{}]
 var fighters=[]
@@ -469,7 +470,11 @@ func register_manifest_fighters() -> void:
 					if not cid.is_empty() and cid not in candidates:
 						candidates.append(cid)
 	for fid in ids:
-		fighter_registry.get_manifest(str(fid))
+		var base_manifest = fighter_registry.get_manifest(str(fid))
+		if base_manifest != null and base_manifest.is_valid():
+			for form_dict in base_manifest.forms:
+				var form_id := str(form_dict.get("id", str(fid)))
+				combat_profiles[form_id] = base_manifest.build_profile_dict(form_id, combat_profiles)
 	for cid in candidates:
 		if cid in ids:
 			continue
@@ -1209,7 +1214,7 @@ func settle_round():
 		go("result")
 	else:
 		round_index+=1
-		new_round([fighters[0].qi*0.5,fighters[1].qi*0.5])
+		new_round([fighters[0].qi,fighters[1].qi])
 
 func new_round(carry=[]):
 	sword_events.clear()
@@ -1225,15 +1230,22 @@ func new_round(carry=[]):
 	theater_state={}
 	stage5c_effects.clear()
 	plugins.reset()
+	var qe: Dictionary = Fighter.resolve_qi_economy(v5_rules)
+	var start_qi: float = float(qe.get("start_qi", 50.0))
+	var carry_ratio: float = float(qe.get("round_carry_ratio", 0.65))
+	var max_qi: float = float(qe.get("max_qi", 300.0))
 	for s in 2:
 		var hero_index=clampi(int(chosen[s]),0,ids.size()-1)
 		var f=Fighter.new(hero_index,databases[hero_index],stage_data.spawn[s][0],move_data.heroes[hero_index],combat_profiles,ids[hero_index])
 		f.locomotion.run_strides=run_strides
 		f.hp_max=1000.0*(match_config[1] if arcade_match else round_config.hp)/100.0
 		f.hp=f.hp_max
-		if not v5_rules.get("stage5a",false):
-			f.qi=carry[s] if not carry.is_empty() else (match_config[3] if arcade_match else 80.0)
 		f.movement=v5_rules.duplicate(true)
+		f.sync_guard_config(true)
+		if v5_rules.get("stage5a",false):
+			f.qi=clampf(maxf(start_qi,float(carry[s])*carry_ratio) if not carry.is_empty() else start_qi,0.0,max_qi)
+		else:
+			f.qi=float(carry[s])*0.5 if not carry.is_empty() else (float(match_config[3]) if arcade_match else 80.0)
 		f.world_top=f.movement.world_top
 		f.pushbox_half_width=f.movement.pushbox_half_width
 		if f.movement.get("stage5c", false):
@@ -1296,6 +1308,8 @@ func new_round(carry=[]):
 	flash=0
 	freeze_ticks=0
 	solve_pushbox(fighters[0],fighters[1],fighters[0].x<fighters[1].x)
+	for f in fighters:
+		f.snapshot_prev_render_pos()
 	go("fight")
 const AI_COMMANDS={"砍1":["attack"],"砍2":["attack"],"砍3":["attack"],"砍4":["attack"],"砍技2":["up","attack"],"背身":["down","attack"],"招1":["skill"],"招2":["down","skill"],"招3":["up","skill"],"必杀":["super"],"上必杀":["up","super"],"超必杀":["down","super"],"瞬步":["dash"],"摔1":["dash","attack"],"跳":["jump"],"跳砍":["attack"],"跳招":["skill"],"空中必杀":["super"]}
 const AI_ROUTES=[["砍1","砍2","砍3","砍4","招1"],["砍技2","跳","跳砍","跳招"],["背身","砍1","砍2","上必杀"],["招3","跳","空中必杀"],["砍1","砍2","招2"],["瞬步","摔1","必杀"]]
@@ -1411,6 +1425,35 @@ func decide_cpu(a,b):
 		else:
 			ai_route=AI_ROUTES[options[source_rng.randi_range(0,options.size()-1)]].duplicate()
 		if ai_route[0]=="背身" and (a.qi<35 or a.backstep_cooldown>0):ai_route=AI_ROUTES[0].duplicate()
+func _process(_delta: float) -> void:
+	if view != "fight" or fighters.is_empty() or not is_physics_processing() or DisplayServer.get_name() == "headless":
+		render_interp_alpha = 1.0
+		return
+	var step_mode: bool = training_step_mode if training else bool(round_config.get("step", false))
+	if step_mode or freeze_ticks > 0 or theater.is_freezing():
+		render_interp_alpha = 1.0
+		return
+	render_interp_alpha = clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
+	queue_redraw()
+
+func get_shot_render_pos(shot: Dictionary) -> Vector2:
+	var sx: float = float(shot.get("x", 0.0))
+	var sy: float = float(shot.get("y", 0.0))
+	if render_interp_alpha >= 0.999 or not shot.has("prev_x"):
+		return Vector2(sx, sy)
+	var px: float = float(shot.get("prev_x", sx))
+	var py: float = float(shot.get("prev_y", sy))
+	if absf(sx - px) > 120.0 or absf(sy - py) > 120.0:
+		return Vector2(sx, sy)
+	return Vector2(lerpf(px, sx, render_interp_alpha), lerpf(py, sy, render_interp_alpha))
+
+func _snapshot_render_positions() -> void:
+	for f in fighters:
+		f.snapshot_prev_render_pos()
+	for shot in shots:
+		shot["prev_x"] = float(shot.get("x", 0.0))
+		shot["prev_y"] = float(shot.get("y", 0.0))
+
 func _physics_process(_dt):
 	advance_match()
 	impact_audio.tick_audio(duck_frames>0)
@@ -1430,6 +1473,7 @@ func advance_match():
 		if round_intro_ticks>0:
 			round_intro_ticks-=1
 			taps=[{},{}]
+			_snapshot_render_positions()
 			advance_visuals()
 			queue_redraw()
 			return
@@ -1437,6 +1481,7 @@ func advance_match():
 			round_over_ticks-=1
 			if round_over_ticks==0:settle_round()
 			else:
+				_snapshot_render_positions()
 				if round_over_ticks%3==0:
 					for f in fighters:
 						f.frame=mini(f.last,f.frame+1)
@@ -1454,20 +1499,24 @@ func advance_match():
 			if not step_request:return
 			step_request=false
 		if theater.is_freezing():
+			_snapshot_render_positions()
 			advance_theater()
 			return
 		theater_state=theater.step_theater()
 		if freeze_ticks>0:
 			freeze_ticks-=1
+			_snapshot_render_positions()
 			advance_visuals(false,true)
 			queue_redraw()
 			return
 		if slow_frames>0:
 			slow_frames-=1
 			if slow_frames%3!=0:
+				_snapshot_render_positions()
 				advance_visuals()
 				queue_redraw()
 				return
+		_snapshot_render_positions()
 		time_left-=1
 		trace_tick+=1
 		impact_audio.simulation_step=trace_tick
@@ -1632,10 +1681,13 @@ func check_stage5c_clash() -> bool:
 
 func commit_stage5c_clash(point: Vector2, kind: String):
 	var direction=1 if fighters[0].x<=fighters[1].x else -1
+	var qe: Dictionary = Fighter.resolve_qi_economy(v5_rules)
+	var clash_qi: float = float(qe.get("clash_qi", 24.0))
+	var max_qi: float = float(qe.get("max_qi", 300.0))
 	for f in fighters:
 		f.x=clampf(f.x-direction*theater.CLASH_PUSHBACK,f.left_edge,f.right_edge)
 		f.vx=0.0
-		f.qi=minf(300.0,f.qi+theater.CLASH_QI)
+		f.qi=minf(max_qi,f.qi+clash_qi)
 		direction=-direction
 	if plugins.vfx!=null and plugins.vfx.has_method("on_clash"):plugins.vfx.on_clash(point)
 	add_stage5c_effect("E-vfx-clash-shockwave",point,Vector2(300,300),1,24)
@@ -1663,13 +1715,23 @@ func normal_active_length(f) -> int:
 	return maxi(4, int(f.move.get("active", 4))) if f.movement.get("stage5c",false) else 4
 
 func normal_reach_box(f,slot):
-	var reach=float(f.move.get("reach",f.movement.normal_ranges[int(slot.right(1))-1]))
+	var reach_scale: float = f.get_normal_reach_scale()
+	var height_scale: float = f.get_normal_height_scale()
+	var range_idx: int = clampi(int(slot.right(1)) - 1, 0, f.movement.normal_ranges.size() - 1)
+	var base_reach: float = float(f.move.get("reach", f.movement.normal_ranges[range_idx]))
+	var reach: float = base_reach * reach_scale
 	if f.movement.get("stage5c", false):
-		var contact_range := Fighter.NORMAL_FIRST_CONTACT_RANGE if slot == "砍1" else Fighter.NORMAL_FOLLOW_CONTACT_RANGE
-		# The strike stops at the leading side of the target's torso.
+		var contact_range: float = (Fighter.NORMAL_FIRST_CONTACT_RANGE if slot == "砍1" else Fighter.NORMAL_FOLLOW_CONTACT_RANGE) * reach_scale
+		# The strike stops at the leading side of the target's torso, scaled by form normal_reach_scale.
 		reach = minf(reach, contact_range - 24.0)
-	var x=f.x+10 if f.face>0 else f.x-reach
-	return Rect2(x,f.y+float(f.move.get("normal_top",-96)),reach-10,float(f.move.get("normal_height",67)))
+	var base_top: float = float(f.move.get("normal_top", -96.0))
+	var base_height: float = float(f.move.get("normal_height", 67.0))
+	if height_scale > 1.0:
+		base_height = maxf(67.0, base_height)
+	var scaled_height: float = base_height * height_scale
+	var scaled_top: float = base_top - (scaled_height - base_height) * 0.78
+	var x: float = f.x + 10.0 if f.face > 0 else f.x - reach
+	return Rect2(x, f.y + scaled_top, maxf(1.0, reach - 10.0), scaled_height)
 
 func torso_box(f):
 	if f.action in ["击飞_倒","起身"] and f.invul>0:return Rect2()
@@ -1738,15 +1800,17 @@ func resolve_strike(a,b):
 		var strike=normal_box(a)
 		if a.contact or not strike.has_area():return
 		var last_active: int = int(a.move.hit_frames[0])+normal_active_length(a)-1
-		var contact_range := Fighter.NORMAL_FIRST_CONTACT_RANGE if slot == "砍1" else Fighter.NORMAL_FOLLOW_CONTACT_RANGE
+		var reach_scale: float = a.get_normal_reach_scale()
+		var contact_range: float = (Fighter.NORMAL_FIRST_CONTACT_RANGE if slot == "砍1" else Fighter.NORMAL_FOLLOW_CONTACT_RANGE) * reach_scale
 		var out_of_range: bool = a.movement.get("stage5c", false) and absf(b.x - a.x) > contact_range
 		if out_of_range or not strike.intersects(torso_box(b)):
 			if a.elapsed+1==last_active:stage4b_normal_contact(a,"whiff")
 			return
 		var final_slot="砍6" if a.movement.get("stage5c",false) else "砍5"
 		var finisher=slot==final_slot and a.normal_hits==(1<<(int(final_slot.right(1))-1))-1
+		var normal_seg_idx: int = a.get_normal_slots().find(slot)
 		var hit={"power":a.move.damage,"hitType":a.move.hitType,"slot":slot,"finisher":finisher,"hurtType":int(finisher),
-			"contact_point":strike.intersection(torso_box(b)).get_center(),"combo_peak":slot==final_slot}
+			"hit_index":normal_seg_idx,"contact_point":strike.intersection(torso_box(b)).get_center(),"combo_peak":slot==final_slot}
 		if a.movement.get("stage5c", false):
 			hit["move_id"] = str(a.move.get("move_id", ""))
 			hit["knockback"] = a.move.get("knockback", null)
@@ -1974,12 +2038,16 @@ func effects(side):
 				var vertical=params.get("y",0)
 				var speed=horizontal.get("start",15) if horizontal is Dictionary else horizontal
 				var fall=vertical.get("start",0) if vertical is Dictionary else vertical
-				var shot={"x":px,"y":a.y-3,"v":a.face*float(speed),"vy":float(fall),"ax":horizontal.get("add",0) if horizontal is Dictionary else 0,"ay":vertical.get("add",0) if vertical is Dictionary else 0,"life":70,"side":side,"id":id,"assist":assist,"sword":sword,"hits":0}
+				var shot={"x":px,"y":a.y-3,"prev_x":px,"prev_y":a.y-3,"v":a.face*float(speed),"vy":float(fall),"ax":horizontal.get("add",0) if horizontal is Dictionary else 0,"ay":vertical.get("add",0) if vertical is Dictionary else 0,"life":70,"side":side,"id":id,"assist":assist,"sword":sword,"hits":0}
 				if a.movement.get("stage5a",false):
 					var source_hit=a.data.defs.get(id,a.data.defs.get("k1",{})).duplicate()
 					source_hit.merge({"slot":a.action,"move_id":a.move.get("move_id","")},true)
 					shot["def"]=source_hit
 				spawn_pooled(shots,shot_pool,96,shot)
+			"guard_crush":
+				if plugins.vfx != null and plugins.vfx.has_method("on_guard_crush"):
+					plugins.vfx.on_guard_crush(Vector2(float(e[1]), float(e[2])), int(e[3]), a.profile_id)
+				write_log("guard_crush side=%d profile=%s" % [side, a.profile_id])
 			"hit":
 				var tier=e[2]
 				if e[1] in ["逆流","九龙","护印"]:status_frames[side][0]=50
@@ -1989,8 +2057,22 @@ func effects(side):
 					var atk_f = fighters[1 - side]
 					var atk_rem: int = maxi(0, int(atk_f.move.get("frames", 0)) - atk_f.elapsed) if not atk_f.move.is_empty() else 0
 					training_settings.record_contact_frame_advantage(atk_rem, maxi(0, a.stun), e[1] == "防御", str(atk_f.move.get("slot", atk_f.action)))
-				var contact=e[4] if e.size()>4 else {}
+				var contact=e[4].duplicate(true) if e.size()>4 and e[4] is Dictionary else {}
 				contact["tier"]=tier
+				if not contact.has("hit_index"):
+					contact["hit_index"] = int(contact.get("segment", 0)) - 1 if contact.has("segment") else -1
+				var attacker_f = fighters[1 - side]
+				var raw_kb = contact.get("knockback", null)
+				var kb_vec := Vector2.ZERO
+				if raw_kb is Vector2:
+					kb_vec = raw_kb
+				elif raw_kb is Array and raw_kb.size() >= 2:
+					kb_vec = Vector2(float(raw_kb[0]) * float(attacker_f.face), float(raw_kb[1]))
+				elif raw_kb is float or raw_kb is int:
+					kb_vec = Vector2(float(raw_kb) * float(attacker_f.face), 0.0)
+				else:
+					kb_vec = Vector2(float(a.vx), float(a.vy))
+				contact["knockback"] = kb_vec
 				var response=plugins.hit_response(tier,e[1]=="防御",e[1] in ["逆流","九龙","护印"],contact,stage3b.feedback)
 				var stage5c: bool = a.movement.get("stage5c",false)
 				var normal_index: int = Fighter.NORMAL_SLOTS.find(str(contact.get("slot",""))) if stage5c else -1
@@ -2001,9 +2083,48 @@ func effects(side):
 					response.hit_shake_target=maxi(int(response.hit_shake_target),[5,6,7,8,9,11][normal_index])
 				freeze_ticks=maxi(freeze_ticks,response.freeze_ticks)
 				shake=maxf(shake,response.shake)
+				if camera_rig != null and camera_rig.has_method("trigger_impact"):
+					camera_rig.trigger_impact(response)
 				flash=maxi(flash,response.flash_ticks)
 				flash_alpha=maxf(flash_alpha,response.flash_alpha)
 				a.tint_frames=int(response.tint_frames)
+				var fu = response.get("flash_uniforms", {})
+				if fu is Dictionary and not fu.is_empty():
+					var f_ticks: int = maxi(2, int(fu.get("ticks", a.tint_frames)))
+					a.hit_flash_total = f_ticks
+					a.hit_flash_ticks = f_ticks
+					a.hit_flash_peak = clampf(float(fu.get("peak", 0.75)), 0.0, 1.0)
+					var fc = fu.get("color", Color.WHITE)
+					a.hit_flash_color = fc if fc is Color else Color(str(fc))
+				else:
+					if e[1] == "防御":
+						a.hit_flash_total = 3
+						a.hit_flash_ticks = 3
+						a.hit_flash_peak = 0.35
+						a.hit_flash_color = Color("#9FD8FF")
+					elif e[1] in ["逆流", "九龙", "护印"]:
+						a.hit_flash_total = 4
+						a.hit_flash_ticks = 4
+						a.hit_flash_peak = 0.80
+						a.hit_flash_color = Color("#FFD25A")
+					elif e[1] == "破防":
+						a.hit_flash_total = 6
+						a.hit_flash_ticks = 6
+						a.hit_flash_peak = 1.0
+						a.hit_flash_color = Color("#FFE6B0")
+					else:
+						var ft: int = maxi(3, int(response.get("tint_frames", 4)))
+						a.hit_flash_total = ft
+						a.hit_flash_ticks = ft
+						a.hit_flash_peak = clampf(0.55 + float(tier[0]) * 0.04, 0.65, 1.0)
+						a.hit_flash_color = Color.WHITE
+				var axis = response.get("hit_shake_axis", null)
+				if axis is Vector2 and axis.length_squared() > 0.0001:
+					a.hit_shake_axis = axis.normalized()
+				elif kb_vec.length_squared() > 0.0001:
+					a.hit_shake_axis = kb_vec.normalized()
+				else:
+					a.hit_shake_axis = Vector2.RIGHT
 				a.hit_shake_total=int(response.freeze_ticks) if stage5c else a.tint_frames+int(response.freeze_ticks)
 				a.hit_shake_ticks=a.hit_shake_total if response.hit_shake_target>0 else 0
 				a.hit_shake_amp=float(response.hit_shake_target)
@@ -2015,6 +2136,9 @@ func effects(side):
 					if e[1]=="破防":
 						add_stage5c_effect("E-vfx-guard-crush",point,Vector2(198,198),-a.face,26)
 						impact_audio.play_effect("guard_crush")
+					elif e[1]=="防御" and not bool(contact.get("is_projectile",false)):
+						if plugins.vfx != null and plugins.vfx.has_method("on_guard_impact"):
+							plugins.vfx.on_guard_impact(point, a.face, a.profile_id, a.guard_meter / maxf(1.0, a.guard_meter_max), false)
 					elif e[1]=="" and (tier[0]>=8 or normal_index==5):
 						a.impact_hold=maxi(a.impact_hold,2)
 						if not normal_clean or normal_index==5:impact_audio.play_effect("heavy_hit")
@@ -2113,7 +2237,7 @@ func cast_projectile(side,origin,velocity,extent,hit,kind,life,extra={}):
 			var birth=scr(origin.x,origin.y+22)
 			var drift=(foot+local).distance_to(birth)
 			release_log.store_line("%d,%s,%s,%s,%d,%d,%.2f,%.3f"%[trace_tick,owner.profile_id,kind,pose.key,pose.cell,owner.face,zoom_factor,drift])
-	var fields={"profile_id":hit.profile_id,"move_id":extra.get("move_id",owner.move.get("move_id","")),"serial":projectile_serial,"vfx_id":owner.move.get("vfx",""),"x":origin.x,"y":origin.y,"v":velocity.x,"vy":velocity.y,"extent":extent,"def":hit,"kind":kind,"life":life,"side":side,"id":"","assist":false,"sword":false,"hits":0,"ax":0,"ay":0,"age":0}
+	var fields={"profile_id":hit.profile_id,"move_id":extra.get("move_id",owner.move.get("move_id","")),"serial":projectile_serial,"vfx_id":owner.move.get("vfx",""),"x":origin.x,"y":origin.y,"prev_x":origin.x,"prev_y":origin.y,"v":velocity.x,"vy":velocity.y,"extent":extent,"def":hit,"kind":kind,"life":life,"side":side,"id":"","assist":false,"sword":false,"hits":0,"ax":0,"ay":0,"age":0}
 	fields.merge(extra,true)
 	if str(fields.move_id) in ["fy.u","fy2.u","lg.u","lg2.u","lg3.u"]:
 		fields["u_atlas"]="stage4b/E-fx-%s-u"%owner.base_profile_id
@@ -2170,6 +2294,8 @@ func advance_shots():
 		var old=shot.x
 		var old_y=shot.y
 		shot.previous=Vector2(old,old_y)
+		shot["prev_x"]=old
+		shot["prev_y"]=old_y
 		if shot.age>1 or not shot.has("release_origin"):
 			shot.x+=shot.v*0.5
 			shot.y+=shot.vy*0.5
@@ -2198,6 +2324,7 @@ func advance_shots():
 			hit["already_reflected"]=true
 		var point=swept.intersection(hurt).get_center()
 		hit=hit.duplicate()
+		hit["is_projectile"]=true
 		hit.audio_cast=shot.get("cast",shot.get("serial",-1))
 		hit.audio_segment="shot:%s:%d:%d"%[str(shot.get("serial",shot.get("id","old"))),leg,shot.hits]
 		if kind in ["boomerang_fang","ground_wave","sword_wave"] or (kind=="dragon_roar" and a.movement.get("stage5a",false)) or shot.has("sword_index") or shot.get("paint_kind","")=="boomerang_fang":
@@ -2222,6 +2349,8 @@ func advance_shots():
 			shot.hits=0
 			if shot.has("trail"):shot.trail.clear()
 			shot.x+=signf(shot.v)*24
+			shot["prev_x"]=shot.x
+			shot["prev_y"]=shot.y
 			if kind=="boomerang_fang":stage3b_event("fang_reflect",{"side":shot.side,"leg":leg,"hp":b.hp})
 			continue
 		if shot.has("sword_index"):
@@ -2266,6 +2395,20 @@ func advance_shots():
 				add_front("vfx_common",0,2,shot.x,shot.y,Vector2(134,95),12,1 if shot.v>=0 else -1)
 		if kind=="palm_press" or shot.has("effect_id"):
 			write_log("projectile serial=%d profile=%s move=%s result=%s"%[shot.serial,shot.profile_id,shot.move_id,"hit" if b.clean_hit else "guard"])
+		if not b.clean_hit:
+			if kind=="boomerang_fang":
+				shot.hits|=leg
+				stage3b_event("fang_contact",{"side":shot.side,"leg":leg,"hp":b.hp,"guard":true})
+			elif kind=="ground_wave":
+				stage3b_event("hammer_wave_contact",{"side":shot.side,"hp":b.hp,"guard":true})
+			elif kind=="sword_wave":
+				shot.wave_hits[shot.side]=true
+			var push_dir: float = float(signf(shot.v)) if not is_zero_approx(float(shot.v)) else float(a.face)
+			b.vx = push_dir * maxf(absf(b.vx), 4.2)
+			if plugins.vfx != null and plugins.vfx.has_method("on_guard_impact"):
+				plugins.vfx.on_guard_impact(point, b.face, b.profile_id, b.guard_meter / maxf(1.0, b.guard_meter_max), true)
+			shot.life = 0
+			continue
 		if kind=="boomerang_fang":
 			shot.hits|=leg
 			stage3b_event("fang_contact",{"side":shot.side,"leg":leg,"hp":b.hp,"guard":not b.clean_hit})
@@ -2352,7 +2495,9 @@ func advance_visuals(simulated=false, contact_frozen=false):
 	for e in specials:e.age+=1
 	recycle_expired(specials,afterimage_pool,true)
 	if not contact_frozen:
-		for f in fighters:f.tint_frames=maxi(0,f.tint_frames-1)
+		for f in fighters:
+			f.tint_frames=maxi(0,f.tint_frames-1)
+			f.hit_flash_ticks=maxi(0,f.hit_flash_ticks-1)
 	for side in fighters.size():
 		for index in 2:status_frames[side][index]=maxi(0,status_frames[side][index]-1)
 		var hp=fighters[side].hp
@@ -2393,8 +2538,8 @@ func custom_strike(side,move,index):
 			write_log("sj_turn stun=4/4")
 		else:strike_hit(a,b,{"power":power,"hitType":6,"slot":"背身"})
 		return
-	var hit={"power":power,"hitType":move.hitType,"slot":move.slot,"move_id":move.get("move_id","")}
-	for field in ["hitstun","blockstun"]:
+	var hit={"power":power,"hitType":move.hitType,"slot":move.slot,"move_id":move.get("move_id",""),"hit_index":index}
+	for field in ["hitstun","blockstun","knockback"]:
 		if move.has(field):hit[field]=move[field]
 	if style=="profile_action":
 		profile_strike(side,move,index,hit)
@@ -2591,7 +2736,7 @@ func record_sword(shot,event):
 func spawn_sword(side,x,y,direction,index,move):
 	var player_cast=move.get("move_id","")=="fy2.si"
 	var breaker=index==4
-	var hit={"power":move.damage,"hitType":6 if breaker else 3,"slot":move.slot,"isBreakDef":breaker}
+	var hit={"power":move.damage,"hitType":6 if breaker else 3,"slot":move.slot,"isBreakDef":breaker,"hit_index":index}
 	var origin=Vector2(x,y)
 	var extra={"track":breaker,"cast":fighters[side].cast_serial if player_cast else -1,"frame":10 if breaker else 8+index%2,"release_origin":origin,"profile_id":fighters[side].profile_id if player_cast else "assist","move_id":"fy2.si" if player_cast else "qin.si","effect_id":"C-fy2-fx-si" if player_cast else ""}
 	if player_cast:
@@ -2691,7 +2836,8 @@ func draw_fighter(f):
 	var winner=round_over_ticks>0 and round_over_ticks<20 and round_winner>=0 and fighters[round_winner]==f
 	var sample=actor_pose(f,winner)
 	if sample.is_empty():return
-	var foot=scr(f.x,f.y+22)
+	var rpos: Vector2 = f.render_pos(render_interp_alpha)
+	var foot=scr(rpos.x,rpos.y+22)
 	var tint=Color.WHITE
 	var color=Color(f.profile.vfx_palette.tint)
 	if f.hit_shake_ticks>0:
@@ -2699,22 +2845,42 @@ func draw_fighter(f):
 		if f.movement.get("stage5c",false):
 			var ratio: float = float(f.hit_shake_ticks)/maxi(1,f.hit_shake_total)
 			amplitude=roundf(amplitude*ratio)
-		foot.x+=amplitude*(1.0 if tick%2==0 else -1.0)
+		var dir_sign: float = 1.0 if tick % 2 == 0 else -1.0
+		var axis: Vector2 = f.hit_shake_axis if f.hit_shake_axis.length_squared() > 0.0001 else Vector2.RIGHT
+		foot += (axis * amplitude * dir_sign).round()
 	if f.tint_frames>=2:tint=Color(1.65,1.65,1.65)
 	elif f.tint_frames==1:tint=f.hit_color if f.hit_color!=Color.WHITE else color.lightened(0.36)
 	if f.invul>0 and tick%4<2:tint=Color(1.45,1.45,1.4,0.82)
 	var scale=float(sample.render_scale)
 	draw_sample(sample,foot,f.face,scale,tint)
-	var energy=0.5 if f.phase_frames>0 else (0.18 if f.profile_id in ["fy2","lg2","lg3"] else 0.0)
-	var hit=clampf(float(f.tint_frames)/5.0,0.0,0.7)
-	if not suppress_vfx and battle_shaders.fighter_shader != null and (arrival_flash or energy>0.0 or hit>0.0):
+	var energy: float = 0.0
+	if arrival_flash:
+		energy = 1.0
+	elif f.phase_frames > 0:
+		energy = 0.75
+	elif f.is_berserk_active():
+		energy = 0.95
+	elif f.transformed or f.profile_id in ["fy2","lg2","lg3"]:
+		energy = 0.55 if f.profile_id == "lg3" else 0.42
+	var hit_flash_val: float = 0.0
+	if arrival_flash:
+		hit_flash_val = 0.65
+	elif f.hit_flash_ticks > 0 and f.hit_flash_total > 0:
+		var flash_ratio: float = float(f.hit_flash_ticks) / float(maxi(1, f.hit_flash_total))
+		hit_flash_val = f.hit_flash_peak * clampf(ceilf(flash_ratio * 4.0) / 4.0, 0.0, 1.0)
+	elif f.tint_frames > 0:
+		hit_flash_val = clampf(float(f.tint_frames) / 5.0, 0.0, 0.85)
+	if not suppress_vfx and battle_shaders.fighter_shader != null and (arrival_flash or energy>0.0 or hit_flash_val>0.0):
 		var size=sample.texture.get_size()
 		var center=foot+(size*0.5-sample.foot)*scale*projection_scale()*Vector2(f.face,1)
-		battle_shaders.fighter(sample.texture,center,size*scale*projection_scale(),f.face,color,energy,hit)
+		var aura_tint: Color = Color.WHITE if arrival_flash else (f.hit_flash_color if hit_flash_val > 0.0 and energy <= 0.0 else color)
+		battle_shaders.fighter(sample.texture,center,size*scale*projection_scale(),f.face,aura_tint,energy,hit_flash_val)
 		var material := battle_shaders.fighter_sprites[battle_shaders.fighter_count - 1].material as ShaderMaterial
-		if arrival_flash: material.set_shader_parameter("aura_color", Color.WHITE)
-		material.set_shader_parameter("aura_strength", 1.0 if arrival_flash else 0.0)
-		material.set_shader_parameter("flash_amount", 0.65 if arrival_flash else 0.0)
+		if material != null:
+			material.set_shader_parameter("aura_color", aura_tint)
+			material.set_shader_parameter("aura_strength", energy)
+			material.set_shader_parameter("flash_amount", hit_flash_val)
+			material.set_shader_parameter("time_sec", float(trace_tick) / 60.0)
 
 func draw_sample(sample,foot,face,world_scale,tint):
 	var texture=sample.texture
@@ -2810,7 +2976,7 @@ func battle():
 	if round_config.boxes or (training and training_diagnostics):
 		for f in fighters:draw_collision_boxes(f)
 	if not suppress_vfx:
-		if flash>0 and not suppress_dimming:draw_rect(Rect2(0,0,800,600),Color(1,0.95,0.8,flash_alpha))
+		if flash>0 and flash_alpha>0.001:draw_rect(Rect2(0,0,800,600),Color(1,0.96,0.86,minf(flash_alpha,0.35)))
 		draw_phase_scene()
 		if super_freeze:
 			var viewport=Rect2(0,0,800,600)
@@ -3030,6 +3196,7 @@ func reset_stage3c_training() -> void:
 		f.qi = float(training_qi) if side == training_side else 300.0
 		f.movement.max_air_jumps = training_jumps - 1 if side == training_side else v5_rules.max_air_jumps
 		apply_training_profile(f, training_profile if side == training_side else training_opponent_profile)
+		f.snapshot_prev_render_pos()
 	training_inputs = ["", ""]
 	training_trace = {}
 	training_contact = ""
@@ -3077,6 +3244,8 @@ func set_training_distance_tier(tier: int) -> void:
 		fighters[1].vx = 0.0
 		fighters[0].face = int(repos["p1_face"])
 		fighters[1].face = int(repos["p2_face"])
+		fighters[0].snapshot_prev_render_pos()
+		fighters[1].snapshot_prev_render_pos()
 		update_camera()
 	queue_redraw()
 
@@ -3270,7 +3439,7 @@ func tri_union_strike(side,move,index,hit):
 		# Redistribute the original three strikes' base damage across the nine contacts.
 		var light_power=floorf(float(move.damage)*0.27)
 		hit.merge({"power":float(move.damage)*3.0-light_power*8.0 if final else light_power,
-			"tri_union":true,"tri_union_link":linked,"segment":index+1,"phase":phase,"hitType":5 if final else 2,
+			"tri_union":true,"tri_union_link":linked,"hit_index":index,"segment":index+1,"phase":phase,"hitType":5 if final else 2,
 			"finisher":final,"launch":-24.0,"hitstun":26 if final else 12,
 			"contact_point":hurt.get_center() if linked else area.intersection(hurt).get_center()},true)
 		var parried=b.parry_count

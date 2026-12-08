@@ -255,8 +255,9 @@ func check_clashes():
 	var ax=float(a.x)
 	var bx=float(b.x)
 	arena.core_step(1)
+	var expected_clash_qi: float = float(arena.Fighter.resolve_qi_economy(arena.v5_rules).get("clash_qi", 24.0))
 	expect(arena.theater_state.get("duration",0)==10 and a.x==ax-96 and b.x==bx+96,"Melee clash within three ticks")
-	expect(a.qi==12.0 and b.qi==12.0 and a.hp==a.hp_max and b.hp==b.hp_max,"Melee clash Qi without damage")
+	expect(is_equal_approx(a.qi, expected_clash_qi) and is_equal_approx(b.qi, expected_clash_qi) and a.hp==a.hp_max and b.hp==b.hp_max,"Melee clash Qi without damage")
 	arena.core_step(9)
 	expect(not arena.theater.is_freezing(),"Ten ticks of clash freeze")
 	pair=arena.core_setup(800)
@@ -269,19 +270,33 @@ func check_clashes():
 		arena.cast_projectile(side,Vector2(1300+side*50,-60),Vector2(direction*65,0),Vector2(20,22),
 			{"power":40,"hitType":1,"slot":"招1"},"test",35)
 	arena.core_step(1)
-	expect(arena.shots.is_empty() and a.qi==12.0 and b.qi==12.0,"Swept projectile clash")
+	expect(arena.shots.is_empty() and is_equal_approx(a.qi, expected_clash_qi) and is_equal_approx(b.qi, expected_clash_qi),"Swept projectile clash")
 
 func check_guard_and_wall():
 	var pair=arena.core_setup(120)
 	var a=pair[0]
 	var b=pair[1]
+	expect(is_equal_approx(b.guard_meter_max, 180.0) and is_equal_approx(b.guard_meter, 180.0), "Stage 9 guard meter max defaults to 180")
 	var hit={"power":50,"hitType":1,"slot":"砍1"}
-	for index in 5:
+	var expected_drain: float = b.compute_guard_drain(a, "砍1", 50.0, 1, false)
+	expect(expected_drain >= 8.0 and expected_drain <= 15.0, "Normal guard drain capped in 8..15")
+	var hits_needed: int = int(ceil(b.guard_meter_max / expected_drain))
+	for index in hits_needed:
+		var prev_meter: float = b.guard_meter
+		var prev_hp: float = b.hp
 		b.play("防御")
 		b.invul=0
 		b.take_hit(a,hit)
-		expect(b.guard_meter==80.0-index*20.0,"Guard meter hit "+str(index))
+		var is_crush: bool = index == hits_needed - 1
+		if not is_crush:
+			expect(is_equal_approx(b.guard_meter, maxf(0.0, prev_meter - expected_drain)), "Guard meter hit "+str(index))
+			expect(is_equal_approx(b.hp, prev_hp) and not b.clean_hit, "Zero chip damage while guard holds "+str(index))
+		else:
+			expect(is_equal_approx(b.guard_meter, 0.0), "Guard meter depleted on crush")
 	expect(b.stun==42 and b.clean_hit,"Guard crush has 42 ticks of stun")
+	for _t in 42:
+		b.advance(a)
+	expect(b.stun==0 and is_equal_approx(b.guard_meter, b.guard_meter_max), "Guard meter refills to max after crush recovery")
 	pair=arena.core_setup(120)
 	a=pair[0]
 	b=pair[1]
