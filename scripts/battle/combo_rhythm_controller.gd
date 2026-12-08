@@ -129,6 +129,17 @@ func special_cancel_open(fighter_id: String, elapsed: int, contact: bool) -> boo
 func has_queued(fighter_id: String) -> bool:
 	return str((_states.get(fighter_id, {}) as Dictionary).get("queued_slot", "")) != ""
 
+## Read-only visual intensity curve [0.0..1.0] across the active normal chain (for VFX/ghost escalation).
+func get_combo_intensity(fighter_id: String) -> float:
+	var st: Dictionary = _states.get(fighter_id, {})
+	if st.is_empty():
+		return 0.0
+	var chain: Array = get_normal_chain(fighter_id)
+	var denom := maxf(1.0, float(chain.size() - 1))
+	var base := clampf(float(int(st.get("slot_index", 0))) / denom, 0.0, 1.0)
+	var bonus := 0.12 if bool(st.get("contact", false)) else 0.0
+	return clampf(base + bonus, 0.0, 1.0)
+
 func next_normal_slot(slot: String, fighter_id: String = "") -> String:
 	var chain: Array = get_normal_chain(fighter_id)
 	var index := chain.find(slot)
