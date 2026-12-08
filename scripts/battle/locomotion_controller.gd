@@ -2,6 +2,8 @@ extends RefCounted
 # The movement phase selects speed. Turning overrides the displayed atlas for TURN_TICKS ticks.
 # 跑步动画推进按固定节拍（每格 RUN_CELL_TICKS tick）走，与像素脚跨彻底解耦。
 
+const FighterRegistryScript = preload("res://scripts/fighter_manifest/fighter_registry.gd")
+
 const PHASE_IDLE := "idle"
 const PHASE_START := "start"
 const PHASE_RUN := "run"
@@ -50,9 +52,10 @@ func reset(f = null) -> void:
 	braking = false
 	if f == null:
 		_states.clear()
-		_apply_snapshot(_blank_state("fy", 1))
+		_apply_snapshot(_blank_state("default", 1, "default"))
 		return
-	var blank := _blank_state(_profile_of(f), _face_of(f))
+	var pid := _profile_of(f)
+	var blank := _blank_state(pid, _face_of(f), _family_of(f, pid))
 	_states[_fighter_key(f)] = blank
 	_sync_to_fighter(f, blank)
 	_apply_snapshot(blank)
@@ -66,9 +69,10 @@ func rest(f) -> void:
 func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ticks: int = 2) -> Dictionary:
 	var fid := _fighter_key(f)
 	var pid := _profile_of(f)
+	var family := _family_of(f, pid)
 	var face := _face_of(f)
 	var original_face := face
-	var prev: Dictionary = _states.get(fid, _blank_state(pid, face))
+	var prev: Dictionary = _states.get(fid, _blank_state(pid, face, family))
 	var prev_phase := str(prev.get("move_phase", PHASE_IDLE))
 	var prev_tick := int(prev.get("phase_tick", 0))
 	var prev_dir := int(prev.get("run_dir", 0))
@@ -134,7 +138,7 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 			run_phase = fposmod(run_phase + 1.0 / float(RUN_FRAMES * RUN_CELL_TICKS), 1.0)
 		next_cell = floori(run_phase * RUN_FRAMES)
 	var aid := "E-%s-%s" % [pid, kind]
-	var fallback_aid := "E-%s-%s" % [_base_profile(pid), kind]
+	var fallback_aid := "E-%s-%s" % [family, kind]
 	var snap := {
 		"move_phase": next_phase,
 		"phase_tick": next_tick,
@@ -277,9 +281,10 @@ func _compute_speed_scale(phase: String, tick: int, accel_ticks: int) -> float:
 func _dust_due(phase: String, tick: int) -> bool:
 	return (phase == PHASE_START and tick == 0) or (phase == PHASE_RUN and tick > 0 and tick % DUST_RUN_INTERVAL == 0)
 
-func _blank_state(pid: String, face: int) -> Dictionary:
+func _blank_state(pid: String, face: int, family: String = "") -> Dictionary:
+	var fam := family if family != "" else _base_profile(pid)
 	var aid := "E-%s-idle" % pid
-	var fallback_aid := "E-%s-idle" % _base_profile(pid)
+	var fallback_aid := "E-%s-idle" % fam
 	return {
 		"move_phase": PHASE_IDLE,
 		"phase_tick": 0,
@@ -368,15 +373,27 @@ func _profile_of(f) -> String:
 	if p == "":
 		p = _str_field(f, "profile", "")
 	if p == "":
-		p = "lg" if int(_num_field(f, "hero", 0.0)) == 1 else "fy"
+		p = _str_field(f, "base_profile_id", "")
+	if p == "":
+		p = _str_field(f, "id", "default")
 	return p
 
+func _family_of(f, pid: String) -> String:
+	if f is Object and (f as Object).has_method("get_locomotion_family"):
+		var fam := str((f as Object).call("get_locomotion_family"))
+		if fam != "":
+			return fam
+	if f is Dictionary:
+		var d := f as Dictionary
+		var fam := str(d.get("locomotion_family", d.get("base_profile_id", "")))
+		if fam != "":
+			return fam
+	return _base_profile(pid)
+
 func _base_profile(pid: String) -> String:
-	if pid.begins_with("lg"):
-		return "lg"
-	if pid.begins_with("fy"):
-		return "fy"
-	return pid
+	if pid == "":
+		return "default"
+	return FighterRegistryScript.shared().resolve_locomotion_family(pid)
 
 func _num_field(f, key: String, def: float) -> float:
 	if f == null:

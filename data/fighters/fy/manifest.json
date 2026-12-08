@@ -1,0 +1,227 @@
+{
+  "schema": "fatebound.fighter/1",
+  "id": "fy",
+  "name": "方源",
+  "handlers": {
+    "phase": "phase_rewind",
+    "counter": "counter_river",
+    "ai": "ai_tactic_base"
+  },
+  "normal_chain": ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"],
+  "gauges": [
+    {
+      "id": "river_water",
+      "name": "逆流河水",
+      "initial": 200.0,
+      "max": 500.0,
+      "min": 0.0,
+      "seal_on_zero": true,
+      "unseal_at_max": true,
+      "gain_normal": 18.0,
+      "gain_special": 24.0,
+      "revive_min": 300.0,
+      "training_fill": true
+    }
+  ],
+  "combat": {
+    "air_chase_stop_dist": 52.0
+  },
+  "art": {
+    "locomotion_family": "fy",
+    "peak_cell": 9,
+    "mugshot": "faces/fy",
+    "phase_faces": {
+      "fy": "faces/fy",
+      "fy2": "faces/fy_phase2"
+    },
+    "fallback_style": "river",
+    "super_release_curve": "charge_release",
+    "five_swords_move_id": "fy2.si",
+    "five_swords_atlas": "fy-five-swords-body",
+    "stage5b_contact_cells": {
+      "fy.si": 8,
+      "fy.wi": 7,
+      "fy.i": 5,
+      "fy2.si": 5,
+      "fy2.wi": 7,
+      "fy2.i": 6
+    },
+    "attack_poses": {
+      "砍1": [0, 1, 2],
+      "砍2": [2, 3, 7],
+      "砍3": [0, 1, 3, 7],
+      "派生3": [0, 1, 3, 7],
+      "砍4": [4, 5, 6, 7],
+      "砍5": [4, 5, 6, 7],
+      "派生4": [4, 5, 6, 7],
+      "招1": [0, 8, 7],
+      "砍技1": [0, 8, 7],
+      "背身": [0, 8, 7],
+      "招2": [9],
+      "招3": [0, 10, 7],
+      "必杀": [0, 10, 7],
+      "上必杀": [0, 10, 7],
+      "超必杀": [0, 10, 7],
+      "砍技2": [2, 3, 7],
+      "跳砍": [0, 1, 2],
+      "跳招": [0, 8, 7],
+      "空中必杀": [0, 10, 7],
+      "摔1": [0, 8, 7]
+    }
+  },
+  "vfx": {
+    "atlas": "vfx_fy",
+    "ultimate": "vfx_fy_ult",
+    "tint": "#97d6bf",
+    "swing": "#9a3444",
+    "cast": "#ccd8bc",
+    "cinematic": "#d4e2d8",
+    "dash_sfx": "blood_dash",
+    "dash_style": "blood_dash"
+  },
+  "ai": {
+    "tactic_handler": "ai_tactic_base",
+    "tags": [
+      "river_parry",
+      "grand_ult_300",
+      "heal_air_skill"
+    ],
+    "params": {
+      "sj_cancel_frame": 24,
+      "sprint_stop_dist": 62.0,
+      "wi_range": 225.0,
+      "j1_bias": 0.62,
+      "parry_water_min": 70.0,
+      "parry_rate_scale": 1.0,
+      "chain_forward_hold": false,
+      "probe_u_label": "anqisha"
+    }
+  },
+  "forms": [
+    {
+      "id": "fy",
+      "title": "方源",
+      "pack_index": 0,
+      "normal_chain": ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"],
+      "transform": {
+        "tracker": "rewind",
+        "phase": 1,
+        "manual": "river",
+        "manual_river_frames": 360,
+        "cpu_hp_threshold": 0.0,
+        "revive_hp_threshold": 0.0,
+        "revive_hp": 0.5,
+        "revive_invul_ticks": 60,
+        "revive_title": "春秋蝉",
+        "revive_fx": "fy_cicada_phase2",
+        "phase_timer_ticks": 1620,
+        "phase_drain_floor": 0.0,
+        "phase_drain_per_second": 0.0,
+        "damage_multiplier": 1.0,
+        "damage_taken_multiplier": 1.0,
+        "directional_routes": false
+      },
+      "counter": {
+        "handler": "counter_river",
+        "kind": "river",
+        "legacy_kind": "river",
+        "reflects_melee": true,
+        "dragon_armor_counter": false,
+        "analyze_special": false,
+        "followup": "",
+        "followup_width": 0,
+        "followup_power": 0,
+        "hit_label": "逆流"
+      },
+      "art": {
+        "locomotion_family": "fy",
+        "peak_cell": 9,
+        "mugshot": "faces/fy",
+        "skip_stage3a": false,
+        "awakened_atlas": ""
+      },
+      "vfx": {
+        "tint": "#97d6bf",
+        "swing": "#9a3444"
+      },
+      "ai": {
+        "tags": ["river_parry", "grand_ult_300", "heal_air_skill"],
+        "params": {
+          "sj_cancel_frame": 24,
+          "sprint_stop_dist": 62.0,
+          "wi_range": 225.0,
+          "j1_bias": 0.62,
+          "chain_forward_hold": false
+        }
+      }
+    },
+    {
+      "id": "fy2",
+      "title": "春秋蝉复生",
+      "pack_index": 1,
+      "normal_chain": ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"],
+      "transform": {
+        "tracker": "rewind",
+        "phase": 2,
+        "manual": "river",
+        "cpu_hp_threshold": 0.0,
+        "revive_hp_threshold": 0.0,
+        "revive_hp": 0.5,
+        "phase_drain_floor": 0.0,
+        "phase_drain_per_second": 0.0,
+        "damage_multiplier": 1.3,
+        "damage_taken_multiplier": 1.25,
+        "directional_routes": true
+      },
+      "counter": {
+        "handler": "counter_generic",
+        "kind": "profile",
+        "legacy_kind": "river",
+        "reflects_melee": false,
+        "dragon_armor_counter": false,
+        "analyze_special": false,
+        "followup": "bolt",
+        "followup_width": 0,
+        "followup_power": 45,
+        "hit_label": "护印"
+      },
+      "art": {
+        "locomotion_family": "fy",
+        "peak_cell": 9,
+        "mugshot": "faces/fy_phase2",
+        "skip_stage3a": true,
+        "awakened_atlas": "stage2-fy-phase2",
+        "stage3b_super_override_move": "fy2.si",
+        "stage3b_super_override_atlas": "stage3b/fy-awakened-five",
+        "awakened_super_pose_cell": 11
+      },
+      "vfx": {
+        "tint": "#a8e6eb",
+        "swing": "#7ad8e3"
+      },
+      "ai": {
+        "tags": [
+          "river_parry",
+          "free_parry",
+          "glass_cannon",
+          "grand_ult_300",
+          "heal_air_skill",
+          "whiff_retreat_sj"
+        ],
+        "params": {
+          "sj_cancel_frame": 9,
+          "sprint_stop_dist": 62.0,
+          "wi_range": 225.0,
+          "j1_bias": 0.68,
+          "critical_hp_ratio": 0.25,
+          "critical_hp_threat_ratio": 0.33,
+          "rush_aggro_bonus": 0.14,
+          "rush_stam_delta": -4.0,
+          "rush_react_delta": -2,
+          "critical_aggro_scale": 0.58,
+          "chain_forward_hold": true
+        }
+      }
+    }
+  ]
+}

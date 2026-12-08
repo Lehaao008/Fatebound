@@ -5,33 +5,60 @@ var atlas_scales := {}
 var stage5c_render_scales := {}
 const LINK_BRIDGE_TICKS := 2
 const E_EXTENDED_GRIDS=[Vector2i(12,1),Vector2i(6,2),Vector2i(16,1),Vector2i(8,2),Vector2i(4,4)]
+const DEFAULT_SCALE_PROFILE := {
+	"world_standing_height": 120.0,
+	"px_to_world": 0.65,
+	"v4_atlas_scale": 1.0,
+	"fallback_atlas_scale": 1.25,
+	"legacy_root": [64, 105],
+	"idle_reference": {},
+	"atlases": {},
+}
 
 func _init(owner):
 	arena=owner
 
-const FY_ATTACK_POSES={
-	"砍1":[0,1,2],"砍2":[2,3,7],"砍3":[0,1,3,7],"派生3":[0,1,3,7],
-	"砍4":[4,5,6,7],"砍5":[4,5,6,7],"派生4":[4,5,6,7],
-	"招1":[0,8,7],"砍技1":[0,8,7],"背身":[0,8,7],"招2":[9],
-	"招3":[0,10,7],"必杀":[0,10,7],"上必杀":[0,10,7],"超必杀":[0,10,7],
-	"砍技2":[2,3,7],"跳砍":[0,1,2],"跳招":[0,8,7],"空中必杀":[0,10,7],"摔1":[0,8,7]
-}
+func _fighter_art_id(f) -> String:
+	if f != null and f.has_method("get_locomotion_family"):
+		var fam := str(f.get_locomotion_family())
+		if fam != "":
+			return fam
+	if f != null and "base_profile_id" in f and str(f.base_profile_id) != "":
+		return str(f.base_profile_id)
+	if f != null and f.hero >= 0 and f.hero < arena.ids.size():
+		return str(arena.ids[f.hero])
+	return str(f.profile_id) if f != null else ""
 
-const LG_ATTACK_POSES={
-	"砍1":[0,1,2,3],"砍2":[0,1,2,3],"砍3":[4,5,6,7],"砍4":[4,5,6,7],
-	"砍5":[4,5,6,7],"砍技1":[4,5,6,7],"砍技2":[4,5,6,7],"招3":[4,5,6,7],
-	"派生3":[4,5,6,7],"派生4":[4,5,6,7],"招1":[0,8,7],"上必杀":[0,8,7],
-	"背身":[0,8,7],"跳砍":[0,1,2],"跳招":[0,8,7],"空中必杀":[11],"摔1":[4,5,6,7]
-}
+func _fighter_art_cfg(f) -> Dictionary:
+	if f != null and f.has_method("get_art_config"):
+		return f.get_art_config()
+	return f.profile.get("art", {}) if f != null and f.profile is Dictionary else {}
+
+func _fighter_normal_slots(f) -> Array:
+	if f != null and f.has_method("get_normal_slots"):
+		return f.get_normal_slots()
+	return arena.Fighter.NORMAL_SLOTS
+
+func _fighter_scale_profile(f) -> Dictionary:
+	if arena.fighter_scales.has(f.profile_id):
+		return arena.fighter_scales[f.profile_id]
+	var art_id := _fighter_art_id(f)
+	if arena.fighter_scales.has(art_id):
+		return arena.fighter_scales[art_id]
+	return DEFAULT_SCALE_PROFILE
 
 func fighter_pose(f):
+	var art_cfg := _fighter_art_cfg(f)
+	var anim: Dictionary = f.profile.get("animation", {})
+	var normal_slots := _fighter_normal_slots(f)
+	var first_normal := str(normal_slots[0]) if not normal_slots.is_empty() else "砍1"
 	var modern=""
-	if f.action=="砍1":modern=f.profile.animation.normal_j1
-	elif f.action=="超必杀":modern=f.profile.animation.modern_super
-	if arena.v5_poses.has(modern):
+	if f.action==first_normal:modern=str(anim.get("normal_j1",""))
+	elif f.action=="超必杀":modern=str(anim.get("modern_super",""))
+	if modern!="" and arena.v5_poses.has(modern):
 		var phase=clampi(int(float(f.elapsed)*8/maxi(1,int(f.move.get("frames",24)))),0,7)
-		if modern=="fy-super":
-			var release_start=int(f.move.hit_frames.front())
+		if f.action=="超必杀" and str(art_cfg.get("super_release_curve",""))=="charge_release" and not f.move.get("hit_frames",[]).is_empty():
+			var release_start=maxi(1,int(f.move.hit_frames.front()))
 			var release_end=int(f.move.hit_frames.back())
 			if f.elapsed<release_start:phase=clampi(floori(5.0*f.elapsed/release_start),0,4)
 			elif f.elapsed<=release_end:phase=5
@@ -39,23 +66,26 @@ func fighter_pose(f):
 		return modern+"-"+str(phase)
 	var sequence=f.move.get("v4_pose",[])
 	if not sequence.is_empty():
-		var index=clampi(floori(float(f.elapsed)*sequence.size()/maxi(1,int(f.move.frames))),0,sequence.size()-1)
+		var index=clampi(floori(float(f.elapsed)*sequence.size()/maxi(1,int(f.move.get("frames",1)))),0,sequence.size()-1)
 		return sequence[index]
 	var a=f.action
 	var id=f.hero
+	var art_id=_fighter_art_id(f)
 	var body_group={"站立":0,"走":1,"瞬步":2,"起跳":3,"跳":3,"跳中":3,"落":3,"落地":3,"防御":4,"防御恢复":4,"被打":5,"击飞":5,"击飞_落":5,"击飞_弹":5,"击飞_倒":6,"击飞_起":7,"起身":7}
 	if f.form and not a.begins_with("击飞") and a!="被打" and not a in ["砍1","砍2","砍3","砍4","跳砍","跳招","空中必杀","招3"]:
-		var index=clampi(floori((f.frame-int(f.data.labels[a]))*4.0/maxi(1,f.last-int(f.data.labels[a])+1)),0,3)
+		var label_start := int(f.data.labels.get(a, 1))
+		var index=clampi(floori((f.frame-label_start)*4.0/maxi(1,f.last-label_start+1)),0,3)
 		if a in body_group:index=clampi(int(body_group[a])/2,0,3)
 		return "form-%d-%d"%[id*2+int(a in body_group),index]
 	if a in body_group:
-		var span=maxi(1,f.last-int(f.data.labels[a])+1)
-		var phase=clampi(floori(4.0*(f.frame-int(f.data.labels[a]))/span),0,3)
+		var label_start := int(f.data.labels.get(a, 1))
+		var span=maxi(1,f.last-label_start+1)
+		var phase=clampi(floori(4.0*(f.frame-label_start)/span),0,3)
 		if a in ["跳","跳中","落"]:phase=clampi(floori((f.vy+23.4)/11.7),0,3)
 		elif a=="落地":phase=clampi(3-floori((f.landing_frames-1)/2.0),0,3)
 		if f.stun>0:phase=mini(3,f.hurt_elapsed/2)
-		var body="%sbody-%d-%d"%[arena.ids[id],body_group[a],phase]
-		if arena.art_v4.has("%s/%s"%[arena.ids[id],body]):return body
+		var body="%sbody-%d-%d"%[art_id,body_group[a],phase]
+		if arena.art_v4.has("%s/%s"%[art_id,body]):return body
 	if a=="走" or a=="瞬步":return "motion-%d-0"%id
 	if a.begins_with("防御"):return "motion-%d-1"%id
 	if a=="被打" or a.begins_with("击飞") or a=="起身":return "motion-%d-2"%id
@@ -67,17 +97,17 @@ func fighter_pose(f):
 	elif a.begins_with("招1"):row=3
 	elif a.begins_with("必杀") or a.begins_with("招2"):row=4
 	elif a.begins_with("超必杀") or a=="万解":row=5
-	var start=int(f.data.labels[a])
+	var start=int(f.data.labels.get(a, 1))
 	var phase=clampi(floori(4.0*f.elapsed/maxi(1,int(f.move.get("frames",f.last-start+1)))),0,3)
 	if int(f.move.get("frames",0))==0:phase=clampi(floori(4.0*(f.frame-start)/maxi(1,f.last-start+1)),0,3)
 	var dedicated={"摔1":0,"摔2":1,"上必杀":2,"空中必杀":3,"跳砍":4,"跳招":5,"招2":6,"招3":7}
 	if dedicated.has(a):
-		var special="%sarts-%d-%d"%[arena.ids[id],dedicated[a],phase]
-		if arena.art_v4.has("%s/%s"%[arena.ids[id],special]):return special
+		var special="%sarts-%d-%d"%[art_id,dedicated[a],phase]
+		if arena.art_v4.has("%s/%s"%[art_id,special]):return special
 	if a in ["砍1","砍2","砍3","砍4"]:
-		return "%s-atk-%d-%d"%[arena.ids[id],int(a.right(1))-1,clampi(floori(4.0*f.elapsed/f.move.frames),0,3)]
-	var key="%s-%d-%d"%[arena.ids[id],row,phase]
-	return key if arena.art_v4.has("%s/%s"%[arena.ids[id],key]) else "pose-%d-%d"%[id,1+phase%3]
+		return "%s-atk-%d-%d"%[art_id,int(a.right(1))-1,clampi(floori(4.0*f.elapsed/maxi(1,int(f.move.get("frames",1)))),0,3)]
+	var key="%s-%d-%d"%[art_id,row,phase]
+	return key if arena.art_v4.has("%s/%s"%[art_id,key]) else "pose-%d-%d"%[id,1+phase%3]
 
 func pose_index(sequence, progress):
 	return sequence[clampi(floori(progress*sequence.size()),0,sequence.size()-1)]
@@ -95,14 +125,18 @@ func five_swords_cell(elapsed):
 	return 2
 
 func stage3b_pose(f):
-	var form=int(f.form) if f.profile.animation.legacy_style=="dragon" else int(f.profile.animation.legacy_form)
-	if f.profile.animation.legacy_super!="" and f.action=="超必杀" and f.move.get("move_id")!=f.profile.animation.legacy_super:return {}
+	var art_cfg := _fighter_art_cfg(f)
+	var anim: Dictionary = f.profile.get("animation", {})
+	var form=int(f.form) if bool(art_cfg.get("stage3b_use_runtime_form", false)) else int(anim.get("legacy_form", 0))
+	var legacy_super := str(anim.get("legacy_super", ""))
+	if legacy_super!="" and f.action=="超必杀" and f.move.get("move_id")!=legacy_super:return {}
 	var slot=f.action
 	if slot=="招2" or slot=="防御":return {}
 	if f.stun>0 or slot.begins_with("击飞"):
 		if not slot.begins_with("击飞") and slot!="被打":return {}
 		slot="受击"
-	var definition=arena.stage3b_poses.get([arena.ids[f.hero],form,slot],{})
+	var art_id := _fighter_art_id(f)
+	var definition=arena.stage3b_poses.get([art_id,form,slot],{})
 	if definition.is_empty() or definition.atlas.begins_with("stage3a/"):return {}
 	var key="stage3b/"+definition.atlas
 	var cell=0
@@ -119,7 +153,7 @@ func stage3b_pose(f):
 			cell=int(step[1])
 		var recovery=definition.get("recovery",[])
 		if not recovery.is_empty() and f.elapsed>=int(recovery[0]):
-			var common="stage3a/"+arena.ids[f.hero]+"-normal-b"
+			var common="stage3a/"+art_id+"-normal-b"
 			if arena.pixel_motion.has(common):
 				return {"key":common,"cell":int(recovery[1]),"texture":arena.pixel_motion[common][int(recovery[1])],"foot":Vector2(64,92)}
 	if not arena.pixel_motion.has(key):return {}
@@ -144,13 +178,14 @@ func actor_pose(f,victory=false,include_stage5b=true):
 	if sample.is_empty():
 		var texture=fallback_pixel_pose(f,victory)
 		if texture==null:
-			var key="%s/%s"%[arena.ids[f.hero],fighter_pose(f)]
+			var art_id := _fighter_art_id(f)
+			var key="%s/%s"%[art_id,fighter_pose(f)]
 			texture=arena.art_v4.get(key)
 			if texture==null:return {}
 			sample={"key":"v4/"+key,"cell":0,"texture":texture,"foot":Vector2(texture.get_width()*0.5,texture.get_height())}
 		else:
 			var source=arena.pixel_sources.get(texture.get_instance_id(),["fallback",0])
-			var registered=arena.fighter_scales[f.profile_id].legacy_root
+			var registered=_fighter_scale_profile(f).legacy_root
 			var foot=Vector2(registered[0],registered[1]) if texture.get_height()==112 else Vector2(texture.get_width()*0.5,texture.get_height())
 			sample={"key":source[0],"cell":source[1],"texture":texture,"foot":foot}
 	var landmarks=arena.legacy_landmarks.get(f.profile_id,{}).get(sample.key,{}).get(str(sample.cell),{})
@@ -167,6 +202,7 @@ func actor_pose(f,victory=false,include_stage5b=true):
 
 func calibrated_render_scale(f, sample: Dictionary, units: float) -> float:
 	var key: String = sample.key
+	var scale_profile: Dictionary = _fighter_scale_profile(f)
 	if key.begins_with("stage5c/"):
 		if not stage5c_render_scales.has(key):
 			var marks: Array = arena.stage5c_loaded.get(key.trim_prefix("stage5c/"), [])
@@ -174,20 +210,19 @@ func calibrated_render_scale(f, sample: Dictionary, units: float) -> float:
 			var foot: Array = reference.get("foot_anchor", [])
 			var head: Array = reference.get("head_top", [])
 			var ref_height: float = float(foot[1])-float(head[1]) if foot.size()==2 and head.size()==2 else 0.0
-			stage5c_render_scales[key] = float(arena.fighter_scales[f.profile_id].world_standing_height)/ref_height if ref_height>0.0 else units
+			stage5c_render_scales[key] = float(scale_profile.world_standing_height)/ref_height if ref_height>0.0 else units
 		return stage5c_render_scales[key]
-	var profile: Dictionary = arena.fighter_scales[f.profile_id]
-	var reference: Dictionary = profile.idle_reference
-	var height := float(profile.get("legacy_render_reference_px", {}).get(key, 0.0))
-	if key == str(reference.atlas):
-		var atlas: Dictionary = profile.atlases.get(key, {})
+	var reference: Dictionary = scale_profile.get("idle_reference", {})
+	var height := float(scale_profile.get("legacy_render_reference_px", {}).get(key, 0.0))
+	if not reference.is_empty() and key == str(reference.get("atlas", "")):
+		var atlas: Dictionary = scale_profile.get("atlases", {}).get(key, {})
 		height = float(reference.ref_px_height) * sample.texture.get_height() / float(reference.cell_height)
 		# The legacy idle atlas records the complete silhouette at the original runtime cell size.
 		if atlas.has("height_with_hair_horns"):
 			height = float(atlas.height_with_hair_horns) * sample.texture.get_height() / float(arena.stage4b.runtime_cell[1])
 	if height > 0.0:
 		sample["neutral_ref_height_px"] = height
-		return float(profile.world_standing_height) / height
+		return float(scale_profile.world_standing_height) / height
 	return units
 
 func pose_world_anchor(f,sample,key):
@@ -200,19 +235,21 @@ func simulation_actor_anchor(f,sample,key):
 	return Vector2(f.x+delta.x*f.face,f.y+delta.y)
 
 func hammer_ground_anchor(f):
-	var key="lg-hammer"
-	var point=arena.stage3b_anchors.get(key,{}).get("4",[])
-	if f.form==0 and arena.pixel_motion.has("stage3b/"+key) and point.size()==2:
+	var art_cfg := _fighter_art_cfg(f)
+	var key := str(art_cfg.get("hammer_anchor_atlas", ""))
+	var point=arena.stage3b_anchors.get(key,{}).get("4",[]) if key != "" else []
+	if key!="" and f.form==0 and arena.pixel_motion.has("stage3b/"+key) and point.size()==2:
 		var sample={"key":"stage3b/"+key,"foot":Vector2(64,92),"ground":Vector2(point[0],point[1])}
 		var world=simulation_actor_anchor(f,sample,"ground")
 		return Vector2(world.x,0)
 	return Vector2(f.x+f.face*66,0)
 
 func stage3a_pose(f):
-	if f.rewound or f.stun>0:return {}
+	var art_cfg := _fighter_art_cfg(f)
+	if bool(art_cfg.get("skip_stage3a", false)) or f.stun>0:return {}
 	var key=""
 	var cell=0
-	var id=arena.ids[f.hero]
+	var id=_fighter_art_id(f)
 	match f.action:
 		"走":
 			if is_zero_approx(f.vx):return {}
@@ -232,8 +269,10 @@ func stage3a_pose(f):
 			var index=0 if f.elapsed<hit else (1 if f.elapsed<hit+4 else 2+int(f.normal_cancel_window()))
 			cell=int(cells[mini(index,cells.size()-1)])
 		"超必杀":
-			if f.move.get("move_id")!="fy2.si":return {}
-			key="fy-five-swords-body"
+			var five_id := str(art_cfg.get("five_swords_move_id", ""))
+			var five_atlas := str(art_cfg.get("five_swords_atlas", ""))
+			if five_id=="" or five_atlas=="" or f.move.get("move_id")!=five_id:return {}
+			key=five_atlas
 			cell=five_swords_cell(maxi(0,f.elapsed-1))
 		_:return {}
 	key="stage3a/"+key
@@ -241,7 +280,8 @@ func stage3a_pose(f):
 	var foot=Vector2(arena.stage3a.actor_foot_atlas_px[0],arena.stage3a.actor_foot_atlas_px[1])
 	var sample={"key":key,"cell":cell,"texture":arena.pixel_motion[key][cell],"foot":foot}
 	var palms=arena.stage3a.get("palms_atlas_px",[])
-	if key=="stage3a/fy-five-swords-body":
+	var five_atlas_key := "stage3a/" + str(art_cfg.get("five_swords_atlas", ""))
+	if five_atlas_key != "stage3a/" and key==five_atlas_key:
 		if palms.size()!=8:return {}
 		sample["palm"]=Vector2(palms[cell][0],palms[cell][1])
 	return sample
@@ -250,16 +290,18 @@ func fighter_pixel_scale(f: RefCounted, sample: Dictionary) -> float:
 	if sample.has("atlas_scale"):
 		return float(sample.atlas_scale)
 	var key: String = str(sample.get("key", ""))
-	var scale: Dictionary = arena.fighter_scales[f.profile_id]
+	var scale: Dictionary = _fighter_scale_profile(f)
 	var fallback: float = float(scale.v4_atlas_scale if key.begins_with("v4/") else scale.fallback_atlas_scale)
-	return float(atlas_scales[f.profile_id].get(key, fallback))
+	return float(atlas_scales.get(f.profile_id, {}).get(key, fallback))
 
 func pixel_pose(f,victory=false):
 	return actor_pose(f,victory).get("texture")
 
 func fallback_pixel_pose(f,victory=false):
-	var motion=arena.pixel_motion.get(arena.ids[f.hero]+"-motion",[])
-	var combat=arena.pixel_motion.get(arena.ids[f.hero]+"-combat",[])
+	var art_id := _fighter_art_id(f)
+	var art_cfg := _fighter_art_cfg(f)
+	var motion=arena.pixel_motion.get(art_id+"-motion",[])
+	var combat=arena.pixel_motion.get(art_id+"-combat",[])
 	if motion.is_empty() or combat.is_empty():
 		var key=fighter_pose(f)
 		var sequence=arena.pixel_fallback_poses.get(key.rsplit("-",true,1)[0],[])
@@ -267,9 +309,10 @@ func fallback_pixel_pose(f,victory=false):
 		return null
 	var slot=str(f.move.get("slot",f.action))
 	var progress=float(f.elapsed)/maxf(1,float(f.move.get("frames",1)))
-	var phase2=f.profile_id=="fy2"
-	var awakened=arena.pixel_motion.get("stage2-fy-phase2",[])
-	if phase2 and not awakened.is_empty():
+	var awakened_key := str(art_cfg.get("awakened_atlas", ""))
+	var awakened: Array = arena.pixel_motion.get(awakened_key, []) if awakened_key != "" else []
+	var has_awakened: bool = not awakened.is_empty()
+	if has_awakened:
 		if victory:return awakened[0]
 		if f.stun>0 or f.action.begins_with("击飞"):return awakened[11]
 		if f.y<0 and slot not in ["跳砍","跳招","空中必杀"]:return awakened[1 if f.vy<0 else 0]
@@ -280,23 +323,29 @@ func fallback_pixel_pose(f,victory=false):
 		if f.locked:return awakened[8]
 		return awakened[(arena.tick/12)%2]
 	var air=arena.pixel_motion.get("stage2-air-throw",[])
-	if not air.is_empty():
+	if not air.is_empty() and f.hero >= 0:
 		var air_slots={"起跳":0,"跳":1,"跳中":1,"落":1,"跳砍":2,"跳招":2,"摔1":3,"起身":4}
 		var index=5 if victory else air_slots.get(slot,-1)
-		if index>=0 and not phase2:return air[f.hero*6+index]
+		if index>=0 and not has_awakened and f.hero*6+index < air.size():return air[f.hero*6+index]
 	if victory:return motion[0]
-	if f.profile.hud_theme.gauge_type=="river":
+	var attack_poses: Dictionary = art_cfg.get("attack_poses", {})
+	var fallback_style := str(art_cfg.get("fallback_style", f.profile.get("hud_theme", {}).get("gauge_type", "")))
+	if fallback_style=="river":
 		if slot=="万解":return combat[11]
-		if phase2 and slot in ["必杀","上必杀","超必杀","空中必杀"] and progress>=0.30 and progress<0.75:return combat[11]
-		if FY_ATTACK_POSES.has(slot):return combat[pose_index(FY_ATTACK_POSES[slot],progress)]
+		var awakened_cell := int(art_cfg.get("awakened_super_pose_cell", -1))
+		if awakened_cell >= 0 and slot in ["必杀","上必杀","超必杀","空中必杀"] and progress>=0.30 and progress<0.75:return combat[awakened_cell]
+		if attack_poses.has(slot):return combat[pose_index(attack_poses[slot],progress)]
 	else:
 		if slot=="招2":return motion[8]
 		if slot=="必杀":
-			if f.y<0 or f.elapsed+1<int(f.move.hit_frames[0]):return combat[9]
+			var hits: Array = f.move.get("hit_frames", [])
+			var first_hit: int = int(hits[0]) if not hits.is_empty() else 1
+			if f.y<0 or f.elapsed+1<first_hit:return combat[9]
 			return combat[10] if progress<0.73 else combat[7]
-		if slot in ["超必杀","万解"] or (f.lg_berserk>0 and (f.y<0 or arena.phase_scene.get("side",-1)>=0 and arena.fighters[arena.phase_scene.side]==f)):
+		var berserk_active: bool = f.is_berserk_active() if f.has_method("is_berserk_active") else false
+		if slot in ["超必杀","万解"] or (berserk_active and (f.y<0 or arena.phase_scene.get("side",-1)>=0 and arena.fighters[arena.phase_scene.side]==f)):
 			return combat[11]
-		if LG_ATTACK_POSES.has(slot):return combat[pose_index(LG_ATTACK_POSES[slot],progress)]
+		if attack_poses.has(slot):return combat[pose_index(attack_poses[slot],progress)]
 	match slot:
 		"站立","防御恢复":return motion[(arena.tick/10)%4]
 		"走","瞬步":return motion[4+(f.animation_step/3)%4]
@@ -488,12 +537,15 @@ func stage5c_pose(f) -> Dictionary:
 	if f.stun>0:return {}
 	if f.action=="走" and not f.sprint_pose.is_empty():
 		return stage5c_sample(f.sprint_pose.atlas_id, int(f.sprint_pose.cell))
-	if f.action not in arena.Fighter.NORMAL_SLOTS or f.move.get("hit_frames",[]).is_empty():return {}
-	var segment=int(f.action.right(1))
+	var normal_slots := _fighter_normal_slots(f)
+	if f.action not in normal_slots or f.move.get("hit_frames",[]).is_empty():return {}
+	var seg_idx: int = normal_slots.find(f.action)
+	var segment: int = seg_idx + 1
 	var first=int(f.move.hit_frames[0])
 	var id: String = "E-%s-j%d" % [f.profile_id, segment]
-	var pose_end: int = int(f.move.frames)
-	var chained: bool = segment > 1 and f.normal_previous == "砍%d" % (segment - 1)
+	var pose_end: int = maxi(1, int(f.move.get("frames", 1)))
+	var prev_slot: String = str(normal_slots[seg_idx - 1]) if seg_idx > 0 else ""
+	var chained: bool = seg_idx > 0 and f.normal_previous == prev_slot
 	var atlas: Dictionary = arena.stage5c_atlases.get(id, {})
 	var bridge_ticks := 0
 	if not bool(atlas.get("prefer_strike", false)) and chained:
@@ -501,7 +553,7 @@ func stage5c_pose(f) -> Dictionary:
 		if arena.pixel_motion.has("stage5c/"+link):
 			bridge_ticks=mini(LINK_BRIDGE_TICKS,first-1)
 			if f.elapsed<bridge_ticks:return stage5c_sample(link, 2 + f.elapsed)
-	var peak_cell := 7 if f.profile_id=="lg2" and segment<6 else 9
+	var peak_cell: int = f.get_peak_cell(segment) if f.has_method("get_peak_cell") else 9
 	if arena.freeze_ticks > 0 and f.normal_contact_age >= 0 and f.elapsed == f.normal_contact_age:
 		return stage5c_sample(id, peak_cell)
 	var active_end: int = first+arena.normal_active_length(f)-2
@@ -626,14 +678,15 @@ func stage5b_body_pose(f):
 			else:
 				var duration=maxi(1,int(f.move.get("frames",16)))
 				cell=mini(15,4+floori(12.0*float(f.elapsed)/duration))
-				if f.river_parry_spent:cell=maxi(cell,12)
+				var spent: bool = f.is_parry_spent() if f.has_method("is_parry_spent") else false
+				if spent:cell=maxi(cell,12)
 		elif suffix!="":
 			var duration=maxi(2,int(f.move.get("frames",16)))
-			var contact_cells={"fy.si":8,"fy.wi":7,"fy.i":5,"fy2.si":5,"fy2.wi":7,"fy2.i":6,
-				"lg.i":10,"lg.si":7,"lg2.i":10,"lg2.si":7,"lg3.wi":7}
+			var art_cfg := _fighter_art_cfg(f)
+			var contact_cells: Dictionary = art_cfg.get("stage5b_contact_cells", {})
 			var hits=f.move.get("hit_frames",[])
 			var contact=clampi(int(hits[0]) if not hits.is_empty() else duration/2,1,duration-1)
-			var contact_cell=int(contact_cells.get(f.move.get("move_id",""),7))
+			var contact_cell=int(f.move.get("contact_cell", contact_cells.get(f.move.get("move_id",""),7)))
 			var age=clampi(f.elapsed,0,duration-1)
 			if age<=contact:cell=floori(float(age)*contact_cell/contact)
 			else:cell=mini(15,contact_cell+ceili(float(age-contact)*(15-contact_cell)/maxi(1,duration-1-contact)))
@@ -667,15 +720,17 @@ func stage4b_pose(f,include_stage5b=true):
 		var root=arena.stage3c.actor_foot_runtime if c_art else arena.fighter_scales[f.profile_id].legacy_root
 		return {"key":fallback_key,"cell":frame,"texture":arena.pixel_motion[fallback_key][frame],
 			"foot":Vector2(root[0],root[1])}
-	var strike=profile.strikes.get("砍5" if f.action=="砍6" else f.action,{})
+	var normal_slots := _fighter_normal_slots(f)
+	var strike=profile.strikes.get(f.action, profile.strikes.get("砍5", {}) if f.action in normal_slots else {})
 	if strike.is_empty() or f.move.get("hit_frames",[]).is_empty():return {}
 	var first=int(f.move.hit_frames[0])
 	var age=int(f.elapsed)
-	var segment=arena.Fighter.NORMAL_SLOTS.find(f.action)
+	var segment=normal_slots.find(f.action)
 	var shared=f.normal_follow_preview_count()
-	if arena.round_over_ticks==0 and shared>0 and segment<arena.Fighter.NORMAL_SLOTS.size()-1:
-		var outgoing=profile.links[arena.Fighter.NORMAL_SLOTS[segment+1]]
-		if arena.pixel_motion.has("stage4b/"+outgoing.id):
+	if arena.round_over_ticks==0 and shared>0 and segment>=0 and segment<normal_slots.size()-1:
+		var next_slot := str(normal_slots[segment+1])
+		var outgoing=profile.links.get(next_slot, {})
+		if not outgoing.is_empty() and arena.pixel_motion.has("stage4b/"+outgoing.id):
 			# The first two connection poses only recover the outgoing limb. The next cast is still pending.
 			return stage4b_sample(outgoing,stage4b_link_cell(outgoing,shared-1))
 	var link=profile.links.get(f.action,{})
@@ -733,7 +788,10 @@ func stage3c_pose(f,victory=false,profile=""):
 	elif state in ["起跳","跳","跳中","落","落地"]:
 		code="K"
 		desired=6+int(f.animation_step>=3) if state=="落地" else (0 if f.jump_windup>0 else (mini(3,1+f.jump_age/3) if f.vy<-4 else (4 if f.vy<4 else 5)))
-	if not victory and state=="超必杀" and f.move.get("move_id")=="fy2.si" and arena.pixel_motion.has("stage3b/fy-awakened-five"):
+	var art_cfg := _fighter_art_cfg(f)
+	var override_move := str(art_cfg.get("stage3b_super_override_move", ""))
+	var override_atlas := str(art_cfg.get("stage3b_super_override_atlas", ""))
+	if not victory and state=="超必杀" and override_move!="" and f.move.get("move_id")==override_move and arena.pixel_motion.has(override_atlas):
 		return {}
 	var spec=arena.stage3c_body.get([f.profile_id if profile=="" else profile,code],[])
 	if spec.is_empty():return {}

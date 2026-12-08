@@ -1,8 +1,18 @@
 extends RefCounted
 # 坐标使用角色原点，攻击框和受击框同取自 SWF 的显示列表。
+const FighterManifestScript = preload("res://scripts/fighter_manifest/fighter_manifest.gd")
+const FighterRegistryScript = preload("res://scripts/fighter_manifest/fighter_registry.gd")
+
 var data: Dictionary
 var forms: Array
 var profiles: Dictionary
+var manifest = null
+var registry = null
+var phase_handler = null
+var counter_handler = null
+var ext: Dictionary = {}
+var form_index: int = 0
+var normal_slots: Array = ["砍1","砍2","砍3","砍4","砍5","砍6"]
 var profile_id := ""
 var base_profile_id := ""
 var hit_shake_ticks := 0
@@ -20,7 +30,9 @@ var route_tick := 0
 var repeat_until := {}
 var chain_follow := ""
 var chain_expires := 0
-var river_parry_ready := 0
+var river_parry_ready: int:
+	get: return int(ext.get("river_parry_ready", 0))
+	set(value): ext["river_parry_ready"] = value
 var dash_destination := 0.0
 var dash_remaining := 0
 var dash_cross_direction := 0
@@ -54,8 +66,12 @@ var weakened=0
 var cooldown=0
 var space_lock=0
 var transformed=false
-var river_frames=0
-var rewound=false
+var river_frames: int:
+	get: return int(ext.get("river_frames", 0))
+	set(value): ext["river_frames"] = value
+var rewound: bool:
+	get: return bool(ext.get("rewound", false))
+	set(value): ext["rewound"] = value
 var history: Array[Vector2]=[]
 var tint_frames=0
 var hit_color=Color.WHITE
@@ -88,20 +104,40 @@ var phase_frames=0
 var pass_through_frames := 0
 var air_dashes_used := 0
 var cumulative_hurt := 0.0
-var river_water := 200.0
+var river_water: float:
+	get: return float(ext.get("river_water", 200.0))
+	set(value): ext["river_water"] = value
 const RIVER_MAX := 500.0
-var river_parry_spent := false
+var river_parry_spent: bool:
+	get: return bool(ext.get("river_parry_spent", false))
+	set(value): ext["river_parry_spent"] = value
 var profile_parry_spent := false
-var river_parry_tick := 0
+var river_parry_tick: int:
+	get: return int(ext.get("river_parry_tick", 0))
+	set(value): ext["river_parry_tick"] = value
 var move_clean_contact := false
 var ordinary_jump := false
-var river_sealed := false
-var fy_phase2_timer := 0
-var wuzhi_hit_stacks := 0
-var lg_phase := 1
-var lg_berserk := 0
-var lg_exhausted := false
-var lg_analyze_cd := 0
+var river_sealed: bool:
+	get: return bool(ext.get("river_sealed", false))
+	set(value): ext["river_sealed"] = value
+var fy_phase2_timer: int:
+	get: return int(ext.get("fy_phase2_timer", 0))
+	set(value): ext["fy_phase2_timer"] = value
+var wuzhi_hit_stacks: int:
+	get: return int(ext.get("wuzhi_hit_stacks", 0))
+	set(value): ext["wuzhi_hit_stacks"] = value
+var lg_phase: int:
+	get: return int(ext.get("lg_phase", 1))
+	set(value): ext["lg_phase"] = value
+var lg_berserk: int:
+	get: return int(ext.get("lg_berserk", 0))
+	set(value): ext["lg_berserk"] = value
+var lg_exhausted: bool:
+	get: return bool(ext.get("lg_exhausted", false))
+	set(value): ext["lg_exhausted"] = value
+var lg_analyze_cd: int:
+	get: return int(ext.get("lg_analyze_cd", 0))
+	set(value): ext["lg_analyze_cd"] = value
 var reflected_projectile := false
 var clean_hit := false
 var pushbox_half_width=40.0
@@ -162,51 +198,256 @@ const FREE = ["站立","走","防御","防御恢复","跳","跳中","落","落�
 const SUPER_QI_COST = {"必杀":100, "上必杀":100, "超必杀":300, "空中必杀":100}
 const PASSIVE_QI_PER_TICK = 0.0
 const CANCEL = {"setZhao1":"招1","setZhao2":"招2","setZhao3":"招3","setSkill1":"砍技1","setSkill2":"砍技2","setBisha":"必杀","setBishaUP":"上必杀","setBishaSUPER":"超必杀","setDash":"瞬步"}
-func _init(index: int, packs: Array, start_x: float, rules: Dictionary, combat_profiles: Dictionary, base_id: String):
-	base_moves=rules
-	profiles=combat_profiles
-	hero=index
-	# The index still selects the legacy sprite/timeline pack. Profiles drive behavior.
-	base_profile_id=base_id
-	forms=packs
-	data=forms[0]
-	x=start_x
-	rhythm_id=str(get_instance_id())
+func _init(index: int, packs: Array, start_x: float, rules: Dictionary, combat_profiles: Dictionary, base_id: String, manifest_override = null):
+	registry = FighterRegistryScript.shared()
+	base_moves = rules
+	profiles = combat_profiles
+	hero = index
+	base_profile_id = base_id
+	if manifest_override is String and manifest_override != "":
+		manifest = registry.load_manifest_from_path(manifest_override)
+	elif manifest_override != null:
+		manifest = manifest_override
+		registry.register_manifest(manifest)
+	else:
+		manifest = registry.get_manifest(base_id)
+	if manifest != null and base_profile_id == "":
+		base_profile_id = manifest.id
+	forms = packs if not packs.is_empty() else [_build_fallback_pack()]
+	data = forms[0]
+	x = start_x
+	rhythm_id = str(get_instance_id())
 	if ResourceLoader.exists(RHYTHM_SCRIPT):
-		rhythm=load(RHYTHM_SCRIPT).new()
+		rhythm = load(RHYTHM_SCRIPT).new()
+	_sync_handlers_for_base(true)
 	refresh_profile()
 	play("站立")
 
+func _build_fallback_pack() -> Dictionary:
+	var labels := {}
+	var frames_arr := []
+	var base_slots := ["站立","走","防御","防御恢复","起跳","跳","跳中","落","落地","起身","被打","击飞","击飞_落","击飞_弹","击飞_倒","击飞_起","瞬步","万解","摔1"]
+	var chain_slots: Array = manifest.get_normal_chain() if manifest != null else NORMAL_SLOTS
+	for s in base_slots:
+		if not labels.has(s):
+			frames_arr.append({"events": [], "hit": [], "hurt": [[-28, -110, 28, 0]]})
+			labels[s] = frames_arr.size()
+	for s in chain_slots:
+		var slot_s := str(s)
+		if not labels.has(slot_s):
+			frames_arr.append({"events": [], "hit": [], "hurt": [[-28, -110, 28, 0]]})
+			labels[slot_s] = frames_arr.size()
+	if manifest != null:
+		for s in manifest.moves.keys():
+			var slot_s := str(s)
+			if not labels.has(slot_s):
+				frames_arr.append({"events": [], "hit": [], "hurt": [[-28, -110, 28, 0]]})
+				labels[slot_s] = frames_arr.size()
+	return {"labels": labels, "frames": frames_arr}
+
+func _sync_handlers_for_base(reset_ext: bool = false) -> void:
+	if registry == null:
+		registry = FighterRegistryScript.shared()
+	if manifest == null or (base_profile_id != "" and manifest.id != base_profile_id):
+		var found = registry.get_manifest(base_profile_id)
+		if found != null:
+			manifest = found
+	var phase_id := "phase_generic"
+	if manifest != null:
+		phase_id = str(manifest.handlers.get("phase", "phase_generic"))
+	elif profiles.has(base_profile_id):
+		phase_id = str(profiles[base_profile_id].get("transform_rule", {}).get("tracker", "phase_generic"))
+	phase_handler = registry.get_phase_handler(phase_id)
+	if reset_ext:
+		phase_handler.init_state(self)
+
+func get_form_count() -> int:
+	if manifest != null:
+		return maxi(1, manifest.form_count())
+	var rule: Dictionary = profiles.get(base_profile_id, {}).get("transform_rule", {})
+	var phase_profiles = rule.get("phase_profiles", [])
+	return maxi(1, phase_profiles.size()) if phase_profiles is Array else 1
+
+func get_normal_slots() -> Array:
+	return normal_slots if not normal_slots.is_empty() else NORMAL_SLOTS
+
+func is_normal_slot(slot: String) -> bool:
+	return slot in get_normal_slots()
+
+func is_melee_slot(slot: String) -> bool:
+	return is_normal_slot(slot) or slot in ["跳砍","砍技1","砍技2","背身","派生3","派生4"]
+
+func get_art_config() -> Dictionary:
+	if manifest != null:
+		return manifest.get_art_config(profile_id)
+	return profile.get("art", {})
+
+func get_vfx_config() -> Dictionary:
+	if manifest != null:
+		return manifest.get_vfx_config(profile_id)
+	return profile.get("vfx_palette", {})
+
+func get_ai_config() -> Dictionary:
+	if manifest != null:
+		return manifest.get_ai_config(profile_id)
+	return profile.get("ai", {})
+
+func get_combat_config() -> Dictionary:
+	if manifest != null:
+		return manifest.get_combat_config(profile_id)
+	return profile.get("combat", {})
+
+func get_transform_config() -> Dictionary:
+	if profile.has("transform_rule") and profile["transform_rule"] is Dictionary:
+		return profile["transform_rule"]
+	if manifest != null:
+		return manifest.get_transform_config(profile_id)
+	return {}
+
+func get_counter_config() -> Dictionary:
+	if profile.has("counter_policy") and profile["counter_policy"] is Dictionary:
+		return profile["counter_policy"]
+	if manifest != null:
+		return manifest.get_counter_config(profile_id)
+	return {}
+
+func get_gauges_config() -> Array:
+	if manifest != null:
+		return manifest.get_gauges(profile_id)
+	var g = profile.get("gauges", [])
+	return g if g is Array else []
+
+func get_locomotion_family() -> String:
+	var art_cfg := get_art_config()
+	var fam := str(art_cfg.get("locomotion_family", ""))
+	if fam != "":
+		return fam
+	return base_profile_id if base_profile_id != "" else profile_id
+
+func get_peak_cell(segment: int) -> int:
+	if manifest != null:
+		return manifest.get_peak_cell(profile_id, segment, get_normal_slots().size())
+	return 9
+
+func get_air_chase_stop_dist() -> float:
+	return float(get_combat_config().get("air_chase_stop_dist", 52.0))
+
+func is_exhausted() -> bool:
+	return phase_handler.is_exhausted(self) if phase_handler != null else bool(ext.get("exhausted", false))
+
+func is_berserk_active() -> bool:
+	return phase_handler.is_berserk_active(self) if phase_handler != null else false
+
+func is_parry_spent() -> bool:
+	return counter_handler.is_parry_spent(self) if counter_handler != null else profile_parry_spent
+
+func reset_transient() -> void:
+	combo = 0
+	combo_time = 0
+	prior_combo.clear()
+	wall_bounce_spent = false
+	guard_meter = 100.0
+	guard_recovery_delay = 0
+	normal_previous = ""
+	normal_previous_age = 0
+	normal_previous_shared = 0
+	normal_follow_press_age = -1
+	normal_accept_step = -1
+	normal_press_step = -1
+	normal_contact_age = -1
+	normal_contact_kind = ""
+	queued_normal_slot = ""
+	hit_shake_ticks = 0
+	hit_shake_amp = 0.0
+	hit_shake_total = 0
+	if rhythm != null:
+		rhythm.reset(rhythm_id)
+
+func replay_snapshot() -> Dictionary:
+	return {
+		"base_profile_id": base_profile_id,
+		"profile_id": profile_id,
+		"form": form,
+		"form_index": form_index,
+		"transformed": transformed,
+		"x": x, "y": y, "vx": vx, "vy": vy, "face": face,
+		"hp": hp, "hp_max": hp_max, "qi": qi,
+		"stamina": stamina, "guard_meter": guard_meter,
+		"support": support, "action": action, "frame": frame,
+		"elapsed": elapsed, "stun": stun, "invul": invul,
+		"combo": combo, "max_combo": max_combo,
+		"damage_dealt": damage_dealt, "parry_count": parry_count,
+		"ext": ext.duplicate(true),
+	}
+
+func set_form_index(index: int) -> void:
+	var target: int = clampi(index, 0, maxi(0, get_form_count() - 1))
+	ext["form_index"] = target
+	transformed = target > 0
+	refresh_profile()
+
 func refresh_profile():
-	var rule=profiles[base_profile_id].transform_rule
-	var phase=lg_phase if rule.tracker=="dragon_phase" else 1+int(rewound)
-	var id=str(rule.phase_profiles[phase-1])
-	if id==profile_id:return
-	profile_id=id
-	profile=profiles.get(id,{})
-	moves=base_moves.duplicate(true)
-	for label in profile.get("moves",{}):
-		if not moves.has(label):moves[label]={}
-		moves[label].merge(profile.moves[label],true)
-		moves[label].hit_frames=moves[label].hit_frames.map(func(frame_index):return int(frame_index))
-		moves[label]["profile_id"]=id
-	data=forms[int(profile.transform_rule.pack_index)]
+	_sync_handlers_for_base(false)
+	var target_idx: int = phase_handler.resolve_form_index(self) if phase_handler != null else 0
+	var id := ""
+	if manifest != null:
+		var form_def: Dictionary = manifest.get_form_at(target_idx)
+		id = str(form_def.get("id", base_profile_id))
+	else:
+		var rule: Dictionary = profiles.get(base_profile_id, {}).get("transform_rule", {})
+		var phase_profiles: Array = rule.get("phase_profiles", [base_profile_id])
+		id = str(phase_profiles[clampi(target_idx, 0, maxi(0, phase_profiles.size() - 1))])
+	if id == profile_id and form_index == target_idx and not profile.is_empty():
+		return
+	form_index = target_idx
+	ext["form_index"] = target_idx
+	profile_id = id
+	profile = manifest.build_profile_dict(id, profiles) if manifest != null else profiles.get(id, {})
+	normal_slots = manifest.get_normal_chain(id) if manifest != null else NORMAL_SLOTS.duplicate()
+	if rhythm != null:
+		rhythm.set_normal_chain(rhythm_id, normal_slots)
+	var counter_cfg: Dictionary = get_counter_config()
+	var counter_id := str(counter_cfg.get("handler", counter_cfg.get("kind", "counter_generic")))
+	counter_handler = registry.get_counter_handler(counter_id)
+	counter_handler.init_state(self)
+	moves = base_moves.duplicate(true)
+	for label in profile.get("moves", {}):
+		if not moves.has(label):
+			moves[label] = {}
+		moves[label].merge(profile.moves[label], true)
+		var raw_hits = moves[label].get("hit_frames", [])
+		moves[label]["hit_frames"] = raw_hits.map(func(frame_index): return int(frame_index)) if raw_hits is Array else []
+		if not moves[label].has("slot"):
+			moves[label]["slot"] = label
+		moves[label]["profile_id"] = id
+	var pack_idx: int = int(profile.get("transform_rule", {}).get("pack_index", 0))
+	data = forms[clampi(pack_idx, 0, maxi(0, forms.size() - 1))]
 	pending.clear()
 	commands.clear()
 	repeat_until.clear()
-	chain_follow=""
-	route_index=-1
-	route_progress=0
-	notice=""
-	notice_ticks=0
-	ordinary_jump=false
-	signal_fx.append(["profile",id])
+	chain_follow = ""
+	route_index = -1
+	route_progress = 0
+	notice = ""
+	notice_ticks = 0
+	ordinary_jump = false
+	reset_transient()
+	signal_fx.append(["profile", id])
 
 func backing_label(label: String) -> String:
-	if label=="背身":label="砍技1"
-	if data.labels.has(label):return label
-	if label=="砍6" and data.labels.has("砍5"):return "砍5"
-	if moves.get(label,{}).get("frames",0)>0 and data.labels.has("站立"):return "站立"
+	if label == "背身":
+		label = "砍技1"
+	if data.labels.has(label):
+		return label
+	if is_normal_slot(label):
+		var slots := get_normal_slots()
+		var idx := slots.find(label)
+		for prev in range(idx - 1, -1, -1):
+			var candidate := str(slots[prev])
+			if data.labels.has(candidate):
+				return candidate
+	if moves.get(label, {}).get("frames", 0) > 0 and data.labels.has("站立"):
+		return "站立"
 	return ""
 
 func show_notice(message: String):
@@ -242,26 +483,28 @@ func uses_dragon_parry() -> bool:
 	return counter_kind()=="dragon"
 
 func counter_kind() -> String:
-	var policy: Dictionary=profile.counter_policy
-	return str(policy.kind)
+	var policy: Dictionary = get_counter_config()
+	return str(policy.get("kind", "profile"))
 
 func try_command(button: String) -> bool:
 	if not commands.has(button):return false
 	var entry=commands[button]
 	var label=str(entry.label)
+	var slots := get_normal_slots()
 	if label=="normal":
-		if uses_rhythm() and action in NORMAL_SLOTS:
+		if uses_rhythm() and is_normal_slot(action):
 			var following=next_normal_slot()
 			if rhythm.buffer_normal_input(rhythm_id,elapsed,following):queued_normal_slot=following
 			consume([button])
 			return false
-		var continuation=chain_follow if movement.get("stage4d",false) and not locked and tick<chain_expires and chain_follow!="" else "砍1"
+		var first_normal := str(slots[0]) if not slots.is_empty() else "砍1"
+		var continuation=chain_follow if movement.get("stage4d",false) and not locked and tick<chain_expires and chain_follow!="" else first_normal
 		label=next.get("attack",continuation)
 	if label=="摔1" and not entry.get("within_throw",false):return false
 	if label=="超必杀" and y<0:return false
 	if label in ["跳砍","跳招","空中必杀"] and y>=0:return false
 	var base=label
-	var route_direction=profile.transform_rule.directional_routes or entry.get("neutral",true)
+	var route_direction=bool(get_transform_config().get("directional_routes",false)) or entry.get("neutral",true)
 	if route_direction:label=route_for(label)
 	var routed=route_direction and (label!=base or (open_route() and current_route()[route_progress]==base))
 	if routed:
@@ -272,7 +515,7 @@ func try_command(button: String) -> bool:
 			if elapsed<minimum:return false
 	if not can(label) and not routed:return false
 	if movement.get("stage4d",false) and (tick<int(repeat_until.get(label,0)) or
-			(label=="招2" and uses_river_parry() and tick<river_parry_ready)):
+			(counter_handler != null and counter_handler.is_repeat_locked(self, label))):
 		consume([button])
 		return false
 	var cost=float(moves.get(label,{}).get("qi",0))
@@ -281,7 +524,8 @@ func try_command(button: String) -> bool:
 		consume([button])
 		return false
 	if not act(label,-1,routed,entry.face):
-		if base=="招2" and uses_river_parry() and (river_sealed or river_water<float(movement.get("river_parry_min_water",40))):consume([button])
+		if counter_handler != null and counter_handler.should_consume_on_fail(self, base):
+			consume([button])
 		return false
 	if routed:
 		if label!=base:
@@ -346,19 +590,19 @@ func play(label: String):
 	unpaid_cost=0
 	move=moves.get(label,{})
 	elapsed=0
-	if uses_rhythm() and label in NORMAL_SLOTS and not move.get("hit_frames",[]).is_empty():
-		rhythm.on_normal_start(rhythm_id,label,move,int(move.hit_frames[0]))
+	if uses_rhythm() and is_normal_slot(label) and not move.get("hit_frames",[]).is_empty():
+		rhythm.on_normal_start(rhythm_id,label,move,int(move.hit_frames[0]),get_normal_slots())
 	made_contact_at=-1
 	move_clean_contact=false
-	river_parry_spent=false
-	river_parry_tick=0
+	if counter_handler != null:
+		counter_handler.on_play_reset(self)
 	frame=int(data.labels[backing])
 	last=data.frames.size()
 	for value in data.labels.values():
 		if int(value)>frame: last=mini(last,int(value)-1)
 	next.clear()
 	used.clear()
-	steel=lg_berserk>0 and not movement.get("stage4d",false)
+	steel=phase_handler.has_berserk_steel(self) if phase_handler != null else false
 	contact=false
 	strike_branch=""
 	trigger_box=""
@@ -378,7 +622,7 @@ func dash_cancel_open() -> bool:
 	return animation_step + 1 >= int(movement.dash_cancel_tick)
 
 func can(label: String) -> bool:
-	return stun==0 and not lg_exhausted and (not locked or next.has(label) or dash_cancel_open())
+	return stun==0 and not is_exhausted() and (not locked or next.has(label) or dash_cancel_open())
 
 func can_afford(cost: float) -> bool:
 	return qi>=cost if movement.get("stage5a",false) else qi+0.0001>=cost
@@ -390,18 +634,16 @@ func act(label: String, cost: float=-1.0, route_cancel: bool=false, command_face
 	if backing=="" or stun>0 or not (route_cancel or can(label) or (label=="背身" and can(backing))) or not can_afford(cost):return false
 	if command_face!=0 and not (movement.get("stage5c", false) and dash_cancel_open()):face=command_face
 	if movement.get("stage4d",false) and tick<int(repeat_until.get(label,0)):return false
-	if label=="招2" and uses_river_parry():
-		if river_sealed or river_water<float(movement.get("river_parry_min_water",40)):
-			signal_fx.append(["notice","逆流封印"])
-			return false
-		if movement.get("stage4d",false) and tick<river_parry_ready:return false
+	if counter_handler != null and not counter_handler.can_start_counter(self, label):
+		return false
 	if label=="背身" and (backstep_cooldown>0 or space_lock>0):return false
-	if label=="背身" and moves[label].style=="profile_action":backstep_cooldown=100
+	if label=="背身" and moves.get(label,{}).get("style","")=="profile_action":backstep_cooldown=100
 	if label=="万解" and space_lock>0:return false
-	var old_backstep=label=="背身" and moves[label].style!="profile_action"
+	var old_backstep=label=="背身" and moves.get(label,{}).get("style","")!="profile_action"
 	var delayed=cost>0 and moves.get(label,{}).has("startup") and not (movement.get("stage5c",false) and SUPER_QI_COST.has(label))
 	if not delayed and not old_backstep:qi=maxf(0,qi-cost)
-	if label=="砍1":normal_hits=0
+	var slots := get_normal_slots()
+	if not slots.is_empty() and label==str(slots[0]):normal_hits=0
 	if moves.get(label,{}).get("style")=="five_swords":wuzhi_hit_stacks=0
 	cast_serial+=1
 	profile_parry_spent=false
@@ -410,28 +652,26 @@ func act(label: String, cost: float=-1.0, route_cancel: bool=false, command_face
 	var previous_age=elapsed
 	var shared=normal_follow_preview_count()
 	play("砍技1" if old_backstep else label)
-	var segment=NORMAL_SLOTS.find(label)
+	var segment=slots.find(label)
 	if movement.get("stage4d",false):
 		var repeat_ticks=int(move.get("repeat_lock_ticks",0))
 		if repeat_ticks>0:repeat_until[label]=tick+repeat_ticks
-		if label=="招2" and uses_river_parry():
-			river_parry_ready=tick+int(movement.get("river_parry_cooldown_ticks",0))
-			river_water=maxf(0,river_water-float(movement.get("river_parry_water_cost",0)))
+		if counter_handler != null:
+			counter_handler.on_counter_start(self, label)
 		chain_follow=""
 	if segment>=0:
 		vx=0.0
 		normal_accept_step=tick+1
 		normal_press_step=last_attack_press_step
-		if segment>0 and previous_action==NORMAL_SLOTS[segment-1]:
+		if segment>0 and previous_action==str(slots[segment-1]):
 			normal_previous=previous_action
 			normal_previous_age=previous_age
 			normal_previous_shared=shared
 	if delayed and not old_backstep:unpaid_cost=cost
 	if old_backstep:
 		move=moves[label]
-		if profile.counter_policy.dragon_armor_counter and lg_phase>=2:
-			move=move.duplicate()
-			move.merge(move.phase2,true)
+		if counter_handler != null:
+			move = counter_handler.backstep_phase_merge(self, move)
 		banner=36
 		display_name=move.name
 		backstep_origin_face=0
@@ -444,12 +684,13 @@ func uses_rhythm() -> bool:
 	return movement.get("stage5c",false) and rhythm!=null
 
 func next_normal_slot() -> String:
-	var segment=NORMAL_SLOTS.find(action)
-	return NORMAL_SLOTS[segment+1] if segment>=0 and segment<NORMAL_SLOTS.size()-1 else ""
+	var slots := get_normal_slots()
+	var segment=slots.find(action)
+	return str(slots[segment+1]) if segment>=0 and segment<slots.size()-1 else ""
 
 func normal_follow_preview_count() -> int:
 	if uses_rhythm():return 0
-	if normal_follow_press_age<0 or not pending.has("attack") or action not in NORMAL_SLOTS:return 0
+	if normal_follow_press_age<0 or not pending.has("attack") or not is_normal_slot(action):return 0
 	var first_contact=int(move.hit_frames[0])
 	var recovery=maxi(normal_follow_press_age,maxi(first_contact,normal_contact_age))
 	return clampi(elapsed-recovery,0,2)
@@ -458,18 +699,18 @@ func normal_cancel_window() -> bool:
 	var window=move.get("hit_cancel_window",move.get("cancel_window",[])) if move_clean_contact else move.get("cancel_window",[])
 	if window.size()!=2:return false
 	var first=int(window[0])-1
-	if movement.get("stage4d",false) and action in NORMAL_SLOTS and not contact and not move_clean_contact and not move.hit_frames.is_empty():
+	if movement.get("stage4d",false) and is_normal_slot(action) and not contact and not move_clean_contact and not move.hit_frames.is_empty():
 		first=maxi(first,int(move.hit_frames[0]))
 	return elapsed>=first and elapsed<=int(window[1])-1
 
 func update_move_cancels():
-	if uses_rhythm() and action in NORMAL_SLOTS:
+	if uses_rhythm() and is_normal_slot(action):
 		next.clear()
 		var hit_frame=int(move.hit_frames[0])
 		var cancel_open=elapsed>=hit_frame+2 if move_clean_contact else normal_cancel_window()
 		if cancel_open:
 			for label in move.get("cancel_into",[]):
-				if label not in NORMAL_SLOTS and backing_label(label)!="":next[label]=true
+				if not is_normal_slot(label) and backing_label(label)!="":next[label]=true
 		if move_clean_contact and elapsed>=hit_frame+2:
 			next["瞬步"]=true
 			next["跳"]=true
@@ -480,15 +721,16 @@ func update_move_cancels():
 		for label in move.cancel_into:
 			if backing_label(label)=="" or label==action:continue
 			next[label]=true
-			if label in NORMAL_SLOTS:next["attack"]=label
+			if is_normal_slot(label):next["attack"]=label
 		return
-	if action not in NORMAL_SLOTS or not moves.has("砍5"):return
+	var slots := get_normal_slots()
+	if not is_normal_slot(action) or slots.size() < 2 or not moves.has(str(slots[slots.size()-1])):return
 	next.clear()
 	if not normal_cancel_window():return
 	if move_clean_contact and action in ["砍3","砍4"]:next["派生"+action.right(1)]=true
 	for label in ["背身","砍技1","砍技2","招1","招2","招3","必杀","上必杀"]:next[label]=true
-	var following="砍"+str(int(action.right(1))+1)
-	if backing_label(following)!="":
+	var following=next_normal_slot()
+	if following!="" and backing_label(following)!="":
 		next["attack"]=following
 		next[following]=true
 
@@ -501,10 +743,10 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 	if pressed.get("attack",false):
 		last_attack_press_step=tick+1
 		var modifier=["up","down","jump","dash"].any(func(key):return down.get(key,false) or pressed.get(key,false))
-		if not modifier and action in NORMAL_SLOTS and not pending.has("attack"):
+		if not modifier and is_normal_slot(action) and not pending.has("attack"):
 			normal_follow_press_age=elapsed
-	if uses_river_parry() and action=="招2" and elapsed>=river_parry_duration():
-		play("站立")
+	if counter_handler != null:
+		counter_handler.on_input_tick(self)
 	update_move_cancels()
 	for key in pressed:
 		if pressed[key]:
@@ -526,7 +768,7 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 		cooldown=720
 		signal_fx.append(["assist",4 if assist==2 or pending.has("assist_sword") else assist*2+int(pending.has("assist_alt"))])
 		consume(["assist","assist_alt","assist_sword"])
-	if lg_exhausted:
+	if is_exhausted():
 		for button in pending.keys():consume([button])
 		return
 	if stun<=0:hurt_alternator=0
@@ -574,6 +816,9 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 			if follow_launch and action == "跳砍":
 				vx = other.vx
 				vy = other.vy
+				var hits: Array = move.get("hit_frames", [])
+				var hold_pass: int = int(hits[0]) + 1 if not hits.is_empty() else 9
+				pass_through_frames = maxi(pass_through_frames, hold_pass)
 		elif dash and try_dash(other,dir,low,up):consume(["dash"])
 		elif k and (not locked or dash_cancel_open() or (not modern and action=="瞬步" and animation_step>=int(movement.get("dash_cancel_tick",7)))):
 			if modern and low:
@@ -590,7 +835,7 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 		commands.super.label="空中必杀"
 		try_command("super")
 		consume(["jump"])
-	elif a and k and not transformed and act("万解"):
+	elif a and k and can_manual_transform() and act("万解"):
 		consume(["attack","jump"])
 	elif try_command("super") or try_command("attack") or try_command("skill"):
 		pass
@@ -701,8 +946,9 @@ func try_dash(other,dir,low,up):
 		pass_through_frames=8
 		invul=maxi(invul,12)
 		x=clampf(x+direction*float(distance),left_edge,right_edge)
-	if not movement.get("stage5a",false) and profile.vfx_palette.dash_style=="blood_dash":
-		signal_fx.append(["vfx_front",profile.vfx_palette.dash_style,x,y-64,face])
+	var dash_style := str(get_vfx_config().get("dash_style", ""))
+	if not movement.get("stage5a",false) and dash_style=="blood_dash":
+		signal_fx.append(["vfx_front",dash_style,x,y-64,face])
 	vx=0
 	if up:
 		ordinary_jump=false
@@ -739,7 +985,7 @@ func begin_stage5c_dash(other, dir: int, low: bool, up: bool, immunity: int, sub
 			arrival_face = -toward
 			cross_direction = toward
 		elif launch_chase or (other.y < -36.0 and (up or combo > 0 or move_clean_contact)):
-			target_x = other.x - toward * 52.0
+			target_x = other.x - toward * get_air_chase_stop_dist()
 			target_y = clampf(other.y + 8.0, -360.0, -24.0)
 			arrival_face = toward
 			pursuing = true
@@ -782,89 +1028,45 @@ func begin_stage5c_dash(other, dir: int, low: bool, up: bool, immunity: int, sub
 	signal_fx.append(["move", "瞬步", moves.get("瞬步", {})])
 
 func river_parry_duration() -> int:
+	if counter_handler != null and counter_handler.has_method("parry_duration"):
+		return int(counter_handler.call("parry_duration", self))
 	if movement.get("stage4d",false):
 		return int(movement.get("river_parry_duration_ticks",18))
 	return int(movement.get("river_parry_total_ticks",20))
 
 func begin_combat_tick():
-	if uses_river_parry() and action=="招2":river_parry_tick=elapsed+1
+	if counter_handler != null:
+		counter_handler.on_combat_tick(self)
 
 func river_parry_state() -> String:
-	if not uses_river_parry() or action!="招2" or stun>0 or hp<=0:return ""
-	if river_parry_spent:return "成功"
-	if river_parry_tick<int(movement.get("river_parry_first_tick",4)):return "起手"
-	if river_parry_tick<=mini(river_parry_duration(),int(movement.get("river_parry_last_tick",12))):return "可弹反"
-	return "收招"
+	return counter_handler.parry_state(self) if counter_handler != null else ""
 
 func parry_window() -> Vector2i:
-	if uses_river_parry():
-		return Vector2i(movement.get("river_parry_first_tick",4),movement.get("river_parry_last_tick",12))
-	if uses_dragon_parry():return Vector2i(4,18)
+	if counter_handler != null:
+		return counter_handler.parry_window(self)
 	var skill=moves.get("招2",{})
 	var start=int(skill.get("startup",4))
 	return Vector2i(start,start+int(skill.get("active",10))-1)
 
 func parry_open() -> bool:
-	if uses_river_parry():return river_parry_state()=="可弹反"
-	if action!="招2" or stun>0:return false
-	if uses_dragon_parry():
-		return elapsed in range(15,30) if movement.get("stage5c",false) else elapsed>=4 and elapsed<=18
-	var window=parry_window()
-	return not profile_parry_spent and elapsed+1>=window.x and elapsed+1<=window.y
+	return counter_handler.parry_open(self) if counter_handler != null else false
+
 func parry(source,hit: Dictionary,projectile: bool):
-	var previous_water=river_water
-	var previous_hp=source.hp
-	parry_count+=1
-	qi=minf(300,qi+(18.0 if movement.get("stage5a",false) else 20.0))
-	hit_color=Color.GOLD
-	if uses_river_parry():
-		river_parry_spent=true
-		if movement.get("stage4d",false):
-			river_water=minf(RIVER_MAX,river_water+float(movement.get("river_parry_water_refund",0)))
-		else:river_water=maxf(0,river_water-float(hit.power)*float(movement.get("river_parry_water_per_damage",0.85)))
-		if river_water==0:river_sealed=true
-		signal_fx.append(["river_parry"])
-	else:
-		profile_parry_spent=true
-		invul=4
-		next["招1"]=true
-		next["砍1"]=true
-	signal_fx.append(["hit","逆流" if uses_river_parry() else ("九龙" if uses_dragon_parry() else "护印"),[14,10,6,0.30,6,32],0,hit])
-	
-	reflected_projectile=projectile
-	if profile.counter_policy.dragon_armor_counter and lg_phase>=2 and profile.counter_policy.followup=="":nine_dragon_counter(source)
-	if profile.counter_policy.followup!="":
-		signal_fx.append(["counter",move.duplicate(true)])
-	if not projectile and profile.counter_policy.reflects_melee:
-		var counter=float(hit.power)*float(movement.get("river_parry_reflect_multiplier",1.5))
-		if movement.get("stage4d",false) and uses_river_parry():
-			counter=minf(counter,float(movement.get("river_parry_reflect_cap",130)))+float(movement.get("river_parry_counter_damage",14))
-		source.gain_hurt_qi(damage_target(source,counter))
-		source.vx=40*face*0.26
-		source.stun=maxi(source.stun,36)
-		if source.locked and not source.move.is_empty():
-			source.signal_fx.append(["interrupt",source.cast_serial,source.move.slot,source.unpaid_cost])
-		source.jump_windup=0
-		source.landing_frames=0
-		source.play("被打")
-	signal_fx.append(["log","parry_success cast=%d tick=%d projectile=%s incoming_hp=%.2f->%.2f water=%.2f->%.2f"%[cast_serial,river_parry_tick if uses_river_parry() else elapsed+1,projectile,previous_hp,source.hp,previous_water,river_water]])
+	if counter_handler != null:
+		counter_handler.on_parry_success(self, source, hit, projectile)
 
 func advance_move(other):
 	var duration=int(move.get("frames",0))
 	if duration==0:return false
-	if uses_river_parry() and action=="招2":
-		if elapsed>=river_parry_duration():
-			play("站立")
-		else:
-			elapsed+=1
-			if elapsed%2==0:frame=mini(last,frame+1)
+	if counter_handler != null and counter_handler.on_advance_move(self):
 		return true
-	if action=="招2" and elapsed>=20 and (uses_dragon_parry() or uses_river_parry()):
-		next["砍1"]=true
-		next["招1"]=true
-	var normal=action in NORMAL_SLOTS
+	if counter_handler != null:
+		counter_handler.on_advance_move_cancels(self)
+	var slots := get_normal_slots()
+	var normal=is_normal_slot(action)
+	var last_normal := str(slots[slots.size() - 1]) if not slots.is_empty() else ""
 	for event in row().events:
-		if normal and not moves.has("砍5") and event[0]=="setAttack":
+		if normal and (last_normal == "" or not moves.has(last_normal)) and event[0]=="setAttack":
 			var following=str(event[1])
 			if data.labels.has(following):
 				next["attack"]=following
@@ -872,15 +1074,15 @@ func advance_move(other):
 	var window=move.get("cancel_window",[])
 	update_move_cancels()
 	if (not movement.get("stage4d",false) or not move.has("cancel_into")) and window.size()==2 and elapsed>=int(window[0])-1 and elapsed<=int(window[1])-1:
-		if move.get("slot")=="背身":next["砍1"]=true
+		if move.get("slot")=="背身":next[str(slots[0]) if not slots.is_empty() else "砍1"]=true
 		elif action=="砍技1" or action=="砍技2":next["招3"]=true
 		if action=="招1":next["必杀"]=true
 		if action=="摔1":next["必杀"]=true
 		if action=="瞬步":
 			for label in moves:next[label]=true
-		if action=="招3":next["砍1"]=true
+		if action=="招3":next[str(slots[0]) if not slots.is_empty() else "砍1"]=true
 		if action=="跳砍":next["跳招"]=true
-	if move.get("slot")=="背身" and move.style!="profile_action":
+	if move.get("slot")=="背身" and move.get("style","")!="profile_action":
 		backstep_charge+=1
 		if elapsed==24 and held.get("attack",false) and backstep_charge<48:return true
 		if elapsed==24:
@@ -892,20 +1094,21 @@ func advance_move(other):
 		if elapsed==26:
 			backstep_origin_face=other.face
 			other.turn_window=16
-			if move.style!="dragon_gate":
+			if move.get("style","")!="dragon_gate":
 				x=clampf(other.x-other.face*96,left_edge,right_edge)
 				face=1 if x<other.x else -1
 	var commit_tick=int(move.get("startup",0))
-	if move.get("style")=="five_swords":commit_tick=mini(commit_tick,int(move.hit_frames[0]))
+	if move.get("style")=="five_swords" and not move.get("hit_frames",[]).is_empty():commit_tick=mini(commit_tick,int(move.hit_frames[0]))
 	if unpaid_cost>0 and elapsed+1>=commit_tick:
 		var spend=unpaid_cost
-		if move.style=="five_swords":signal_fx.append(["log","wuzhi_cost cast=%d qi=%.2f"%[cast_serial,spend]])
+		if move.get("style")=="five_swords":signal_fx.append(["log","wuzhi_cost cast=%d qi=%.2f"%[cast_serial,spend]])
 		qi=maxf(0,qi-spend)
 		unpaid_cost=0
-		if move.style in ["five_swords","sword_waves","pillar","palm_press"] or (move.style=="profile_action" and action in ["上必杀","超必杀"]) or (profile.transform_rule.manual=="dragon" and action=="万解"):signal_fx.append(["cut",action])
+		var manual_mode := str(get_transform_config().get("manual", ""))
+		if move.get("style","") in ["five_swords","sword_waves","pillar","palm_press"] or (move.get("style","")=="profile_action" and action in ["上必杀","超必杀"]) or (manual_mode in ["dragon","advance"] and action=="万解"):signal_fx.append(["cut",action])
 	if normal and not move.hit_frames.is_empty():
 		advance_normal_step(other, int(move.hit_frames[0]))
-	var hit_frame=elapsed if move.get("slot")=="背身" and move.style!="profile_action" else elapsed+1
+	var hit_frame=elapsed if move.get("slot")=="背身" and move.get("style","")!="profile_action" else elapsed+1
 	if not normal and move.hit_frames.has(hit_frame):
 		signal_fx.append(["strike",move,move.hit_frames.find(hit_frame)])
 	elapsed+=1
@@ -915,9 +1118,9 @@ func advance_move(other):
 	if elapsed>=duration:
 		if not move.get("sfx",[]).is_empty() and action in ["跳招","空中必杀"]:signal_fx.append(["motion",move.sfx[2]])
 		if movement.get("stage4d",false) and normal and contact:
-			var following=NORMAL_SLOTS.find(action)+1
-			if not uses_rhythm() and following<NORMAL_SLOTS.size() and NORMAL_SLOTS[following] in move.get("cancel_into",[]):
-				chain_follow=NORMAL_SLOTS[following]
+			var following_idx=slots.find(action)+1
+			if not uses_rhythm() and following_idx>0 and following_idx<slots.size() and str(slots[following_idx]) in move.get("cancel_into",[]):
+				chain_follow=str(slots[following_idx])
 				chain_expires=tick+int(movement.get("normal_chain_reset_ticks",0))
 		if action=="万解":transform_now()
 		else:play("落" if y<0 else "站立")
@@ -955,43 +1158,28 @@ func replenish_training_resources() -> void:
 	stamina = 100.0
 	guard_meter = 100.0
 	guard_recovery_delay = 0
-	river_water = RIVER_MAX
-	river_sealed = false
 	support = 100.0
 	cooldown = 0
+	if phase_handler != null:
+		phase_handler.replenish_training(self)
+	else:
+		river_water = RIVER_MAX
+		river_sealed = false
+
+func can_manual_transform() -> bool:
+	var tr: Dictionary = get_transform_config()
+	var manual_mode := str(tr.get("manual", "none"))
+	if manual_mode == "advance":
+		return form_index + 1 < get_form_count()
+	return not transformed
 
 func transform_now():
-	if form!=0:return
-	form=1
-	transformed=true
-	var manual=str(profile.transform_rule.manual)
-	if manual=="dragon":
-		lg_phase=2
-		refresh_profile()
-	elif manual=="river":river_frames=360
-	play("站立")
-	if manual=="dragon":
-		display_name=profile.title
-		banner=36
+	if phase_handler != null:
+		phase_handler.on_manual_transform(self)
 
 func advance_phase():
-	lg_analyze_cd=maxi(0,lg_analyze_cd-1)
-	if training_resources:
-		return
-	fy_phase2_timer=maxi(0,fy_phase2_timer-1)
-	if profile.hud_theme.gauge_type=="river":
-		if river_water>=RIVER_MAX:river_sealed=false
-	elif profile.transform_rule.phase_drain_per_second>0 and hp>hp_max*profile.transform_rule.phase_drain_floor:
-		hp=maxf(hp_max*profile.transform_rule.phase_drain_floor,hp-hp_max*profile.transform_rule.phase_drain_per_second/60.0)
-	elif lg_phase==3 and not lg_exhausted:
-		lg_berserk=maxi(0,lg_berserk-1)
-		if lg_berserk==0:
-			lg_exhausted=true
-			hp=1.0
-			invul=0
-			play("被打")
-			stun=90
-			signal_fx.append(["notice","三气散尽 · 寿尽"])
+	if phase_handler != null:
+		phase_handler.on_tick(self)
 
 func advance(other):
 	if impact_hold>0:
@@ -1036,7 +1224,7 @@ func advance(other):
 	var prior_x=x
 	var stage5c_dash: bool = movement.get("stage5c", false) and dash_remaining > 0
 	if stage5c_dash and dash_remaining > 1 and dash_follow_launch:
-		dash_destination = clampf(other.x - dash_arrival_face * 52.0, left_edge, right_edge)
+		dash_destination = clampf(other.x + other.vx * 0.5 - dash_arrival_face * get_air_chase_stop_dist(), left_edge, right_edge)
 		dash_target_y = clampf(other.y + 8.0, -360.0, -24.0)
 	var steer_dash_height := stage5c_dash and dash_remaining > 1 and is_finite(dash_target_y)
 	if dash_remaining>0:
@@ -1198,7 +1386,7 @@ func advance(other):
 					trigger_box=ps[0]
 					strike_branch=ps[1]
 			"fire","addAttacker":
-				if not movement.get("stage5a",false) or (action!="瞬步" and action not in MELEE_SLOTS):
+				if not movement.get("stage5a",false) or (action!="瞬步" and not is_melee_slot(action)):
 					signal_fx.append(["projectile",ps[0].trim_suffix("atm"),e[2] if e.size()>2 else {}])
 			"doWanKai":
 				transform_now()
@@ -1224,8 +1412,9 @@ func rect(raw: Array) -> Rect2:
 	return Rect2(left,y+raw[1],raw[2]-raw[0],raw[3]-raw[1])
 func damage_taken_multiplier() -> float:
 	if not movement.get("stage4d",false):return 1.0
-	if profile_id=="lg3" and lg_berserk<=0:return 1.0
-	return float(profile.transform_rule.get("damage_taken_multiplier",1.0))
+	if phase_handler != null:
+		return phase_handler.damage_taken_multiplier(self)
+	return float(get_transform_config().get("damage_taken_multiplier",1.0))
 
 func damage_target(target, power: float, tally: bool=true) -> float:
 	var damage=maxf(0.0,power*target.damage_taken_multiplier())
@@ -1236,6 +1425,9 @@ func damage_target(target, power: float, tally: bool=true) -> float:
 	return damage
 
 func nine_dragon_counter(source):
+	if counter_handler != null and counter_handler.has_method("trigger_armor_burst"):
+		counter_handler.call("trigger_armor_burst", self, source)
+		return
 	signal_fx.append(["vfx_front","nine_dragon_burst",x,y-70,face])
 	if absf(source.x-x)<=135 and absf(source.y-y)<100:
 		source.gain_hurt_qi(damage_target(source,45))
@@ -1258,7 +1450,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 		parry(source,h,projectile)
 		return true
 	impact_type=type
-	var failed=action=="招2" and uses_river_parry()
+	var failed=counter_handler != null and counter_handler.is_counter_fail_state(self)
 	var guard=action=="防御" and type!=11
 	var broken=guard and (h.get("isBreakDef",false) or type in [5,6])
 	var stage5c=movement.get("stage5c",false)
@@ -1273,11 +1465,12 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	if flight_age>0 and not modern:power*=pow(0.85,juggle_hits+1)
 	var slot=str(h.get("slot",source.action))
 	var attacker_profile=profiles.get(h.get("profile_id",source.profile_id),source.profile)
-	var improved=float(attacker_profile.transform_rule.damage_multiplier)
-	var cast_move=attacker_profile.moves.get(slot,source.base_moves.get(slot,{}))
+	var improved=float(attacker_profile.get("transform_rule",{}).get("damage_multiplier",1.0))
+	var cast_move=attacker_profile.get("moves",{}).get(slot,source.base_moves.get(slot,source.moves.get(slot,{})))
 	var raw_kb = h.get("knockback", cast_move.get("knockback", null)) if stage5c else null
-	var analyze=profile.counter_policy.analyze_special and lg_phase==1 and lg_analyze_cd==0 and not slot.begins_with("砍") and not guard
-	var armor=((steel and elapsed<8) or move.get("super_armor",false) and elapsed<int(move.get("armor_frames",999)) or (uses_dragon_parry() and action=="招2")) and not broken
+	var analyze=counter_handler != null and counter_handler.should_analyze_special(self, slot, guard)
+	var counter_armor=counter_handler != null and counter_handler.has_counter_armor(self)
+	var armor=((steel and elapsed<8) or (move.get("super_armor",false) and elapsed<int(move.get("armor_frames",999))) or counter_armor) and not broken
 	var scaling=1.0 if guard and not broken else maxf(0.35,pow(0.92,source.combo))
 	if modern and (not guard or broken):
 		scaling=1.0-float(movement.get("combo_scaling_step",0.06))*source.combo
@@ -1306,9 +1499,8 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 		source.combo+=1
 		source.max_combo=maxi(source.max_combo,source.combo)
 		source.prior_combo[slot]=source.tick+int(movement.get("same_move_lock_ticks",45)) if modern else true
-		if source.profile.hud_theme.gauge_type=="river":
-			source.river_water=minf(RIVER_MAX,source.river_water+(18.0 if slot.begins_with("砍") else 24.0))
-			if source.river_water>=RIVER_MAX:source.river_sealed=false
+		if source.phase_handler != null:
+			source.phase_handler.on_hit_dealt(source, self, slot, h, true)
 		if not armor and not analyze:cumulative_hurt+=damage
 	source.contact=true
 	if source.y<0:
@@ -1325,10 +1517,10 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	signal_fx.append(["hit","破防" if broken else ("防御" if guard else ""),tier,damage,h])
 	if failed:signal_fx.append(["log","parry_fail frame=%d"%river_parry_tick])
 	if broken:weakened=90
-	if analyze:
-		lg_analyze_cd=480
-		signal_fx.append(["notice","四眼·解析"])
-	if profile.counter_policy.dragon_armor_counter and lg_phase>=2 and armor:nine_dragon_counter(source)
+	if analyze and counter_handler != null:
+		counter_handler.on_analyze_special(self)
+	if armor and counter_handler != null:
+		counter_handler.on_armor_hit(self, source)
 	if (armor and not failed and not broken) or analyze:
 		source.combo_time=maxi(source.combo_time,int(movement.get("combo_scaling_reset_ticks",90)) if modern else 24)
 		return true
@@ -1337,7 +1529,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	var old=stun
 	var launches: bool = type in [3, 5]
 	# Stage 5C normals author their launch in the vertical knockback. Hit type still controls impact feedback.
-	if stage5c and slot in NORMAL_SLOTS and raw_kb is Array and raw_kb.size() >= 2:
+	if stage5c and source.is_normal_slot(slot) and raw_kb is Array and raw_kb.size() >= 2:
 		launches = float(raw_kb[1]) < 0.0 and clean_hit
 	var fly: bool = launches or y < 0 or h.get("dive", false) or (h.get("finisher", false) and not guard)
 	var push={0:6,1:10,2:18,3:0,5:40,6:24,11:0}.get(type,10)
@@ -1398,36 +1590,19 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 				if clean_hit and kb_y< -8.0 and flight_age==1:vy=minf(vy,kb_y)
 			else:
 				var slide_px: float = kb_x if clean_hit else kb_x*0.65
-				var follow_index := NORMAL_SLOTS.find(slot) + 1
-				if clean_hit and y >= 0.0 and source.y >= 0.0 and follow_index > 0 and follow_index < NORMAL_SLOTS.size():
+				var source_slots: Array = source.get_normal_slots()
+				var follow_index := source_slots.find(slot) + 1
+				if clean_hit and y >= 0.0 and source.y >= 0.0 and follow_index > 0 and follow_index < source_slots.size():
 					# Reserve travel for the last windup step and the per-tick recoil integration.
-					var follow_move: Dictionary = source.moves.get(NORMAL_SLOTS[follow_index], {})
+					var follow_move: Dictionary = source.moves.get(str(source_slots[follow_index]), {})
 					var follow_step := float(follow_move.get("step", 0.0))
 					var room := NORMAL_FOLLOW_CONTACT_RANGE + follow_step * 0.9 - absf(x - source.x)
 					slide_px = minf(slide_px, maxf(0.0, room - 3.0))
 				vx=float(source.face)*sqrt(2.4*slide_px)
 	return true
 func revive():
-	var rule: Dictionary=profile.transform_rule
-	if rule.tracker=="dragon_phase":
-		if lg_phase<rule.phase_profiles.size() and not lg_exhausted and hp<=hp_max*rule.revive_hp_threshold:
-			lg_phase=3
-			lg_berserk=int(movement.get("lg_berserk_ticks",360))
-			form=1
-			transformed=true
-			refresh_profile()
-			recover_phase(float(rule.revive_hp),75,profile.title)
-			signal_fx.append(["lg_sanqi_phase3"])
-		return
-	if rule.tracker!="rewind" or hp>hp_max*rule.revive_hp_threshold or rewound:return
-	rewound=true
-	form=1
-	transformed=true
-	refresh_profile()
-	river_water=maxf(river_water,300.0)
-	fy_phase2_timer=1620
-	recover_phase(float(rule.revive_hp),60,"春秋蝉")
-	signal_fx.append(["fy_cicada_phase2"])
+	if phase_handler != null:
+		phase_handler.on_revive(self)
 
 func recover_phase(ratio: float, immunity: int, title: String):
 	if locked and not move.is_empty():
