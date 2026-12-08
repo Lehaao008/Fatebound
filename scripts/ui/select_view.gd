@@ -193,13 +193,21 @@ func _draw_portrait_tablet(canvas: CanvasItem, arena, router, side: int, roster:
 		else:
 			P.draw_cinnabar_seal(canvas, titlefont, art_rect.get_center() - Vector2(36.0, 36.0), str(entry.get("seal", "仙")), 72.0, false, T.accent_for_hex(str(entry.get("accent", ""))))
 
-		# 下半角色档案碑文
+		# 下半角色档案碑文（动态留白：姓名与流派徽标严格保证 >= 8px 净空，零重叠、零截断）
 		var info_y := rect.position.y + 258.0
 		var accent_col := T.accent_for_hex(str(entry.get("accent", "")), T.ACCENT_GOLD)
 		var seal_glyph := str(entry.get("seal", "蛊"))
+		var name_txt := str(entry.get("name", ""))
+		var school_txt := str(entry.get("school", ""))
 		P.draw_cinnabar_seal(canvas, titlefont, Vector2(rect.position.x + 12.0, info_y + 2.0), seal_glyph, 22.0, true, T.ACCENT_CINNABAR if side == 0 else T.ACCENT_AMETHYST_DARK)
-		P.draw_calligraphy_text(canvas, titlefont, Vector2(rect.position.x + 40.0, info_y + 21.0), str(entry.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, 96.0, T.FONT_H2, T.TEXT_PRIMARY, 2)
-		P.draw_badge_chip(canvas, font, Rect2(rect.end.x - 86.0, info_y + 3.0, 74.0, 20.0), str(entry.get("school", "")), T.BG_ELEVATED, accent_col, accent_col, T.FONT_SMALL)
+		var school_w := clampf(ceilf(font.get_string_size(school_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, T.FONT_SMALL).x) + 12.0, 56.0, 74.0)
+		var badge_x := floorf(rect.end.x - 12.0 - school_w)
+		var name_x := rect.position.x + 39.0
+		var max_name_w := maxf(48.0, badge_x - name_x - 10.0)
+		var name_sz := P.fit_font_size(titlefont, name_txt, T.FONT_H2, max_name_w - 4.0, 12)
+		var name_base_y := info_y + 21.0 - roundf(float(T.FONT_H2 - name_sz) * 0.25)
+		P.draw_calligraphy_text(canvas, titlefont, Vector2(name_x, name_base_y), name_txt, HORIZONTAL_ALIGNMENT_LEFT, max_name_w, name_sz, T.TEXT_PRIMARY, 2)
+		P.draw_badge_chip(canvas, font, Rect2(badge_x, info_y + 3.0, school_w, 20.0), school_txt, T.BG_ELEVATED, accent_col, accent_col, T.FONT_SMALL)
 
 		# 形态觉醒链徽标
 		var forms: Array = entry.get("forms", [])

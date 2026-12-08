@@ -3,8 +3,6 @@ extends RefCounted
 
 const SCHEMA_ID := "fatebound.fighter/1"
 const DEFAULT_NORMAL_CHAIN := ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"]
-const DEFAULT_FORM_REACH_SCALES := {"fy2": 1.12, "lg2": 1.25, "lg3": 1.48}
-const DEFAULT_FORM_HEIGHT_SCALES := {"lg2": 1.12, "lg3": 1.28}
 
 var schema: String = ""
 var id: String = ""
@@ -181,7 +179,6 @@ func get_combat_config(form_id: String = "") -> Dictionary:
 
 func get_transform_config(form_id: String = "") -> Dictionary:
 	var f: Dictionary = get_form(form_id) if form_id != "" else get_form_at(0)
-	var fid := str(f.get("id", form_id if form_id != "" else id))
 	var raw_tr = f.get("transform", {})
 	var tr: Dictionary = raw_tr.duplicate(true) if raw_tr is Dictionary else {}
 	if not tr.has("phase_profiles"):
@@ -195,9 +192,9 @@ func get_transform_config(form_id: String = "") -> Dictionary:
 	if not tr.has("damage_taken_multiplier"):
 		tr["damage_taken_multiplier"] = 1.0
 	if not tr.has("normal_reach_scale"):
-		tr["normal_reach_scale"] = float(DEFAULT_FORM_REACH_SCALES.get(fid, 1.0))
+		tr["normal_reach_scale"] = 1.0
 	if not tr.has("normal_height_scale"):
-		tr["normal_height_scale"] = float(DEFAULT_FORM_HEIGHT_SCALES.get(fid, 1.0))
+		tr["normal_height_scale"] = 1.0
 	if not tr.has("normal_damage_scale"):
 		tr["normal_damage_scale"] = 1.0
 	if not tr.has("directional_routes"):
