@@ -121,6 +121,31 @@ try {
     if (!(Test-Path -LiteralPath $exePath -PathType Leaf)) {
         throw "复制可执行文件模板失败：$exePath"
     }
+
+    Write-Host "[2.5/5] 正在沙盒内执行发行包默认键位(J=74)与四轨音量冒烟自检..." -ForegroundColor Yellow
+    $smokeScript = Join-Path $cacheDir 'smoke_verify_defaults.gd'
+    $smokeLog = Join-Path $cacheDir 'smoke_verify.log'
+    $smokeGd = @'
+extends SceneTree
+func _initialize():
+	call_deferred("run")
+func run():
+	var arena = load("res://main.tscn").instantiate()
+	root.add_child(arena)
+	arena.set_physics_process(false)
+	var p1_atk: int = int(arena.bindings[0][4])
+	var p1_label: String = str(arena.key_label_for(0, 4))
+	var vols: Array = arena.audio_settings.volumes
+	var ok: bool = (p1_atk == KEY_J and p1_label == "J" and vols == [100, 100, 100, 100] and not bool(arena.audio_settings.muted))
+	print("RELEASE_PCK_SMOKE p1_atk=", p1_atk, " label=", p1_label, " volumes=", vols, " pass=", ok)
+	quit(0 if ok else 1)
+'@
+    [System.IO.File]::WriteAllText($smokeScript, $smokeGd, [System.Text.UTF8Encoding]::new($false))
+    & $Godot --headless --log-file $smokeLog --main-pack $pckPath --script $smokeScript | Out-Null
+    if ($LASTEXITCODE -ne 0 -or !(Select-String -LiteralPath $smokeLog -Pattern 'RELEASE_PCK_SMOKE .*pass=true' -Quiet)) {
+        $tail = (Get-Content -LiteralPath $smokeLog -Tail 25 -ErrorAction SilentlyContinue) -join "`n"
+        throw "发行包沙盒自检失败 (ExitCode=$LASTEXITCODE)`n$tail"
+    }
 } finally {
     $env:APPDATA = $priorRoaming
     $env:LOCALAPPDATA = $priorLocal
