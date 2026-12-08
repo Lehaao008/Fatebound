@@ -1,10 +1,11 @@
 extends SceneTree
-## 三组极端镜头参数下重放标准对局 G1~G6，逐 tick 比对 arena.replay_snapshot() 与 tools/golden 的哈希。
-## 每组 4,800 tick（G1~G5 各 720 + G6 1,200），三组合计 14,400 tick；任一 tick 不一致即失败。
-## 用法：godot --headless --path . --script tools/qa-camera-isolation.gd [golden 目录]
+## 三组极端镜头参数 + UI/音量/平滑HUD 扰动下重放 Stage 8 标准对局 G1~G12，
+## 逐 tick 比对定点 Canonical 链式 SHA-256（与 tools/qa-golden-match.gd 同源）。
+## 用法：godot --headless --path . --script tools/qa-camera-isolation.gd -- [golden 目录] [--approved-ids G2,G5]
 
 const MAIN := preload("res://main.tscn")
-const IDS := ["G1", "G2", "G3", "G4", "G5", "G6"]
+const Golden := preload("res://tools/qa-golden-match.gd")
+const IDS := Golden.IDS
 const GROUPS := [
 	{"name": "near-hard-follow", "zoom_near": 1.6, "zoom_far": 1.5, "zoom_sep_start": 0.0, "zoom_sep_span": 1.0,
 		"deadzone_screen": 0.0, "omega_x": 60.0, "omega_z": 40.0, "omega_y": 60.0,
@@ -24,37 +25,88 @@ func _initialize() -> void:
 
 func run() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	var folder: String = args[0] if args.size() == 1 else "res://tools/golden"
+	var folder: String = "res://tools/golden"
+	var approved_ids: Dictionary = {}
+	var idx: int = 0
+	if idx < args.size() and not args[idx].begins_with("--"):
+		folder = args[idx]
+		idx += 1
+	while idx < args.size():
+		if args[idx] == "--approved-ids" and idx + 1 < args.size():
+			idx += 1
+			for part: String in args[idx].split(",", false):
+				var trimmed: String = part.strip_edges()
+				if not trimmed.is_empty():
+					approved_ids[trimmed] = true
+		else:
+			printerr("Unknown argument: ", args[idx])
+			quit(2)
+			return
+		idx += 1
+
+	var started_ms: int = Time.get_ticks_msec()
 	var arena: Node = MAIN.instantiate()
 	root.add_child(arena)
 	arena.set_physics_process(false)
+
+	var cases: Dictionary = {}
+	var expected_per_group: int = 0
+	for id: String in IDS:
+		var data: Dictionary = Golden.read_case(folder.path_join(id + ".json"), id)
+		if data.is_empty():
+			arena.free()
+			quit(2)
+			return
+		cases[id] = data
+		expected_per_group += int(data.ticks)
+
+	# For approved drifted fixtures (Track B), record a default-camera reference sequence
+	# so extreme camera parameters are still proven 0-divergence from default camera.
+	var default_refs: Dictionary = {}
+	if not approved_ids.is_empty():
+		for id: String in IDS:
+			if approved_ids.has(id):
+				var ref_res: Dictionary = run_case(arena, cases[id], [], -1)
+				if int(ref_res["mismatch"]) >= 0:
+					printerr("default-ref %s ERROR" % id)
+					arena.free()
+					quit(2)
+					return
+				default_refs[id] = ref_res["hashes"]
+
 	var total: int = 0
 	var failed: int = 0
-	for group: Dictionary in GROUPS:
+	var expected_total: int = expected_per_group * GROUPS.size()
+
+	for group_index: int in GROUPS.size():
+		var group: Dictionary = GROUPS[group_index]
 		apply_group(arena.camera_rig, group)
 		var group_ticks: int = 0
 		var group_failed: bool = false
 		for id: String in IDS:
-			var data: Dictionary = read_case(folder.path_join(id + ".json"), id)
-			if data.is_empty():
-				arena.free()
-				quit(2)
-				return
-			var result: Dictionary = run_case(arena, data)
+			var data: Dictionary = cases[id]
+			var target_hashes: Array = default_refs[id] if default_refs.has(id) else data.hashes
+			var result: Dictionary = run_case(arena, data, target_hashes, group_index)
 			group_ticks += int(result["ticks"])
 			if int(result["mismatch"]) >= 0:
 				group_failed = true
-				printerr("%s %s MISMATCH tick=%d expected_sha256=%s actual_sha256=%s" % [group["name"], id,
-					int(result["mismatch"]), result["expected"], result["actual"]])
+				printerr("%s %s MISMATCH tick=%d expected_sha256=%s actual_sha256=%s" % [
+					group["name"], id, int(result["mismatch"]), result["expected"], result["actual"]
+				])
 				break
 		total += group_ticks
 		print("CAMERA_ISOLATION group=%s ticks=%d %s" % [group["name"], group_ticks, "FAIL" if group_failed else "MATCH"])
 		if group_failed:
 			failed += 1
+
+	var elapsed_ms: int = Time.get_ticks_msec() - started_ms
 	arena.free()
-	print("CAMERA_ISOLATION total_ticks=%d groups=%d failed=%d" % [total, GROUPS.size(), failed])
-	print("CAMERA_ISOLATION_PASS" if failed == 0 and total == 14400 else "CAMERA_ISOLATION_FAIL")
-	quit(0 if failed == 0 and total == 14400 else 1)
+	print("CAMERA_ISOLATION total_ticks=%d expected_ticks=%d groups=%d fixtures=%d failed=%d elapsed_ms=%d" % [
+		total, expected_total, GROUPS.size(), IDS.size(), failed, elapsed_ms
+	])
+	var ok: bool = failed == 0 and total == expected_total
+	print("CAMERA_ISOLATION_PASS" if ok else "CAMERA_ISOLATION_FAIL")
+	quit(0 if ok else 1)
 
 
 func apply_group(rig: RefCounted, group: Dictionary) -> void:
@@ -64,88 +116,72 @@ func apply_group(rig: RefCounted, group: Dictionary) -> void:
 		rig.set(key, group[key])
 
 
-func run_case(arena: Node, data: Dictionary) -> Dictionary:
-	var random_seed: int = int(data.seed)
-	seed(random_seed)
-	arena.source_rng.seed = random_seed
-	arena.match_seed = random_seed
-	arena.arcade_match = false
-	arena.diagnostic_mode = true
-	arena.stage_motion = false
-	arena.mode = 1
-	arena.training = false
-	arena.bindings = arena.DEFAULT_BINDINGS.duplicate(true)
-	arena.round_config = {"hp": data.hp_percent, "time": 99, "boxes": false, "step": false}
-	arena.chosen = [int(data.heroes[0]), int(data.heroes[1])]
-	arena.stage_index = int(data.stage)
-	arena.stage_data = arena.stages[arena.stage_index]
-	arena.trace_tick = 0
-	arena.tick = 0
-	arena.round_index = 1
-	arena.round_wins = [0, 0]
-	arena.match_winner = -1
-	arena.taps = [{}, {}]
-	arena.new_round()
+func perturb_presentation(arena: Node, group_index: int, tick: int) -> void:
+	if group_index < 0:
+		return
+	# Perturb pure UI / audio / HUD smoothing / camera visual fields to prove strict decoupling.
+	arena.mix = [10 + group_index * 35, 25 + (tick % 50), 90 - group_index * 20]
+	arena.selected = (group_index + tick) % 5
+	arena.shake = 3.5 * float(group_index + 1)
+	arena.flash = (group_index + 1) % 3
+	arena.flash_alpha = 0.25 * float(group_index)
+	arena.hp_trails = [123.45 + float(group_index), 678.90 - float(group_index)]
+	arena.camera_rig.theater_zoom_boost = 1.0 + 0.04 * float(group_index + 1)
 
-	var controllers: Array[RefCounted] = []
-	var rngs: Array[RandomNumberGenerator] = []
-	var hard_ai: bool = data.driver == "hard_ai"
-	for side: int in 2:
-		arena.fighters[side].x = float(data.positions[side])
-		arena.fighters[side].qi = float(data.qi[side])
-		if hard_ai:
-			if arena.plugins.ai == null:
-				printerr("Hard AI controller unavailable")
-				return {"ticks": 0, "mismatch": 1, "expected": "", "actual": ""}
-			controllers.append(arena.plugins.ai.get_script().new())
-			var rng := RandomNumberGenerator.new()
-			rng.seed = random_seed + side
-			rngs.append(rng)
 
-	var hashes: Array = data.hashes
+func run_case(arena: Node, data: Dictionary, expected_hashes: Array, group_index: int) -> Dictionary:
+	var ctx: Dictionary = Golden.setup_arena_for_case(arena, data)
+	if ctx.has("error"):
+		printerr(ctx["error"])
+		return {"ticks": 0, "mismatch": 1, "expected": "", "actual": "", "hashes": []}
+	var controllers: Array = ctx["controllers"]
+	var rngs: Array = ctx["rngs"]
+	var hard_ai: bool = bool(ctx["hard_ai"])
+
+	var total_ticks: int = int(data.ticks)
+	var pause_tick: int = int(data.get("pause_tick", 0))
+	var pause_frames: int = int(data.get("pause_frames", 0))
 	var input_index: int = 0
-	for tick: int in range(1, int(data.ticks) + 1):
+	var prev_hash: String = Golden.GENESIS_HASH
+	var computed_hashes: Array = []
+
+	perturb_presentation(arena, group_index, 0)
+
+	for tick: int in range(1, total_ticks + 1):
 		while input_index < data.inputs.size() and int(data.inputs[input_index][0]) == tick:
 			var event: Array = data.inputs[input_index]
 			arena.stage3b_capture_input(int(event[1]), event[2], event[3])
 			input_index += 1
-		if hard_ai and accepts_input(arena):
+
+		if hard_ai and Golden.accepts_input(arena):
 			for side: int in 2:
 				var choice: Dictionary = arena.plugins.decide(arena.trace_tick + 1, rngs[side],
 					int(data.difficulty), arena.fighters[side], arena.fighters[1 - side],
 					arena.shots, arena.stage_data, side, controllers[side])
 				if choice.is_empty():
 					printerr(data.id, " tick ", tick, ": Hard AI returned no input for side ", side + 1)
-					return {"ticks": tick, "mismatch": tick, "expected": hashes[tick - 1], "actual": ""}
+					return {"ticks": tick, "mismatch": tick, "expected": expected_hashes[tick - 1] if not expected_hashes.is_empty() else "", "actual": "", "hashes": computed_hashes}
 				arena.held[side] = choice.hold
 				arena.taps[side] = choice.pressed
+
+		if tick % 120 == 1:
+			perturb_presentation(arena, group_index, tick)
+
 		arena.core_step(1)
-		var hash: String = var_to_str(arena.replay_snapshot()).sha256_text()
-		if hash != hashes[tick - 1]:
-			return {"ticks": tick, "mismatch": tick, "expected": hashes[tick - 1], "actual": hash}
-	return {"ticks": int(data.ticks), "mismatch": -1, "expected": "", "actual": ""}
 
+		var state: Dictionary = Golden.capture_canonical_state(arena)
+		var canonical: String = Golden.canonical_encode(state)
+		var cur_hash: String = Golden.chain_hash(prev_hash, canonical)
+		prev_hash = cur_hash
+		if expected_hashes.is_empty():
+			computed_hashes.append(cur_hash)
+		elif cur_hash != str(expected_hashes[tick - 1]):
+			return {"ticks": tick, "mismatch": tick, "expected": str(expected_hashes[tick - 1]), "actual": cur_hash, "hashes": computed_hashes}
 
-func accepts_input(arena: Node) -> bool:
-	return arena.view == "fight" and arena.round_intro_ticks == 0 and arena.round_over_ticks == 0 \
-		and not arena.theater.is_freezing() and arena.freeze_ticks == 0 \
-		and (arena.slow_frames == 0 or (arena.slow_frames - 1) % 3 == 0)
+		if pause_tick > 0 and tick == pause_tick:
+			arena.go("pause")
+			perturb_presentation(arena, group_index, tick)
+			arena.core_step(pause_frames)
+			arena.resume_match()
 
-
-func read_case(path: String, id: String) -> Dictionary:
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		printerr("Cannot read ", path, ": ", error_string(FileAccess.get_open_error()))
-		return {}
-	var parser := JSON.new()
-	var status: Error = parser.parse(file.get_as_text())
-	var data: Variant = parser.data
-	if status != OK or not data is Dictionary or data.get("format") != 1 or data.get("id") != id:
-		printerr("Invalid golden file ", path, ": ", parser.get_error_message())
-		return {}
-	var ticks: int = int(data.get("ticks", 0))
-	if ticks < 600 or ticks > 1200 or not data.get("inputs") is Array \
-			or not data.get("hashes") is Array or data.hashes.size() != ticks:
-		printerr("Invalid tick data in ", path)
-		return {}
-	return data
+	return {"ticks": total_ticks, "mismatch": -1, "expected": "", "actual": "", "hashes": computed_hashes}
