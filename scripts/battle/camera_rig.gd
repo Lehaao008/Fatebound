@@ -183,7 +183,10 @@ func _clamp_camera_x(a,b,z: float) -> void:
 	if hi_x-lo_x<=2.0*reach:
 		arena.camera=clampf(arena.camera,hi_x-reach,lo_x+reach)
 	else:
-		arena.camera=(lo_x+hi_x)*0.5
+		var center: float=(lo_x+hi_x)*0.5
+		if bounds[1]-bounds[0]>2.0*half:
+			center=clampf(center,bounds[0]+half,bounds[1]-half)
+		arena.camera=center
 		_v_x=0.0
 
 ## 垂直：地板线锁 480 屏幕 px；任一角色浮空（y < AIR_LIFT_START）即平滑上抬，且抬升量封顶
@@ -272,7 +275,8 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 		else:
 			# 远 / 中景以地平线为锚点向上生长：基准高 660 / 640 px，缩放系数按 0.35 / 0.65 与 projection 耦合，
 			# 建筑不再死锁屏幕高度；far 上缘之上由天空渐变无缝延展，任何缩放或浮空高度下 0 黑边。
-			var horizon=float(stage.ground)
+			# 与 ground 层共用动态地板线（实机 480），不再用死常数 stage.ground=514。
+			var horizon=float(ground)
 			var is_mid: bool=layer_index>0 and layer_index<ground_index
 			var base_height: float=MID_BASE_HEIGHT if is_mid else FAR_BASE_HEIGHT
 			var coupling: float=MID_ZOOM_COUPLING if is_mid else FAR_ZOOM_COUPLING
