@@ -1,9 +1,8 @@
 class_name SettingsModal
 extends RefCounted
-## 「暗金玄玉」四标签精致设置中心：
+## 「暗金玄玉 × 像素石刻」四标签精致设置中心：
 ## [01 操控与手柄]（含右侧常驻四轨快捷混音条，100% 兼容 qa-stage4.gd 的 Vector2(638,183)->mix[0]==62 契约）
 ## [02 画面与窗口] / [03 音律混音] / [04 对局与演武]
-## 预留 Wave 2 SettingsStore 挂载接口，单分支内置轻量持久化兜底。
 
 const T = preload("res://scripts/ui/ui_theme_tokens.gd")
 const P = preload("res://scripts/ui/ui_primitives.gd")
@@ -114,9 +113,9 @@ func build_menu(arena) -> Array:
 				var cap: String = "按下新键 / 手柄…" if arena.rebinding == i else arena.key_label_for(arena.bind_side, i)
 				out.append([arena.KEY_NAMES[i] + "  " + cap, Rect2(28.0 + float(i % 2) * 208.0, 160.0 + floorf(float(i) / 2.0) * 56.0, 200.0, 46.0), "bind" + str(i)])
 			for i in arena.mix.size():
-				out.append(["−", Rect2(487.0, 162.0 + float(i) * 81.0, 54.0, 46.0), "lower" + str(i)])
+				out.append(["-", Rect2(487.0, 162.0 + float(i) * 81.0, 54.0, 46.0), "lower" + str(i)])
 				out.append(["+", Rect2(702.0, 162.0 + float(i) * 81.0, 54.0, 46.0), "raise" + str(i)])
-			out.append(["−", Rect2(487.0, 412.0, 54.0, 34.0), "master_lower"])
+			out.append(["-", Rect2(487.0, 412.0, 54.0, 34.0), "master_lower"])
 			out.append(["+", Rect2(702.0, 412.0, 54.0, 34.0), "master_raise"])
 			out.append(["返回", Rect2(28.0, 534.0, 118.0, 44.0), "back"])
 			out.append(["撤销", Rect2(158.0, 534.0, 100.0, 44.0), "undo_keys"])
@@ -124,20 +123,20 @@ func build_menu(arena) -> Array:
 			if not arena.settings_pending.is_empty():
 				out.append(["重试保存", Rect2(468.0, 534.0, 148.0, 44.0), "retry_settings"])
 		1:
-			out.append(["‹", Rect2(456.0, 144.0, 44.0, 42.0), "res_prev"])
-			out.append(["›", Rect2(688.0, 144.0, 44.0, 42.0), "res_next"])
+			out.append(["<", Rect2(456.0, 144.0, 44.0, 42.0), "res_prev"])
+			out.append([">", Rect2(688.0, 144.0, 44.0, 42.0), "res_next"])
 			out.append([arena.display_ctrl.get_window_mode_label(), Rect2(456.0, 214.0, 276.0, 42.0), "win_mode"])
 			out.append(["2x 整数锐利  " + arena.on_off(integer_scale), Rect2(456.0, 284.0, 276.0, 42.0), "int_scale"])
 			out.append(["垂直同步 VSync  " + arena.on_off(vsync_enabled), Rect2(456.0, 354.0, 276.0, 42.0), "vsync"])
 			out.append(["场景动态粒子  " + arena.on_off(arena.stage_motion), Rect2(456.0, 424.0, 276.0, 42.0), "motion"])
 			out.append(["返回", Rect2(28.0, 534.0, 118.0, 44.0), "back"])
 		2:
-			out.append(["−", Rect2(180.0, MIXER_ROW_Y0 - 16.0, 44.0, 38.0), "master_lower"])
+			out.append(["-", Rect2(180.0, MIXER_ROW_Y0 - 16.0, 44.0, 38.0), "master_lower"])
 			out.append(["+", Rect2(596.0, MIXER_ROW_Y0 - 16.0, 44.0, 38.0), "master_raise"])
 			out.append(["静音 " + arena.on_off(arena.audio_settings.muted), Rect2(656.0, MIXER_ROW_Y0 - 16.0, 96.0, 38.0), "mute_toggle"])
 			for i in 3:
 				var y := MIXER_ROW_Y0 + float(i + 1) * MIXER_ROW_STEP
-				out.append(["−", Rect2(180.0, y - 16.0, 44.0, 38.0), "lower" + str(i)])
+				out.append(["-", Rect2(180.0, y - 16.0, 44.0, 38.0), "lower" + str(i)])
 				out.append(["+", Rect2(596.0, y - 16.0, 44.0, 38.0), "raise" + str(i)])
 				out.append(["试听", Rect2(656.0, y - 16.0, 96.0, 38.0), "audition" + str(i)])
 			out.append(["返回", Rect2(28.0, 534.0, 118.0, 44.0), "back"])
@@ -322,16 +321,16 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 
 	# 顶部标题与返回提示
 	P.draw_cinnabar_seal(canvas, titlefont, Vector2(28.0, 16.0), "工", 28.0, true)
-	canvas.draw_string(titlefont, Vector2(66.0, 39.0), "天工设置中心", HORIZONTAL_ALIGNMENT_LEFT, 240.0, 26, T.TEXT_PRIMARY)
-	canvas.draw_string(font, Vector2(460.0, 36.0), "Q / E 或手柄 LB/RB 切换分页 · Esc 返回", HORIZONTAL_ALIGNMENT_RIGHT, 312.0, 12, T.TEXT_MUTED)
+	P.draw_calligraphy_text(canvas, titlefont, Vector2(66.0, 40.0), "天工设置中心", HORIZONTAL_ALIGNMENT_LEFT, 240.0, T.FONT_H2, T.TEXT_PRIMARY, 3)
+	P.draw_pixel_text(canvas, font, Vector2(452.0, 36.0), "Q / E 或手柄 LB/RB 切换分页 · Esc 返回", HORIZONTAL_ALIGNMENT_RIGHT, 320.0, T.FONT_SMALL, T.TEXT_MUTED)
 
-	# 四页签胶囊
+	# 四页签像素牌
 	for i in TAB_TITLES.size():
 		var tr := tab_rect(i)
 		var is_cur := i == active_tab
 		P.draw_tab_pill(canvas, font, mono, tr, TAB_TITLES[i][0], TAB_TITLES[i][1], is_cur, 0.0)
 
-	canvas.draw_line(Vector2(28.0, 102.0), Vector2(772.0, 102.0), T.HAIRLINE, 1.0)
+	P.draw_gold_rule(canvas, Vector2(28.0, 102.0), Vector2(772.0, 102.0), T.HAIRLINE_GOLD, false)
 
 	# 按分页绘制内容底板
 	match active_tab:
@@ -350,14 +349,14 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 	P.draw_jade_tablet(
 		canvas,
 		fb_rect,
-		T.with_alpha(T.ACCENT_CINNABAR_DARK if is_conflict else T.BG_PANEL, 0.90),
-		T.ACCENT_CINNABAR if is_conflict else T.HAIRLINE,
+		T.with_alpha(T.ACCENT_CINNABAR_DARK if is_conflict else T.BG_PANEL, 0.92),
+		T.ACCENT_CINNABAR_BRIGHT if is_conflict else T.HAIRLINE_GOLD,
 		Color(0, 0, 0, 0),
 		T.CHAMFER_XS,
 		false
 	)
 	if is_conflict:
-		P.draw_cinnabar_seal(canvas, titlefont, Vector2(fb_rect.position.x + 8.0, fb_rect.position.y + 7.0), "警", 20.0, true)
+		P.draw_cinnabar_seal(canvas, titlefont, Vector2(fb_rect.position.x + 8.0, fb_rect.position.y + 6.0), "警", 22.0, true)
 	var default_hints := [
 		"↑↓ 选择 · Enter 捕获新键或手柄按键 · 保留键 F2–F12 / .",
 		"窗口分辨率与显示模式即时生效 · Alt+Enter / F11 随时切换全屏",
@@ -365,40 +364,40 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 		"局制、血量倍率与 AI 难度将于下局生效 · 判定框与步进即时生效",
 	]
 	var fb_text: String = default_hints[clampi(active_tab, 0, default_hints.size() - 1)] if arena.settings_feedback.is_empty() else arena.settings_feedback
-	canvas.draw_string(font, Vector2(fb_rect.position.x + (36.0 if is_conflict else 14.0), fb_rect.position.y + 22.0), fb_text, HORIZONTAL_ALIGNMENT_LEFT, fb_rect.size.x - 48.0, 13, T.TEXT_PRIMARY if is_conflict else T.ACCENT_GOLD)
+	P.draw_pixel_text(canvas, font, Vector2(fb_rect.position.x + (38.0 if is_conflict else 14.0), fb_rect.position.y + 22.0), fb_text, HORIZONTAL_ALIGNMENT_LEFT, fb_rect.size.x - 48.0, T.FONT_SMALL, T.TEXT_PRIMARY if is_conflict else T.ACCENT_GOLD_BRIGHT)
 
 func _draw_tab_controls(canvas: CanvasItem, arena, router) -> void:
 	var font: Font = arena.font
 	var mono: Font = router.mono_font
-	canvas.draw_string(font, Vector2(240.0, 134.0), "支持键盘与手柄捕获 · 同玩家自动互换", HORIZONTAL_ALIGNMENT_LEFT, 212.0, 11, T.TEXT_SECONDARY)
+	P.draw_pixel_text(canvas, font, Vector2(236.0, 134.0), "支持键盘与手柄捕获 · 同玩家自动互换", HORIZONTAL_ALIGNMENT_LEFT, 222.0, T.FONT_SMALL, T.TEXT_SECONDARY)
 
 	# 右侧常驻四轨快捷混音碑面（保持精确坐标契约）
 	var panel := Rect2(464.0, 108.0, 310.0, 368.0)
-	P.draw_jade_tablet(canvas, panel, T.BG_PANEL, T.HAIRLINE_GOLD, T.HAIRLINE_DIM, T.CHAMFER_MD, false)
-	canvas.draw_string(font, Vector2(484.0, 134.0), "快捷音律混音", HORIZONTAL_ALIGNMENT_LEFT, 160.0, 15, T.ACCENT_GOLD)
-	canvas.draw_string(mono, Vector2(640.0, 134.0), "BGM/SFX/VO", HORIZONTAL_ALIGNMENT_RIGHT, 114.0, 10, T.TEXT_MUTED)
-	canvas.draw_line(Vector2(484.0, 142.0), Vector2(754.0, 142.0), T.HAIRLINE, 1.0)
+	P.draw_jade_tablet(canvas, panel, T.BG_PANEL, T.HAIRLINE_GOLD, T.HAIRLINE_DIM, T.CHAMFER_MD, false, true)
+	P.draw_pixel_text(canvas, font, Vector2(484.0, 134.0), "快捷音律混音", HORIZONTAL_ALIGNMENT_LEFT, 160.0, T.FONT_BODY, T.ACCENT_GOLD_BRIGHT)
+	P.draw_pixel_text(canvas, mono, Vector2(640.0, 134.0), "BGM/SFX/VO", HORIZONTAL_ALIGNMENT_RIGHT, 114.0, T.FONT_SMALL, T.TEXT_MUTED)
+	canvas.draw_rect(Rect2(484.0, 142.0, 270.0, 1.0), T.HAIRLINE)
 
 	var names := ["战斗音乐 BGM", "战斗音效 SFX", "角色配音 VO"]
 	for i in 3:
 		var center_y := 181.0 + float(i) * 81.0
-		canvas.draw_string(font, Vector2(554.0, center_y - 6.0), names[i], HORIZONTAL_ALIGNMENT_LEFT, 136.0, 12, T.TEXT_PRIMARY)
+		P.draw_pixel_text(canvas, font, Vector2(554.0, center_y - 6.0), names[i], HORIZONTAL_ALIGNMENT_LEFT, 136.0, T.FONT_SMALL, T.TEXT_PRIMARY)
 		var track := Rect2(554.0, center_y + 6.0, 136.0, 8.0)
 		var active_drag: bool = (drag_mode == "quick" and drag_channel == i) or arena.settings_drag_channel == i
 		P.draw_slider_track(canvas, track, float(arena.mix[i]) / 100.0, T.ACCENT_GOLD if arena.mix[i] > 0 else T.TEXT_MUTED, active_drag)
-		canvas.draw_string(mono, Vector2(554.0, center_y + 32.0), "%d%%" % arena.mix[i], HORIZONTAL_ALIGNMENT_CENTER, 136.0, 12, T.ACCENT_GOLD if arena.mix[i] > 0 else T.TEXT_MUTED)
+		P.draw_pixel_text(canvas, mono, Vector2(554.0, center_y + 32.0), "%d%%" % arena.mix[i], HORIZONTAL_ALIGNMENT_CENTER, 136.0, T.FONT_SMALL, T.ACCENT_GOLD_BRIGHT if arena.mix[i] > 0 else T.TEXT_MUTED)
 
 	# 第四轨：主音量 Master
-	canvas.draw_line(Vector2(484.0, 396.0), Vector2(754.0, 396.0), T.HAIRLINE, 1.0)
-	canvas.draw_string(font, Vector2(554.0, 416.0), "主音量 Master", HORIZONTAL_ALIGNMENT_LEFT, 100.0, 11, T.TEXT_SECONDARY)
-	canvas.draw_string(mono, Vector2(654.0, 416.0), "%d%%" % master_volume, HORIZONTAL_ALIGNMENT_RIGHT, 36.0, 11, T.ACCENT_JADE)
+	canvas.draw_rect(Rect2(484.0, 396.0, 270.0, 1.0), T.HAIRLINE)
+	P.draw_pixel_text(canvas, font, Vector2(554.0, 416.0), "主音量 Master", HORIZONTAL_ALIGNMENT_LEFT, 100.0, T.FONT_SMALL, T.TEXT_SECONDARY)
+	P.draw_pixel_text(canvas, mono, Vector2(654.0, 416.0), "%d%%" % master_volume, HORIZONTAL_ALIGNMENT_RIGHT, 36.0, T.FONT_SMALL, T.ACCENT_JADE_BRIGHT)
 	P.draw_slider_track(canvas, QUICK_MASTER_TRACK, float(master_volume) / 100.0, T.ACCENT_JADE, drag_mode == "quick_master")
 
 func _draw_tab_display(canvas: CanvasItem, arena, router) -> void:
 	var font: Font = arena.font
 	var mono: Font = router.mono_font
 	var card := Rect2(28.0, 116.0, 744.0, 360.0)
-	P.draw_jade_tablet(canvas, card, T.BG_PANEL, T.HAIRLINE_GOLD, T.HAIRLINE_DIM, T.CHAMFER_MD, false)
+	P.draw_jade_tablet(canvas, card, T.BG_PANEL, T.HAIRLINE_GOLD, T.HAIRLINE_DIM, T.CHAMFER_MD, false, true)
 
 	var rows := [
 		["窗口分辨率", "预设范围 800×600 至 1920×1080（窗口模式即时生效）", 164.0],
@@ -411,22 +410,24 @@ func _draw_tab_display(canvas: CanvasItem, arena, router) -> void:
 		var r: Array = rows[idx]
 		var y: float = r[2]
 		if idx % 2 == 0:
-			canvas.draw_rect(Rect2(44.0, y - 26.0, 712.0, 56.0), T.BG_ROW_ALT)
-		canvas.draw_string(font, Vector2(60.0, y - 2.0), r[0], HORIZONTAL_ALIGNMENT_LEFT, 360.0, 15, T.TEXT_PRIMARY)
-		canvas.draw_string(font, Vector2(60.0, y + 18.0), r[1], HORIZONTAL_ALIGNMENT_LEFT, 380.0, 11, T.TEXT_SECONDARY)
+			var row_r := Rect2(44.0, y - 26.0, 712.0, 56.0)
+			canvas.draw_rect(row_r, T.BG_ROW_ALT)
+			canvas.draw_rect(row_r, T.HAIRLINE_DIM, false, 1.0)
+		P.draw_pixel_text(canvas, font, Vector2(60.0, y - 2.0), r[0], HORIZONTAL_ALIGNMENT_LEFT, 360.0, T.FONT_BODY, T.TEXT_PRIMARY)
+		P.draw_pixel_text(canvas, font, Vector2(60.0, y + 18.0), r[1], HORIZONTAL_ALIGNMENT_LEFT, 384.0, T.FONT_SMALL, T.TEXT_SECONDARY)
 
 	# 分辨率中心读数
 	var res: Vector2i = arena.display_ctrl.get_resolution_size()
 	var res_box := Rect2(506.0, 144.0, 176.0, 42.0)
 	P.draw_jade_tablet(canvas, res_box, T.BG_SLOT, T.HAIRLINE_GOLD, Color(0, 0, 0, 0), T.CHAMFER_XS, false)
 	var res_label := "%d × %d%s" % [res.x, res.y, "  2x" if arena.display_ctrl.is_exact_2x_integer_sharp() else ""]
-	P.draw_centered_text(canvas, mono, res_box, res_label, 14, T.ACCENT_GOLD_BRIGHT)
+	P.draw_centered_text(canvas, mono, res_box, res_label, T.FONT_BODY, T.ACCENT_GOLD_BRIGHT)
 
 func _draw_tab_audio(canvas: CanvasItem, arena, router) -> void:
 	var font: Font = arena.font
 	var mono: Font = router.mono_font
 	var card := Rect2(28.0, 116.0, 744.0, 360.0)
-	P.draw_jade_tablet(canvas, card, T.BG_PANEL, T.HAIRLINE_GOLD, T.HAIRLINE_DIM, T.CHAMFER_MD, false)
+	P.draw_jade_tablet(canvas, card, T.BG_PANEL, T.HAIRLINE_GOLD, T.HAIRLINE_DIM, T.CHAMFER_MD, false, true)
 
 	var channels := [
 		["主音量 Master", master_volume, T.ACCENT_JADE, "全局总控"],
@@ -438,19 +439,21 @@ func _draw_tab_audio(canvas: CanvasItem, arena, router) -> void:
 		var y := MIXER_ROW_Y0 + float(i) * MIXER_ROW_STEP
 		var info: Array = channels[i]
 		if i % 2 == 0:
-			canvas.draw_rect(Rect2(44.0, y - 32.0, 712.0, 66.0), T.BG_ROW_ALT)
-		canvas.draw_string(font, Vector2(56.0, y - 2.0), info[0], HORIZONTAL_ALIGNMENT_LEFT, 120.0, 14, T.TEXT_PRIMARY)
-		canvas.draw_string(font, Vector2(56.0, y + 16.0), info[3], HORIZONTAL_ALIGNMENT_LEFT, 120.0, 10, T.TEXT_MUTED)
+			var row_r := Rect2(44.0, y - 32.0, 712.0, 66.0)
+			canvas.draw_rect(row_r, T.BG_ROW_ALT)
+			canvas.draw_rect(row_r, T.HAIRLINE_DIM, false, 1.0)
+		P.draw_pixel_text(canvas, font, Vector2(56.0, y - 2.0), info[0], HORIZONTAL_ALIGNMENT_LEFT, 122.0, T.FONT_BODY, T.TEXT_PRIMARY)
+		P.draw_pixel_text(canvas, font, Vector2(56.0, y + 18.0), info[3], HORIZONTAL_ALIGNMENT_LEFT, 122.0, T.FONT_SMALL, T.TEXT_MUTED)
 		var track := Rect2(MIXER_TRACK_X, y - 2.0, MIXER_TRACK_W, 10.0)
 		var is_active := drag_mode == "mixer" and ((i == 0 and drag_channel == -1) or (i > 0 and drag_channel == i - 1))
 		P.draw_slider_track(canvas, track, float(info[1]) / 100.0, info[2] if info[1] > 0 else T.TEXT_MUTED, is_active)
-		canvas.draw_string(mono, Vector2(MIXER_TRACK_X, y + 24.0), "%d%%" % info[1] + ("  静音" if info[1] == 0 else ""), HORIZONTAL_ALIGNMENT_CENTER, MIXER_TRACK_W, 12, info[2] if info[1] > 0 else T.ACCENT_CINNABAR)
+		P.draw_pixel_text(canvas, mono, Vector2(MIXER_TRACK_X, y + 24.0), "%d%%" % info[1] + ("  静音" if info[1] == 0 else ""), HORIZONTAL_ALIGNMENT_CENTER, MIXER_TRACK_W, T.FONT_SMALL, info[2] if info[1] > 0 else T.ACCENT_CINNABAR_BRIGHT)
 
-func _draw_tab_match(canvas: CanvasItem, arena, router) -> void:
+func _draw_tab_match(canvas: CanvasItem, arena, _router) -> void:
 	var font: Font = arena.font
 	var card := Rect2(28.0, 116.0, 744.0, 360.0)
-	P.draw_jade_tablet(canvas, card, T.BG_PANEL, T.HAIRLINE_GOLD, T.HAIRLINE_DIM, T.CHAMFER_MD, false)
-	canvas.draw_string(font, Vector2(44.0, 140.0), "局制、血量倍率与 AI 难度将于下一场对局生效；判定框与单帧步进即时生效", HORIZONTAL_ALIGNMENT_LEFT, 700.0, 12, T.TEXT_SECONDARY)
+	P.draw_jade_tablet(canvas, card, T.BG_PANEL, T.HAIRLINE_GOLD, T.HAIRLINE_DIM, T.CHAMFER_MD, false, true)
+	P.draw_pixel_text(canvas, font, Vector2(44.0, 140.0), "局制、血量倍率与 AI 难度将于下一场对局生效；判定框与单帧步进即时生效", HORIZONTAL_ALIGNMENT_LEFT, 700.0, T.FONT_SMALL, T.TEXT_SECONDARY)
 
 func _draw_menu_item(canvas: CanvasItem, arena, router, index: int, m: Array) -> void:
 	var font: Font = arena.font
@@ -465,19 +468,19 @@ func _draw_menu_item(canvas: CanvasItem, arena, router, index: int, m: Array) ->
 		var slot := int(cmd.trim_prefix("bind"))
 		var capturing: bool = arena.rebinding == slot
 		var fill_col := T.BG_PANEL.lerp(T.BG_ELEVATED, maxf(h_t, 1.0 if capturing else 0.0))
-		var border_col := T.ACCENT_GOLD_BRIGHT if capturing else (T.HAIRLINE_GOLD_ACTIVE if active else T.HAIRLINE)
+		var border_col := T.ACCENT_GOLD_BRIGHT if capturing else (T.HAIRLINE_GOLD_ACTIVE if active else T.HAIRLINE_GOLD)
 		P.draw_jade_tablet(canvas, rect, fill_col, border_col, Color(0, 0, 0, 0), T.CHAMFER_XS, active or capturing)
 		# 左侧动作名
-		canvas.draw_string(font, Vector2(rect.position.x + 12.0, rect.get_center().y + 5.0), arena.KEY_NAMES[slot], HORIZONTAL_ALIGNMENT_LEFT, 60.0, 13, T.TEXT_PRIMARY)
+		P.draw_pixel_text(canvas, font, Vector2(rect.position.x + 10.0, rect.get_center().y + 4.0), arena.KEY_NAMES[slot], HORIZONTAL_ALIGNMENT_LEFT, 60.0, T.FONT_SMALL, T.TEXT_PRIMARY)
 		# 右侧键帽 + 手柄微标
 		var cap_text: String = "按键…" if capturing else arena.key_label_for(arena.bind_side, slot)
 		var joy_text: String = arena.joy_label_for(arena.bind_side, slot)
-		P.draw_keycap(canvas, mono, Rect2(rect.end.x - 122.0, rect.position.y + 8.0, 74.0, 30.0), cap_text, active, false, capturing)
-		P.draw_badge_chip(canvas, mono, Rect2(rect.end.x - 42.0, rect.position.y + 11.0, 34.0, 24.0), joy_text, T.BG_SLOT, T.HAIRLINE, T.TEXT_SECONDARY, 9)
+		P.draw_keycap(canvas, mono, Rect2(rect.end.x - 126.0, rect.position.y + 8.0, 74.0, 30.0), cap_text, active, false, capturing)
+		P.draw_badge_chip(canvas, mono, Rect2(rect.end.x - 46.0, rect.position.y + 11.0, 38.0, 24.0), joy_text, T.BG_SLOT, T.HAIRLINE, T.TEXT_SECONDARY, 10)
 		return
 
 	if cmd == "side":
-		P.draw_jade_button(canvas, font, titlefont, rect, str(m[0]) + "  ⇄", active, h_t, "", "键", false)
+		P.draw_jade_button(canvas, font, titlefont, rect, str(m[0]) + " · 切换", active, h_t, "", "键", false)
 		return
 
 	P.draw_jade_button(canvas, font, titlefont, rect, str(m[0]), active, h_t)
