@@ -2664,7 +2664,8 @@
           0
         ],
         "note": "第 1 拍 · BVN 117t 真连段：22t / 起手 6t / 命中 6t / 顿帧 3t / 节拍 15t / 前踏 16px / 硬直 20 / 格挡 11 / 击退 [7, 0] / hitType 1 / repeat_lock 30t",
-        "hitType": 1
+        "hitType": 1,
+        "damage": 46
       },
       "砍2": {
         "frames": 23,
@@ -2713,7 +2714,8 @@
           0
         ],
         "note": "第 2 拍 · BVN 117t 真连段：23t / 起手 6t / 命中 6t / 顿帧 3t / 节拍 15t / 前踏 18px / 硬直 21 / 格挡 11 / 击退 [8, 0] / hitType 1 / repeat_lock 31t",
-        "hitType": 1
+        "hitType": 1,
+        "damage": 51
       },
       "砍3": {
         "frames": 24,
@@ -2763,7 +2765,8 @@
           0
         ],
         "note": "第 3 拍 · BVN 117t 真连段：24t / 起手 7t / 命中 7t / 顿帧 4t / 节拍 16t / 前踏 20px / 硬直 22 / 格挡 12 / 击退 [10, 0] / hitType 2 / repeat_lock 32t",
-        "hitType": 2
+        "hitType": 2,
+        "damage": 56
       },
       "砍4": {
         "frames": 26,
@@ -2813,7 +2816,8 @@
           0
         ],
         "note": "第 4 拍 · BVN 117t 真连段：26t / 起手 8t / 命中 8t / 顿帧 4t / 节拍 17t / 前踏 22px / 硬直 23 / 格挡 13 / 击退 [12, 0] / hitType 2 / repeat_lock 34t",
-        "hitType": 2
+        "hitType": 2,
+        "damage": 63
       },
       "砍5": {
         "frames": 28,
@@ -2862,7 +2866,8 @@
           0
         ],
         "note": "第 5 拍 · BVN 117t 真连段：28t / 起手 9t / 命中 9t / 顿帧 6t / 节拍 18t / 前踏 26px / 硬直 26 / 格挡 15 / 击退 [15, 0] / hitType 3 / repeat_lock 36t",
-        "hitType": 3
+        "hitType": 3,
+        "damage": 79
       },
       "背身": {
         "hitstun": 16,
@@ -3230,7 +3235,8 @@
         "launcher": true,
         "cost": 0,
         "body_atlas": "enhanced/E-lg3-j6",
-        "note": "第 6 拍 · BVN 117t 真连段：36t / 起手 12t / 命中 12t / 顿帧 10t / 节拍 26t / 前踏 36px / 硬直 38 / 格挡 18 / 击退 [28, -15.5] / hitType 4 / repeat_lock 44t"
+        "note": "第 6 拍 · BVN 117t 真连段：36t / 起手 12t / 命中 12t / 顿帧 10t / 节拍 26t / 前踏 36px / 硬直 38 / 格挡 18 / 击退 [28, -15.5] / hitType 4 / repeat_lock 44t",
+        "damage": 86
       }
     },
     "lg3.si": {
@@ -3509,7 +3515,8 @@
       "launcher": true,
       "cost": 0,
       "body_atlas": "enhanced/E-lg3-j6",
-      "note": "六段普攻终结段 · BVN 117t：36t / 起手 12t / 命中 12t / 顿帧 10t / 节拍 26t / 前踏 36px / 击退 [28,-15.5] / hitType 4 / repeat_lock 44t（与 moves_patch 砍6 同源，by_id 通道亦为真值）"
+      "note": "六段普攻终结段 · BVN 117t：36t / 起手 12t / 命中 12t / 顿帧 10t / 节拍 26t / 前踏 36px / 击退 [28,-15.5] / hitType 4 / repeat_lock 44t（与 moves_patch 砍6 同源，by_id 通道亦为真值）",
+      "damage": 86
     }
   },
   "audit_notes": [
