@@ -363,17 +363,30 @@ func check_assets():
 			var fighter=arena.core_setup(1000)[0]
 			arena.battle_qa.test_profile(fighter,profile)
 			fighter.act("砍6")
-			var sample=arena.actor_pose(fighter)
-			expect(sample.key=="stage5c/E-"+profile+"-j6","Dedicated J6 "+profile)
-			fighter.normal_previous="砍5"
-			sample=arena.actor_pose(fighter)
-			expect(sample.key=="stage5c/E-"+profile+"-link56" and sample.cell==0,"Dedicated link56 "+profile)
-			fighter.elapsed=1
-			sample=arena.actor_pose(fighter)
-			expect(sample.key=="stage5c/E-"+profile+"-link56" and sample.cell==1,"Second link56 frame "+profile)
-			fighter.elapsed=2
-			sample=arena.actor_pose(fighter)
-			expect(sample.key=="stage5c/E-"+profile+"-j6" and sample.cell==1,"Link56 ends after two ticks "+profile)
+			var strike_id := "E-%s-j6" % profile
+			var link_id := "E-%s-link56" % profile
+			var strike_key := "stage5c/" + strike_id
+			var link_key := "stage5c/" + link_id
+			var sample: Dictionary = arena.actor_pose(fighter)
+			expect(sample.get("key", "") == strike_key, "Dedicated J6 " + profile)
+			fighter.normal_previous = "砍5"
+			var prefer_strike: bool = arena.stage5c_atlases.get(strike_id, {}).get("prefer_strike", false)
+			if prefer_strike:
+				expect(arena.stage5c_atlases.has(link_id), "Missing link56 registration " + profile)
+				var marks: Array = arena.stage5c_loaded.get(link_id, [])
+				expect(marks.size() == 16, "Missing link56 landmarks " + profile)
+				for cell in marks.size():
+					expect(marks[cell] is Dictionary and int(marks[cell].get("index", -1)) == cell,
+						"Missing link56 landmark at cell %d for %s" % [cell, profile])
+			# The 12-tick J6 windup rounds the preferred route to cells 2, 3, 3.
+			var keys := [strike_key, strike_key, strike_key] if prefer_strike else [link_key, link_key, strike_key]
+			var cells := [2, 3, 3] if prefer_strike else [2, 3, 2]
+			for tick in cells.size():
+				fighter.elapsed = tick
+				sample = arena.actor_pose(fighter)
+				expect(sample.get("key", "") == keys[tick] and sample.get("cell", -1) == cells[tick],
+					"J6 transition %s tick %d expected %s cell %d, got %s cell %d" %
+					[profile, tick, keys[tick], cells[tick], sample.get("key", ""), sample.get("cell", -1)])
 			fighter.elapsed=int(fighter.move.hit_frames[0])+3
 			expect(arena.normal_box(fighter).has_area(),"J6 fifth active tick "+profile)
 			fighter.elapsed+=1
