@@ -1,0 +1,22 @@
+{
+  "stage": "Stage 8",
+  "branch": "s8/overhaul-rc",
+  "source_commit": "073fafb5cb65836058568ff2dcb9d071d09ed4a3",
+  "commit": "073fafb5cb65836058568ff2dcb9d071d09ed4a3",
+  "pck_path": "build/Stage8-Windows/FateCourtDuel.pck",
+  "exe_path": "build/Stage8-Windows/FateCourtDuel.exe",
+  "compat_pck_path": "build/Stage7-Windows/FateCourtDuel.pck",
+  "compat_exe_path": "build/Stage7-Windows/FateCourtDuel.exe",
+  "pck_bytes": 157173500,
+  "pck_sha256": "B5658ED9E82BC917512254C1FBDDB7F1C3D143D29F15FB49E3D040EC467B818D",
+  "exe_bytes": 109268480,
+  "exe_sha256": "D34D36F3BE1A6C49C56525AE86469B92E4F417DDF0B43CF00DD80C385C4B0562",
+  "gates": {
+    "audit_stage5d_anti_slop": "15/15 PASS, 0 WARN",
+    "audit_stage8_golden": "12/12 MATCH (strict) + CAMERA_ISOLATION PASS (26460/26460)",
+    "qa_stage8_settings": "189/189 PASS",
+    "qa_stage8_manifest_extensibility": "PASS",
+    "qa_stage4": "0 failures + restart persistence PASS",
+    "qa_stage5c_hard_180s": "HARD_VS_HARD_PASS (10814 physics steps, 6 matches, 0 crashes, 2/2 deterministic replays)"
+  }
+}
