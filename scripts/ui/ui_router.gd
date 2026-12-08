@@ -65,7 +65,11 @@ var _last_selected := -1
 
 func setup(owner) -> void:
 	arena = owner
-	mono_font = T.create_mono_font()
+	# 全局注入开源双字体体系（Fusion Pixel 12px 锐利像素正文/等宽 + MaShanZheng 仙侠书法标题，0 改动 arena.gd）
+	arena.font = T.get_body_font()
+	arena.titlefont = T.get_title_font()
+	mono_font = T.get_mono_font()
+	P.ensure_pixel_atlas()
 	_load_roster_config()
 	sfx_synth.setup(arena)
 
@@ -74,11 +78,14 @@ func setup(owner) -> void:
 	hud_root.name = "HUDLayer"
 	hud_root.z_index = HUD_Z
 	hud_root.z_as_relative = false
+	hud_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	arena.add_child(hud_root)
 
 	hud_bg = _LayerCanvas.new()
 	hud_bg.name = "HUDBackdrop"
 	hud_bg.z_index = 0
+	hud_bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hud_bg.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	hud_bg._draw_cb = Callable(self, "_draw_hud_bg")
 	hud_bg._process_cb = Callable(self, "_on_process_tick")
 	hud_root.add_child(hud_bg)
@@ -103,6 +110,8 @@ func setup(owner) -> void:
 	hud_fg = _LayerCanvas.new()
 	hud_fg.name = "HUDForeground"
 	hud_fg.z_index = 2
+	hud_fg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hud_fg.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	hud_fg._draw_cb = Callable(self, "_draw_hud_fg")
 	hud_root.add_child(hud_fg)
 
@@ -111,6 +120,7 @@ func setup(owner) -> void:
 	overlay_root.name = "OverlayLayer"
 	overlay_root.z_index = OVERLAY_Z
 	overlay_root.z_as_relative = false
+	overlay_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	arena.add_child(overlay_root)
 
 	overlay_backdrop = ColorRect.new()
@@ -132,6 +142,8 @@ func setup(owner) -> void:
 	overlay_canvas = _LayerCanvas.new()
 	overlay_canvas.name = "OverlayCanvas"
 	overlay_canvas.z_index = 1
+	overlay_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	overlay_canvas.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	overlay_canvas._draw_cb = Callable(self, "_draw_overlay")
 	overlay_root.add_child(overlay_canvas)
 
@@ -426,11 +438,11 @@ func _draw_match_modal(canvas: CanvasItem) -> void:
 	var font: Font = arena.font
 	var titlefont: Font = arena.titlefont
 	var modal := Rect2(44.0, 44.0, 712.0, 512.0)
-	P.draw_jade_tablet(canvas, modal, T.BG_PANEL, T.HAIRLINE_GOLD, T.HAIRLINE_DIM, T.CHAMFER_LG, false)
+	P.draw_jade_tablet(canvas, modal, T.BG_PANEL, T.HAIRLINE_GOLD, T.HAIRLINE_DIM, T.CHAMFER_LG, false, true)
 	P.draw_cinnabar_seal(canvas, titlefont, Vector2(76.0, 72.0), "局", 28.0, true)
-	canvas.draw_string(titlefont, Vector2(114.0, 96.0), "对局规则设置", HORIZONTAL_ALIGNMENT_LEFT, 280.0, 28, T.TEXT_PRIMARY)
+	P.draw_calligraphy_text(canvas, titlefont, Vector2(114.0, 96.0), "对局规则设置", HORIZONTAL_ALIGNMENT_LEFT, 280.0, T.FONT_H2, T.TEXT_PRIMARY, 3)
 	P.draw_gold_rule(canvas, Vector2(76.0, 118.0), Vector2(724.0, 118.0), T.HAIRLINE_GOLD, true)
-	canvas.draw_string(font, Vector2(76.0, 464.0), "局制、血量倍率与每局时长将于下一场对局生效 · Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, 640.0, 13, T.ACCENT_GOLD)
+	P.draw_pixel_text(canvas, font, Vector2(76.0, 464.0), "局制、血量倍率与每局时长将于下一场对局生效 · Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, 640.0, T.FONT_SMALL, T.ACCENT_GOLD)
 	for i in arena.menu.size():
 		var m: Array = arena.menu[i]
 		var active: bool = i == arena.selected
