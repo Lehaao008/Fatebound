@@ -5,7 +5,7 @@ extends RefCounted
 ## 镜头只写 arena.camera / arena.camera_y / arena.zoom_factor，不读写任何角色与判定状态。
 ## 舞台层约定（data/stages.json → layers）：keys=[far, mid, ground]，pan_limit、ground_world_height（缺省取 height）、
 ##   ground_parallax（缺省 1.0）、anchor_x（缺省舞台中心）、corner_totems。
-## far / mid 不再死锁屏幕高度：以地平线为锚点向上按 500 / 480 px 基准高绘制，高度随 projection 光学耦合，
+## far / mid 不再死锁屏幕高度：以地平线为锚点向上按 660 / 640 px 基准高绘制，高度随 projection 光学耦合，
 ##   far 上缘之上由天空渐变无缝延展，任何缩放与浮空高度下 0 黑边。
 ## 缩放与阻尼常量同时暴露为同名实例变量，供 tools/qa-camera-isolation.gd 做三组极端参数隔离压测。
 
@@ -30,8 +30,8 @@ const FLOOR_SCR_Y := 22.0
 const SHAKE_MAX := 12.0
 const TRAINING_ZOOMS := [0.0, 0.78, 0.73, 0.68]
 const WIDE_STAGE_MIN := 2400.0
-const FAR_BASE_HEIGHT := 500.0
-const MID_BASE_HEIGHT := 480.0
+const FAR_BASE_HEIGHT := 660.0
+const MID_BASE_HEIGHT := 640.0
 const FAR_ZOOM_COUPLING := 0.35
 const MID_ZOOM_COUPLING := 0.65
 const SKY_GRADIENT_DEPTH := 0.22
@@ -126,11 +126,10 @@ func set_theater_zoom_boost(boost: float, focus_x: float = NAN) -> void:
 	_boost_goal=clampf(boost,1.0,theater_boost_max)
 	_focus_x=focus_x if _boost_goal>1.0001 else NAN
 
-## 连续缩放：sep ≤ 180 → 1.05，sep ≥ 780 → 0.75，中间连续三次 smoothstep 过渡；无任何分段断崖。
+## 连续缩放：sep ≤ 180 → 1.05，sep ≥ 780 → 0.75，中间连续单次 smoothstep 过渡；无任何分段断崖。
 func target_zoom_for_separation(sep: float) -> float:
 	var t: float=clampf((sep-zoom_sep_start)/maxf(zoom_sep_span,0.0001),0.0,1.0)
-	for _pass in 3:
-		t=smoothstep(0.0,1.0,t)
+	t=smoothstep(0.0,1.0,t)
 	return lerpf(zoom_near,zoom_far,t)
 
 func stage_bounds(index: int = -1) -> Array:
@@ -163,7 +162,9 @@ func _update_camera_x(a,b) -> void:
 	_v_x=camera.y
 	_clamp_camera_x(a,b,z)
 
-## 先夹舞台边界（不露出 3200 以外），再保证两名角色离屏缘至少 SCREEN_EDGE_PAD 屏幕 px（角色优先）。
+## 先夹舞台边界（不露出 3200 以外），再对称夹取两名角色的屏缘硬保险（角色优先）：
+## 以两人 x 的 min / max 作为夹取区间，等价于「1P 夹取 ∩ 2P 夹取」；两人间距超过 2*reach 时交集为空，
+## 此时严格居中并清零弹簧速度，保证反向跑开时 1P / 2P 都留在屏内，不会有一方被甩出屏幕。
 func _clamp_camera_x(a,b,z: float) -> void:
 	var half: float=VIEW.x*0.5/z
 	var bounds: Array=stage_bounds()
@@ -177,8 +178,13 @@ func _clamp_camera_x(a,b,z: float) -> void:
 			arena.camera=high
 			_v_x=0.0
 	var reach: float=(VIEW.x*0.5-screen_edge_pad)/z
-	arena.camera=clampf(arena.camera,a.x-reach,a.x+reach)
-	arena.camera=clampf(arena.camera,b.x-reach,b.x+reach)
+	var lo_x: float=minf(a.x,b.x)
+	var hi_x: float=maxf(a.x,b.x)
+	if hi_x-lo_x<=2.0*reach:
+		arena.camera=clampf(arena.camera,hi_x-reach,lo_x+reach)
+	else:
+		arena.camera=(lo_x+hi_x)*0.5
+		_v_x=0.0
 
 ## 垂直：地板线锁 480 屏幕 px；任一角色浮空（y < AIR_LIFT_START）即平滑上抬，且抬升量封顶
 ## AIR_LIFT_MAX_SCREEN 屏幕 px，让空中追击与地面参照始终同框；投影式 G+(y-camera_y-22)*z 等价于 (world_y-top_world)*z。
@@ -262,10 +268,9 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 			var tile_w=locked*aspect
 			var height=maxf(locked,(VIEW.y+SHAKE_MAX-horizon)/maxf(1.0-baseline,0.01))
 			var origin_x=roundf(400.0+(anchor-camera_x)*float(projection)*float(art.get("ground_parallax",ground_parallax))+shake_x-tile_w*0.5)
-			var seam_split=stage.id=="wangting"
-			_tile_row(texture,origin_x,tile_w,horizon-height*baseline,height,baseline,horizon,seam_split,destination,scale)
+			_tile_row(texture,origin_x,tile_w,horizon-height*baseline,height,baseline,horizon,false,destination,scale)
 		else:
-			# 远 / 中景以地平线为锚点向上生长：基准高 500 / 480 px，缩放系数按 0.35 / 0.65 与 projection 耦合，
+			# 远 / 中景以地平线为锚点向上生长：基准高 660 / 640 px，缩放系数按 0.35 / 0.65 与 projection 耦合，
 			# 建筑不再死锁屏幕高度；far 上缘之上由天空渐变无缝延展，任何缩放或浮空高度下 0 黑边。
 			var horizon=float(stage.ground)
 			var is_mid: bool=layer_index>0 and layer_index<ground_index

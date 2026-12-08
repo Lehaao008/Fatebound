@@ -30,7 +30,7 @@
         "stage3a/wangting-ground"
       ],
       "height": 700,
-      "ground_world_height": 320,
+      "ground_world_height": 410,
       "pan_limit": 1800,
       "ground_parallax": 1.0,
       "landmarks": [
@@ -43,7 +43,7 @@
           4220
         ],
         "foot_y": 544,
-        "world_height": 220
+        "world_height": 250
       }
     }
   },
@@ -78,7 +78,7 @@
         "stage4/tianting-ground"
       ],
       "height": 700,
-      "ground_world_height": 320,
+      "ground_world_height": 410,
       "pan_limit": 1800,
       "parallax": [
         0.1,
@@ -97,7 +97,7 @@
           4220
         ],
         "foot_y": 544,
-        "world_height": 220
+        "world_height": 250
       }
     }
   }
