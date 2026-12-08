@@ -117,6 +117,8 @@
         "phase_timer_ticks": 1620,
         "phase_drain_floor": 0.0,
         "phase_drain_per_second": 0.0,
+        "normal_reach_scale": 1.0,
+        "normal_height_scale": 1.0,
         "damage_multiplier": 1.0,
         "damage_taken_multiplier": 1.0,
         "directional_routes": false
@@ -169,6 +171,8 @@
         "revive_hp": 0.5,
         "phase_drain_floor": 0.0,
         "phase_drain_per_second": 0.0,
+        "normal_reach_scale": 1.12,
+        "normal_height_scale": 1.0,
         "damage_multiplier": 1.3,
         "damage_taken_multiplier": 1.25,
         "directional_routes": true
