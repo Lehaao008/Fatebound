@@ -493,27 +493,27 @@ func stage5c_pose(f) -> Dictionary:
 	var first=int(f.move.hit_frames[0])
 	var id: String = "E-%s-j%d" % [f.profile_id, segment]
 	var pose_end: int = int(f.move.frames)
-	if segment < arena.Fighter.NORMAL_SLOTS.size() and f.uses_rhythm():
-		var has_contact: bool = f.normal_contact_age >= 0 or f.move_clean_contact
-		pose_end = mini(pose_end, f.rhythm.commit_tick(f.rhythm_id, has_contact))
+	var chained: bool = segment > 1 and f.normal_previous == "砍%d" % (segment - 1)
 	var atlas: Dictionary = arena.stage5c_atlases.get(id, {})
 	var bridge_ticks := 0
-	if not bool(atlas.get("prefer_strike", false)) and segment>1 and f.normal_previous=="砍%d"%(segment-1):
+	if not bool(atlas.get("prefer_strike", false)) and chained:
 		var link="E-%s-link%d%d"%[f.profile_id,segment-1,segment]
 		if arena.pixel_motion.has("stage5c/"+link):
 			bridge_ticks=mini(LINK_BRIDGE_TICKS,first-1)
-			if f.elapsed<bridge_ticks:return stage5c_sample(link,clampi(f.elapsed,0,1))
+			if f.elapsed<bridge_ticks:return stage5c_sample(link, 2 + f.elapsed)
 	var peak_cell := 7 if f.profile_id=="lg2" and segment<6 else 9
 	if arena.freeze_ticks > 0 and f.normal_contact_age >= 0 and f.elapsed == f.normal_contact_age:
 		return stage5c_sample(id, peak_cell)
 	var active_end: int = first+arena.normal_active_length(f)-2
 	var cell := peak_cell
 	if f.elapsed<first-1:
-		var start_cell := int(bridge_ticks>0)
+		var start_cell := 2 if chained else 0
 		var progress: float = float(f.elapsed-bridge_ticks)/maxi(1,first-2-bridge_ticks)
 		cell=roundi(lerpf(start_cell,peak_cell-1,progress))
 	elif f.elapsed>active_end and f.elapsed!=f.normal_contact_age:
 		cell=peak_cell+ceili(float(f.elapsed-active_end)*(15-peak_cell)/maxi(1,pose_end-1-active_end))
+		if f.uses_rhythm() and f.rhythm.has_queued(f.rhythm_id):
+			cell = mini(cell, 12)
 	return stage5c_sample(id,cell)
 
 func register_stage4b_scale(key: String, item: Dictionary, cell_height: float) -> void:
