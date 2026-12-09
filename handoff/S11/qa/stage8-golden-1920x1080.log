@@ -1,0 +1,15 @@
+=== Stage 8 Golden Audit (track=strict, fixtures=12) ===
+  [MATCH] G1 (跑停转身) ticks=720 sim=720 sha=eb92b9083dbc2dac 542ms
+  [MATCH] G2 (117t 六连斩 + 56px 推箱) ticks=720 sim=690 sha=69f6cd321fc70c61 419ms
+  [MATCH] G3 (瞬步 / 绕背 / 空追) ticks=720 sim=686 sha=e4f107d4a986cb45 420ms
+  [MATCH] G4 (跳跃空连) ticks=720 sim=688 sha=29dcf7afcf142412 428ms
+  [MATCH] G5 (必杀 / 超必杀) ticks=720 sim=562 sha=4d0a5eda8260b3a8 399ms
+  [MATCH] G6 (高难 AI 确定性对打) ticks=1200 sim=889 sha=59e086bb2a44c3a9 3010ms
+  [MATCH] G7 (±3t 拼刀) ticks=600 sim=564 sha=693ed6f78089588e 342ms
+  [MATCH] G8 (破防 + 弹墙) ticks=780 sim=669 sha=7060c95f22d0c7f5 460ms
+  [MATCH] G9 (五形态变身链 fy->fy2 / lg->lg2->lg3) ticks=900 sim=638 sha=1b01d84b198fd4da 582ms
+  [MATCH] G10 (受击替身瞬步) ticks=600 sim=594 sha=6b0ad8794cbb306c 362ms
+  [MATCH] G11 (训练场不死秒回血回气) ticks=600 sim=463 sha=85dfe0370ad8574a 333ms
+  [MATCH] G12 (第 200 tick 暂停恢复零分叉等价) ticks=720 sim=638 sha=993b898bae111702 886ms
+  [CAMERA_ISOLATION] PASS
+STAGE8_GOLDEN_AUDIT_PASS track=strict matched=12/12 approved_drift=0 camera_isolation=PASS golden_ms=13063 total_elapsed=42.62s

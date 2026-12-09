@@ -1,0 +1,83 @@
+{
+  "stage": "Stage 11",
+  "branch": "s11/overhaul-rc",
+  "source_commit": "dc2f8c91fcf1a0c6901471dff13fbbba7880bd6f",
+  "commit": "dc2f8c91fcf1a0c6901471dff13fbbba7880bd6f",
+  "pck_path": "build/Stage11-Windows/FateCourtDuel.pck",
+  "exe_path": "build/Stage11-Windows/FateCourtDuel.exe",
+  "pck_bytes": 163975500,
+  "pck_sha256": "68790097B2BB03B2A982526289E68B66D1104FA7C1C7D32A84558A377F692A4D",
+  "exe_bytes": 109268480,
+  "exe_sha256": "D34D36F3BE1A6C49C56525AE86469B92E4F417DDF0B43CF00DD80C385C4B0562",
+  "compatibility_builds": {
+    "10": "build/Stage10-Windows",
+    "9": "build/Stage9-Windows",
+    "8": "build/Stage8-Windows",
+    "7": "build/Stage7-Windows",
+    "5": "build/Stage5-Windows"
+  },
+  "physical_fullscreen": {
+    "1920x1080": {
+      "logical": [
+        1072,
+        603
+      ],
+      "scale_xy": [
+        1.791045,
+        1.791045
+      ],
+      "offset_xy": [
+        0,
+        0
+      ]
+    },
+    "2560x1600": {
+      "logical": [
+        960,
+        600
+      ],
+      "scale_xy": [
+        2.666667,
+        2.666667
+      ],
+      "offset_xy": [
+        0,
+        0
+      ]
+    }
+  },
+  "standalone_smoke": {
+    "frames": 180,
+    "exit_code": 0,
+    "renderer": "gl_compatibility",
+    "known_exit_message": "Same MP3 playback resource warning reproduced with the Stage 10 standalone build."
+  },
+  "acceptance": {
+    "headless_assertions": 21,
+    "opengl_assertions_per_resolution": 23,
+    "stage5d_passed": 15,
+    "stage5d_failed": 0,
+    "stage5d_warnings": 0,
+    "host_appdata_files_unchanged": 30
+  },
+  "gates": {
+    "stage11-headless": "STAGE11_QA passed=21 failures=0",
+    "opengl-1920x1080": "STAGE11_QA passed=23 failures=0",
+    "opengl-2560x1600": "STAGE11_QA passed=23 failures=0",
+    "stage10-canon": "STAGE10_BVN_CANON_PASS failures=0",
+    "stage9-strict": "STAGE9_OVERHAUL_PASS",
+    "stage8-golden-800x600": "matched=12/12 approved_drift=0 camera_isolation=PASS",
+    "stage8-golden-1920x1080": "matched=12/12 approved_drift=0 camera_isolation=PASS",
+    "stage8-settings": "STAGE8_SETTINGS_QA passed=195 failures=0",
+    "stage4-800x600": "STAGE4_REGRESSION failures=0",
+    "stage5d-anti-slop": "Stage 5D 门禁 15/15",
+    "pck-runtime": "STAGE5C_ENGINE_PASS",
+    "stage5c-scale": "STAGE5C_SCALE_PASS 45/45",
+    "standalone-opengl": "OpenGL API 3.3.0 NVIDIA"
+  },
+  "visual_proof_sha256": {
+    "01_true_fullscreen_16x9_16x10_no_blackbars.png": "79E30E522F99E0323146871553245B107A514AB09F8FD6645CBDBE79EE473CC9",
+    "02_select_esc_clean_return_proof.png": "D70BD23DC8B2F08B8682434645FD347B27763184C07BD1717DE7DCF9E4962159",
+    "03_guzhenren_2layer_platform_stage_combat_strip.png": "7674DB12FED78F8DD72CDF04605B83B21B8F1C9DC93D345CB2B802A6F8F9DD6A"
+  }
+}

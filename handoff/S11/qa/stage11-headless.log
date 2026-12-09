@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS user data is under the temporary APPDATA
+PASS 800×600 Stage 4 quick-mixer coordinate
+PASS default J attack and fractional expansion
+PASS 1P hero locks into assist
+PASS K backs up one selection step
+PASS Esc from unlocked lobby returns to title
+PASS Esc from assist immediately restores title and menu
+PASS dual ready lobby selects Feige with arrow keys
+PASS Esc from both-ready restores title in one event
+PASS jump passes upward through deck and lands at y=-152
+PASS movement preserves upper support
+PASS main-row 2 jumps P2 onto the deck
+PASS J starts a grounded normal on the platform
+PASS upper normal hits a second grounded fighter
+PASS S blocks a real upper-deck hit without dropping
+PASS S+K detaches and enables drop-through countdown
+PASS drop-through lands on the floor
+PASS walking off lip falls naturally
+PASS both elevations visible in live combat
+PASS CPU reads upper opponent elevation and lands on deck
+PASS all six grounded normals connect from the upper deck
+STAGE11_QA passed=21 failures=0

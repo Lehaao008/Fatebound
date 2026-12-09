@@ -66,6 +66,7 @@ func selection_and_escape(prefix: String) -> void:
 	tap(KEY_ESCAPE)
 	check(arena.view == "title" and arena.menu.size() == 4 and arena.menu[0][2] == "cpu" and arena.ui_router.overlay_root.visible and arena.ui_router.overlay_canvas.visible, "Esc from assist immediately restores title and menu")
 	await frame(prefix + "_esc_after")
+	await frame(prefix + "_esc_following")
 	arena.dispatch("pvp")
 	tap(KEY_J)
 	tap(KEY_J)
@@ -197,8 +198,9 @@ func platform_checks() -> void:
 	tap(KEY_K)
 	step(1)
 	check(a.y > plane and a.y < 0.0 and a.platform_drop_ticks > 0, "S+K detaches and enables drop-through countdown")
-	await frame("platform_05_drop")
 	key(KEY_S, false)
+	step(8)
+	await frame("platform_05_drop")
 	step(45)
 	check(a.y == 0.0 and not a.is_airborne(), "drop-through lands on the floor")
 	a.x = float(surface.x_max) - 16.0
@@ -227,3 +229,19 @@ func platform_checks() -> void:
 			climbed = true
 			break
 	check(climbed, "CPU reads upper opponent elevation and lands on deck")
+	arena.mode = 1
+	arena.new_round()
+	arena.round_intro_ticks = 0
+	a = arena.fighters[0]
+	b = arena.fighters[1]
+	a.x = center - 48.0
+	b.x = center + 48.0
+	tap(KEY_K)
+	tap(KEY_2)
+	step(70)
+	for i in 260:
+		tap(KEY_J)
+		step(1)
+		if a.normal_hits == 63:
+			break
+	check(a.normal_hits == 63 and a.y == plane, "all six grounded normals connect from the upper deck")

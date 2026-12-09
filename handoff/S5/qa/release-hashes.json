@@ -1,64 +1,83 @@
 {
-  "stage": "Stage 10",
-  "branch": "s10/overhaul-rc",
-  "source_commit": "15e93ae4a7f02d329c92f678ce596b544db85578",
-  "commit": "15e93ae4a7f02d329c92f678ce596b544db85578",
-  "pck_path": "build/Stage7-Windows/FateCourtDuel.pck",
-  "exe_path": "build/Stage7-Windows/FateCourtDuel.exe",
-  "pck_bytes": 163848700,
-  "pck_sha256": "0230F67F4B63DADE4494BB35C47A5F9F5C6AE5482B4F9CC260789DF7DB25EBAA",
+  "stage": "Stage 11",
+  "branch": "s11/overhaul-rc",
+  "source_commit": "dc2f8c91fcf1a0c6901471dff13fbbba7880bd6f",
+  "commit": "dc2f8c91fcf1a0c6901471dff13fbbba7880bd6f",
+  "pck_path": "build/Stage5-Windows/FateCourtDuel.pck",
+  "exe_path": "build/Stage5-Windows/FateCourtDuel.exe",
+  "pck_bytes": 163975500,
+  "pck_sha256": "68790097B2BB03B2A982526289E68B66D1104FA7C1C7D32A84558A377F692A4D",
   "exe_bytes": 109268480,
   "exe_sha256": "D34D36F3BE1A6C49C56525AE86469B92E4F417DDF0B43CF00DD80C385C4B0562",
   "compatibility_builds": {
+    "10": "build/Stage10-Windows",
     "9": "build/Stage9-Windows",
     "8": "build/Stage8-Windows",
-    "7": "build/Stage7-Windows"
+    "7": "build/Stage7-Windows",
+    "5": "build/Stage5-Windows"
   },
-  "pck_contents_verified": {
-    "fusion_pixel_ttf": true,
-    "mashanzheng_ttf": true,
-    "fontdata_imported": true,
-    "gold_ink_bar_shader": true,
-    "dragon_qi_head": true,
-    "feng_jiuge_portrait": true,
-    "feng_jiuge_avatar": true,
-    "feng_jiuge_stance": true
+  "physical_fullscreen": {
+    "1920x1080": {
+      "logical": [
+        1072,
+        603
+      ],
+      "scale_xy": [
+        1.791045,
+        1.791045
+      ],
+      "offset_xy": [
+        0,
+        0
+      ]
+    },
+    "2560x1600": {
+      "logical": [
+        960,
+        600
+      ],
+      "scale_xy": [
+        2.666667,
+        2.666667
+      ],
+      "offset_xy": [
+        0,
+        0
+      ]
+    }
   },
   "standalone_smoke": {
     "frames": 180,
     "exit_code": 0,
-    "renderer": "gl_compatibility"
+    "renderer": "gl_compatibility",
+    "known_exit_message": "Same MP3 playback resource warning reproduced with the Stage 10 standalone build."
   },
   "acceptance": {
-    "passed": 19,
-    "failed": 0,
+    "headless_assertions": 21,
+    "opengl_assertions_per_resolution": 23,
+    "stage5d_passed": 15,
+    "stage5d_failed": 0,
     "stage5d_warnings": 0,
     "host_appdata_files_unchanged": 30
   },
   "gates": {
-    "Stage 10 专项门禁": "STAGE10_BVN_CANON_PASS failures=0",
-    "Stage 9 严格合包门禁": "STAGE9_OVERHAUL_PASS",
-    "Stage 8 黄金回放": "matched=12/12 approved_drift=0",
-    "Stage 8 镜头隔离": "camera_isolation=PASS",
-    "Stage 8 设置": "STAGE8_SETTINGS_QA passed=195 failures=0",
-    "Stage 8 FighterManifest 扩展": "STAGE8_MANIFEST_EXTENSIBILITY_PASS",
-    "Stage 4 战斗回归": "STAGE4_REGRESSION failures=0",
-    "Stage 4 重启持久化": "STAGE4_SETTINGS_RECORD",
-    "Stage 5D 严格审计": "Stage 5D 门禁 15/15",
-    "Stage 5D 引擎": "STAGE5D_ENGINE_PASS",
-    "Stage 5D 特写裁切": "STAGE5D_CUTIN_PASS",
-    "Stage 5C 发布包实测": "STAGE5C_ENGINE_PASS",
-    "Stage 5C 发布包图集": "STAGE5C_ASSETS_READY",
-    "Stage 5C 核心身高": "STAGE5C_SCALE_PASS 45/45",
-    "Stage 5C 扩展身高": "STAGE5C_SCALE_EXTENDED_PASS 35/35",
-    "移动与四种镜头距离实测": "LOCOMOTION_MEASURED",
-    "跑步与起停转身图集": "ALL 10 RUN & MOVE-TRANS ATLASES PASSED",
-    "最终包 Hard 对战 180 秒": "HARD_VS_HARD_PASS",
-    "最终包 Hard 两种子回放": "HARD_VS_HARD_VERIFY seed=4042415 ticks=1800 MATCH"
+    "stage11-headless": "STAGE11_QA passed=21 failures=0",
+    "opengl-1920x1080": "STAGE11_QA passed=23 failures=0",
+    "opengl-2560x1600": "STAGE11_QA passed=23 failures=0",
+    "stage10-canon": "STAGE10_BVN_CANON_PASS failures=0",
+    "stage9-strict": "STAGE9_OVERHAUL_PASS",
+    "stage8-golden-800x600": "matched=12/12 approved_drift=0 camera_isolation=PASS",
+    "stage8-golden-1920x1080": "matched=12/12 approved_drift=0 camera_isolation=PASS",
+    "stage8-settings": "STAGE8_SETTINGS_QA passed=195 failures=0",
+    "stage4-800x600": "STAGE4_REGRESSION failures=0",
+    "stage5d-anti-slop": "Stage 5D 门禁 15/15",
+    "pck-runtime": "STAGE5C_ENGINE_PASS",
+    "stage5c-scale": "STAGE5C_SCALE_PASS 45/45",
+    "standalone-opengl": "OpenGL API 3.3.0 NVIDIA"
   },
   "visual_proof_sha256": {
-    "01_lg_guzhenren_parry_and_guard_strip.png": "671C5A85B3AB1500950DD46D1EF6DEFA9316B97B2CF9B2D3928D2A885CA471DA",
-    "02_bvn_24slot_select_1p_2p_cursors.png": "95E0BE3F63AB27A0B4D0779D1D56C710D7883FED92A98FC1DE16C5C4C89B68A8",
-    "03_feng_jiuge_character_design_sheet.png": "CA63536AEF1B75C008D8AB15FB8DA9DB259E4DCA07A44DC159CA8A9281A2F03D"
+    "01_true_fullscreen_16x9_16x10_no_blackbars.png": "79E30E522F99E0323146871553245B107A514AB09F8FD6645CBDBE79EE473CC9",
+    "02_select_esc_clean_return_proof.png": "D70BD23DC8B2F08B8682434645FD347B27763184C07BD1717DE7DCF9E4962159",
+    "03_guzhenren_2layer_platform_stage_combat_strip.png": "7674DB12FED78F8DD72CDF04605B83B21B8F1C9DC93D345CB2B802A6F8F9DD6A"
   }
 }
