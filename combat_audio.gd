@@ -6,16 +6,36 @@ const MONITORS=["Battle Post","SFX Post","Voice Post"]
 const MUTE_DB=-80.0
 const VOICE_DB=-6.0
 
-## Tactile procedural layer accent map when playing legacy manifest cues
+## Tactile procedural layer accent map when playing legacy manifest cues (Stage 9 full-tier punch & guard clang)
 const PUNCH_ACCENT_LAYERS := {
-	"sword_swing": ["blade_swing", -12.5],
-	"sword_fly": ["blade_swing", -13.0],
-	"hit_heavy": ["heavy_hit", -11.0],
-	"hit_launch": ["heavy_hit", -10.5],
-	"hit_break": ["guard_crush_shatter", -9.5],
-	"parry": ["parry_gong", -10.0],
-	"ult_charge": ["super_freeze_boom", -10.0],
-	"blood_dash": ["dash_whoosh", -11.5],
+	"sword_swing": ["blade_swing", -10.5],
+	"sword_fly": ["blade_swing", -11.0],
+	"hit_light": ["light_hit", -6.0],
+	"hit_mid": ["mid_hit", -5.2],
+	"hit_heavy": ["heavy_hit", -4.6],
+	"hit_launch": ["heavy_hit", -4.4],
+	"hit_break": ["guard_crush_shatter", -4.2],
+	"guard": ["guard_clang", -5.2],
+	"guard_crush": ["guard_crush_shatter", -4.2],
+	"parry": ["parry_gong", -6.5],
+	"ult_charge": ["super_freeze_boom", -7.0],
+	"blood_dash": ["dash_whoosh", -9.5],
+}
+
+const IMPACT_CUES := [
+	"hit_light", "hit_mid", "hit_heavy", "hit_launch", "hit_break",
+	"light_hit", "mid_hit", "heavy_hit", "guard", "guard_clang",
+	"guard_crush", "guard_crush_shatter",
+]
+
+const SFX_TIER_MAP := {
+	"S1_light": "hit_light",
+	"S2_mid": "hit_mid",
+	"S3_heavy": "hit_heavy",
+	"S4_super": "hit_break",
+	"clash": "clash",
+	"guard": "guard",
+	"parry": "parry",
 }
 
 var sfx_synth = CombatSfxSynthScript.new()
@@ -53,8 +73,10 @@ func ensure_bus(title: String, parent: String) -> int:
 func _ready():
 	var combat=ensure_bus("Combat","Master")
 	var compressor=AudioEffectCompressor.new()
-	compressor.threshold=-18
-	compressor.ratio=3
+	compressor.threshold=-14
+	compressor.ratio=2.6
+	compressor.attack_us=12000
+	compressor.release_ms=110
 	AudioServer.add_bus_effect(combat,compressor)
 	var limiter=AudioEffectLimiter.new()
 	limiter.ceiling_db=-1
@@ -134,6 +156,11 @@ func _acquire_voice() -> AudioStreamPlayer:
 			break
 	return voice
 
+func play_hit_tier(sfx_tier: String, identity: String = ""):
+	var mapped := str(SFX_TIER_MAP.get(sfx_tier, sfx_tier))
+	if mapped != "":
+		play_effect(mapped, identity)
+
 func play_effect(id, identity: String=""):
 	var cue_id := str(id)
 	if DisplayServer.get_name()=="headless":return
@@ -148,8 +175,14 @@ func play_effect(id, identity: String=""):
 	var voice=_acquire_voice()
 	var samples=variants[cue_id]
 	voice.stream=samples[rng.randi_range(0,samples.size()-1)]
-	voice.pitch_scale=rng.randf_range(0.96,1.04) if cue_id in ["parry","parry_gong","parry_counter","super_freeze","super_freeze_boom"] else rng.randf_range(0.92,1.08)
-	voice.volume_db=(-6.2 if synth_bank.has(cue_id) else -7.0)+rng.randf_range(-1.2,1.2)
+	if cue_id in ["parry","parry_gong","parry_counter","super_freeze","super_freeze_boom"]:
+		voice.pitch_scale=rng.randf_range(0.97,1.03)
+	elif cue_id in IMPACT_CUES:
+		voice.pitch_scale=rng.randf_range(0.95,1.05)
+	else:
+		voice.pitch_scale=rng.randf_range(0.92,1.08)
+	var base_db := -4.2 if synth_bank.has(cue_id) else -4.8
+	voice.volume_db=base_db+rng.randf_range(-0.8,0.8)
 	voice.play()
 	if external_ids.has(cue_id) and PUNCH_ACCENT_LAYERS.has(cue_id):
 		var accent: Array = PUNCH_ACCENT_LAYERS[cue_id]
@@ -158,7 +191,7 @@ func play_effect(id, identity: String=""):
 			var layer_voice=_acquire_voice()
 			if layer_voice!=voice and not layer_voice.playing:
 				layer_voice.stream=synth_bank[accent_id]
-				layer_voice.pitch_scale=rng.randf_range(0.96,1.04)
+				layer_voice.pitch_scale=rng.randf_range(0.97,1.03)
 				layer_voice.volume_db=float(accent[1])
 				layer_voice.play()
 	log_audio("SFX",cue_id,identity)

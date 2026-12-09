@@ -66,20 +66,20 @@ const SEISMIC_FALLBACK := {"freeze_min": 10, "freeze_max": 12, "flash_ticks": 2,
 const DEFAULT_CONFIG := {
 	"tier_map": {"0": "light", "3": "light", "5": "mid", "8": "heavy", "12": "launch", "18": "break", "24": "super"},
 	"tiers": {
-		"light": {"freeze": 4, "attacker_offset": 1, "shake": 0.0, "shake_ticks": 0, "flash_ticks": 0, "flash_alpha": 0.0, "tint": 3, "slow": 0, "target_shake": 2, "punch_zoom": 0, "sfx": "S1_light"},
-		"mid": {"freeze": 6, "attacker_offset": 1, "shake": 1.5, "shake_ticks": 4, "flash_ticks": 0, "flash_alpha": 0.0, "tint": 5, "slow": 0, "target_shake": 3, "punch_zoom": 0, "sfx": "S2_mid"},
-		"heavy": {"freeze": 8, "attacker_offset": 2, "shake": 5.0, "shake_ticks": 10, "flash_ticks": 1, "flash_alpha": 0.20, "tint": 8, "slow": 0, "target_shake": 5, "punch_zoom": 0, "sfx": "S3_heavy"},
-		"launch": {"freeze": 10, "attacker_offset": 2, "shake": 6.0, "shake_ticks": 12, "flash_ticks": 1, "flash_alpha": 0.20, "tint": 10, "slow": 0, "target_shake": 6, "punch_zoom": 0, "sfx": "S3_heavy"},
-		"break": {"freeze": 11, "attacker_offset": 2, "shake": 7.5, "shake_ticks": 14, "flash_ticks": 2, "flash_alpha": 0.22, "tint": 12, "slow": 10, "target_shake": 6, "punch_zoom": 0, "sfx": "S4_super"},
-		"super": {"freeze": 14, "attacker_offset": 2, "shake": 9.0, "shake_ticks": 16, "flash_ticks": 2, "flash_alpha": 0.24, "tint": 14, "slow": 14, "target_shake": 7, "punch_zoom": 0, "sfx": "S4_super"},
-		"slam_heavy": {"freeze": 11, "attacker_offset": 2, "shake": 6.0, "shake_y": 8.0, "shake_ticks": 16, "flash_ticks": 2, "flash_alpha": 0.26, "tint": 14, "slow": 8, "target_shake": 6, "punch_zoom": 0, "sfx": "S4_super", "shake_mode": "seismic", "impact": "slam_heavy"},
-		"clash": {"freeze": 10, "attacker_offset": 0, "shake": 3.0, "shake_ticks": 8, "flash_ticks": 1, "flash_alpha": 0.18, "tint": 0, "slow": 0, "target_shake": 4, "punch_zoom": 0, "sfx": "clash"},
+		"light": {"freeze": 4, "attacker_offset": 1, "shake": 1.2, "shake_ticks": 4, "flash_ticks": 0, "flash_alpha": 0.0, "tint": 3, "slow": 0, "target_shake": 3, "punch_zoom": 0, "camera_kick": 2.0, "sfx": "S1_light"},
+		"mid": {"freeze": 6, "attacker_offset": 1, "shake": 2.4, "shake_ticks": 6, "flash_ticks": 0, "flash_alpha": 0.0, "tint": 5, "slow": 0, "target_shake": 4, "punch_zoom": 0, "camera_kick": 3.5, "sfx": "S2_mid"},
+		"heavy": {"freeze": 8, "attacker_offset": 2, "shake": 5.5, "shake_ticks": 10, "flash_ticks": 1, "flash_alpha": 0.22, "tint": 8, "slow": 0, "target_shake": 6, "punch_zoom": 0, "camera_kick": 6.0, "sfx": "S3_heavy"},
+		"launch": {"freeze": 10, "attacker_offset": 2, "shake": 6.5, "shake_ticks": 12, "flash_ticks": 1, "flash_alpha": 0.24, "tint": 10, "slow": 0, "target_shake": 7, "punch_zoom": 0, "camera_kick": 7.0, "sfx": "S3_heavy"},
+		"break": {"freeze": 11, "attacker_offset": 2, "shake": 8.0, "shake_ticks": 14, "flash_ticks": 2, "flash_alpha": 0.26, "tint": 12, "slow": 10, "target_shake": 8, "punch_zoom": 0, "camera_kick": 8.5, "sfx": "S4_super"},
+		"super": {"freeze": 14, "attacker_offset": 2, "shake": 9.5, "shake_ticks": 16, "flash_ticks": 2, "flash_alpha": 0.28, "tint": 14, "slow": 14, "target_shake": 9, "punch_zoom": 0, "camera_kick": 9.5, "sfx": "S4_super"},
+		"slam_heavy": {"freeze": 11, "attacker_offset": 2, "shake": 7.0, "shake_y": 9.5, "shake_ticks": 16, "flash_ticks": 2, "flash_alpha": 0.28, "tint": 14, "slow": 8, "target_shake": 8, "punch_zoom": 0, "camera_kick": 10.0, "sfx": "S4_super", "shake_mode": "seismic", "impact": "slam_heavy"},
+		"clash": {"freeze": 10, "attacker_offset": 0, "shake": 3.5, "shake_ticks": 8, "flash_ticks": 1, "flash_alpha": 0.20, "tint": 0, "slow": 0, "target_shake": 4, "punch_zoom": 0, "camera_kick": 4.5, "sfx": "clash"},
 	},
 	"tier_alias": {"slam": "slam_heavy", "hammer_impact": "slam_heavy"},
 	"seismic": {
 		"impacts": {
-			"slam_heavy": {"freeze_min": 10, "freeze_max": 12, "flash_ticks": 2, "flash_alpha_min": 0.22, "hit_shake_target": 6, "shake_min": 4.0, "shake_y_ratio": 1.35, "shake_ticks_min": 12, "impulse_ticks": 2, "y_floor": 1.0, "target_shake_vertical": 0.5},
-			"hammer_impact": {"freeze_min": 11, "freeze_max": 12, "flash_ticks": 2, "flash_alpha_min": 0.24, "hit_shake_target": 6, "shake_min": 5.0, "shake_y_ratio": 1.6, "shake_ticks_min": 14, "impulse_ticks": 3, "y_floor": 1.0, "target_shake_vertical": 0.65},
+			"slam_heavy": {"freeze_min": 10, "freeze_max": 12, "flash_ticks": 2, "flash_alpha_min": 0.22, "hit_shake_target": 6, "shake_min": 4.5, "shake_y_ratio": 1.38, "shake_ticks_min": 12, "impulse_ticks": 2, "y_floor": 1.0, "target_shake_vertical": 0.55},
+			"hammer_impact": {"freeze_min": 11, "freeze_max": 12, "flash_ticks": 2, "flash_alpha_min": 0.24, "hit_shake_target": 7, "shake_min": 5.5, "shake_y_ratio": 1.6, "shake_ticks_min": 14, "impulse_ticks": 3, "y_floor": 1.0, "target_shake_vertical": 0.65},
 		},
 	},
 	"slot_alias": {
@@ -89,24 +89,28 @@ const DEFAULT_CONFIG := {
 		"摔1": "LJ", "派生3": "A", "派生4": "B", "砍6": "J6", "拼刀": "CLASH",
 	},
 	"slot_map": {
-		"J1": "light", "J2": "light", "J3": "light", "KJ": "light", "SI": "super",
-		"J4": {"tier": "mid", "freeze": 5, "shake": 1.0, "shake_ticks": 4},
-		"J5": {"tier": "mid", "freeze": 6, "shake": 2.0, "shake_ticks": 6, "target_shake": 4},
-		"J6": {"tier": "heavy", "freeze": 8, "shake": 3.0, "shake_ticks": 8, "flash_ticks": 0, "flash_alpha": 0.0, "target_shake": 5},
+		"J1": {"tier": "light", "freeze": 4, "shake": 1.2, "shake_ticks": 4, "camera_kick": 1.8},
+		"J2": {"tier": "light", "freeze": 4, "shake": 1.5, "shake_ticks": 4, "camera_kick": 2.2},
+		"J3": {"tier": "mid", "freeze": 5, "shake": 2.2, "shake_ticks": 6, "camera_kick": 3.0},
+		"KJ": {"tier": "light", "freeze": 4, "shake": 1.4, "shake_ticks": 4, "camera_kick": 2.0},
+		"SI": "super",
+		"J4": {"tier": "mid", "freeze": 6, "shake": 3.0, "shake_ticks": 6, "camera_kick": 4.0},
+		"J5": {"tier": "mid", "freeze": 8, "shake": 4.2, "shake_ticks": 8, "target_shake": 6, "camera_kick": 5.5},
+		"J6": {"tier": "heavy", "freeze": 11, "shake": 6.5, "shake_ticks": 12, "flash_ticks": 1, "flash_alpha": 0.18, "target_shake": 9, "camera_kick": 7.5},
 		"CLASH": "clash",
-		"SJ": {"tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4},
-		"SFJ": {"tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4},
-		"WJ": {"tier": "mid", "freeze": 6, "shake": 2.0, "shake_ticks": 6, "target_shake": 4},
-		"U": {"tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4},
-		"SU": {"tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4},
-		"WU": {"tier": "mid", "freeze": 6, "shake": 2.0, "shake_ticks": 6, "target_shake": 4},
+		"SJ": {"tier": "mid", "freeze": 5, "shake": 2.0, "shake_ticks": 5, "camera_kick": 3.0},
+		"SFJ": {"tier": "mid", "freeze": 5, "shake": 2.0, "shake_ticks": 5, "camera_kick": 3.0},
+		"WJ": {"tier": "mid", "freeze": 6, "shake": 2.6, "shake_ticks": 6, "target_shake": 5, "camera_kick": 4.0},
+		"U": {"tier": "mid", "freeze": 5, "shake": 2.0, "shake_ticks": 5, "camera_kick": 3.0},
+		"SU": {"tier": "mid", "freeze": 5, "shake": 2.0, "shake_ticks": 5, "camera_kick": 3.0},
+		"WU": {"tier": "mid", "freeze": 6, "shake": 2.6, "shake_ticks": 6, "target_shake": 5, "camera_kick": 4.0},
 		"I": "heavy",
 		"WI": {"tier": "launch", "freeze": 10},
-		"KU": {"tier": "mid", "freeze": 5, "shake": 1.5, "shake_ticks": 4},
+		"KU": {"tier": "mid", "freeze": 5, "shake": 2.0, "shake_ticks": 5, "camera_kick": 3.0},
 		"KI": "heavy",
-		"LJ": {"tier": "heavy", "freeze": 8, "shake": 0.0, "shake_ticks": 0, "flash_ticks": 0, "flash_alpha": 0.0},
-		"A": {"tier": "mid", "freeze": 6, "shake": 2.0, "shake_ticks": 6},
-		"B": {"tier": "mid", "freeze": 6, "shake": 2.0, "shake_ticks": 6},
+		"LJ": {"tier": "heavy", "freeze": 8, "shake": 3.0, "shake_ticks": 6, "flash_ticks": 0, "flash_alpha": 0.0, "camera_kick": 4.0},
+		"A": {"tier": "mid", "freeze": 6, "shake": 2.4, "shake_ticks": 6, "camera_kick": 3.5},
+		"B": {"tier": "mid", "freeze": 6, "shake": 2.4, "shake_ticks": 6, "camera_kick": 3.5},
 	},
 	"move_overrides": {
 		"lg.i": {"name": "撼世龙锤", "tier": "hammer_impact", "freeze": 12, "shake": 7.0, "shake_y": 10.0, "shake_ticks": 18, "flash_alpha": 0.26, "slow": 10},
@@ -162,16 +166,16 @@ const DEFAULT_CONFIG := {
 	"parry_scale": {"freeze": 1.0, "freeze_add": 3, "shake": 0.8, "shake_y": 0.8, "shake_ticks": 1.0, "flash_ticks": 1.0, "flash_ticks_add": 1, "flash_alpha": 1.0, "flash_alpha_add": 0.1, "tint": 0.0, "slow": 0.0, "target_shake": 0.6, "punch_zoom": 0.0},
 	"combo_decay": {"freeze": 1.0, "freeze_add": 0, "shake": 0.7, "shake_y": 0.7, "shake_ticks": 0.75, "flash_ticks": 1.0, "flash_alpha": 0.6, "tint": 1.0, "slow": 0.5, "target_shake": 0.75, "punch_zoom": 0.0},
 	"flash_uniforms": {
-		"light": {"peak": 0.55, "hold_ticks": 1, "steps": 3, "color": "#FFFFFF"},
-		"mid": {"peak": 0.70, "hold_ticks": 1, "steps": 4, "color": "#FFFFFF"},
-		"heavy": {"peak": 0.90, "hold_ticks": 2, "steps": 4, "color": "#FFFFFF"},
-		"launch": {"peak": 0.95, "hold_ticks": 2, "steps": 4, "color": "#FFFFFF"},
-		"break": {"peak": 1.0, "hold_ticks": 2, "steps": 4, "color": "#FFE6B0"},
+		"light": {"peak": 0.65, "hold_ticks": 2, "steps": 3, "color": "#FFFFFF"},
+		"mid": {"peak": 0.78, "hold_ticks": 2, "steps": 4, "color": "#FFFFFF"},
+		"heavy": {"peak": 0.95, "hold_ticks": 2, "steps": 4, "color": "#FFFFFF"},
+		"launch": {"peak": 0.98, "hold_ticks": 2, "steps": 4, "color": "#FFFFFF"},
+		"break": {"peak": 1.0, "hold_ticks": 3, "steps": 4, "color": "#FFE6B0"},
 		"super": {"peak": 1.0, "hold_ticks": 3, "steps": 5, "color": "#FFF2D6"},
 		"slam_heavy": {"peak": 1.0, "hold_ticks": 3, "steps": 5, "color": "#FFF2D6"},
-		"clash": {"peak": 0.85, "hold_ticks": 2, "steps": 3, "color": "#FFE08A"},
-		"guard": {"peak": 0.30, "hold_ticks": 1, "steps": 2, "color": "#9FD8FF"},
-		"parry": {"peak": 0.80, "hold_ticks": 2, "steps": 3, "color": "#FFD25A"},
+		"clash": {"peak": 0.88, "hold_ticks": 2, "steps": 3, "color": "#FFE08A"},
+		"guard": {"peak": 0.55, "hold_ticks": 2, "steps": 3, "color": "#9FD8FF"},
+		"parry": {"peak": 0.88, "hold_ticks": 2, "steps": 3, "color": "#FFD25A"},
 	},
 	"directional_jitter": {"perpendicular": 0.0},
 	"limits": {"freeze_min": 2, "freeze_max": 14, "shake_max": 10.0, "shake_y_max": 12.0, "shake_ticks_max": 24, "flash_ticks_min": 0, "flash_ticks_max": 2, "flash_alpha_max": 0.3, "tint_max": 18, "slow_max": 18, "target_shake_max": 12, "punch_zoom_max": 0},
@@ -298,6 +302,15 @@ func _compute_hit_response(tier: Array, is_guard: bool, is_parry: bool, combo_pe
 	for key in SCALE_KEYS:
 		v[key] = float(over.get(key, src.get(key, -1.0 if key == "shake_y" else 0.0)))  # shake_y < 0 = 未指定（走旧 0.35 比例）
 
+	# 非显式 multihit 表的多段招（hit_index > 0）按段数阶梯递增强度，突出终结感
+	var generic_hit_ramp := 1.0
+	if not is_multihit and hit_index > 0:
+		generic_hit_ramp = 1.0 + minf(float(hit_index) * 0.08, 0.35)
+		if float(v["shake"]) > 0.0:
+			v["shake"] = float(v["shake"]) * generic_hit_ramp
+		if float(v["shake_y"]) > 0.0:
+			v["shake_y"] = float(v["shake_y"]) * generic_hit_ramp
+
 	# ---- 地震式重砸（slam_heavy / hammer_impact）----
 	var shake_mode := str(over.get("shake_mode", src.get("shake_mode", SHAKE_MODE_DEFAULT)))
 	var seismic := shake_mode == SHAKE_MODE_SEISMIC
@@ -362,7 +375,29 @@ func _compute_hit_response(tier: Array, is_guard: bool, is_parry: bool, combo_pe
 	var attacker_freeze := clampi(freeze - maxi(attacker_offset, 0), mini(int(_limits["freeze_min"]), freeze), freeze)
 	var flash_key := "parry" if is_parry else ("guard" if is_guard else tier_name)
 	var flash_prof := flash_profile(flash_key)
-	var flash_span := maxi(freeze, int(flash_prof.get("hold_ticks", 1)) + 1)
+	var flash_span := maxi(freeze, int(flash_prof.get("hold_ticks", 2)) + 1)
+	var axis := jitter_axis(knockback, float(_jitter.get("perpendicular", 0.0)))
+	var kick_base := float(over.get("camera_kick", src.get("camera_kick", maxf(shake * 0.85, 1.5))))
+	var kb_len := knockback.length()
+	var kb_boost := 1.0 + clampf((kb_len - 10.0) / 36.0, 0.0, 0.35)
+	if is_multihit:
+		kick_base *= 1.22 if bool(seg.get("final", false)) else 0.62
+	else:
+		kick_base *= generic_hit_ramp
+	if is_guard:
+		kick_base *= 0.55
+	elif is_parry:
+		kick_base *= 0.75
+	elif not combo_peak and not ignore_decay:
+		kick_base *= 0.78
+	var kick_amp := clampf(kick_base * kb_boost, 0.0, 11.0)
+	var camera_kick_x := roundf(axis.x * kick_amp) if kick_amp >= 0.5 else 0.0
+	var camera_kick_y := 0.0
+	if seismic and clean_hit:
+		camera_kick_y = roundf(SLAM_Y_SIGN * maxf(kick_amp * 0.85, 4.0))
+	elif kick_amp >= 0.5 and absf(axis.y) > 0.05:
+		camera_kick_y = roundf(axis.y * kick_amp * 0.6)
+	var camera_kick_ticks := clampi(maxi(3, roundi(float(freeze) * 0.65)), 3, 10) if (absf(camera_kick_x) >= 0.5 or absf(camera_kick_y) >= 0.5) else 0
 	return {
 		"freeze_ticks": freeze,
 		"shake": shake,
@@ -371,7 +406,7 @@ func _compute_hit_response(tier: Array, is_guard: bool, is_parry: bool, combo_pe
 		"tint_frames": clampi(roundi(v["tint"]), 0, int(_limits["tint_max"])),
 		"slow_frames": clampi(roundi(v["slow"]), 0, int(_limits["slow_max"])),
 		"hit_shake_target": target_shake,
-		# 以下为附加键（主引擎可选用）
+		# 以下为附加键（Stage 9 全字段透传至 battle_plugins / arena / camera_rig / battle_shaders）
 		"hit_shake_ticks": freeze if target_shake > 0 else 0,
 		"hit_shake_vertical": float(prof.get("target_shake_vertical", 0.0)) if seismic else 0.0,
 		"shake_ticks": shake_ticks,
@@ -381,22 +416,27 @@ func _compute_hit_response(tier: Array, is_guard: bool, is_parry: bool, combo_pe
 		"seismic": seismic and shake > 0.0,
 		"impact": impact,
 		"punch_zoom": clampi(roundi(v["punch_zoom"]), 0, int(_limits["punch_zoom_max"])),
-		"camera_locked": shake <= 0.0,
+		"camera_locked": shake <= 0.0 and camera_kick_ticks <= 0,
+		"camera_kick_x": camera_kick_x,
+		"camera_kick_y": camera_kick_y,
+		"camera_kick_ticks": camera_kick_ticks,
 		"tier_name": tier_name,
 		"tier_level": TIER_ORDER.find(tier_name),
-		"sfx_tier": str(over.get("sfx", src.get("sfx", ""))),
+		"sfx_tier": "parry" if is_parry else ("guard" if is_guard else str(over.get("sfx", src.get("sfx", "")))),
 		"slot": slot_key,
-		"multihit_index": int(seg.get("index", -1)),
+		"is_guard": is_guard,
+		"is_parry": is_parry,
+		"multihit_index": int(seg.get("index", hit_index if hit_index >= 0 else -1)),
 		"multihit_total": int(seg.get("total", 0)),
 		"multihit_final": bool(seg.get("final", false)),
-		# Stage5C：非对称顿帧 · 方向性抖动 · 受击闪光 uniform
+		# Stage5C/Stage9：非对称顿帧 · 方向性抖动 · 受击闪光 uniform
 		"defender_freeze_ticks": freeze,
 		"attacker_freeze_ticks": attacker_freeze,
-		"hit_shake_axis": jitter_axis(knockback, float(_jitter.get("perpendicular", 0.0))),
+		"hit_shake_axis": axis,
 		"flash_uniforms": {
 			"key": flash_key,
 			"peak": float(flash_prof.get("peak", 0.7)),
-			"hold_ticks": int(flash_prof.get("hold_ticks", 1)),
+			"hold_ticks": int(flash_prof.get("hold_ticks", 2)),
 			"steps": int(flash_prof.get("steps", 4)),
 			"ticks": flash_span,
 			"color": Color(str(flash_prof.get("color", "#FFFFFF"))),
@@ -481,7 +521,8 @@ static func screen_shake_offset(amplitude: float, ticks_left: int, ticks_total: 
 	if mode == SHAKE_MODE_SEISMIC:
 		return seismic_shake_offset(amplitude, amplitude_y if amplitude_y >= 0.0 else amplitude * LEGACY_Y_RATIO, ticks_left, ticks_total, impulse_ticks)
 	var k := float(ticks_left) / float(ticks_total)
-	var half := ticks_left >> 1
+	var elapsed := maxi(0, ticks_total - ticks_left)
+	var half := elapsed >> 1
 	var dir := 1.0 if half % 2 == 0 else -1.0
 	if amplitude_y < 0.0 or absf(amplitude_y - amplitude * LEGACY_Y_RATIO) < 0.0001:
 		return Vector2(roundf(dir * maxf(amplitude * k, 1.0)), roundf(dir * amplitude * k * 0.35))

@@ -23,7 +23,7 @@ func draw_battle_effects(behind):
 		"scale":arena.projection_scale(),"ground":arena.stage_data.ground,"viewport":Rect2(0,0,800,600),
 		"stage_bounds":Vector2(arena.stage_data.left,arena.stage_data.right),"draw_pixel_frame":draw_pixel_frame,
 		"effect_ready":stage4b_effect_ready,"draw_atlas_effect":draw_stage4b_effect,"mask":arena.stage4_mask,
-		"draw_glow":arena.battle_shaders.glow}
+		"draw_glow":arena.battle_shaders.glow,"fighters":arena.fighters,"actor_pose":arena.actor_pose}
 	if behind:arena.plugins.vfx.draw_back(arena,helpers)
 	else:arena.plugins.vfx.draw_front(arena,helpers)
 	arena.draw_set_transform(Vector2.ZERO)
@@ -86,11 +86,13 @@ func draw_projectiles():
 			"draw_pixel_frame":draw_pixel_frame, "tick":arena.tick,
 			"stage_bounds":Vector2(arena.stage_data.left,arena.stage_data.right),
 			"draw_glow":arena.battle_shaders.glow,
-			"stage5b":arena.fighters[0].movement.get("stage5b",false)
+			"stage5b":arena.fighters[0].movement.get("stage5b",false),
+			"render_interp_alpha":arena.render_interp_alpha
 		}
 		for shot in arena.shots:
-			draw_stage5c_trail(shot)
-			if not plugin.draw_custom_shot(arena,shot,helpers):draw_shot(shot)
+			if not plugin.draw_custom_shot(arena,shot,helpers):
+				draw_stage5c_trail(shot)
+				draw_shot(shot)
 			arena.draw_set_transform(Vector2.ZERO)
 	else:
 		for shot in arena.shots:
@@ -98,7 +100,8 @@ func draw_projectiles():
 			draw_shot(shot)
 
 func draw_shot(shot):
-	var pos=arena.scr(shot.x,shot.y+22)
+	var rp: Vector2 = arena.get_shot_render_pos(shot)
+	var pos=arena.scr(rp.x,rp.y+22)
 	var owner=arena.fighters[shot.side]
 	var direction=-1 if shot.v<0 else 1
 	var age=int(shot.get("age",0))

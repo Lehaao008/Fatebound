@@ -242,7 +242,7 @@ func check_archetype_multistage_transform_and_snapshot() -> void:
 	a.transform_now()
 	expect(a.form_index == 1 and a.profile_id == "_archetype_test_2" and a.transformed, "Manual transform 0 -> 1 succeeded")
 	expect(a.moves["砍4"].get("name", "") == "太白斩星" and int(a.moves["砍4"].get("damage", 0)) == 78, "Form 1 move override applied")
-	expect(a.combo == 0 and is_equal_approx(a.guard_meter, 100.0) and a.normal_previous == "" and a.hit_shake_ticks == 0,
+	expect(a.combo == 0 and is_equal_approx(a.guard_meter, a.guard_meter_max) and is_equal_approx(a.guard_meter_max, 180.0) and a.normal_previous == "" and a.hit_shake_ticks == 0,
 		"reset_transient() cleared combo/guard_meter/normal_previous/hit_shake on transform")
 
 	# Form 1 -> Form 2 (manual again! Proves arbitrary N-stage chain without form!=0 lock)

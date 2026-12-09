@@ -191,6 +191,12 @@ func get_transform_config(form_id: String = "") -> Dictionary:
 		tr["damage_multiplier"] = 1.0
 	if not tr.has("damage_taken_multiplier"):
 		tr["damage_taken_multiplier"] = 1.0
+	if not tr.has("normal_reach_scale"):
+		tr["normal_reach_scale"] = 1.0
+	if not tr.has("normal_height_scale"):
+		tr["normal_height_scale"] = 1.0
+	if not tr.has("normal_damage_scale"):
+		tr["normal_damage_scale"] = 1.0
 	if not tr.has("directional_routes"):
 		tr["directional_routes"] = false
 	if not tr.has("cpu_hp_threshold"):
@@ -333,7 +339,9 @@ func build_profile_dict(form_id: String, legacy_profiles: Dictionary = {}) -> Di
 		var f_routes = f.get("routes", routes)
 		profile_dict["routes"] = f_routes.duplicate(true) if f_routes is Array else []
 
-	# Merge transform_rule (preserving legacy fields, ensuring unified manifest defaults).
+	# Merge transform_rule (preserving legacy fields, ensuring unified manifest defaults,
+	# and allowing manifest-declared scaling tokens to override stale legacy combat-profiles).
+	var raw_tr = f.get("transform", {})
 	var tr_manifest := get_transform_config(fid)
 	if not profile_dict.has("transform_rule") or not (profile_dict["transform_rule"] is Dictionary):
 		profile_dict["transform_rule"] = tr_manifest
@@ -342,6 +350,10 @@ func build_profile_dict(form_id: String, legacy_profiles: Dictionary = {}) -> Di
 		for k in tr_manifest:
 			if not tr_existing.has(k):
 				tr_existing[k] = tr_manifest[k]
+		if raw_tr is Dictionary:
+			for k in ["normal_reach_scale", "normal_height_scale", "normal_damage_scale", "damage_multiplier"]:
+				if raw_tr.has(k):
+					tr_existing[k] = raw_tr[k]
 
 	# Merge counter_policy.
 	var cp_manifest := get_counter_config(fid)

@@ -198,7 +198,52 @@ func actor_pose(f,victory=false,include_stage5b=true):
 	if f.movement.get("stage5c", false) and not victory:
 		units = calibrated_render_scale(f, sample, units)
 	sample["render_scale"] = units
+	if not victory:
+		_attach_dynamic_motion_meta(f, sample)
 	return sample
+
+func _attach_dynamic_motion_meta(f, sample: Dictionary) -> void:
+	var micro_scale := Vector2.ONE
+	var lean_rad := 0.0
+	var motion_ghost := false
+	var action: String = str(f.action)
+	var heavy_normals := ["砍4", "砍5", "砍6"]
+	var rush_skills := ["砍技1", "砍技2", "背身", "派生3", "派生4", "招3"]
+	var super_slots := ["必杀", "上必杀", "超必杀"]
+	if action in heavy_normals:
+		var hits: Array = f.move.get("hit_frames", [])
+		var first: int = int(hits[0]) if not hits.is_empty() else 4
+		var active_end: int = first + arena.normal_active_length(f) - 1
+		if f.elapsed >= maxi(1, first - 1) and f.elapsed <= active_end + 2:
+			var intensity := 0.035 if action == "砍4" else (0.048 if action == "砍5" else 0.062)
+			var u := 1.0 - clampf(float(maxi(0, f.elapsed - first)) / float(maxi(1, active_end - first + 2)), 0.0, 1.0)
+			micro_scale = Vector2(1.0 + intensity * u, 1.0 - intensity * 0.45 * u)
+			lean_rad = (0.045 + intensity) * u
+			motion_ghost = true
+	elif action in rush_skills:
+		var dur := maxi(4, int(f.move.get("frames", 14)))
+		var u2 := sin(clampf(float(f.elapsed) / float(dur), 0.0, 1.0) * PI)
+		if f.elapsed >= 1 and f.elapsed < dur - 2:
+			micro_scale = Vector2(1.0 + 0.045 * u2, 1.0 - 0.020 * u2)
+			lean_rad = 0.075 * u2
+			motion_ghost = true
+	elif action in super_slots:
+		var dur3 := maxi(8, int(f.move.get("frames", 24)))
+		if f.elapsed >= 2 and f.elapsed < dur3 - 3:
+			var pulse := 0.032 * sin(float(f.elapsed) * 0.45)
+			micro_scale = Vector2(1.0 + pulse, 1.0 - pulse * 0.45)
+			lean_rad = 0.04
+			motion_ghost = true
+	elif action == "走" and absf(float(f.vx)) > 12.0:
+		lean_rad = 0.042
+	sample["micro_scale"] = micro_scale
+	sample["lean_rad"] = lean_rad
+	sample["motion_ghost"] = motion_ghost
+	if motion_ghost:
+		var pal = f.profile.get("vfx_palette", {}) if ("profile" in f and f.profile != null) else {}
+		var tint_raw = pal.get("swing", pal.get("tint", "")) if pal is Dictionary else ""
+		var tint := Color.from_string(str(tint_raw), Color("#38C4FF") if f.profile_id == "lg3" else (Color("#FFC83B") if f.profile_id.begins_with("lg") else Color("#46E0B8")))
+		sample["ghost_tint"] = tint
 
 func calibrated_render_scale(f, sample: Dictionary, units: float) -> float:
 	var key: String = sample.key
@@ -347,7 +392,7 @@ func fallback_pixel_pose(f,victory=false):
 			return combat[11]
 		if attack_poses.has(slot):return combat[pose_index(attack_poses[slot],progress)]
 	match slot:
-		"站立","防御恢复":return motion[(arena.tick/10)%4]
+		"站立","防御恢复":return motion[(arena.tick/6)%4]
 		"走","瞬步":return motion[4+(f.animation_step/3)%4]
 		"起跳","跳","跳中","落","落地":return motion[8 if f.vy<7 else 9]
 		"防御":return motion[8]
@@ -502,13 +547,17 @@ func stage5c_pose(f) -> Dictionary:
 	if arena.stage5c_loaded.has(hit_id):
 		match f.action:
 			"被打":
-				return stage5c_sample(hit_id, mini(5, f.hurt_elapsed / 2))
+				var hcell := mini(5, f.hurt_elapsed / 2)
+				if f.hurt_elapsed >= 12:
+					var tremor := [4, 5, 3, 5]
+					hcell = int(tremor[(f.hurt_elapsed / 2) % 4])
+				return stage5c_sample(hit_id, hcell)
 			"击飞_倒", "倒地":
 				return stage5c_sample(hit_id, 13 + int(f.animation_step >= 3))
 			"击飞_起", "起身":
 				return stage5c_sample(hit_id, 15)
 			"击飞", "击飞_落", "击飞_弹":
-				var cell := 6 + mini(6, f.hurt_elapsed / 2)
+				var cell := 6 + mini(6, floori(float(f.hurt_elapsed) * 0.65))
 				if f.action == "击飞_落": cell = maxi(9, cell)
 				if f.action == "击飞_弹": cell = 12
 				return stage5c_sample(hit_id, cell)
@@ -557,13 +606,20 @@ func stage5c_pose(f) -> Dictionary:
 	if arena.freeze_ticks > 0 and f.normal_contact_age >= 0 and f.elapsed == f.normal_contact_age:
 		return stage5c_sample(id, peak_cell)
 	var active_end: int = first+arena.normal_active_length(f)-2
+	var follow_cell: int = mini(12, peak_cell + 2)
 	var cell := peak_cell
 	if f.elapsed<first-1:
 		var start_cell := 2 if chained else 0
 		var progress: float = float(f.elapsed-bridge_ticks)/maxi(1,first-2-bridge_ticks)
 		cell=roundi(lerpf(start_cell,peak_cell-1,progress))
+	elif f.elapsed == first - 1 and f.elapsed != f.normal_contact_age:
+		cell = maxi(2 if chained else 0, peak_cell - 1)
+	elif f.elapsed > first and f.elapsed <= active_end and f.elapsed != f.normal_contact_age:
+		var active_u := clampf(float(f.elapsed - first) / float(maxi(1, active_end - first)), 0.0, 1.0)
+		cell = roundi(lerpf(float(peak_cell), float(follow_cell), active_u))
 	elif f.elapsed>active_end and f.elapsed!=f.normal_contact_age:
-		cell=peak_cell+ceili(float(f.elapsed-active_end)*(15-peak_cell)/maxi(1,pose_end-1-active_end))
+		var rec_start := follow_cell if active_end > first else peak_cell
+		cell=rec_start+ceili(float(f.elapsed-active_end)*(15-rec_start)/maxi(1,pose_end-1-active_end))
 		if f.uses_rhythm() and f.rhythm.has_queued(f.rhythm_id):
 			cell = mini(cell, 12)
 	return stage5c_sample(id,cell)
@@ -674,7 +730,8 @@ func stage5b_body_pose(f):
 			"必杀":suffix="i-body"
 			"防御","招2":suffix="guard-body"
 		if suffix=="guard-body":
-			if f.action=="防御":cell=mini(3,int(f.animation_step))
+			if f.action=="防御":
+				cell=mini(2,int(f.animation_step)) if f.animation_step<2 else (2+((int(f.animation_step)/6)%2))
 			else:
 				var duration=maxi(1,int(f.move.get("frames",16)))
 				cell=mini(15,4+floori(12.0*float(f.elapsed)/duration))
@@ -688,8 +745,12 @@ func stage5b_body_pose(f):
 			var contact=clampi(int(hits[0]) if not hits.is_empty() else duration/2,1,duration-1)
 			var contact_cell=int(f.move.get("contact_cell", contact_cells.get(f.move.get("move_id",""),7)))
 			var age=clampi(f.elapsed,0,duration-1)
-			if age<=contact:cell=floori(float(age)*contact_cell/contact)
-			else:cell=mini(15,contact_cell+ceili(float(age-contact)*(15-contact_cell)/maxi(1,duration-1-contact)))
+			if age<=contact:
+				var u_in := clampf(float(age) / float(maxi(1, contact)), 0.0, 1.0)
+				cell = roundi(lerpf(0.0, float(contact_cell), pow(u_in, 0.85)))
+			else:
+				var u_out := clampf(float(age - contact) / float(maxi(1, duration - 1 - contact)), 0.0, 1.0)
+				cell = mini(15, roundi(lerpf(float(contact_cell), 15.0, pow(u_out, 0.92))))
 	if suffix=="":return {}
 	var id="E-%s-%s"%[f.profile_id,suffix]
 	if not arena.pixel_motion.has("stage4b/"+id):return {}
@@ -710,13 +771,13 @@ func stage4b_pose(f,include_stage5b=true):
 	if f.action=="站立":
 		var idle=profile.idle
 		if arena.pixel_motion.has("stage4b/"+idle.id):
-			return stage4b_sample(idle,int(f.animation_step/10)%arena.pixel_motion["stage4b/"+idle.id].size())
+			return stage4b_sample(idle,int(f.animation_step/6)%arena.pixel_motion["stage4b/"+idle.id].size())
 		var fallback=idle.fallback
 		var fallback_key=str(fallback[0])
 		if not arena.pixel_motion.has(fallback_key):return {}
 		var c_art=fallback_key.begins_with("stage3c/")
 		var count=1 if c_art else (2 if fallback_key=="stage2-fy-phase2" else 4)
-		var frame=int(fallback[1])+f.animation_step/10%count
+		var frame=int(fallback[1])+f.animation_step/6%count
 		var root=arena.stage3c.actor_foot_runtime if c_art else arena.fighter_scales[f.profile_id].legacy_root
 		return {"key":fallback_key,"cell":frame,"texture":arena.pixel_motion[fallback_key][frame],
 			"foot":Vector2(root[0],root[1])}

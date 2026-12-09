@@ -26,7 +26,7 @@ const BANNER_IN_TICKS := 8
 const CLASH_FREEZE := 10
 const CLASH_PUSHBACK := 96.0
 const CLASH_PUSH_TICKS := 8
-const CLASH_QI := 12.0
+const CLASH_QI := 24.0
 const CLASH_WINDOW := 3
 const CLASH_COOLDOWN := 18
 const CLASH_SLOTS := ["U", "SU", "WU", "KU", "招1", "招2", "招3", "跳招"]
@@ -45,6 +45,7 @@ const INK := Color("#0A0B12")
 const CRIMSON := Color("#B3121E")
 const BANNER_GOLD := Color("#F4D37A")
 const SLASH_SHADER_PATH := "res://shaders/bvn_cutin_slash.gdshader"
+const UI_THEME_TOKENS_PATH := "res://scripts/ui/ui_theme_tokens.gd"
 const SLASH_Z := 90
 const BANNER_Z := 92
 const BANNER_PADDING := 96.0
@@ -68,6 +69,8 @@ var _slash_item := RID()
 var _banner_item := RID()
 var _parent_item := RID()
 var _font: Font                           # RS 画布只记录字形纹理 RID：字体对象必须活过本帧渲染，故缓存
+var _theme_title_font_checked := false
+var _theme_title_font: Font
 
 
 func _notification(what):
@@ -542,10 +545,16 @@ func _draw_banner(canvas: CanvasItem, viewport: Rect2, s: Dictionary, font: Font
 	var text := str(s.banner_text)
 	if text == "":
 		return
-	if font != null:
+	if font is FontFile:
 		_font = font
-	elif _font == null:
-		_font = _canvas_font(canvas)
+	else:
+		var theme_font := _resolve_theme_title_font()
+		if theme_font is FontFile:
+			_font = theme_font
+		elif font != null:
+			_font = font
+		elif _font == null:
+			_font = _canvas_font(canvas)
 	var a := float(s.banner_alpha)
 	var layout := banner_layout(viewport, _font, text, int(s.tier), float(s.banner_slide))
 	var rect: Rect2 = layout.rect
@@ -562,10 +571,40 @@ func _draw_banner(canvas: CanvasItem, viewport: Rect2, s: Dictionary, font: Font
 	_font.draw_string(_banner_item, layout.baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, layout.font_size, Color(BANNER_GOLD, a))
 
 
+func _resolve_theme_title_font() -> Font:
+	if _theme_title_font_checked:
+		return _theme_title_font
+	_theme_title_font_checked = true
+	if not ResourceLoader.exists(UI_THEME_TOKENS_PATH):
+		return null
+	var tokens_script = ResourceLoader.load(UI_THEME_TOKENS_PATH)
+	if not (tokens_script is Script):
+		return null
+	for method in (tokens_script as Script).get_script_method_list():
+		if str(method.get("name", "")) != "get_title_font":
+			continue
+		var is_static := bool(int(method.get("flags", 0)) & METHOD_FLAG_STATIC)
+		var loaded = null
+		if is_static:
+			loaded = tokens_script.call("get_title_font")
+		elif (tokens_script as Script).can_instantiate():
+			var inst = (tokens_script as Script).new()
+			if inst != null and inst.has_method("get_title_font"):
+				loaded = inst.call("get_title_font")
+		if loaded is Font:
+			_theme_title_font = loaded
+		break
+	return _theme_title_font
+
+
 func _canvas_font(canvas: CanvasItem) -> Font:
-	var named = canvas.get("titlefont")
-	if named is Font:
-		return named
+	var theme_font := _resolve_theme_title_font()
+	if theme_font != null:
+		return theme_font
+	if canvas != null:
+		var named = canvas.get("titlefont")
+		if named is Font:
+			return named
 	var sys := SystemFont.new()
 	sys.font_names = PackedStringArray(["STKaiti", "KaiTi", "Microsoft YaHei", "Noto Sans CJK SC"])
 	return sys

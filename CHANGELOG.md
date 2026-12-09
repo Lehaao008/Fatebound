@@ -2,28 +2,35 @@
 
 本项目版本日志参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 规范编写。
 
-## [0.1.0-alpha] - 2026-12-08（Fatebound Alpha0.1）
+## [0.1.0-alpha] - 2026-12-09（Fatebound Alpha0.1 · Stage 9 大修更新）
 
-首个基于 Stage 8 重构基线的公开 Windows x64 预发布试玩版本。
+基于 **Stage 9 全面战斗与视觉大修** 构建的公开 Windows x64 预发布试玩版本（覆盖更新 `Fatebound Alpha0.1` / `v0.1.0-alpha`）。
 
 ### Added
-- **版本标识与发版工具链**：
-  - 在 `project.godot` 与 `export_presets.cfg` 中正式接入 `0.1.0-alpha` / `Fatebound Alpha0.1` 版本元数据。
-  - 在主标题页右下角加入「暗金玄玉」风格 `Fatebound Alpha0.1` 版本徽标。
-  - 新增可复现 Windows 发行打包脚本 `tools/package_release.ps1`（自动导出 `.exe` + `.pck`、生成中文快速上手指南 `README-PLAY.txt`、打包 `Fatebound-Alpha0.1-win64.zip` 并输出 `SHA256SUMS.txt`）。
-  - 新增 `docs/releases/Fatebound-Alpha0.1.md` 与 `CHANGELOG.md`，并更新 GitHub 仓库主页 `README.md`。
-- **通用数据驱动角色引擎（`FighterManifest`）**：
-  - 支持以 `data/fighters/<id>/manifest.json` 搭配无状态阶段/反制/AI 处理器驱动任意形态链、普攻段数与专属量表，验证零修改核心代码接入第三角色原型。
-- **「暗金玄玉」全套模块化 UI 与四标签设置中心**：
-  - 标题页、选人页、战斗 HUD、暂停招式表、结算页与演武场折叠抽屉全面升级为统一「暗金玄玉」设计令牌。
-  - 四标签设置中心支持键盘 + 手柄双设备 10 槽位改键（含 0.35 死区、冲突告警、同玩家互换与多步 Undo）、4 档分辨率与 2× 整数像素缩放、`Alt+Enter` 全屏切换、四轨混音（Master / BGM / SFX / Voice）与 `SettingsStore` Schema v8 坏档自愈持久化。
-- **演武训练场增强**：
-  - 支持 5+1 档假人行为、判定框与攻防帧差显示（`+F / 0F / -F`）、四档距离一键重摆（92 / 160 / 320 / 650）、单帧步进与五形态即时切换。
-- **Stage 8 零回归质量门禁体系**：
-  - 12 组 60Hz 固定帧黄金标准对局（G1–G12）与 3×12 镜头/展示隔离校验，配合设置单元测试、角色扩展性测试与 15 项反偷工门禁。
+- **像素仙侠双字体与整像素暗金玄玉 UI 重铸**：
+  - 集成开源双字体 **`Fusion Pixel 12px`**（无抗锯齿像素汉字）与 **`MaShanZheng`**（仙侠书法主标），并通过 `export_presets.cfg` 显式打包入 `.pck`。
+  - 全界面重铸为 2px 整像素阶梯切角石碑、烘焙暗金回纹角花、古铜铆钉、朱砂篆印与 7px 十晶格护体格挡槽，并在主标题页右下角呈现同款 `Fusion Pixel 12px` 风格的 `Fatebound Alpha0.1` 版本徽标。
+  - 优化选人卡名称与徽标动态宽度排版，确保长短角色名均保留 `>= 10px` 清晰间距。
+- **`S` / `↓` 真格挡与破防体系**：
+  - 实现对技能、300 气超必杀及「剑浪三叠」等飞行道具的 **零穿透、零掉血真格挡**，同步触发玄玉金罡护盾受击特效与碎晶飞溅。
+  - 新增 **`180` 点护体格挡值**、十晶格动态变色破防槽（清玉 → 琥珀 → 残盾红闪裂纹）与 **`42t` 破防硬直**（含 `【破防】` 朱砂印章与碎盾特效）。
+- **60fps 普攻刀罡、四层流体「剑浪三叠」与亚像素插值**：
+  - 全面解封五形态普攻双层 `BLEND_MODE_ADD` 刀罡，重铸四层流体拖尾「剑浪三叠」，并接入 60fps 亚像素位移插值与顺滑姿态采样。
+- **五通道重打击感与低频拳肉/金铁音效**：
+  - 打通非对称攻守顿帧（Hitstop）、地震级竖向震屏与镜头脉冲踢脚（Camera Kick）、受击白闪/金罡着色器 Uniform、碎晶特效与厚重低频拳肉/金铁合成打击音。
+- **龙公二/三阶射程伤害阶梯与爽快回气经济**：
+  - 龙公 `lg → lg2 → lg3` 普攻射程跃升 **`1.0x → 1.26x → 1.48x`**，伤害倍率跃升 **`1.0x → 1.18x → 1.42x`**。
+  - 全面重构回气经济：开局 **50 气**、六连普攻回气 **`117.7`**，格挡、拼刀（`+24`）与弹反（`+32`）均提供正向回气回报。
+- **Stage 9 全量自动化门禁与发版工具链**：
+  - 新增 `tools/qa-stage9-overhaul.gd`（`--strict-all` 硬门禁）、Stage 9 视觉实证抓取工具及更新后的 60Hz 黄金确定性基线（`G1–G12`）。
+  - 保留并增强 `tools/package_release.ps1`（独立 `%APPDATA%` 沙盒导出、`1P = J (74)` + 四轨 `100%` 音量发行包冒烟自检、`README-PLAY.txt`、`Fatebound-Alpha0.1-win64.zip` 与 `SHA256SUMS.txt`）。
+- **通用数据驱动角色引擎（`FighterManifest`）进化**：
+  - 彻底清除 `FighterManifest` 内残留硬编码角色 ID 射程/身高回退表，纯数据驱动形态链、普攻段数与射程倍率、专属量表、反制/AI 处理器，零改核心代码支持第三角色原型。
+- **四标签设置中心与演武训练场**：
+  - 四标签设置中心支持键盘 + 手柄双设备 10 槽位改键（0.35 死区、冲突告警、同玩家互换与多步 Undo）、4 档分辨率与 2× 整数像素缩放、`Alt+Enter` 全屏切换、四轨混音与 `SettingsStore` Schema v8 坏档自愈持久化。
+  - 演武训练场支持 5+1 档假人行为、判定框与帧差徽标（`+F / 0F / -F`）、四档重摆距离、单帧步进与五形态热切。
 
 ### Changed
-- **龙公三阶「三气归来」（`lg3`）全面校准**：
-  - 完成 15 张图集姿态校准与觉醒普攻裂空特效强化，统一 `lg_berserk_ticks = 480` 与 `lg2` 空中追击停靠距离（消除反手跳砍盲区）。
-- **`.gitignore` 发版卫生加固**：
-  - 显式忽略 `dist/`、`release/`、`*.exe`、`*.pck`、`*.zip`，避免大体积构建产物进入 Git 历史。
+- **版本元数据与发版卫生**：
+  - 保留 `project.godot`（`config/version="0.1.0-alpha"`）与 `export_presets.cfg` Windows 版本信息（`0.1.0.0` / `Fatebound Alpha0.1`），并显式包含 `assets/fonts/*.ttf`。
+  - `.gitignore` 忽略 `dist/`、`release/`、`*.exe`、`*.pck`、`*.zip`，确保零二进制产物进入 Git 历史。
