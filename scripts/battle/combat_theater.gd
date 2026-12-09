@@ -17,6 +17,12 @@ const SUPER_TIERS := {
 	1: {"freeze_ticks": 28, "dim_alpha": 0.65, "zoom_boost": 1.02, "crimson": 0.55, "label": "tactical"},
 	2: {"freeze_ticks": 46, "dim_alpha": 0.84, "zoom_boost": 1.04, "crimson": 1.0, "label": "cinema"},
 }
+const CUTIN_PALETTES := {
+	"frost": [Color("#101D33"), Color("#287FA9"), Color("#A0ECFF"), Color("#F0FFFF")],
+	"dragon": [Color("#1A122B"), Color("#7545A7"), Color("#EEC272"), Color("#FFF3CD")],
+	"river": [Color("#10231E"), Color("#277F65"), Color("#A6E8BD"), Color("#F0FFEE")],
+}
+const DEFAULT_CUTIN_PALETTE := [Color("#0A0B12"), Color("#B3121E"), Color("#FFD98A"), Color("#FFF6E8")]
 const DIM_IN_TICKS := 4
 const DIM_OUT_TICKS := 6
 const SLASH_TICKS := 10
@@ -97,7 +103,7 @@ func reset() -> void:
 
 ## tier 1 = 100 气 I / WI / KI：28t · 65% 暗屏 · 1.02x；tier 2 = 300 气 SI：46t · 84% 暗屏 · 1.04x + HQ 立绘。
 ## caster_id 使用 "p1:fy" / "p2:lg2"，分别提供镜像方向与立绘形态。
-func trigger_super_freeze(caster_id: String, tier: int, title: String) -> Dictionary:
+func trigger_super_freeze(caster_id: String, tier: int, title: String, style: String = "") -> Dictionary:
 	var t := clampi(tier, 1, 2)
 	var spec: Dictionary = SUPER_TIERS[t]
 	if not _freeze.is_empty() and int(_freeze.tier) > t and int(_freeze.left) > 0:
@@ -107,7 +113,8 @@ func trigger_super_freeze(caster_id: String, tier: int, title: String) -> Dictio
 		"caster_id": caster_id,
 		"total": int(spec.freeze_ticks),
 		"left": int(spec.freeze_ticks),
-		"dim_alpha": float(spec.dim_alpha),
+		"dim_alpha": float(spec.dim_alpha) if style.is_empty() else 0.58,
+		"palette": CUTIN_PALETTES.get(style, DEFAULT_CUTIN_PALETTE),
 		"zoom_boost": float(spec.zoom_boost),
 		"crimson": float(spec.crimson),
 		"title": format_banner(title),
@@ -155,15 +162,12 @@ static func banner_side_for(caster_id: String) -> String:
 
 
 static func cutin_key_for(caster_id: String) -> String:
-	var id := caster_id.to_lower()
-	if id.contains("lg"):
-		return "E-cutin-lg-hq"
-	if id.contains("fy2"):
-		return "E-cutin-fy2-hq"
-	if id.contains("fy"):
-		return "E-cutin-fy-hq"
+	var profile_id := caster_id.get_slice(":", 1)
+	var registry = preload("res://scripts/fighter_manifest/fighter_registry.gd").shared()
+	var manifest = registry.get_manifest_for_profile(profile_id)
+	if manifest != null:
+		return str(manifest.get_art_config(profile_id).get("cutin", ""))
 	return ""
-
 
 func _freeze_result() -> Dictionary:
 	return {
@@ -204,6 +208,7 @@ func step_theater() -> Dictionary:
 		out.freeze_total = total
 		out.tier = int(_freeze.tier)
 		out.dim_alpha = float(_freeze.dim_alpha) * env
+		out["palette"] = _freeze.palette
 		out.camera_zoom_boost = lerpf(1.0, float(_freeze.zoom_boost), env)
 		out.focus_x = _freeze.focus_x
 		out.banner_text = str(_freeze.title)
@@ -473,10 +478,11 @@ func _draw_dim(viewport: Rect2) -> void:
 	if s.is_empty() or float(s.dim_alpha) <= 0.001:
 		return
 	# The HUD draws above the full-viewport dimmer.
-	RenderingServer.canvas_item_add_rect(_dim_item, viewport, Color(INK, float(s.dim_alpha)))
+	var palette: Array = s.get("palette", DEFAULT_CUTIN_PALETTE)
+	RenderingServer.canvas_item_add_rect(_dim_item, viewport, Color(palette[0], float(s.dim_alpha)))
 	var tint := float(s.crimson) * 0.18
 	if tint > 0.001:
-		RenderingServer.canvas_item_add_rect(_dim_item, viewport, Color(CRIMSON, tint))
+		RenderingServer.canvas_item_add_rect(_dim_item, viewport, Color(palette[1], tint))
 
 
 func clear_overlay() -> void:
@@ -496,12 +502,17 @@ func draw_front(canvas: CanvasItem, viewport: Rect2, font: Font, show_banner: bo
 
 func _draw_slash(viewport: Rect2, s: Dictionary) -> void:
 	var side := -1.0 if str(s.banner_side) == "right" else 1.0
+	var palette: Array = s.get("palette", DEFAULT_CUTIN_PALETTE)
 	if _slash_material != null:
 		var m := _slash_material
 		m.set_shader_parameter("rect_size", viewport.size)
 		m.set_shader_parameter("progress", float(s.slash_progress))
 		m.set_shader_parameter("intensity", float(s.slash_alpha))
 		m.set_shader_parameter("crimson", float(s.crimson))
+		m.set_shader_parameter("ink_color", palette[0])
+		m.set_shader_parameter("crimson_color", palette[1])
+		m.set_shader_parameter("edge_color", palette[2])
+		m.set_shader_parameter("core_color", palette[3])
 		m.set_shader_parameter("side", side)
 		m.set_shader_parameter("tier", float(s.tier))
 		m.set_shader_parameter("width_scale", float(s.slash_width))
@@ -516,7 +527,7 @@ func _draw_slash(viewport: Rect2, s: Dictionary) -> void:
 	var n := Vector2(-dir.y, dir.x)
 	var head := c + dir * lerpf(-560.0, 560.0, p)
 	var tail := c - dir * 560.0
-	for band in [[18.0, CRIMSON], [8.0, Color("#FFF6E8")]]:
+	for band in [[18.0, palette[1]], [8.0, palette[3]]]:
 		var w: float = band[0] * ws
 		var col: Color = band[1]
 		RenderingServer.canvas_item_add_polygon(_slash_item, PackedVector2Array([tail + n * w, head, tail - n * w]), PackedColorArray([Color(col.r, col.g, col.b, a)]))

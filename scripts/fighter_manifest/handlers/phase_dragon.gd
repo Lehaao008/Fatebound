@@ -45,6 +45,16 @@ func on_tick(f) -> void:
 			f.signal_fx.append(["notice", str(tr.get("exhaust_notice", "三气散尽 · 寿尽"))])
 
 
+func select_form(f, index: int) -> void:
+	super.select_form(f, index)
+	f.ext["lg_phase"] = index + 1
+
+
+func on_training_form_selected(f) -> void:
+	if f.is_berserk_active() or int(f.ext.get("lg_phase", 1)) >= 3:
+		f.ext["lg_berserk"] = int(f.movement.get("lg_berserk_ticks", DEFAULT_BERSERK_TICKS))
+
+
 func on_manual_transform(f) -> bool:
 	var phase: int = int(f.ext.get("lg_phase", 1))
 	if f.form != 0 or phase >= 2:

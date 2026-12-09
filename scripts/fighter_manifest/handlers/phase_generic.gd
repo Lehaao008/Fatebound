@@ -61,7 +61,7 @@ func on_manual_transform(f) -> bool:
 
 func on_revive(f) -> bool:
 	var count: int = f.get_form_count()
-	if count <= 1 or is_exhausted(f):
+	if count <= 1 or is_exhausted(f) or not f.get_transform_config().get("revive_enabled", true):
 		return false
 	var cur: int = resolve_form_index(f)
 	var tr: Dictionary = f.get_transform_config()

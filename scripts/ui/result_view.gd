@@ -48,11 +48,11 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 		var portrait_key: String = arena.result_portrait(profile)
 		var tex: Texture2D = arena.pics.get(portrait_key)
 		if tex == null:
-			var winner_pose: Dictionary = arena.stage3c_pose(f, true, profile)
+			var winner_pose: Dictionary = arena.actor_pose(f, true) if f.get_art_config().get("native_body", false) else arena.stage3c_pose(f, true, profile)
 			if not winner_pose.is_empty():
 				tex = winner_pose.texture
-			elif f.profile.animation.use_legacy_variant and arena.pixel_motion.has("lg-combat"):
-				tex = arena.pixel_motion["lg-combat"][11]
+			elif f.profile.animation.use_legacy_variant and arena.pixel_motion.has(f.get_locomotion_family() + "-combat"):
+				tex = arena.pixel_motion[f.get_locomotion_family() + "-combat"][11]
 			else:
 				tex = arena.pixel_pose(f, true)
 		if tex == null:

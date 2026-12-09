@@ -333,7 +333,7 @@ func _draw_portrait_tablet(canvas: CanvasItem, arena, router, side: int, roster:
 		P.draw_centered_text(canvas, titlefont, Rect2(art_rect.position + Vector2(0.0, 144.0), Vector2(art_rect.size.x, 40.0)), "宿命随机", T.FONT_H2, T.TEXT_PRIMARY)
 	else:
 		var entry: Dictionary = roster[sel_idx]
-		var entry_id := str(entry.get("id", "fy"))
+		var entry_id := str(entry.get("id", ""))
 		var base_id := str(entry.get("base_id", entry_id))
 		var forms: Array = entry.get("forms", [])
 		var form: Dictionary = forms[clampi(int(form_preview[side]), 0, forms.size() - 1)] if not forms.is_empty() else {}

@@ -34,8 +34,32 @@
       "accent": "#D8A94B",
       "forms": [
         { "id": "lg", "label": "紫鬃龙威" },
-        { "id": "lg2", "label": "龙御上宾" },
+        { "id": "lg2", "label": "孽龙狂化" },
         { "id": "lg3", "label": "三气归来" }
+      ],
+      "unlocked": true
+    },
+    {
+      "id": "bnb",
+      "base_id": "bnb",
+      "fighter_index": 2,
+      "slot": 2,
+      "name": "白凝冰",
+      "title": "北冥冰魄体",
+      "school": "北冥冰魄体 · 冰道",
+      "archetype": "寒霜印记 · 白相觉醒",
+      "summary": "冰封控制 · 碎冰爆破",
+      "seal": "冰",
+      "accent": "#7FD8FF",
+      "forms": [
+        {
+          "id": "bnb",
+          "label": "北冥冰魄体"
+        },
+        {
+          "id": "bnb2",
+          "label": "赤角龙人 · 白相"
+        }
       ],
       "unlocked": true
     }

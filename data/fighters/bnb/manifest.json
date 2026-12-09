@@ -1,0 +1,1335 @@
+{
+  "schema": "fatebound.fighter/1",
+  "id": "bnb",
+  "name": "白凝冰",
+  "forms": [
+    {
+      "id": "bnb",
+      "title": "北冥冰魄体",
+      "moves": {
+        "砍1": {
+          "slot": "砍1",
+          "move_id": "bnb.j1",
+          "name": "冰刃·霜牙",
+          "style": "configured_strike",
+          "effect_kind": "ice_stab",
+          "body_pose": "j1",
+          "startup": 7,
+          "active": 3,
+          "recovery": 10,
+          "frames": 20,
+          "damage": 32,
+          "hitType": 1,
+          "hit_frames": [
+            7
+          ],
+          "reach": 62,
+          "height": 98,
+          "hitstun": 13,
+          "blockstun": 8,
+          "knockback": [
+            18,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 12,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "min_chain_commit_tick": 15,
+          "cancel_window": [
+            9,
+            17
+          ],
+          "cancel_into": [
+            "砍2",
+            "砍技2",
+            "背身",
+            "招1",
+            "招2",
+            "招3",
+            "必杀",
+            "上必杀",
+            "超必杀"
+          ],
+          "normal_top": -96,
+          "normal_height": 67,
+          "sfx_cue": "ice_slash",
+          "effect_atlas": "E-vfx-bnb-j1"
+        },
+        "砍2": {
+          "slot": "砍2",
+          "move_id": "bnb.j2",
+          "name": "冰刃·回雪",
+          "style": "configured_strike",
+          "effect_kind": "ice_sweep",
+          "body_pose": "j2",
+          "startup": 6,
+          "active": 3,
+          "recovery": 11,
+          "frames": 20,
+          "damage": 30,
+          "hitType": 1,
+          "hit_frames": [
+            6
+          ],
+          "reach": 60,
+          "height": 98,
+          "hitstun": 13,
+          "blockstun": 8,
+          "knockback": [
+            21,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 12,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "min_chain_commit_tick": 16,
+          "cancel_window": [
+            8,
+            18
+          ],
+          "cancel_into": [
+            "砍3",
+            "砍技2",
+            "背身",
+            "招1",
+            "招2",
+            "招3",
+            "必杀",
+            "上必杀",
+            "超必杀"
+          ],
+          "normal_top": -96,
+          "normal_height": 67,
+          "sfx_cue": "ice_slash",
+          "effect_atlas": "E-vfx-bnb-j2"
+        },
+        "砍3": {
+          "slot": "砍3",
+          "move_id": "bnb.j3",
+          "name": "冰刃·破岳",
+          "style": "configured_strike",
+          "effect_kind": "ice_chop",
+          "body_pose": "j3",
+          "startup": 8,
+          "active": 3,
+          "recovery": 12,
+          "frames": 23,
+          "damage": 36,
+          "hitType": 1,
+          "hit_frames": [
+            8
+          ],
+          "reach": 64,
+          "height": 98,
+          "hitstun": 13,
+          "blockstun": 8,
+          "knockback": [
+            24,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 12,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "min_chain_commit_tick": 17,
+          "cancel_window": [
+            10,
+            19
+          ],
+          "cancel_into": [
+            "砍4",
+            "砍技2",
+            "背身",
+            "招1",
+            "招2",
+            "招3",
+            "必杀",
+            "上必杀",
+            "超必杀"
+          ],
+          "normal_top": -96,
+          "normal_height": 67,
+          "sfx_cue": "ice_slash",
+          "effect_atlas": "E-vfx-bnb-j3"
+        },
+        "砍4": {
+          "slot": "砍4",
+          "move_id": "bnb.j4",
+          "name": "冰刃·织网",
+          "style": "configured_strike",
+          "effect_kind": "ice_weave",
+          "body_pose": "j4",
+          "startup": 9,
+          "active": 4,
+          "recovery": 13,
+          "frames": 26,
+          "damage": 40,
+          "hitType": 1,
+          "hit_frames": [
+            9
+          ],
+          "reach": 68,
+          "height": 98,
+          "hitstun": 13,
+          "blockstun": 8,
+          "knockback": [
+            27,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 12,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "min_chain_commit_tick": 18,
+          "cancel_window": [
+            11,
+            20
+          ],
+          "cancel_into": [
+            "砍5",
+            "砍技2",
+            "背身",
+            "招1",
+            "招2",
+            "招3",
+            "必杀",
+            "上必杀",
+            "超必杀"
+          ],
+          "normal_top": -96,
+          "normal_height": 67,
+          "sfx_cue": "ice_slash",
+          "effect_atlas": "E-vfx-bnb-j4"
+        },
+        "砍5": {
+          "slot": "砍5",
+          "move_id": "bnb.j5",
+          "name": "冰刃·封喉",
+          "style": "configured_strike",
+          "effect_kind": "ice_pierce",
+          "body_pose": "j5",
+          "startup": 10,
+          "active": 4,
+          "recovery": 14,
+          "frames": 28,
+          "damage": 44,
+          "hitType": 1,
+          "hit_frames": [
+            10
+          ],
+          "reach": 71,
+          "height": 98,
+          "hitstun": 13,
+          "blockstun": 8,
+          "knockback": [
+            30,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 12,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "min_chain_commit_tick": 20,
+          "cancel_window": [
+            12,
+            22
+          ],
+          "cancel_into": [
+            "砍6",
+            "砍技2",
+            "背身",
+            "招1",
+            "招2",
+            "招3",
+            "必杀",
+            "上必杀",
+            "超必杀"
+          ],
+          "normal_top": -96,
+          "normal_height": 67,
+          "sfx_cue": "ice_slash",
+          "effect_atlas": "E-vfx-bnb-j5"
+        },
+        "砍6": {
+          "slot": "砍6",
+          "move_id": "bnb.j6",
+          "name": "冰刃·霜坠",
+          "style": "configured_strike",
+          "effect_kind": "ice_fall",
+          "body_pose": "j6",
+          "startup": 12,
+          "active": 5,
+          "recovery": 18,
+          "frames": 35,
+          "damage": 58,
+          "hitType": 3,
+          "hit_frames": [
+            12
+          ],
+          "reach": 73,
+          "height": 98,
+          "hitstun": 21,
+          "blockstun": 8,
+          "knockback": [
+            33,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": true,
+          "step": 12,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "min_chain_commit_tick": 24,
+          "cancel_window": [
+            14,
+            26
+          ],
+          "cancel_into": [
+            "跳砍",
+            "砍技2",
+            "背身",
+            "招1",
+            "招2",
+            "招3",
+            "必杀",
+            "上必杀",
+            "超必杀"
+          ],
+          "normal_top": -96,
+          "normal_height": 67,
+          "sfx_cue": "ice_slash",
+          "effect_atlas": "E-vfx-bnb-j6"
+        },
+        "跳砍": {
+          "slot": "跳砍",
+          "move_id": "bnb.kj",
+          "name": "凌空冰斩",
+          "style": "configured_strike",
+          "effect_kind": "ice_air",
+          "body_pose": "kj",
+          "startup": 8,
+          "active": 5,
+          "recovery": 12,
+          "frames": 25,
+          "damage": 42,
+          "hitType": 1,
+          "hit_frames": [
+            8
+          ],
+          "reach": 118,
+          "height": 98,
+          "hitstun": 13,
+          "blockstun": 8,
+          "knockback": [
+            36,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 0,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "sfx_cue": "ice_slash",
+          "effect_atlas": "E-vfx-bnb-kj"
+        },
+        "背身": {
+          "slot": "背身",
+          "move_id": "bnb.sj",
+          "name": "霜牙挑空",
+          "style": "profile_action",
+          "effect_kind": "frost_uppercut",
+          "body_pose": "sj",
+          "startup": 11,
+          "active": 4,
+          "recovery": 19,
+          "frames": 34,
+          "damage": 46,
+          "hitType": 5,
+          "hit_frames": [
+            11
+          ],
+          "reach": 131,
+          "height": 134,
+          "hitstun": 21,
+          "blockstun": 8,
+          "knockback": [
+            39,
+            -14
+          ],
+          "frost_stacks": 2,
+          "shatter": true,
+          "step": 0,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "sfx_cue": "ice_slash",
+          "launch": -17,
+          "effect_atlas": "E-vfx-bnb-sj"
+        },
+        "砍技2": {
+          "slot": "砍技2",
+          "move_id": "bnb.wj",
+          "name": "踏霜瞬斩",
+          "style": "configured_strike",
+          "effect_kind": "frost_dash",
+          "body_pose": "wj",
+          "startup": 10,
+          "active": 3,
+          "recovery": 17,
+          "frames": 30,
+          "damage": 50,
+          "hitType": 3,
+          "hit_frames": [
+            10
+          ],
+          "reach": 148,
+          "height": 98,
+          "hitstun": 13,
+          "blockstun": 8,
+          "knockback": [
+            42,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": true,
+          "step": 0,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "cross_distance": 92,
+          "sfx_cue": "ice_slash",
+          "effect_atlas": "E-vfx-bnb-wj"
+        },
+        "招1": {
+          "slot": "招1",
+          "move_id": "bnb.u",
+          "name": "冰锥齐射",
+          "style": "configured_strike",
+          "effect_kind": "ice_bolts",
+          "body_pose": "u",
+          "startup": 12,
+          "active": 6,
+          "recovery": 17,
+          "frames": 35,
+          "damage": 24,
+          "hitType": 1,
+          "hit_frames": [
+            12,
+            15,
+            17
+          ],
+          "reach": 570,
+          "height": 98,
+          "hitstun": 13,
+          "blockstun": 8,
+          "knockback": [
+            45,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 0,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "projectile_speed": 52,
+          "sfx_cue": "ice_bolt",
+          "effect_atlas": "E-vfx-bnb-u"
+        },
+        "招2": {
+          "slot": "招2",
+          "move_id": "bnb.su",
+          "name": "霜妖寒袭",
+          "style": "configured_strike",
+          "effect_kind": "frost_mirror",
+          "body_pose": "su",
+          "startup": 4,
+          "active": 11,
+          "recovery": 24,
+          "frames": 39,
+          "damage": 18,
+          "hitType": 1,
+          "hit_frames": [],
+          "reach": 136,
+          "height": 98,
+          "hitstun": 13,
+          "blockstun": 8,
+          "knockback": [
+            48,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 0,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "sfx_cue": "ice_mist",
+          "effect_atlas": "E-vfx-bnb-su"
+        },
+        "招3": {
+          "slot": "招3",
+          "move_id": "bnb.wu",
+          "name": "冰刃风暴",
+          "style": "configured_strike",
+          "effect_kind": "ice_vortex",
+          "body_pose": "wu",
+          "startup": 18,
+          "active": 30,
+          "recovery": 22,
+          "frames": 70,
+          "damage": 23,
+          "hitType": 1,
+          "hit_frames": [
+            18,
+            26,
+            34,
+            42
+          ],
+          "reach": 169,
+          "height": 98,
+          "hitstun": 13,
+          "blockstun": 8,
+          "knockback": [
+            51,
+            0
+          ],
+          "frost_stacks": 2,
+          "shatter": false,
+          "step": 0,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "sfx_cue": "ice_vortex",
+          "movement_step": 8,
+          "effect_atlas": "E-vfx-bnb-wu"
+        },
+        "必杀": {
+          "slot": "必杀",
+          "move_id": "bnb.i",
+          "name": "北冥寒潮破",
+          "style": "configured_strike",
+          "effect_kind": "frost_columns",
+          "body_pose": "i",
+          "startup": 18,
+          "active": 26,
+          "recovery": 29,
+          "frames": 73,
+          "damage": 48,
+          "hitType": 5,
+          "hit_frames": [
+            18,
+            29,
+            40
+          ],
+          "reach": 300,
+          "height": 134,
+          "hitstun": 21,
+          "blockstun": 8,
+          "knockback": [
+            54,
+            -14
+          ],
+          "frost_stacks": 2,
+          "shatter": false,
+          "step": 0,
+          "qi": 100,
+          "emitter_anchor": "right_hand",
+          "sfx_cue": "ice_columns",
+          "effect_atlas": "E-vfx-bnb-i"
+        },
+        "超必杀": {
+          "slot": "超必杀",
+          "move_id": "bnb.si",
+          "name": "冰魄凝霜闪",
+          "style": "configured_strike",
+          "effect_kind": "frost_cross",
+          "body_pose": "si",
+          "startup": 15,
+          "active": 8,
+          "recovery": 24,
+          "frames": 47,
+          "damage": 82,
+          "hitType": 3,
+          "hit_frames": [
+            15
+          ],
+          "reach": 400,
+          "height": 98,
+          "hitstun": 13,
+          "blockstun": 8,
+          "knockback": [
+            57,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": true,
+          "step": 0,
+          "qi": 100,
+          "emitter_anchor": "right_hand",
+          "cross_distance": 105,
+          "sfx_cue": "ice_mist",
+          "effect_atlas": "E-vfx-bnb-si"
+        },
+        "上必杀": {
+          "slot": "上必杀",
+          "move_id": "bnb.wi",
+          "name": "蓝鸟冰棺 · 极寒冰爆",
+          "style": "configured_strike",
+          "effect_kind": "blue_coffin",
+          "body_pose": "wi",
+          "startup": 26,
+          "active": 40,
+          "recovery": 33,
+          "frames": 99,
+          "damage": 104,
+          "hitType": 3,
+          "hit_frames": [
+            26,
+            56
+          ],
+          "reach": 640,
+          "height": 134,
+          "hitstun": 21,
+          "blockstun": 8,
+          "knockback": [
+            60,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": true,
+          "step": 0,
+          "qi": 300,
+          "emitter_anchor": "right_hand",
+          "freeze_ticks": 38,
+          "sfx_cue": "ice_freeze",
+          "projectile_speed": 58,
+          "projectile_first_only": true,
+          "effect_atlas": "E-vfx-bnb-wi",
+          "shatter_requires_freeze": true
+        }
+      },
+      "transform": {
+        "manual": "none",
+        "revive_enabled": false,
+        "awakening_form": 1,
+        "awakening_style": "frost",
+        "ai_awaken": true
+      },
+      "hud_theme": {
+        "title": "白凝冰",
+        "quote": "「见证世间精彩。」"
+      },
+      "art": {
+        "locomotion_family": "bnb",
+        "mugshot": "faces/bnb",
+        "cutin": "E-cutin-bnb-hq",
+        "select": "portraits/big_bnb",
+        "victory": "portraits/win_bnb",
+        "native_body": true,
+        "short_form_label": "冰魄",
+        "form_label": "北冥冰魄体"
+      },
+      "vfx": {
+        "guard_style": "frost",
+        "parry_style": "frost_mirror",
+        "parry_sfx": "ice_shatter",
+        "cutin_style": "frost",
+        "tint": "#8bcaff",
+        "swing": "#67c5ff",
+        "cast": "#d6fbff",
+        "cinematic": "#eafcff",
+        "defense_palette": {
+          "shadow": "#264561",
+          "body": "#458da8",
+          "edge": "#87dceb",
+          "light": "#edffff"
+        }
+      },
+      "counter": {
+        "handler": "counter_generic",
+        "kind": "frost",
+        "hit_label": "护印",
+        "frost_stacks": 2,
+        "freeze_ticks": 0,
+        "frost_backstrike": false
+      },
+      "combat": {
+        "explicit_super_costs": true
+      }
+    },
+    {
+      "id": "bnb2",
+      "title": "赤角龙人 · 白相",
+      "moves": {
+        "砍1": {
+          "slot": "砍1",
+          "move_id": "bnb2.j1",
+          "name": "寒魄剑·霜鳞",
+          "style": "configured_strike",
+          "effect_kind": "immortal_sweep",
+          "body_pose": "j1",
+          "startup": 8,
+          "active": 4,
+          "recovery": 11,
+          "frames": 23,
+          "damage": 38,
+          "hitType": 1,
+          "hit_frames": [
+            8
+          ],
+          "reach": 71,
+          "height": 118,
+          "hitstun": 15,
+          "blockstun": 9,
+          "knockback": [
+            25,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 16,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "min_chain_commit_tick": 17,
+          "cancel_window": [
+            10,
+            19
+          ],
+          "cancel_into": [
+            "砍2",
+            "砍技2",
+            "背身",
+            "招1",
+            "招2",
+            "招3",
+            "必杀",
+            "上必杀",
+            "超必杀"
+          ],
+          "normal_top": -99,
+          "normal_height": 74,
+          "sfx_cue": "ice_heavy",
+          "effect_atlas": "E-vfx-bnb2-j1"
+        },
+        "砍2": {
+          "slot": "砍2",
+          "move_id": "bnb2.j2",
+          "name": "寒魄剑·衔尾",
+          "style": "configured_strike",
+          "effect_kind": "immortal_reverse",
+          "body_pose": "j2",
+          "startup": 7,
+          "active": 4,
+          "recovery": 12,
+          "frames": 23,
+          "damage": 36,
+          "hitType": 1,
+          "hit_frames": [
+            7
+          ],
+          "reach": 69,
+          "height": 118,
+          "hitstun": 15,
+          "blockstun": 9,
+          "knockback": [
+            28,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 16,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "min_chain_commit_tick": 18,
+          "cancel_window": [
+            9,
+            20
+          ],
+          "cancel_into": [
+            "砍3",
+            "砍技2",
+            "背身",
+            "招1",
+            "招2",
+            "招3",
+            "必杀",
+            "上必杀",
+            "超必杀"
+          ],
+          "normal_top": -99,
+          "normal_height": 74,
+          "sfx_cue": "ice_heavy",
+          "effect_atlas": "E-vfx-bnb2-j2"
+        },
+        "砍3": {
+          "slot": "砍3",
+          "move_id": "bnb2.j3",
+          "name": "寒魄剑·断流",
+          "style": "configured_strike",
+          "effect_kind": "mist_sword",
+          "body_pose": "j3",
+          "startup": 9,
+          "active": 8,
+          "recovery": 13,
+          "frames": 30,
+          "damage": 40,
+          "hitType": 1,
+          "hit_frames": [
+            9
+          ],
+          "reach": 79,
+          "height": 118,
+          "hitstun": 15,
+          "blockstun": 9,
+          "knockback": [
+            31,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 16,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "min_chain_commit_tick": 19,
+          "cancel_window": [
+            11,
+            21
+          ],
+          "cancel_into": [
+            "砍4",
+            "砍技2",
+            "背身",
+            "招1",
+            "招2",
+            "招3",
+            "必杀",
+            "上必杀",
+            "超必杀"
+          ],
+          "normal_top": -99,
+          "normal_height": 74,
+          "echo_hit_ticks": [
+            14
+          ],
+          "sfx_cue": "ice_heavy",
+          "effect_atlas": "E-vfx-bnb2-j3"
+        },
+        "砍4": {
+          "slot": "砍4",
+          "move_id": "bnb2.j4",
+          "name": "寒魄剑·织霜",
+          "style": "configured_strike",
+          "effect_kind": "immortal_weave",
+          "body_pose": "j4",
+          "startup": 10,
+          "active": 5,
+          "recovery": 14,
+          "frames": 29,
+          "damage": 48,
+          "hitType": 1,
+          "hit_frames": [
+            10
+          ],
+          "reach": 84,
+          "height": 118,
+          "hitstun": 15,
+          "blockstun": 9,
+          "knockback": [
+            34,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 16,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "min_chain_commit_tick": 20,
+          "cancel_window": [
+            12,
+            22
+          ],
+          "cancel_into": [
+            "砍5",
+            "砍技2",
+            "背身",
+            "招1",
+            "招2",
+            "招3",
+            "必杀",
+            "上必杀",
+            "超必杀"
+          ],
+          "normal_top": -99,
+          "normal_height": 74,
+          "sfx_cue": "ice_heavy",
+          "effect_atlas": "E-vfx-bnb2-j4"
+        },
+        "砍5": {
+          "slot": "砍5",
+          "move_id": "bnb2.j5",
+          "name": "寒魄剑·贯虹",
+          "style": "configured_strike",
+          "effect_kind": "mist_pierce",
+          "body_pose": "j5",
+          "startup": 11,
+          "active": 9,
+          "recovery": 15,
+          "frames": 35,
+          "damage": 47,
+          "hitType": 1,
+          "hit_frames": [
+            11
+          ],
+          "reach": 86,
+          "height": 118,
+          "hitstun": 15,
+          "blockstun": 9,
+          "knockback": [
+            37,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 16,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "min_chain_commit_tick": 22,
+          "cancel_window": [
+            13,
+            24
+          ],
+          "cancel_into": [
+            "砍6",
+            "砍技2",
+            "背身",
+            "招1",
+            "招2",
+            "招3",
+            "必杀",
+            "上必杀",
+            "超必杀"
+          ],
+          "normal_top": -99,
+          "normal_height": 74,
+          "echo_hit_ticks": [
+            16
+          ],
+          "sfx_cue": "ice_heavy",
+          "effect_atlas": "E-vfx-bnb2-j5"
+        },
+        "砍6": {
+          "slot": "砍6",
+          "move_id": "bnb2.j6",
+          "name": "寒魄剑·崩岳",
+          "style": "configured_strike",
+          "effect_kind": "mist_fall",
+          "body_pose": "j6",
+          "startup": 13,
+          "active": 10,
+          "recovery": 17,
+          "frames": 40,
+          "damage": 65,
+          "hitType": 3,
+          "hit_frames": [
+            13
+          ],
+          "reach": 94,
+          "height": 118,
+          "hitstun": 23,
+          "blockstun": 9,
+          "knockback": [
+            40,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": true,
+          "step": 16,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "min_chain_commit_tick": 28,
+          "cancel_window": [
+            15,
+            30
+          ],
+          "cancel_into": [
+            "跳砍",
+            "砍技2",
+            "背身",
+            "招1",
+            "招2",
+            "招3",
+            "必杀",
+            "上必杀",
+            "超必杀"
+          ],
+          "normal_top": -99,
+          "normal_height": 74,
+          "echo_hit_ticks": [
+            18
+          ],
+          "sfx_cue": "ice_heavy",
+          "effect_atlas": "E-vfx-bnb2-j6"
+        },
+        "跳砍": {
+          "slot": "跳砍",
+          "move_id": "bnb2.kj",
+          "name": "龙霜翔斩",
+          "style": "configured_strike",
+          "effect_kind": "immortal_air",
+          "body_pose": "kj",
+          "startup": 9,
+          "active": 6,
+          "recovery": 14,
+          "frames": 29,
+          "damage": 52,
+          "hitType": 1,
+          "hit_frames": [
+            9
+          ],
+          "reach": 149,
+          "height": 118,
+          "hitstun": 15,
+          "blockstun": 9,
+          "knockback": [
+            43,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 0,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "sfx_cue": "ice_heavy",
+          "effect_atlas": "E-vfx-bnb2-kj"
+        },
+        "背身": {
+          "slot": "背身",
+          "move_id": "bnb2.sj",
+          "name": "龙人寒柱升龙",
+          "style": "profile_action",
+          "effect_kind": "dragon_column",
+          "body_pose": "sj",
+          "startup": 13,
+          "active": 14,
+          "recovery": 21,
+          "frames": 48,
+          "damage": 36,
+          "hitType": 5,
+          "hit_frames": [
+            13,
+            20
+          ],
+          "reach": 159,
+          "height": 154,
+          "hitstun": 23,
+          "blockstun": 9,
+          "knockback": [
+            46,
+            -14
+          ],
+          "frost_stacks": 2,
+          "shatter": true,
+          "step": 0,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "sfx_cue": "ice_heavy",
+          "launch": -24,
+          "effect_atlas": "E-vfx-bnb2-sj"
+        },
+        "砍技2": {
+          "slot": "砍技2",
+          "move_id": "bnb2.wj",
+          "name": "白相化雾瞬杀",
+          "style": "configured_strike",
+          "effect_kind": "serpent_mist",
+          "body_pose": "wj",
+          "startup": 12,
+          "active": 5,
+          "recovery": 22,
+          "frames": 39,
+          "damage": 66,
+          "hitType": 3,
+          "hit_frames": [
+            12
+          ],
+          "reach": 242,
+          "height": 118,
+          "hitstun": 15,
+          "blockstun": 9,
+          "knockback": [
+            49,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": true,
+          "step": 0,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "cross_distance": 165,
+          "sfx_cue": "ice_heavy",
+          "invul_window": [
+            7,
+            20
+          ],
+          "movement_step": 13,
+          "effect_atlas": "E-vfx-bnb2-wj"
+        },
+        "招1": {
+          "slot": "招1",
+          "move_id": "bnb2.u",
+          "name": "冷眼 · 极寒洞穿",
+          "style": "configured_strike",
+          "effect_kind": "cold_eye",
+          "body_pose": "u",
+          "startup": 17,
+          "active": 8,
+          "recovery": 23,
+          "frames": 48,
+          "damage": 70,
+          "hitType": 1,
+          "hit_frames": [
+            17
+          ],
+          "reach": 720,
+          "height": 118,
+          "hitstun": 15,
+          "blockstun": 9,
+          "knockback": [
+            52,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 0,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "freeze_ticks": 36,
+          "sfx_cue": "ice_beam",
+          "effect_atlas": "E-vfx-bnb2-u"
+        },
+        "招2": {
+          "slot": "招2",
+          "move_id": "bnb2.su",
+          "name": "白相仙蛇迷津雾",
+          "style": "configured_strike",
+          "effect_kind": "serpent_mirror",
+          "body_pose": "su",
+          "startup": 6,
+          "active": 14,
+          "recovery": 27,
+          "frames": 47,
+          "damage": 46,
+          "hitType": 1,
+          "hit_frames": [],
+          "reach": 210,
+          "height": 118,
+          "hitstun": 15,
+          "blockstun": 9,
+          "knockback": [
+            55,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": false,
+          "step": 0,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "sfx_cue": "ice_mist",
+          "effect_atlas": "E-vfx-bnb2-su"
+        },
+        "招3": {
+          "slot": "招3",
+          "move_id": "bnb2.wu",
+          "name": "冰魄仙剑纵横",
+          "style": "configured_strike",
+          "effect_kind": "immortal_waves",
+          "body_pose": "wu",
+          "startup": 20,
+          "active": 22,
+          "recovery": 25,
+          "frames": 67,
+          "damage": 44,
+          "hitType": 1,
+          "hit_frames": [
+            20,
+            29,
+            38
+          ],
+          "reach": 450,
+          "height": 118,
+          "hitstun": 15,
+          "blockstun": 9,
+          "knockback": [
+            58,
+            0
+          ],
+          "frost_stacks": 2,
+          "shatter": false,
+          "step": 0,
+          "qi": 0,
+          "emitter_anchor": "right_hand",
+          "projectile_speed": 35,
+          "sfx_cue": "ice_swordwave",
+          "effect_atlas": "E-vfx-bnb2-wu"
+        },
+        "必杀": {
+          "slot": "必杀",
+          "move_id": "bnb2.i",
+          "name": "人人如龙 · 寒狱崩",
+          "style": "configured_strike",
+          "effect_kind": "dragon_prison",
+          "body_pose": "i",
+          "startup": 22,
+          "active": 31,
+          "recovery": 30,
+          "frames": 83,
+          "damage": 62,
+          "hitType": 5,
+          "hit_frames": [
+            22,
+            36,
+            50
+          ],
+          "reach": 358,
+          "height": 154,
+          "hitstun": 23,
+          "blockstun": 9,
+          "knockback": [
+            61,
+            -14
+          ],
+          "frost_stacks": 2,
+          "shatter": false,
+          "step": 0,
+          "qi": 100,
+          "emitter_anchor": "right_hand",
+          "sfx_cue": "ice_columns",
+          "effect_atlas": "E-vfx-bnb2-i"
+        },
+        "超必杀": {
+          "slot": "超必杀",
+          "move_id": "bnb2.si",
+          "name": "白相幻身连斩",
+          "style": "configured_strike",
+          "effect_kind": "mist_clones",
+          "body_pose": "si",
+          "startup": 19,
+          "active": 16,
+          "recovery": 27,
+          "frames": 62,
+          "damage": 51,
+          "hitType": 3,
+          "hit_frames": [
+            19,
+            32
+          ],
+          "reach": 455,
+          "height": 118,
+          "hitstun": 15,
+          "blockstun": 9,
+          "knockback": [
+            64,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": true,
+          "step": 0,
+          "qi": 100,
+          "emitter_anchor": "right_hand",
+          "sfx_cue": "ice_mist",
+          "effect_atlas": "E-vfx-bnb2-si"
+        },
+        "上必杀": {
+          "slot": "上必杀",
+          "move_id": "bnb2.wi",
+          "name": "仙道杀招 · 白相",
+          "style": "configured_strike",
+          "effect_kind": "immortal_burial",
+          "body_pose": "wi",
+          "startup": 32,
+          "active": 52,
+          "recovery": 37,
+          "frames": 121,
+          "damage": 78,
+          "hitType": 3,
+          "hit_frames": [
+            32,
+            45,
+            58,
+            80
+          ],
+          "reach": 1320,
+          "height": 154,
+          "hitstun": 23,
+          "blockstun": 9,
+          "knockback": [
+            67,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": true,
+          "step": 0,
+          "qi": 300,
+          "emitter_anchor": "right_hand",
+          "omnidirectional": true,
+          "sfx_cue": "ice_burial",
+          "effect_atlas": "E-vfx-bnb2-wi"
+        }
+      },
+      "transform": {
+        "manual": "none",
+        "revive_enabled": false
+      },
+      "hud_theme": {
+        "title": "白凝冰 · 白相",
+        "quote": "「见证世间精彩。」"
+      },
+      "art": {
+        "locomotion_family": "bnb2",
+        "mugshot": "faces/bnb2",
+        "cutin": "E-cutin-bnb2-hq",
+        "select": "portraits/big_bnb2",
+        "victory": "portraits/win_bnb2",
+        "native_body": true,
+        "short_form_label": "白相",
+        "form_label": "赤角龙人 · 白相"
+      },
+      "vfx": {
+        "guard_style": "baixiang",
+        "parry_style": "frost_mirror",
+        "parry_sfx": "ice_shatter",
+        "cutin_style": "frost",
+        "tint": "#c3fbff",
+        "swing": "#96f9f3",
+        "cast": "#d6fbff",
+        "cinematic": "#eafcff",
+        "defense_palette": {
+          "shadow": "#264561",
+          "body": "#458da8",
+          "edge": "#87dceb",
+          "light": "#edffff"
+        },
+        "ambient_style": "frost"
+      },
+      "counter": {
+        "handler": "counter_generic",
+        "kind": "frost",
+        "hit_label": "护印",
+        "frost_stacks": 3,
+        "freeze_ticks": 34,
+        "frost_backstrike": true
+      },
+      "combat": {
+        "explicit_super_costs": true,
+        "move_speed_scale": 1.14,
+        "damage_dealt_scale": 1.18,
+        "damage_taken_scale": 0.85,
+        "guard_max_override": 215,
+        "normal_reach_scale": 1.24
+      }
+    }
+  ]
+}

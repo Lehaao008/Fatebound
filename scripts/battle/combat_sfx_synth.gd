@@ -7,6 +7,23 @@ extends RefCounted
 const MIX_RATE := 48000
 const PEAK_TARGET := 0.76 # ~ -2.4 dBFS punchy martial headroom with soft-clip protection
 
+const STAGE12_CUES := {
+	"awakening_charge": [0.28, 140.0, 620.0, 0.12],
+	"ice_slash": [0.16, 1400.0, 520.0, 0.33],
+	"ice_heavy": [0.22, 880.0, 190.0, 0.48],
+	"ice_bolt": [0.22, 1560.0, 500.0, 0.30],
+	"ice_beam": [0.37, 2350.0, 950.0, 0.12],
+	"ice_mist": [0.44, 720.0, 320.0, 0.64],
+	"ice_vortex": [0.59, 575.0, 225.0, 0.7],
+	"ice_swordwave": [0.37, 1180.0, 360.0, 0.42],
+	"ice_columns": [0.5, 178.0, 80.0, 0.65],
+	"ice_freeze": [0.46, 1060.0, 1680.0, 0.26],
+	"ice_shatter": [0.42, 2660.0, 480.0, 0.75],
+	"ice_awaken": [0.83, 90.0, 52.0, 0.46],
+	"ice_burial": [0.92, 160.0, 75.0, 0.61],
+	"dragon_awaken": [0.95, 105.0, 41.0, 0.58],
+}
+
 const CORE_CUES := [
 	"blade_swing",
 	"light_hit",
@@ -59,7 +76,7 @@ func synthesize_bank(force_rebuild: bool = false) -> Dictionary:
 		return _BANK_CACHE.duplicate()
 
 	var bank: Dictionary = {}
-	for cue in CORE_CUES:
+	for cue in CORE_CUES + STAGE12_CUES.keys():
 		bank[cue] = synthesize_cue(cue, 0)
 	bank["wall_bounce"] = synthesize_cue("wall_bounce", 0)
 	bank["cast_sigil"] = synthesize_cue("cast_sigil", 0)
@@ -79,7 +96,7 @@ func synthesize_variant_bank(variants_per_cue: int = 3, force_rebuild: bool = fa
 	var base_bank := synthesize_bank(force_rebuild)
 	var out: Dictionary = {}
 
-	for cue in CORE_CUES + ["wall_bounce", "cast_sigil"]:
+	for cue in CORE_CUES + ["wall_bounce", "cast_sigil"] + STAGE12_CUES.keys():
 		var arr: Array = []
 		for v in count:
 			arr.append(base_bank[cue] if v == 0 else synthesize_cue(str(cue), v))
@@ -106,6 +123,8 @@ func synthesize_cue(cue_id: String, variant_idx: int = 0) -> AudioStreamWAV:
 	var detune := 1.0 + float(variant_idx) * 0.028
 	var seed_base := _seed_for(canonical, variant_idx)
 	var samples := PackedFloat32Array()
+	if STAGE12_CUES.has(canonical):
+		return _pack_wav_16bit(_stage12_pcm(STAGE12_CUES[canonical], detune, seed_base), MIX_RATE)
 
 	match canonical:
 		"blade_swing":
@@ -136,6 +155,31 @@ func synthesize_cue(cue_id: String, variant_idx: int = 0) -> AudioStreamWAV:
 			samples = _gen_heavy_hit(detune, seed_base)
 
 	return _pack_wav_16bit(samples, MIX_RATE)
+
+func _stage12_pcm(spec: Array, detune: float, seed: int) -> PackedFloat32Array:
+	var duration: float = spec[0]
+	var first: float = spec[1] * detune
+	var last: float = spec[2] * detune
+	var noise_mix: float = spec[3]
+	var samples := PackedFloat32Array()
+	samples.resize(roundi(duration * MIX_RATE))
+	var phase := 0.0
+	var state := seed
+	var filtered := 0.0
+	for i in samples.size():
+		var time := float(i) / MIX_RATE
+		var t := time / duration
+		phase += TAU * lerpf(first, last, t) / MIX_RATE
+		state = (state * 1664525 + 1013904223) & 0xffffffff
+		var noise := (float(state & 65535) / 32767.5) - 1.0
+		filtered += (noise - filtered) * (0.58 if first > 600.0 else 0.12)
+		var attack := smoothstep(0.0, 0.016 if duration > 0.4 else 0.006, time)
+		var envelope := attack * pow(1.0 - t, 1.8)
+		var resonance := sin(phase) * 0.56 + sin(phase * 2.73 + sin(phase * 0.51) * 0.7) * 0.20 + sin(phase * 4.14) * 0.10
+		var crackle := noise_mix * (0.54 + 0.46 * pow(absf(sin(time * TAU * 31.0)), 4.0))
+		var rumble := 0.21 * sin(TAU * (58.0 - 15.0 * t) * time) if first < 235.0 else 0.0
+		samples[i] = envelope * (resonance + filtered * crackle + rumble)
+	return samples
 
 func integrate_combat_audio(audio_node: Object) -> Dictionary:
 	var bank := synthesize_bank()

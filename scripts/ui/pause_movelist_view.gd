@@ -104,7 +104,7 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 	P.draw_calligraphy_text(canvas, titlefont, Vector2(PANEL_RECT.position.x + 102.0, PANEL_RECT.position.y + 39.0), str(fighter.profile.title), HORIZONTAL_ALIGNMENT_LEFT, 210.0, T.FONT_H2, T.TEXT_PRIMARY, 2)
 
 	# 形态标签与当前气量
-	var form_name := _form_label(fighter.profile_id)
+	var form_name := str(fighter.get_art_config().get("form_label", fighter.profile.title))
 	P.draw_badge_chip(canvas, font, Rect2(PANEL_RECT.end.x - 196.0, PANEL_RECT.position.y + 18.0, 88.0, 24.0), form_name, T.BG_ELEVATED, T.HAIRLINE_GOLD, T.ACCENT_GOLD_BRIGHT, T.FONT_SMALL)
 	P.draw_badge_chip(canvas, mono, Rect2(PANEL_RECT.end.x - 100.0, PANEL_RECT.position.y + 18.0, 84.0, 24.0), "气 %d" % roundi(fighter.qi), T.BG_SLOT, T.ACCENT_JADE if fighter.qi >= 100.0 else T.HAIRLINE, T.ACCENT_GOLD_BRIGHT if fighter.qi >= 100.0 else T.TEXT_SECONDARY, T.FONT_SMALL)
 
@@ -123,9 +123,16 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 
 	var wanted_slots: Array = CATEGORIES[cat_idx].slots
 	var visible_rows: Array = []
-	for slot in wanted_slots:
-		if by_slot.has(slot):
-			visible_rows.append(by_slot[slot])
+	if cat_idx in [3, 4]:
+		var super_slots := ["必杀", "上必杀", "超必杀", "空中必杀", "万解", "专属觉醒"]
+		for slot in super_slots:
+			var cost := int(fighter.moves.get(slot, {}).get("qi", 0))
+			if by_slot.has(slot) and (cost >= 300 or slot in ["万解", "专属觉醒"]) == (cat_idx == 4):
+				visible_rows.append(by_slot[slot])
+	else:
+		for slot in wanted_slots:
+			if by_slot.has(slot):
+				visible_rows.append(by_slot[slot])
 
 	var row_y := PANEL_RECT.position.y + 104.0
 	var row_h := 44.0 if visible_rows.size() <= 7 else 40.0
@@ -193,11 +200,7 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 func _draw_move_icon(canvas: CanvasItem, arena, fighter, slot: String, center: Vector2, span: float) -> bool:
 	if not arena.pixel_atlases.has("stage3c/C-icons"):
 		return false
-	var index := -1
-	match fighter.profile_id:
-		"fy": index = 0 if slot == "招1" else (1 if slot == "超必杀" else -1)
-		"fy2": index = 2 if slot == "超必杀" else -1
-		"lg": index = {"招1": 3, "上必杀": 4, "超必杀": 5}.get(slot, -1)
+	var index := int(fighter.get_art_config().get("move_icons", {}).get(slot, -1))
 	if index < 0:
 		return false
 	var frames: Array = arena.pixel_atlases["stage3c/C-icons"]
@@ -205,15 +208,6 @@ func _draw_move_icon(canvas: CanvasItem, arena, fighter, slot: String, center: V
 		return false
 	canvas.draw_texture_rect(frames[index], Rect2((center - Vector2(span * 0.5, span * 0.5)).round(), Vector2(span, span)), false)
 	return true
-
-func _form_label(profile_id: String) -> String:
-	match profile_id:
-		"fy": return "玄袍本尊"
-		"fy2": return "春秋蝉"
-		"lg": return "紫鬃龙威"
-		"lg2": return "龙御上宾"
-		"lg3": return "三气归来"
-	return profile_id
 
 func _slot_short_tag(slot: String) -> String:
 	if slot.begins_with("砍") and slot.length() == 2:

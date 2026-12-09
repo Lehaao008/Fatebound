@@ -172,6 +172,8 @@ func legacy_actor_pose(f):
 func actor_pose(f,victory=false,include_stage5b=true):
 	var sample={}
 	if not arena.capture_pose.is_empty() and arena.fighters[0]==f and not victory:sample=arena.capture_pose.duplicate()
+	if sample.is_empty() and _fighter_art_cfg(f).get("native_body", false):
+		sample = native_manifest_pose(f, victory)
 	if sample.is_empty() and not victory:sample=stage4b_pose(f,include_stage5b)
 	if sample.is_empty() and not victory and f.action=="走" and f.movement.get("stage5b",false):sample=stage3a_pose(f)
 	if sample.is_empty():sample=stage3c_pose(f,true) if victory else legacy_actor_pose(f)
@@ -470,6 +472,101 @@ func load_stage4b_art():
 		if str(record.get("landmark_sha256",""))=="" or arena.stage4b_landmarks.get(item.id,[]).size()!=count:
 			arena.stage4b_landmarks.erase(item.id)
 
+func load_manifest_atlases() -> void:
+	var folder := "res://assets/sprites/enhanced/"
+	for profile in arena.playable_profile_ids():
+		var manifest = arena.fighter_registry.get_manifest_for_profile(profile)
+		var art: Dictionary = manifest.get_art_config(profile)
+		if not art.get("native_body", false):
+			continue
+		var prefix := "E-%s-" % profile
+		var suffixes := {"idle": true, "run": true, "move-trans": true, "air": true, "hit": true, "guard": true, "win": true, "intro": true}
+		var moves: Dictionary = manifest.get_moves_for_form(profile)
+		for move in moves.values():
+			var body := str(move.get("body_pose", ""))
+			if body != "":
+				suffixes[body] = true
+			load_manifest_atlas(folder, str(move.get("effect_atlas", "")), profile, 256, false)
+		for suffix in suffixes:
+			var id: String = prefix + str(suffix)
+			load_manifest_atlas(folder, id, profile, 256, true)
+			if not arena.stage5c_loaded.has(id):
+				load_manifest_atlas(folder, id + "-body", profile, 256, true)
+		load_manifest_atlas(folder, str(art.get("cutin", "")), profile, 512, false)
+		for field in ["mugshot", "select", "victory"]:
+			var key := str(art.get(field, ""))
+			if not key.is_empty():
+				arena.cache_pixel(key)
+	load_manifest_atlas(folder, "E-vfx-lg-awakening-pillar", "", 256, false)
+
+func load_manifest_atlas(folder: String, id: String, profile: String, cell: int, body: bool) -> void:
+	if id.is_empty() or arena.stage5c_loaded.has(id):
+		return
+	var path := folder.path_join(id + ".png")
+	if not ResourceLoader.exists(path):
+		return
+	var texture = load(path)
+	if not texture is Texture2D:
+		return
+	var size: Vector2i = Vector2i(texture.get_size())
+	if size.x % cell != 0 or size.y % cell != 0:
+		if body:
+			push_warning("图集像素单元尺寸无效 " + path)
+			return
+		cell = size.x
+	var cols := maxi(1, size.x / cell)
+	var rows := maxi(1, size.y / cell)
+	var frame_size := Vector2.ONE * cell if body or size.y % cell == 0 else Vector2(cell, size.y)
+	var key := "stage5c/" + id
+	var target: Dictionary = arena.pixel_motion if body else arena.pixel_atlases
+	target[key] = arena.actor_atlas_from_texture(texture, cols, cols * rows, frame_size)
+	arena.warm_textures.append(texture)
+	var path_marks := "res://data/landmarks/" + id + ".json"
+	var marks: Array = []
+	if FileAccess.file_exists(path_marks):
+		var record = arena.read_data(path_marks)
+		if record is Dictionary and record.get("landmarks", []) is Array:
+			marks = record.get("landmarks", [])
+			if marks.is_empty() and record.get("measurements", []) is Array:
+				for point in record.get("measurements", []):
+					var bounds: Array = point.get("bbox", [])
+					if bounds.size() != 4:
+						break
+					marks.append({"foot_anchor": [cell / 2, bounds[3] - 1], "head_top": [cell / 2, bounds[1]]})
+	arena.stage5c_loaded[id] = marks if marks.size() == cols * rows else []
+	arena.stage5c_atlases[id] = {"profile": profile, "kind": "body" if body else "vfx"}
+
+func native_manifest_pose(f, victory: bool) -> Dictionary:
+	var suffix := str(f.move.get("body_pose", "idle"))
+	var prefix := "E-%s-" % f.profile_id
+	var own_strike_atlas: bool = (arena.pixel_motion.has("stage5c/" + prefix + suffix) or arena.pixel_motion.has("stage5c/" + prefix + suffix + "-body")) and suffix != "idle" and not f.is_normal_slot(str(f.action))
+	if not victory and arena.round_intro_ticks <= 0 and not own_strike_atlas:
+		var action_sample := stage5c_pose(f)
+		if not action_sample.is_empty():
+			return action_sample
+		if f.action == "走":
+			suffix = "run"
+	if victory:
+		suffix = "win"
+	elif arena.round_intro_ticks > 0:
+		suffix = "intro"
+	elif str(f.action).begins_with("防御"):
+		suffix = "guard"
+	var id := prefix + suffix
+	if arena.pixel_motion.has("stage5c/" + id + "-body"):
+		id += "-body"
+	if not arena.pixel_motion.has("stage5c/" + id):
+		id = prefix + "idle"
+	var atlas: Array = arena.pixel_motion.get("stage5c/" + id, [])
+	if atlas.is_empty():
+		return {}
+	var cell := int(f.animation_step / 6) % atlas.size()
+	if arena.round_intro_ticks > 0 and suffix == "intro":
+		cell = clampi(int((75 - arena.round_intro_ticks) * atlas.size() / 75.0), 0, atlas.size() - 1)
+	elif suffix not in ["idle", "win", "guard", "intro", "run"]:
+		cell = clampi(int(float(f.elapsed) * atlas.size() / maxf(1.0, float(f.move.get("frames", 1)))), 0, atlas.size() - 1)
+	return stage5c_sample(id, cell)
+
 func load_enhanced_atlases(enable_stage5c: bool, enable_stage5b: bool):
 	var manifest=arena.read_data("res://data/config/stage5c-atlases.json")
 	for item in manifest.sheets:arena.stage5c_atlases[item.id]=item
@@ -528,7 +625,7 @@ func stage5c_sample(id:String,cell:int) -> Dictionary:
 	cell=clampi(cell,0,frames.size()-1)
 	var profile_id: String = arena.stage5c_atlases[id].profile
 	var sample={"key":key,"cell":cell,"texture":frames[cell],
-		"atlas_scale":float(arena.fighter_scales[profile_id].px_to_world)}
+		"atlas_scale":float(arena.fighter_scales.get(profile_id, DEFAULT_SCALE_PROFILE).px_to_world)}
 	var marks: Array=arena.stage5c_loaded.get(id,[])
 	if not marks.is_empty() and marks[cell] is Dictionary:
 		var points: Dictionary=marks[cell]

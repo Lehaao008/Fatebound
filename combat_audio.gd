@@ -156,6 +156,10 @@ func _acquire_voice() -> AudioStreamPlayer:
 			break
 	return voice
 
+func play_awakening(style: String, identity: String = "") -> void:
+	var cues_by_style := {"dragon": "dragon_awaken", "frost": "ice_awaken"}
+	play_effect(cues_by_style.get(style, "super_freeze"), identity)
+
 func play_hit_tier(sfx_tier: String, identity: String = ""):
 	var mapped := str(SFX_TIER_MAP.get(sfx_tier, sfx_tier))
 	if mapped != "":

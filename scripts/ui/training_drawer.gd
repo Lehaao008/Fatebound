@@ -101,6 +101,8 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 	canvas.draw_rect(portrait_rect, T.BG_SLOT)
 	var p_key: String = arena.profile_face(f.profile_id)
 	var p_tex: Texture2D = arena.pics.get(p_key)
+	if int(f.get_transform_config().get("awakening_form", -1)) >= 0:
+		P.draw_pixel_text(canvas, font, Vector2(PANEL_RECT.position.x + 50.0, PANEL_RECT.position.y + 59.0), "满三格气 · 长按 %s" % arena.awakening_key_label(arena.training_side), HORIZONTAL_ALIGNMENT_LEFT, 240.0, T.FONT_SMALL, T.TEXT_SECONDARY)
 	if p_tex == null:
 		p_tex = arena.pics.get(arena.profile_select(f.profile_id))
 	if p_tex != null:

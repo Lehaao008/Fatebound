@@ -336,6 +336,7 @@ var _casts: Array = []
 var _sigils: Array = []
 var _swings: Array = []
 var _bursts: Array = []
+var stage12_bursts: Array[Dictionary] = []
 var _craters: Array = []
 var _events: Array = []
 var _cutins: Array = []
@@ -400,6 +401,7 @@ func reset() -> void:
 	_sigils.clear()
 	_swings.clear()
 	_bursts.clear()
+	stage12_bursts.clear()
 	_craters.clear()
 	_events.clear()
 	_cutins.clear()
@@ -1075,6 +1077,9 @@ func step(tick: int) -> void:
 		return
 	_last_tick = tick
 	_clock += 1
+	for burst in stage12_bursts:
+		burst.age += 1
+	stage12_bursts = stage12_bursts.filter(func(burst): return burst.age < burst.life)
 
 	if _shine_alpha > 0.001:
 		_shine_alpha = maxf(0.0, _shine_alpha - 0.042)
@@ -1209,6 +1214,7 @@ func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 			_draw_cast_front(canvas, c)
 	for w in _swings:
 		_draw_swing(canvas, w)
+	_draw_stage12(canvas)
 	_draw_guard_shields(canvas, true)
 	_draw_guard_impacts(canvas)
 	_draw_guard_shatters(canvas)
@@ -1221,10 +1227,149 @@ func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 		canvas.draw_rect(_viewport, Color(_shine_color.r, _shine_color.g, _shine_color.b, _shine_alpha))
 	_add_swing_open = false
 
+func on_stage12_burst(feet: Vector2, kind: String, face: int, atlas: String = "") -> void:
+	if stage12_bursts.size() >= 64:
+		stage12_bursts.pop_front()
+	var major := kind in ["dragon", "frost", "river", "blue_coffin", "immortal_burial"]
+	stage12_bursts.append({"feet": feet, "kind": kind, "face": face, "atlas": atlas, "age": 0, "life": 40 if major else 20})
+
+func _draw_stage12(canvas: CanvasItem) -> void:
+	for f in _fighters:
+		var feet: Vector2 = _w(Vector2(f.x, f.y))
+		var charge: int = f.awakening_ticks()
+		if charge >= f.AWAKENING_CUE_TICK:
+			var progress: float = float(charge) / f.AWAKENING_TICKS
+			var glow := Color.from_string(str(f.get_vfx_config().get("cast", "")), Color("#B6E9FF"))
+			_draw_pixel_ring(canvas, feet, 78.0 * _s, progress, glow, charge)
+		if int(f.ext.get("frozen_ticks", 0)) > 0:
+			_draw_ice_coffin(canvas, feet, 1.0)
+		else:
+			for i in int(f.ext.get("frost_stacks", 0)):
+				var angle := float(i) * TAU / 3.0 + float(_current_tick) * 0.12
+				var shard := feet + Vector2(cos(angle) * 52.0, -65.0 + sin(angle) * 20.0) * _s
+				_draw_ice_shard(canvas, shard, Vector2(5.0, 13.0) * _s, Color("#C6F6FF"))
+		var aura: String = str(f.get_vfx_config().get("ambient_style", ""))
+		if aura == "frost":
+			for i in 9:
+				var angle := float(i) * TAU / 9.0 + float(_current_tick) * 0.035
+				canvas.draw_rect(Rect2((feet + Vector2(cos(angle) * 60.0, sin(angle) * 9.0 - float(i % 4) * 23.0) * _s).round(), Vector2(5.0, 2.0) * _s), Color(0.61, 0.91, 0.94, 0.45))
+	for burst in stage12_bursts:
+		_draw_stage12_burst(canvas, burst)
+
+func _draw_pixel_ring(canvas: CanvasItem, feet: Vector2, radius: float, progress: float, color: Color, age: int) -> void:
+	for i in ceili(48.0 * progress):
+		var angle := float(i) * TAU / 48.0 + float(age) * 0.08
+		var at := (feet + Vector2(cos(angle), sin(angle) * 0.26) * radius).round()
+		canvas.draw_rect(Rect2(at - Vector2(2, 1), Vector2(6, 3)), Color(color, color.a * (0.46 if i % 3 == 0 else 0.88)))
+
+func _draw_ice_shard(canvas: CanvasItem, at: Vector2, span: Vector2, color: Color) -> void:
+	var r := at.round()
+	canvas.draw_colored_polygon(PackedVector2Array([r + Vector2(0, -span.y), r + Vector2(span.x, span.y * 0.25), r + Vector2(0, span.y), r + Vector2(-span.x, span.y * 0.4)]), Color(color, color.a * 0.66))
+	canvas.draw_line((r + Vector2(0, -span.y)).round(), (r + Vector2(0, span.y)).round(), color, maxf(1.0, _pix * 0.64))
+
+func _draw_ice_coffin(canvas: CanvasItem, feet: Vector2, opacity: float) -> void:
+	var at := feet - Vector2(0, 62) * _s
+	_draw_ice_shard(canvas, at, Vector2(53, 82) * _s, Color(0.33, 0.77, 0.97, opacity * 0.5))
+	for i in 5:
+		var shard := at + Vector2((i - 2) * 18, 26 + abs(i - 2) * 12) * _s
+		_draw_ice_shard(canvas, shard, Vector2(13, 36 + i * 5) * _s, Color(0.63, 0.93, 1.0, opacity * 0.64))
+
+func _draw_stage12_burst(canvas: CanvasItem, burst: Dictionary) -> void:
+	var feet := _w(burst.feet)
+	var kind: String = burst.kind
+	var face: int = burst.face
+	var t := float(burst.age) / float(burst.life)
+	var alpha := 1.0 - smoothstep(0.25, 1.0, t)
+	var dragon := kind == "dragon"
+	var pale := kind.begins_with("immortal") or kind.begins_with("mist") or kind.begins_with("serpent")
+	var hue := Color("#cf8bff") if dragon else (Color("#a0fff3") if pale else Color("#7ad9ff"))
+	if kind == "river":
+		hue = Color("#83eac0")
+	var light := Color("#ffdb8d") if dragon or kind == "dragon_claw" else Color("#e9ffff")
+	var sheet := "stage5c/" + str(burst.atlas)
+	var frames: Array = _atlases.get(sheet, [])
+	if not frames.is_empty():
+		var center := feet + Vector2(face * 66.0, -70.0) * _s
+		_draw_vfx_frame(canvas, sheet, mini(frames.size() - 1, int(t * frames.size())), center, Vector2(274, 238) * _s, face, 0.0, Color(1, 1, 1, alpha))
+	if kind in ["dragon", "frost", "river"]:
+		_draw_pixel_ring(canvas, feet, (44.0 + 240.0 * t) * _s, 1.0, Color(hue, alpha), burst.age)
+		var center := feet - Vector2(0, 180) * _s
+		var art := "stage5c/E-vfx-lg-awakening-pillar" if dragon else ""
+		if _atlases.has(art):
+			var pillar_frames: Array = _atlases[art]
+			_draw_vfx_frame(canvas, art, mini(pillar_frames.size() - 1, int(t * pillar_frames.size())), center, Vector2(338, 510) * _s, face, 0.0, Color(1, 1, 1, alpha))
+		for i in 10:
+			var dx := sin(float(i) * 1.7 + t * 7.0) * (28.0 + t * 50.0)
+			var top := (267.0 + float(i % 4) * 51.0) * minf(1.0, t * 6.0 + 0.25)
+			_draw_ice_shard(canvas, feet + Vector2(dx, -top * 0.52) * _s, Vector2(6 + i % 3 * 4, top * 0.55) * _s, Color(hue.lerp(light, float(i % 3) * 0.30), alpha * 0.8))
+		if dragon:
+			var head := _w(burst.feet + Vector2(72 * face, -235.0 + t * 32.0))
+			var tex: Texture2D = preload("res://assets/sprites/enhanced/S10-dragon-qi-head.png")
+			canvas.draw_set_transform(head, 0.0, Vector2(face, 1))
+			canvas.draw_texture_rect(tex, Rect2(Vector2(-112, -74) * _s, Vector2(224, 148) * _s), false, Color(1.0, 0.7, 1.0, alpha))
+			canvas.draw_set_transform(Vector2.ZERO)
+			for i in 11:
+				var dx := (float(i) - 5.0) * 34.0 * t
+				var crack := PackedVector2Array([feet, feet + Vector2(dx * 0.4, -7.0 * (i % 2)) * _s, feet + Vector2(dx * 0.73, 12.0) * _s, feet + Vector2(dx, 18.0 - i % 3 * 12.0) * _s])
+				canvas.draw_polyline(crack, Color("#1b111f", alpha), maxf(2.0, _pix * 2.1))
+				canvas.draw_polyline(crack, Color("#eeb966", alpha * 0.82), maxf(1.0, _pix * 0.70))
+			for i in 5:
+				var j := sin(float(i * 7 + int(burst.age) % 3) * 2.3)
+				var bolt := PackedVector2Array([feet + Vector2(j * 48, -360) * _s, feet + Vector2(j * 72 - 14, -255) * _s, feet + Vector2(j * 48 + 26, -256) * _s, feet + Vector2(j * 31 - 22, -114) * _s])
+				canvas.draw_polyline(bolt, Color(light, alpha * 0.88), maxf(2.0, _pix))
+	elif kind in ["freeze", "blue_coffin"]:
+		_draw_ice_coffin(canvas, feet, alpha)
+		if kind == "blue_coffin":
+			var head := feet + Vector2(face * 48.0, -108.0) * _s
+			for wing in [-1.0, 1.0]:
+				var points := PackedVector2Array([head, head + Vector2(-66 * face, wing * (68 + t * 26)) * _s, head + Vector2(-116 * face, wing * 47) * _s, head + Vector2(-41 * face, wing * 10) * _s])
+				canvas.draw_colored_polygon(points, Color("#489dd8", alpha * 0.49))
+				for i in 6:
+					var span := Vector2(-float(26 + i * 14) * face, wing * float(11 + i * 9)) * _s
+					canvas.draw_line((head + span * 0.64).round(), (head + span).round(), Color(light, alpha), maxf(2.0, _pix))
+	elif kind == "dragon_claw":
+		for i in 4:
+			var claw := feet + Vector2(face * (30 + i * 11), -82 + i * 11) * _s
+			var points := PackedVector2Array([claw, claw + Vector2(46 * face, -34) * _s, claw + Vector2(103 * face, -20) * _s, claw + Vector2(74 * face, 9) * _s])
+			canvas.draw_polyline(points, Color("#ab62ff", alpha), maxf(2.0, _pix * 2.5))
+			canvas.draw_polyline(points, Color(light, alpha), maxf(1.0, _pix * 0.6))
+	elif kind == "cold_eye":
+		for i in 3:
+			var at := feet + Vector2(0, -77 + i * 5) * _s
+			canvas.draw_line(at, at + Vector2(face * 720.0, 0) * _s, Color(light if i == 1 else hue, alpha), maxf(2, 5.0 * _s))
+	elif kind.contains("column") or kind == "dragon_prison" or kind == "immortal_burial":
+		for i in (13 if kind == "immortal_burial" else 6):
+			var offset := (float(i) - 2.0) * (38.0 + t * 15.0)
+			var height := (60.0 + i % 4 * 28.0) * sin(clampf(t * 0.8 + 0.15, 0.0, 1.0) * PI)
+			_draw_ice_shard(canvas, feet + Vector2(face * offset, -height) * _s, Vector2(12 + i % 3 * 4, height) * _s, Color(hue.lerp(light, i % 2 * 0.5), alpha))
+	elif kind != "shatter":
+		var span := 125.0 if pale else 83.0
+		var slash_seed := posmod(kind.hash(), 23)
+		var swirl := kind in ["ice_vortex", "serpent_mist", "serpent_mirror"]
+		for i in 24:
+			var a := float(i) / 23.0 * (TAU if swirl else 2.75) - 1.42 + t * (5.0 if swirl else 0.65)
+			var p := feet + Vector2(cos(a) * span * face, -62.0 + sin(a) * (31 + slash_seed * 1.2)) * _s
+			var size := Vector2(4 + i % 6, 6 + i % 7) * _s
+			_draw_ice_shard(canvas, p, size, Color(hue.lerp(light, float(i % 5) * 0.18), alpha))
+	var spread := 210.0 if kind in ["dragon", "shatter", "immortal_burial"] else 105.0
+	for i in (34 if kind == "shatter" else 16):
+		var angle := i * 2.399963 + 0.14 * face
+		var radius := t * spread * (0.32 + float(i % 7) * 0.095)
+		var p := feet + Vector2(cos(angle) * radius, -52.0 + sin(angle) * radius + 72.0 * t * t) * _s
+		_draw_ice_shard(canvas, p, Vector2(2 + i % 4, 4 + i % 8) * _s, Color(hue.lerp(light, float(i % 3) * 0.35), alpha))
+
 func draw_custom_shot(canvas: CanvasItem, shot: Dictionary, helpers: Dictionary) -> bool:
 	if canvas == null or shot.is_empty():
 		return false
 	var kind := str(shot.get("paint_kind", shot.get("kind", "")))
+	if kind == "ice_shard" and _ctx(canvas, helpers):
+		var at := _w(Vector2(shot.x, shot.y))
+		var face: float = signf(float(shot.v))
+		var wave: bool = str(shot.get("effect_kind", "")).contains("waves")
+		for i in 7:
+			var p := at - Vector2(face * i * (11 if wave else 5), sin(i * 0.8) * (18 if wave else 3)) * _s
+			_draw_ice_shard(canvas, p, Vector2(12 - i, (32 if wave else 11) - i) * _s, Color(0.64, 1.0, 0.98, 1.0 - i * 0.11))
+		return true
 	var profile := _shot_str(shot, "profile_id")
 	var has_sword_idx := shot.has("sword_index")
 	var handled := kind in ["sword_wave", "palm_press", "dragon_roar", "ground_wave", "air_shear"] or has_sword_idx
@@ -1758,9 +1903,9 @@ func _draw_legacy_portrait(canvas: CanvasItem) -> void:
 			return
 
 func _profile_cutin(profile: String) -> String:
-	if profile.begins_with("lg"):
-		return CUTIN_LG_HQ
-	return CUTIN_FY2_HQ if profile == "fy2" else CUTIN_FY_HQ
+	var registry = preload("res://scripts/fighter_manifest/fighter_registry.gd").shared()
+	var manifest = registry.get_manifest_for_profile(profile)
+	return str(manifest.get_art_config(profile).get("cutin", "")) if manifest != null else ""
 
 func _draw_portrait(canvas: CanvasItem, viewport: Rect2, id: String, face: int, age: int, opacity: float) -> void:
 	var frames := _cutin_frames(id)
@@ -3269,12 +3414,14 @@ func _frames(id: String) -> Array:
 	return _STAMP_CACHE.get(id, [])
 
 func _cutin_frames(id: String) -> Array:
-	var base := CUTIN_LG_HQ if id == CUTIN_LG_HQ else CUTIN_FY_HQ
-	for key in [id, base]:
-		var frames: Array = _atlases.get("stage5c/" + key, [])
+	var frames: Array = _atlases.get("stage5c/" + id, [])
+	if not frames.is_empty():
+		return frames
+	if id == CUTIN_FY2_HQ:
+		frames = _atlases.get("stage5c/" + CUTIN_FY_HQ, [])
 		if not frames.is_empty():
 			return frames
-	return _frames(base)
+	return _frames(id)
 
 static func is_stage5c_vfx_placeholder(id: String, texture: Texture2D) -> bool:
 	if not STAGE5C_VFX_PLACEHOLDERS.has(id):

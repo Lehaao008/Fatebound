@@ -37,7 +37,7 @@ func draw_pixel_frame(atlas,frame,pos,size,face=1,angle=0.0,tint=Color.WHITE):
 
 func draw_field_mist():
 	for f in arena.fighters:
-		if not f.profile.vfx_palette.field_mist or (f.lg_berserk<=0 and f.move.get("style")!="pillar"):continue
+		if not f.profile.vfx_palette.get("field_mist", false) or (f.lg_berserk<=0 and f.move.get("style")!="pillar"):continue
 		for i in 7:
 			var px=fposmod(i*157.0+arena.tick*0.8,1040.0)-120.0
 			draw_pixel_frame("vfx_fy_ult",3,Vector2(px,arena.stage_data.ground-26-9*(i%3)),Vector2(257,97),1,0,Color(1,1,1,0.20))
@@ -390,7 +390,10 @@ func draw_melee_atlas():
 		var origin=arena.emitter(f,f.move)
 		var screen=arena.scr(origin.x,origin.y+22)
 		var span=Vector2(140,122)*arena.projection_scale()
-		var cell=int(f.profile.vfx_palette.melee_cells[segment])
+		var melee_cells: Array = f.profile.vfx_palette.get("melee_cells", [])
+		if segment >= melee_cells.size():
+			continue
+		var cell := int(melee_cells[segment])
 		draw_stage4b_effect("melee",cell,screen,span,f.face,0.0,1.0-float(age+1)*0.15,"origin")
 
 func draw_phase_scene():

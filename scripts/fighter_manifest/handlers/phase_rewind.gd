@@ -22,7 +22,7 @@ func init_state(f) -> void:
 
 func resolve_form_index(f) -> int:
 	var count: int = maxi(1, f.get_form_count())
-	var idx: int = 1 if bool(f.ext.get("rewound", false)) else 0
+	var idx: int = 1 if bool(f.ext.get("rewound", false)) else int(f.ext.get("form_index", 0))
 	return clampi(idx, 0, count - 1)
 
 
@@ -32,6 +32,12 @@ func on_tick(f) -> void:
 	f.ext["fy_phase2_timer"] = maxi(0, int(f.ext.get("fy_phase2_timer", 0)) - 1)
 	if float(f.ext.get("river_water", 0.0)) >= _river_max(f):
 		f.ext["river_sealed"] = false
+
+
+func on_training_form_selected(f) -> void:
+	if f.form_index > 0:
+		f.ext["rewound"] = true
+		f.ext["fy_phase2_timer"] = DEFAULT_PHASE2_TIMER
 
 
 func on_manual_transform(f) -> bool:

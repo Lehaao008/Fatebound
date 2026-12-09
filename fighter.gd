@@ -99,6 +99,9 @@ var walk_distance := 0.0
 var locomotion=preload("res://scripts/battle/locomotion_controller.gd").new()
 var animation_step=0
 const FALL_ACCEL=2.5
+const AWAKENING_COST := 300.0
+const AWAKENING_TICKS := 18
+const AWAKENING_CUE_TICK := 4
 var platforms: Array = []
 var support_platform: Dictionary = {}
 var platform_drop_ticks := 0
@@ -246,20 +249,23 @@ func _build_fallback_pack() -> Dictionary:
 	var chain_slots: Array = manifest.get_normal_chain() if manifest != null else NORMAL_SLOTS
 	for s in base_slots:
 		if not labels.has(s):
-			frames_arr.append({"events": [], "hit": [], "hurt": [[-28, -110, 28, 0]]})
+			frames_arr.append({"events": [], "boxes": {}, "hit": [], "hurt": [[-28, -110, 28, 0]]})
 			labels[s] = frames_arr.size()
 	for s in chain_slots:
 		var slot_s := str(s)
 		if not labels.has(slot_s):
-			frames_arr.append({"events": [], "hit": [], "hurt": [[-28, -110, 28, 0]]})
+			frames_arr.append({"events": [], "boxes": {}, "hit": [], "hurt": [[-28, -110, 28, 0]]})
 			labels[slot_s] = frames_arr.size()
 	if manifest != null:
-		for s in manifest.moves.keys():
+		var slots := {}
+		for definition in manifest.forms:
+			slots.merge(manifest.get_moves_for_form(str(definition["id"])))
+		for s in slots:
 			var slot_s := str(s)
 			if not labels.has(slot_s):
-				frames_arr.append({"events": [], "hit": [], "hurt": [[-28, -110, 28, 0]]})
+				frames_arr.append({"events": [], "boxes": {}, "hit": [], "hurt": [[-28, -110, 28, 0]]})
 				labels[slot_s] = frames_arr.size()
-	return {"labels": labels, "frames": frames_arr}
+	return {"labels": labels, "frames": frames_arr, "defs": {}}
 
 func _sync_handlers_for_base(reset_ext: bool = false) -> void:
 	if registry == null:
@@ -309,8 +315,6 @@ func get_ai_config() -> Dictionary:
 	return profile.get("ai", {})
 
 func get_combat_config() -> Dictionary:
-	if manifest != null:
-		return manifest.get_combat_config(profile_id)
 	return profile.get("combat", {})
 
 func get_transform_config() -> Dictionary:
@@ -349,10 +353,10 @@ func get_air_chase_stop_dist() -> float:
 	return float(get_combat_config().get("air_chase_stop_dist", 52.0))
 
 func get_normal_reach_scale() -> float:
-	return maxf(0.5, float(get_transform_config().get("normal_reach_scale", 1.0)))
+	return maxf(0.5, float(get_combat_config().get("normal_reach_scale", get_transform_config().get("normal_reach_scale", 1.0))))
 
 func get_normal_height_scale() -> float:
-	return maxf(0.5, float(get_transform_config().get("normal_height_scale", 1.0)))
+	return maxf(0.5, float(get_combat_config().get("normal_height_scale", get_transform_config().get("normal_height_scale", 1.0))))
 
 func get_normal_damage_scale() -> float:
 	return maxf(0.1, float(get_transform_config().get("normal_damage_scale", 1.0)))
@@ -395,8 +399,16 @@ static func resolve_guard_config(rules: Dictionary) -> Dictionary:
 		out["max"] = float(raw["max_guard"])
 	return out
 
+func get_move_speed_scale() -> float:
+	var scale := float(get_combat_config().get("move_speed_scale", 1.0))
+	return scale * (1.0 - 0.06 * int(ext.get("frost_stacks", 0)))
+
 func guard_cfg() -> Dictionary:
-	return resolve_guard_config(movement)
+	var cfg := resolve_guard_config(movement)
+	var combat := get_combat_config()
+	cfg["max"] = float(combat.get("guard_max_override", cfg["max"]))
+	cfg["recovery_rate"] *= float(combat.get("guard_recovery_scale", 1.0))
+	return cfg
 
 func sync_guard_config(reset_meter: bool = false) -> float:
 	var cfg: Dictionary = guard_cfg()
@@ -581,7 +593,8 @@ func replay_snapshot() -> Dictionary:
 
 func set_form_index(index: int) -> void:
 	var target: int = clampi(index, 0, maxi(0, get_form_count() - 1))
-	ext["form_index"] = target
+	phase_handler.select_form(self, target)
+	form = int(target > 0)
 	transformed = target > 0
 	refresh_profile()
 
@@ -614,6 +627,10 @@ func refresh_profile():
 		if not moves.has(label):
 			moves[label] = {}
 		moves[label].merge(profile.moves[label], true)
+		if bool(get_combat_config().get("scale_skill_bounds", false)) and not is_normal_slot(label):
+			for key in ["reach", "width", "height"]:
+				if moves[label].has(key):
+					moves[label][key] *= get_normal_height_scale() if key == "height" else get_normal_reach_scale()
 		var raw_hits = moves[label].get("hit_frames", [])
 		moves[label]["hit_frames"] = raw_hits.map(func(frame_index): return int(frame_index)) if raw_hits is Array else []
 		if not moves[label].has("slot"):
@@ -634,7 +651,7 @@ func refresh_profile():
 	signal_fx.append(["profile", id])
 
 func backing_label(label: String) -> String:
-	if label == "背身":
+	if label == "背身" and (not data.labels.has(label) or not get_art_config().get("native_body", false)):
 		label = "砍技1"
 	if data.labels.has(label):
 		return label
@@ -749,7 +766,7 @@ func queue_commands(other, down: Dictionary, pressed: Dictionary):
 		if air:label="跳砍"
 		elif throw_reach and (pressed.get("dash",false) or (not dash_cancel_open() and (held.get("dash",false) or pending.has("dash")))):label="摔1"
 		elif up:label="砍技2"
-		elif low:label="砍技1" if dir==face else "背身"
+		elif low:label="砍技1" if dir==face and moves.has("砍技1") else "背身"
 		commands.attack={"label":label,"face":face,"within_throw":throw_reach,"neutral":dir==0 and not low and not up}
 	if pressed.get("skill",false):
 		commands.skill={"label":"跳招" if air else ("招2" if low else ("招3" if up else "招1")),"face":face,"neutral":dir==0 and not low and not up}
@@ -828,7 +845,7 @@ func can_afford(cost: float) -> bool:
 
 func act(label: String, cost: float=-1.0, route_cancel: bool=false, command_face: int=0) -> bool:
 	if cost<0:cost=moves.get(label,{}).get("qi",0)
-	if movement.get("stage5a",false) and SUPER_QI_COST.has(label):cost=SUPER_QI_COST[label]
+	if movement.get("stage5a",false) and SUPER_QI_COST.has(label) and not get_combat_config().get("explicit_super_costs", false):cost=SUPER_QI_COST[label]
 	var backing=backing_label(label)
 	if backing=="" or stun>0 or not (route_cancel or can(label) or (label=="背身" and can(backing))) or not can_afford(cost):return false
 	if command_face!=0 and not (movement.get("stage5c", false) and dash_cancel_open()):face=command_face
@@ -937,8 +954,63 @@ func consume(keys: Array):
 	for key in keys:
 		pending.erase(key)
 		commands.erase(key)
+func awakening_ticks() -> int:
+	return int(ext.get("awakening_ticks", 0))
+
+func can_awaken() -> bool:
+	var target := int(get_transform_config().get("awakening_form", -1))
+	if target <= form_index or target >= get_form_count() or ext.get("active_awakened", false):
+		return false
+	if qi < AWAKENING_COST or hp <= 0.0 or stun > 0 or impact_hold > 0 or jump_windup > 0 or is_airborne() or is_exhausted():
+		return false
+	return action in ["站立", "走"] or (is_normal_slot(action) and (normal_cancel_window() or awakening_ticks() > 0))
+
+func update_awakening(other, down: Dictionary, pressed: Dictionary) -> bool:
+	var charge := awakening_ticks()
+	if not can_awaken() or not (down.get("attack", false) and down.get("jump", false)) or down.get("down", false):
+		ext.erase("awakening_ticks")
+		if charge in range(1, 6) and can_awaken():
+			if down.get("jump", false):
+				pressed["jump"] = true
+			elif down.get("attack", false):
+				pressed["attack"] = true
+		return false
+	if charge == 0 and not (pressed.get("attack", false) or pressed.get("jump", false)):
+		return false
+	charge += 1
+	consume(["attack", "jump"])
+	vx = 0.0
+	if action == "走":
+		play("站立")
+	if charge == AWAKENING_CUE_TICK:
+		signal_fx.append(["awakening_charge"])
+	if charge < AWAKENING_TICKS:
+		ext["awakening_ticks"] = charge
+		return true
+	var transform := get_transform_config()
+	ext.erase("awakening_ticks")
+	ext["active_awakened"] = true
+	qi -= AWAKENING_COST
+	set_form_index(int(transform["awakening_form"]))
+	play("站立")
+	display_name = str(transform.get("awakening_title", profile.get("title", "觉醒")))
+	banner = 48
+	invul = maxi(invul, 40)
+	if absf(other.x - x) <= 228.0 and absf(other.y - y) <= 116.0 and other.invul == 0:
+		var direction := face if is_equal_approx(x, other.x) else int(signf(other.x - x))
+		other.x = clampf(other.x + direction * 82.0, other.left_edge, other.right_edge)
+		other.vx = direction * 14.0
+	signal_fx.append(["awakening_burst", str(transform.get("awakening_style", "energy"))])
+	return true
+
 func update_input(other, down: Dictionary, pressed: Dictionary):
 	held=down
+	if int(ext.get("frozen_ticks", 0)) > 0:
+		return
+	if awakening_ticks() > 0:
+		pressed = pressed.duplicate()
+	if update_awakening(other, down, pressed):
+		return
 	if pressed.get("attack",false):
 		last_attack_press_step=tick+1
 		var modifier=["up","down","jump","dash"].any(func(key):return down.get(key,false) or pressed.get(key,false))
@@ -1044,12 +1116,14 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 			consume(["jump"])
 		elif modern and ordinary_jump and not locked and dir!=0:
 			vx=move_toward(vx,dir*float(movement.air_steering_speed),float(movement.air_steering_accel))
+	elif pressed.get("attack", false) and pressed.get(str(get_transform_config().get("special_transform_chord", "")), false) and can_manual_transform() and act("万解"):
+		consume(["attack", str(get_transform_config()["special_transform_chord"])])
 	elif stage5c and k and pending.has("super") and can_afford(SUPER_QI_COST["空中必杀"]) and can("跳"):
 		start_air_jump(dir)
 		commands.super.label="空中必杀"
 		try_command("super")
 		consume(["jump"])
-	elif a and k and can_manual_transform() and act("万解"):
+	elif a and k and not get_transform_config().has("awakening_form") and can_manual_transform() and act("万解"):
 		consume(["attack","jump"])
 	elif try_command("super") or try_command("attack") or try_command("skill"):
 		pass
@@ -1090,7 +1164,7 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 func step_sprint(dir: int) -> void:
 	var phase: String = locomotion.move_phase
 	sprint_pose=locomotion.step(self,dir,true,locked,int(movement.run_accel_ticks))
-	vx=sprint_pose.world_vx
+	vx=sprint_pose.world_vx * get_move_speed_scale()
 	if phase!=sprint_pose.move_phase and sprint_pose.move_phase in ["start","stop"]:
 		signal_fx.append(["motion","sprint_start" if dir!=0 else "sprint_stop"])
 
@@ -1184,7 +1258,7 @@ func begin_stage5c_dash(other, dir: int, low: bool, up: bool, immunity: int, sub
 	var origin := Vector2(x, y)
 	var airborne := is_airborne()
 	var direction := dir if dir != 0 else face
-	var travel := float(movement.ghost_step if low else (movement.air_dash if airborne else movement.dash))
+	var travel := float(movement.ghost_step if low else (movement.air_dash if airborne else movement.dash)) * get_move_speed_scale()
 	var target_x := x + direction * travel
 	var target_y := INF
 	var toward := 1 if other.x >= x else -1
@@ -1325,6 +1399,14 @@ func advance_move(other):
 		if move.get("style","") in ["five_swords","sword_waves","pillar","palm_press"] or (move.get("style","")=="profile_action" and action in ["上必杀","超必杀"]) or (manual_mode in ["dragon","advance"] and action=="万解"):signal_fx.append(["cut",action])
 	if normal and not move.hit_frames.is_empty():
 		advance_normal_step(other, int(move.hit_frames[0]))
+	var invincible: Array = move.get("invul_window", [])
+	if invincible.size() == 2 and elapsed + 1 >= int(invincible[0]) and elapsed + 1 <= int(invincible[1]):
+		invul = maxi(invul, 2)
+	if move.has("movement_step") and elapsed + 1 >= maxi(1, int(move.startup) - 5) and elapsed + 1 < int(move.startup) + int(move.active):
+		var advance_x := float(move.movement_step) * face
+		var separation: float = (other.x - x) * face
+		if int(pass_through_frames) > 0 or separation > pushbox_half_width + other.pushbox_half_width + absf(advance_x):
+			x = clampf(x + advance_x, left_edge, right_edge)
 	var hit_frame=elapsed if move.get("slot")=="背身" and move.get("style","")!="profile_action" else elapsed+1
 	if not normal and move.hit_frames.has(hit_frame):
 		signal_fx.append(["strike",move,move.hit_frames.find(hit_frame)])
@@ -1402,6 +1484,8 @@ func advance(other):
 		impact_hold-=1
 		return
 	tick+=1
+	if tick_frost():
+		return
 	notice_ticks=maxi(0,notice_ticks-1)
 	advance_phase()
 	pass_through_frames=maxi(0,pass_through_frames-1)
@@ -1653,6 +1737,8 @@ func rect(raw: Array) -> Rect2:
 	var left=x+(raw[0] if face==1 else -raw[2])
 	return Rect2(left,y+raw[1],raw[2]-raw[0],raw[3]-raw[1])
 func damage_taken_multiplier() -> float:
+	if get_combat_config().has("damage_taken_scale"):
+		return float(get_combat_config()["damage_taken_scale"])
 	if not movement.get("stage4d",false):return 1.0
 	if phase_handler != null:
 		return phase_handler.damage_taken_multiplier(self)
@@ -1704,7 +1790,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	var gcfg: Dictionary = guard_cfg()
 	if stage5c and guard:
 		sync_guard_config(false)
-		var drain: float = compute_guard_drain(source, slot, power, type, projectile)
+		var drain: float = compute_guard_drain(source, slot, power, type, projectile) * float(get_combat_config().get("guard_drain_scale", 1.0))
 		guard_meter=maxf(0.0,guard_meter-drain)
 		guard_recovery_delay=int(gcfg.get("recovery_delay",45))
 		broken=broken or guard_meter<=0.0
@@ -1721,10 +1807,16 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	var hit_pid: String = str(h.get("profile_id", source.profile_id))
 	var attacker_profile: Dictionary = source.profile if hit_pid == source.profile_id else profiles.get(hit_pid, source.profile)
 	var tr_rule: Dictionary = attacker_profile.get("transform_rule", {})
-	var improved=float(tr_rule.get("damage_multiplier",1.0))
+	var improved=float(attacker_profile.get("combat", {}).get("damage_dealt_scale", tr_rule.get("damage_multiplier",1.0)))
 	if source.is_normal_slot(slot):
 		improved *= float(tr_rule.get("normal_damage_scale", 1.0))
 	var cast_move=attacker_profile.get("moves",{}).get(slot,source.base_moves.get(slot,source.moves.get(slot,{})))
+	var frost: Dictionary = h if h.has("frost_stacks") else cast_move
+	var shatter: bool = int(ext.get("frozen_ticks", 0)) > 0 and (frost.get("shatter", false) or type in [3,5,6,11] or (not source.is_melee_slot(slot) and slot in source.moves))
+	if shatter and (not guard or broken):
+		clear_frost()
+		power += 52.0
+		signal_fx.append(["frost_shatter"])
 	var raw_kb = h.get("knockback", cast_move.get("knockback", null)) if stage5c else null
 	var analyze=counter_handler != null and counter_handler.should_analyze_special(self, slot, guard)
 	var counter_armor=counter_handler != null and counter_handler.has_counter_armor(self)
@@ -1748,6 +1840,8 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	var damage=source.damage_target(self,power*factor*scaling*improved*(1.35 if weakened>0 else 1.0),
 		not guard or broken, non_lethal_chip)
 	clean_hit=not guard or broken
+	if clean_hit and not shatter:
+		apply_frost(int(frost.get("frost_stacks", 0)), int(frost.get("freeze_ticks", 0)))
 	if clean_hit:hurt_alternator=(hurt_alternator if stun>0 else 0)+1
 	if movement.get("stage5a",false):
 		var qe: Dictionary = qi_cfg()
@@ -1878,6 +1972,43 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 					slide_px = minf(slide_px, maxf(0.0, room - 3.0))
 				vx=float(source.face)*sqrt(2.4*slide_px)
 	return true
+func clear_frost() -> void:
+	ext.erase("frozen_ticks")
+	ext.erase("frost_stacks")
+	ext.erase("frost_mark_ticks")
+
+func apply_frost(stacks: int, force_ticks: int = 0) -> void:
+	if hp <= 0.0 or (stacks <= 0 and force_ticks <= 0) or int(ext.get("frozen_ticks", 0)) > 0:
+		return
+	var total := mini(3, int(ext.get("frost_stacks", 0)) + stacks)
+	ext["frost_stacks"] = 3 if force_ticks > 0 else total
+	ext["frost_mark_ticks"] = 220
+	if force_ticks <= 0 and total < 3:
+		return
+	ext["frozen_ticks"] = clampi(force_ticks, 28, 38) if force_ticks > 0 else 32
+	ext.erase("awakening_ticks")
+	signal_fx.append(["frost_freeze"])
+
+func tick_frost() -> bool:
+	var frozen := int(ext.get("frozen_ticks", 0))
+	if frozen > 0:
+		vx = 0.0
+		vy = 0.0
+		invul = maxi(0, invul - 1)
+		if frozen == 1:
+			clear_frost()
+		else:
+			ext["frozen_ticks"] = frozen - 1
+		return true
+	if not ext.has("frost_mark_ticks"):
+		return false
+	var ttl := int(ext["frost_mark_ticks"]) - 1
+	if ttl <= 0:
+		clear_frost()
+	else:
+		ext["frost_mark_ticks"] = ttl
+	return false
+
 func revive():
 	if phase_handler != null:
 		phase_handler.on_revive(self)

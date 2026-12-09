@@ -102,7 +102,7 @@ func draw_foreground(canvas: CanvasItem, arena, router) -> void:
 			var m_col: Color = T.ACCENT_JADE if marker == "parry" else T.ACCENT_CINNABAR
 			P.draw_cinnabar_seal(canvas, titlefont, Vector2(753.0 if mirror else 25.0, 62.0), m_glyph, 22.0, true, m_col)
 		else:
-			var f_tag := _short_form_tag(f.profile_id)
+			var f_tag := str(f.get_art_config().get("short_form_label", f.profile.title))
 			P.draw_badge_chip(canvas, font, Rect2(738.0 if mirror else 10.0, 64.0, 52.0, 20.0), f_tag, T.BG_PANEL, T.HAIRLINE_GOLD, T.ACCENT_GOLD, T.FONT_SMALL)
 
 		# 角色名与形态副标（仙侠书法体 + 像素深墨描边）
@@ -145,7 +145,7 @@ func draw_foreground(canvas: CanvasItem, arena, router) -> void:
 			var lbl_col := T.ACCENT_JADE_BRIGHT if st == "可弹反" else (T.ACCENT_CINNABAR_BRIGHT if f.river_sealed else T.TEXT_SECONDARY)
 			P.draw_pixel_text(canvas, font, Vector2(462.0 if mirror else 204.0, 78.0), r_lbl, align, 134.0, T.FONT_SMALL, lbl_col)
 		elif f.lg_phase >= 2:
-			var lg_lbl := "寿尽" if f.lg_exhausted else ("三气归来 %.1fs" % (float(f.lg_berserk) / 60.0) if f.lg_phase == 3 else "龙御上宾")
+			var lg_lbl := "寿尽" if f.lg_exhausted else ("三气归来 %.1fs" % (float(f.lg_berserk) / 60.0) if f.lg_phase == 3 else str(f.get_art_config().get("form_label", f.profile.title)))
 			var lg_col := T.ACCENT_CINNABAR_BRIGHT if (f.lg_exhausted or f.lg_berserk in range(1, 61)) else T.ACCENT_GOLD_BRIGHT
 			P.draw_pixel_text(canvas, font, Vector2(462.0 if mirror else 68.0, 78.0), lg_lbl, align, 270.0, T.FONT_SMALL, lg_col)
 
@@ -154,7 +154,13 @@ func draw_foreground(canvas: CanvasItem, arena, router) -> void:
 			var ex := (458.0 + float(w_i) * 18.0) if mirror else (342.0 - float(w_i) * 18.0)
 			_draw_win_seal(canvas, Vector2(ex, 76.0), arena.arcade_match and arena.round_wins[side] > w_i)
 
+		var frost: int = int(f.ext.get("frost_stacks", 0))
+		if frost > 0:
+			P.draw_badge_chip(canvas, font, Rect2(466.0 if mirror else 232.0, 85.0, 102.0, 19.0), "极寒冰封" if int(f.ext.get("frozen_ticks", 0)) > 0 else ("寒霜 %d / 3" % frost), T.BG_SLOT, Color("#6EC7F0"), Color("#CAFCFF"), T.FONT_SMALL)
 		canvas.draw_set_transform(Vector2(0.0, bottom_offset))
+		if f.can_awaken():
+			var hint: String = arena.awakening_key_label(side) + " 觉醒"
+			P.draw_badge_chip(canvas, font, Rect2(482.0 if mirror else 52.0, 530.0, 104.0, 20.0), hint, T.BG_SLOT, T.HAIRLINE_GOLD, T.ACCENT_GOLD_BRIGHT, T.FONT_SMALL)
 		# === 底栏 y=550..600：三段像素晶格爆闪气槽 + 援护玉牌 ===
 		var assist_rect := Rect2(748.0 if mirror else 14.0, 556.0, 38.0, 38.0)
 		var assist_ready: bool = float(f.support) >= 100.0
@@ -300,12 +306,3 @@ func _draw_win_seal(canvas: CanvasItem, center: Vector2, lit: bool) -> void:
 	canvas.draw_rect(Rect2(cx - 2.0, cy - 2.0, 4.0, 4.0), T.ACCENT_CINNABAR if lit else T.BG_SLOT)
 	if lit:
 		canvas.draw_rect(Rect2(cx - 1.0, cy - 2.0, 2.0, 1.0), Color("#FF9988"))
-
-func _short_form_tag(profile_id: String) -> String:
-	match profile_id:
-		"fy": return "本尊"
-		"fy2": return "春秋蝉"
-		"lg": return "龙威"
-		"lg2": return "上宾"
-		"lg3": return "三气"
-	return profile_id

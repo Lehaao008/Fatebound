@@ -191,16 +191,29 @@ func get_roster() -> Array:
 	if not _roster_override.is_empty():
 		return _roster_override
 	var chars = _roster_config.get("characters", [])
-	if chars is Array and not chars.is_empty():
-		var out: Array = []
+	var out: Array = []
+	var occupied := {random_grid_slot(): true}
+	var listed := {}
+	if chars is Array:
 		for item in chars:
-			if item is Dictionary:
-				out.append(_enrich_roster_entry(item))
-		return out
-	return [
-		{"id": "fy", "base_id": "fy", "fighter_index": 0, "name": "方源", "school": "万我 · 魔道", "summary": "春秋蝉复生 · 逆流河攒水", "seal": "魔", "accent": "#3CA385", "forms": [{"id": "fy", "label": "玄袍本尊"}, {"id": "fy2", "label": "春秋蝉"}]},
-		{"id": "lg", "base_id": "lg", "fighter_index": 1, "name": "龙公", "school": "气道 · 天庭", "summary": "四眼免控 · 三气归来", "seal": "天", "accent": "#D8A94B", "forms": [{"id": "lg", "label": "紫鬃龙威"}, {"id": "lg2", "label": "龙御上宾"}, {"id": "lg3", "label": "三气归来"}]},
-	]
+			if not item is Dictionary:
+				continue
+			var entry := _enrich_roster_entry(item)
+			listed[str(entry.get("base_id", entry.get("id", "")))] = true
+			occupied[int(entry.get("slot", out.size()))] = true
+			out.append(entry)
+	var grid := roster_grid_size()
+	for index in arena.ids.size():
+		var id: String = arena.ids[index]
+		if listed.has(id):
+			continue
+		for slot in grid.x * grid.y:
+			if occupied.has(slot):
+				continue
+			out.append(_enrich_roster_entry({"id": id, "base_id": id, "fighter_index": index, "slot": slot, "unlocked": true}))
+			occupied[slot] = true
+			break
+	return out
 
 func roster_grid_size() -> Vector2i:
 	var grid: Dictionary = _roster_config.get("grid", {})

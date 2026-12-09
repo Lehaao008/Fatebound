@@ -27,6 +27,14 @@ func on_tick(f) -> void:
 		f.hp = maxf(f.hp_max * drain_floor, f.hp - f.hp_max * drain / 60.0)
 
 
+func select_form(f, index: int) -> void:
+	f.ext["form_index"] = index
+
+
+func on_training_form_selected(_f) -> void:
+	pass
+
+
 func on_manual_transform(_f) -> bool:
 	return false
 

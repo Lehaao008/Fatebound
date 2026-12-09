@@ -27,6 +27,11 @@
     "air_chase_stop_dist": 52.0
   },
   "art": {
+    "projectile_atlas": "stage4b/E-fx-fy-u",
+    "projectile_skill_trail": true,
+    "legacy_super_effect": "C-fy2-fx-si",
+    "legacy_super_palms": [[29,-59],[40,-63],[-12,-102],[-3,-114],[0,-115],[49,-95],[-16,-101],[27,-55]],
+    "cutin": "E-cutin-fy-hq",
     "locomotion_family": "fy",
     "peak_cell": 9,
     "mugshot": "faces/fy",
@@ -70,6 +75,7 @@
     }
   },
   "vfx": {
+    "cast_sigil": "E-vfx-fy-cast-sigil",
     "guard_style": "river_water_veil",
     "parry_style": "reverse_flow_water_veil",
     "defense_palette": { "shadow": "#162F31", "body": "#296665", "edge": "#51A995", "light": "#C5F3D1" },
@@ -109,6 +115,9 @@
       "transform": {
         "tracker": "rewind",
         "phase": 1,
+        "awakening_form": 1,
+        "awakening_style": "river",
+        "special_transform_chord": "super",
         "manual": "river",
         "manual_river_frames": 360,
         "cpu_hp_threshold": 0.0,
@@ -139,6 +148,10 @@
         "hit_label": "逆流"
       },
       "art": {
+        "form_label": "玄袍本尊",
+        "short_form_label": "本尊",
+        "move_icons": {"招1": 0, "超必杀": 1},
+        "victory": "portraits/big_fy",
         "locomotion_family": "fy",
         "peak_cell": 9,
         "mugshot": "faces/fy",
@@ -193,6 +206,11 @@
         "hit_label": "护印"
       },
       "art": {
+        "form_label": "春秋蝉",
+        "short_form_label": "春秋蝉",
+        "move_icons": {"超必杀": 2},
+        "victory": "portraits/win_fy",
+        "cutin": "E-cutin-fy2-hq",
         "locomotion_family": "fy",
         "peak_cell": 9,
         "mugshot": "faces/fy_phase2",

@@ -505,15 +505,16 @@ func scenario(id: String) -> Dictionary:
 			data.hp_percent = 30
 			data.positions = [1380, 1480]
 			data.qi = [300, 300]
-			# 1. P2 triggers 万解 (lg -> lg2, costs 200 Qi, takes ~60 ticks)
-			hold(inputs, 10, 2, 1, ["attack", "jump"])
-			# 2. P2 (now lg2, 100 Qi left) punishes P1 (fy, 300 HP) with 必杀 + 4-hit combo to trigger fy -> fy2 Cicada Revive without killing fy2!
-			hold(inputs, 90, 1, 1, ["super"])
-			for tick: int in range(200, 236, 4):
+			# P2 spends all 300 Qi on the 18-tick awakening; sprint back after the burst.
+			hold(inputs, 10, 18, 1, ["attack", "jump"])
+			hold(inputs, 83, 14, 1, ["left"])
+			# Two close normal chains force the Cicada revive without relying on spare Qi.
+			for tick: int in range(99, 279, 4):
 				hold(inputs, tick, 1, 1, ["attack"])
-			# 3. After fy2 revives (45t freeze + 60t invul), P1 (fy2, 300 Qi) unleashes 五指拳心剑 (down + super) + follow-up to drop lg2 <= 15% HP -> lg3 Sanqi Revive!
+			# The Cicada revive leaves P1 with enough Qi for 五指拳心剑.
+			hold(inputs, 373, 12, 0, ["right"])
 			hold(inputs, 430, 1, 0, ["down", "super"])
-			for tick: int in range(580, 740, 4):
+			for tick: int in range(580, 820, 4):
 				hold(inputs, tick, 1, 0, ["attack"])
 		"G10":
 			# 受击替身瞬步 (Hitstun substitution escape dash for both P2 and P1)

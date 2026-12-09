@@ -17,6 +17,9 @@ static func colors(config: Dictionary, dragon: bool) -> Array[Color]:
 static func guard(canvas: CanvasItem, center: Vector2, scale: float, face: int, tick: int, front: bool, style: String, cols: Array[Color], strength: float, meter: float) -> void:
 	var unit := maxf(1.0, 2.0 * scale)
 	var dragon := style == "dragon_qi_barrier"
+	if style in ["frost", "baixiang"]:
+		_ice_wall(canvas, center, unit, face, tick, front, cols, strength, meter, style == "baixiang")
+		return
 	if not front:
 		var back := Vector2(-30, 22) * Vector2(face, 1)
 		_stroke(canvas, center + back * scale, unit, face, [Vector2(-7, -22), Vector2(-19, -12), Vector2(-21, 3), Vector2(-12, 19), Vector2(4, 24), Vector2(20, 19)], cols[0], 4.0, strength * 0.7)
@@ -43,7 +46,9 @@ static func parry(canvas: CanvasItem, center: Vector2, scale: float, face: int, 
 	var e := 1.0 - pow(1.0 - t, 2.0)
 	var opacity := 1.0 - smoothstep(0.38, 1.0, t)
 	var unit := maxf(1.0, 2.0 * scale)
-	if dragon:
+	if config.get("parry_style", "") == "frost_mirror":
+		_ice_wall(canvas, center + Vector2(24.0 * e * face, 0.0) * unit, unit * (1.0 + e * 0.44), face, roundi(t * 24.0), true, cols, opacity, 1.0 - t, str(config.get("guard_style")) == "baixiang")
+	elif dragon:
 		var p := center + Vector2((3.0 + 45.0 * e) * face, -9.0 - 7.0 * e) * unit
 		for n in 8:
 			var offset := Vector2(-7.0 * n, sin(n * 0.67 + e * 3.0) * (5.0 + n * 1.6))
@@ -70,6 +75,28 @@ static func splinters(canvas: CanvasItem, center: Vector2, scale: float, face: i
 		var p := Vector2((7.0 + float(i % 4) * 4.0) * t * 3.0, spread * (2.6 + t * 5.0))
 		var len := maxf(3.0, (5.0 + float(i % 3) * 2.0) * opacity)
 		_poly(canvas, center, unit, face, [p, p + Vector2(len, -2), p + Vector2(len * 0.6, 1), p + Vector2(0, 2)], cols[2 + i % 2], opacity)
+
+static func _ice_wall(canvas: CanvasItem, center: Vector2, unit: float, face: int, tick: int, front: bool, cols: Array[Color], opacity: float, meter: float, serpent: bool) -> void:
+	var side := 1.0 if front else -1.0
+	for i in 11:
+		if meter < 0.32 and i % 4 == 0:
+			continue
+		var y := float(i * 6 - 30)
+		var x := side * (12.0 + 13.0 * sin(float(i) * PI / 10))
+		var crest := Vector2(x, y - 8.0 - float(i % 3) * 2.0)
+		var edge := Vector2(x + side * (7.0 + float(i % 2) * 3.0), y + 2.0)
+		var foot := Vector2(x, y + 9.0)
+		var inner := Vector2(x - side * 7.0, y + 3.0)
+		_poly(canvas, center, unit, face, [crest, edge, foot, inner], cols[0], opacity * 0.9)
+		_poly(canvas, center, unit, face, [crest, edge, foot, Vector2(x + side * 2.0, y)], cols[2], opacity * 0.78)
+		_stroke(canvas, center, unit, face, [crest, Vector2(x, y + 1.0), foot], cols[3], 1.0, opacity * (1.0 if (tick / 4 + i) % 6 == 0 else 0.56))
+	if serpent and front:
+		var trail: Array = []
+		for i in 16:
+			var u := float(i) / 15.0
+			trail.append(Vector2(16.0 + sin(u * TAU * 1.4 - tick * 0.11) * (10.0 + 6.0 * u), 32.0 - u * 66.0))
+		_stroke(canvas, center, unit, face, trail, cols[3], 2.0, opacity)
+		_stroke(canvas, center, unit, face, trail.slice(11), Color("#db525c"), 1.0, opacity)
 
 static func _water(canvas: CanvasItem, center: Vector2, unit: float, face: int, phase: float, cols: Array[Color], strength: float, reflected: bool) -> void:
 	for n in 3:

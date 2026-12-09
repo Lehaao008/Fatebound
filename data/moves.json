@@ -2134,7 +2134,7 @@
     }
   ],
   "assist": [
-    {
+    {"frost_stacks":1,
       "slot": "助攻0",
       "key": "O",
       "name": "冰刃风暴",

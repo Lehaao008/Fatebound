@@ -193,7 +193,12 @@ func _extract_knockback(contact: Dictionary) -> Vector2:
 
 func decide(tick: int, rng: RandomNumberGenerator, difficulty: int,
 		actor, enemy, shots: Array, stage: Dictionary, side: int = 1, controller = null) -> Dictionary:
-	var state := {"tick": tick, "rng_roll": rng.randf(), "difficulty": difficulty,
+	var roll := rng.randf()
+	if actor.awakening_ticks() > 0 or (actor.get_transform_config().get("ai_awaken", false) and actor.can_awaken() and absf(actor.x - enemy.x) > 205.0):
+		var chord := {"attack": true, "jump": true}
+		ai_debug_action = "awakening"
+		return {"hold": chord, "pressed": chord.duplicate() if actor.awakening_ticks() == 0 else {}}
+	var state := {"tick": tick, "rng_roll": roll, "difficulty": difficulty,
 		"self": snapshot_fighter(actor), "enemy": snapshot_fighter(enemy),
 		"active_shots": shots.map(snapshot_shot),
 		"stage_bounds": {"left": stage.left, "right": stage.right, "ground": stage.ground}}

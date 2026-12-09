@@ -187,7 +187,6 @@ var capture_contact_events: FileAccess
 var stage4_mask=false
 var capture_pose={}
 var release_log: FileAccess
-const STAGE4_PROFILES=["fy","fy2","lg","lg2","lg3"]
 const SETTINGS_CHANNELS=["bgm","sfx","voice"]
 var profile_events=[]
 var projectile_serial=0
@@ -271,9 +270,13 @@ func apply_stage5a_rules():
 				if entry.get(field) is String and not entry[field].strip_edges().is_empty():
 					move[field]=entry[field]
 					if field=="name":move["choreography_name"]=true
-	var tri=combat_profiles["lg3"].moves["超必杀"]
-	if not tri.get("choreography_name",false):tri.name="三气归来"
-	tri.merge({"hit_frames":TRI_UNION_HITS,"frames":106,"startup":18,"active":59,"recovery":30},true)
+	for profile in combat_profiles.values():
+		for move in profile.moves.values():
+			if move.get("behavior", "") != "tri_union":
+				continue
+			if not move.get("choreography_name", false):
+				move.name = "三气归来"
+			move.merge({"hit_frames":TRI_UNION_HITS,"frames":106,"startup":18,"active":59,"recovery":30},true)
 
 func apply_stage5c_rules():
 	var config=read_data("res://data/config/stage5c-combat.json")
@@ -413,6 +416,7 @@ func _ready():
 	load_stage4_art()
 	load_stage4b_art()
 	pose.load_enhanced_atlases(not baseline_qa,not baseline_qa or "--stage5b-native-atlases" in OS.get_cmdline_user_args())
+	pose.load_manifest_atlases()
 	if not validate_combat_profiles():
 		get_tree().quit(3)
 		return
@@ -791,6 +795,15 @@ func pixel_tex(name,rect,color=Color.WHITE,mirror=false):
 		draw_texture_rect(image,Rect2(Vector2.ZERO,rect.size),false,color)
 		draw_set_transform(Vector2.ZERO)
 	else:draw_texture_rect(image,rect,false,color)
+
+func awakening_key_label(side: int) -> String:
+	var labels := PackedStringArray()
+	for action in ["attack", "jump"]:
+		var slot: int = KEYS.find(action)
+		var code: int = int(bindings[side][slot])
+		var label := key_label_for(side, slot)
+		labels.append(label.trim_prefix("Num") if code >= KEY_KP_0 and code <= KEY_KP_9 else label)
+	return "+".join(labels)
 
 func mugshot(id):
 	return "faces/"+id if pics.has("faces/"+id) else "face_"+id
@@ -1605,7 +1618,7 @@ func advance_match():
 			var action_before=f.action
 			f.update_input(fighters[1-s],input_hold[s],input_taps[s])
 			if stage5c and f.cast_serial!=cast_before and Fighter.SUPER_QI_COST.has(f.action):
-				var tier=2 if f.action=="超必杀" else 1
+				var tier=2 if (int(f.move.get("qi", 0)) >= 300 if f.get_combat_config().get("explicit_super_costs", false) else f.action == "超必杀") else 1
 				if tier>super_tier:
 					super_side=s
 					super_tier=tier
@@ -1613,7 +1626,7 @@ func advance_match():
 		taps=[{},{}]
 		if super_side>=0:
 			var caster=fighters[super_side]
-			theater.trigger_super_freeze("p%d:%s"%[super_side+1,caster.profile_id],super_tier,caster.display_name)
+			theater.trigger_super_freeze("p%d:%s"%[super_side+1,caster.profile_id],super_tier,caster.display_name, str(caster.get_vfx_config().get("cutin_style", "")))
 			theater.set_freeze_focus(caster.x)
 			impact_audio.play_effect("super_freeze","%d:%d:freeze"%[super_side,caster.cast_serial])
 			advance_theater()
@@ -1650,7 +1663,7 @@ func advance_match():
 					f.qi = float(res_step["qi"])
 			else:
 				f.revive()
-				var threshold: float = float(f.profile.transform_rule.cpu_hp_threshold)
+				var threshold: float = float(f.profile.transform_rule.cpu_hp_threshold if not f.get_transform_config().has("awakening_form") or f.uses_river_parry() else 0.0)
 				var can_cpu_transform: bool = f.stun <= 0 and not f.is_airborne() and f.impact_hold <= 0 and f.action not in ["击飞", "击飞_落", "击飞_弹", "被打", "倒地", "击飞_倒"]
 				if s==1 and mode==0 and threshold>0 and f.hp<f.hp_max*threshold and can_cpu_transform:
 					f.transform_now()
@@ -1862,7 +1875,14 @@ func resolve_strike(a,b):
 	var slot=str(a.move.get("slot",""))
 	if slot in Fighter.NORMAL_SLOTS:
 		var strike=normal_box(a)
-		if a.contact or not strike.has_area():return
+		var echo_ticks: Array = a.move.get("echo_hit_ticks", [])
+		var echo_hit: bool = a.elapsed + 1 in echo_ticks
+		if echo_hit:
+			var echo_face: int = -a.face
+			var echo_x: float = b.x - echo_face * 57.0
+			spawn_pooled(specials,afterimage_pool,64,{"style":"afterimage","x":echo_x,"y":a.y,"face":echo_face,"pose":actor_pose(a),"age":0,"life":12})
+			strike = normal_reach_box(a, slot)
+		if (a.contact and not echo_hit) or not strike.has_area():return
 		var last_active: int = int(a.move.hit_frames[0])+normal_active_length(a)-1
 		var reach_scale: float = a.get_normal_reach_scale()
 		var contact_range: float = (Fighter.NORMAL_FIRST_CONTACT_RANGE if slot == "砍1" else Fighter.NORMAL_FOLLOW_CONTACT_RANGE) * reach_scale
@@ -1873,7 +1893,7 @@ func resolve_strike(a,b):
 		var final_slot="砍6" if a.movement.get("stage5c",false) else "砍5"
 		var finisher=slot==final_slot and a.normal_hits==(1<<(int(final_slot.right(1))-1))-1
 		var normal_seg_idx: int = a.get_normal_slots().find(slot)
-		var hit={"power":a.move.damage,"hitType":a.move.hitType,"slot":slot,"finisher":finisher,"hurtType":int(finisher),
+		var hit={"power":a.move.damage * (0.55 if echo_hit else 1.0),"hitType":a.move.hitType,"slot":slot,"finisher":finisher,"hurtType":int(finisher),
 			"hit_index":normal_seg_idx,"contact_point":strike.intersection(torso_box(b)).get_center(),"combo_peak":slot==final_slot}
 		if a.movement.get("stage5c", false):
 			hit["move_id"] = str(a.move.get("move_id", ""))
@@ -1927,6 +1947,24 @@ func effects(side):
 		match e[0]:
 			"log":write_log(e[1])
 			"strike":custom_strike(side,e[1],e[2])
+			"frost_freeze", "frost_shatter":
+				var shattered: bool = e[0] == "frost_shatter"
+				if plugins.vfx != null:
+					plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), "shatter" if shattered else "freeze", a.face)
+				impact_audio.play_effect("ice_shatter" if shattered else "ice_freeze")
+				if shattered:
+					freeze_ticks = maxi(freeze_ticks, 8)
+					shake = maxf(shake, 12.0)
+			"awakening_charge":
+				impact_audio.play_effect("awakening_charge")
+			"awakening_burst":
+				var style: String = e[1]
+				if plugins.vfx != null:
+					plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), style, a.face)
+				theater.trigger_super_freeze("p%d:%s" % [side + 1, a.profile_id], 2, "【觉醒 · %s】" % a.display_name, style)
+				theater.set_freeze_focus(a.x)
+				impact_audio.play_awakening(style, "%d:%d:awakening" % [side, trace_tick])
+				shake = maxf(shake, 19.0)
 			"counter":
 				var skill=e[1]
 				var opponent=fighters[1-side]
@@ -1992,15 +2030,26 @@ func effects(side):
 				spawn_pooled(specials,afterimage_pool,64,{"style":"afterimage","x":e[1],"y":e[2],
 					"face":e[3],"pose":actor_pose(a),"age":0,"life":6})
 			"move":
+				var cue: String = str(e[2].get("sfx_cue", ""))
+				if cue != "":
+					impact_audio.play_effect(cue, "%d:%d:cast" % [side, a.cast_serial])
+				var kind: String = str(e[2].get("effect_kind", ""))
+				if kind != "" and plugins.vfx != null:
+					plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), kind, a.face, str(e[2].get("effect_atlas", "")))
 				var sample=actor_pose(a)
-				var normal=e[1] in Fighter.NORMAL_SLOTS
+				var normal=a.is_normal_slot(str(e[1]))
 				var slot=str(e[1])
 				var canon_ward: bool = slot == "招2" and plugins.vfx != null and plugins.vfx.defense_style(a.profile_id).has("guard_style")
 				if a.movement.get("stage5c",false) and slot in ["招1","招2","招3","背身","砍技1","砍技2"] and not canon_ward:
-					var sigil="E-vfx-fy-cast-sigil" if a.base_profile_id=="fy" else "E-vfx-lg-cast-draconic-aura"
-					add_stage5c_effect(sigil,Vector2(a.x,0),Vector2(230,118),a.face,int(e[2].get("startup",16)),side)
-				if slot in SKILL_SLOTS and e[2].get("style")!="hammer":notify_cast(side,slot,e[2])
-				elif slot in MELEE_SLOTS:notify_melee(side,slot,e[2])
+					var sigil=str(a.get_vfx_config().get("cast_sigil", ""))
+					if not sigil.is_empty():add_stage5c_effect(sigil,Vector2(a.x,0),Vector2(230,118),a.face,int(e[2].get("startup",16)),side)
+				if kind.is_empty():
+					if normal and a.get_vfx_config().get("ambient_style", "") == "dragon" and plugins.vfx != null:
+						plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), "dragon_claw", a.face)
+					if slot in SKILL_SLOTS and e[2].get("style") != "hammer":
+						notify_cast(side, slot, e[2])
+					elif a.is_melee_slot(slot):
+						notify_melee(side, slot, e[2])
 				if normal:
 					a.display_name=stage4b_move_name(a,e[1])
 					var swing="blade_swing" if a.movement.get("stage5c",false) else "sword_swing"
@@ -2309,10 +2358,11 @@ func cast_projectile(side,origin,velocity,extent,hit,kind,life,extra={}):
 			release_log.store_line("%d,%s,%s,%s,%d,%d,%.2f,%.3f"%[trace_tick,owner.profile_id,kind,pose.key,pose.cell,owner.face,zoom_factor,drift])
 	var fields={"profile_id":hit.profile_id,"move_id":extra.get("move_id",owner.move.get("move_id","")),"serial":projectile_serial,"vfx_id":owner.move.get("vfx",""),"x":origin.x,"y":origin.y,"prev_x":origin.x,"prev_y":origin.y,"v":velocity.x,"vy":velocity.y,"extent":extent,"def":hit,"kind":kind,"life":life,"side":side,"id":"","assist":false,"sword":false,"hits":0,"ax":0,"ay":0,"age":0}
 	fields.merge(extra,true)
-	if str(fields.move_id) in ["fy.u","fy2.u","lg.u","lg2.u","lg3.u"]:
-		fields["u_atlas"]="stage4b/E-fx-%s-u"%owner.base_profile_id
-	if owner.movement.get("stage5c",false) and str(fields.move_id).begins_with("fy") and hit.get("slot","")=="招1":
-		fields["stage5c_trail"]=true
+	var art: Dictionary = owner.get_art_config()
+	if str(fields.move_id) == "%s.u" % fields.profile_id and art.has("projectile_atlas"):
+		fields["u_atlas"] = str(art.projectile_atlas)
+	if owner.movement.get("stage5c", false) and art.get("projectile_skill_trail", false) and hit.get("slot", "") == "招1":
+		fields["stage5c_trail"] = true
 	if kind=="palm_press":fields["release_origin"]=origin
 	if spawn_pooled(shots,shot_pool,96,fields):
 		release_events+=1
@@ -2593,11 +2643,53 @@ func advance_visuals(simulated=false, contact_frozen=false):
 	flash=maxi(0,flash-1)
 	if flash==0:flash_alpha=0
 	cut=maxi(0,cut-1)
+func configured_strike(side: int, move: Dictionary, index: int) -> void:
+	var a = fighters[side]
+	var b = fighters[1 - side]
+	var direction: int = a.face
+	var hit := {"power": move.damage, "hitType": move.hitType, "slot": move.slot,
+		"move_id": move.move_id, "hitstun": move.hitstun, "blockstun": move.blockstun,
+		"knockback": move.knockback, "hit_index": index}
+	if move.has("launch"):
+		hit["launch"] = move.launch
+	var speed := float(move.get("projectile_speed", 0.0))
+	if speed > 0.0 and (not move.get("projectile_first_only", false) or index == 0):
+		var origin := Vector2(a.x + direction * 35.0, a.y - 72.0 + float(index % 3 - 1) * 14.0)
+		cast_projectile(side, origin, Vector2(direction * speed, float(index % 3 - 1) * 1.6), Vector2(41.0, 46.0), hit, "ice_shard", ceili(float(move.reach) / speed * 2.0), {"effect_kind": move.effect_kind})
+		return
+	var reach := float(move.reach)
+	if move.has("cross_distance") and index == 0 and absf(b.y - a.y) < float(move.height):
+		var distance := float(move.cross_distance)
+		if absf(b.x - a.x) <= distance:
+			a.x = clampf(b.x + direction * 64.0, a.left_edge, a.right_edge)
+			a.face = -direction
+		else:
+			a.x = clampf(a.x + direction * distance, a.left_edge, a.right_edge)
+		a.pass_through_frames = maxi(a.pass_through_frames, 6)
+		if move.get("effect_kind", "") == "serpent_mist":
+			a.invul = maxi(a.invul, 8)
+	var signed_gap: float = (b.x - a.x) * a.face
+	if (not move.get("omnidirectional", false) and signed_gap < -26.0) or absf(signed_gap) > reach or absf(b.y - a.y) > float(move.height):
+		return
+	if plugins.vfx != null:
+		plugins.vfx.on_stage12_burst(Vector2(b.x, b.y), str(move.effect_kind), a.face)
+	if int(move.get("freeze_ticks", 0)) > 0 and index > 0:
+		if move.get("shatter_requires_freeze", false) and int(b.ext.get("frozen_ticks", 0)) <= 0:
+			return
+		hit["frost_stacks"] = 0
+		hit["shatter"] = true
+	if move.get("omnidirectional", false):
+		a.face = 1 if b.x >= a.x else -1
+	strike_hit(a, b, hit)
+
 func custom_strike(side,move,index):
 	var a=fighters[side]
 	var b=fighters[1-side]
 	var power=move.damage
 	var style=move.style
+	if move.has("effect_kind"):
+		configured_strike(side, move, index)
+		return
 	if style=="backstep":
 		if absf(a.x-b.x)>110:return
 		if b.action=="防御" and b.face==-a.face:
@@ -2793,7 +2885,10 @@ func advance_allies():
 			if ally.id==2:
 				b.x=move_toward(b.x,ally.x,40)
 				b.space_lock=12
-			b.take_hit(a,{"power":move.damage,"hitType":move.hitType,"slot":move.name})
+			var hit := {"power":move.damage,"hitType":move.hitType,"slot":move.name}
+			if move.has("frost_stacks"):
+				hit["frost_stacks"] = int(move.frost_stacks) if ally.age == int(move.hit_frames[0]) else 0
+			b.take_hit(a, hit)
 		ally.age+=1
 		ally.blink=maxi(0,ally.blink-1)
 	allies=allies.filter(func(a):return a.age<124)
@@ -2804,11 +2899,11 @@ func record_sword(shot,event):
 	if event in ["hit","guard","miss"]:shot["resolved"]=true
 
 func spawn_sword(side,x,y,direction,index,move):
-	var player_cast=move.get("move_id","")=="fy2.si"
+	var player_cast: bool = str(move.get("move_id", "")) == str(fighters[side].profile.animation.get("legacy_super", "")) and str(move.get("slot", "")) == "超必杀"
 	var breaker=index==4
 	var hit={"power":move.damage,"hitType":6 if breaker else 3,"slot":move.slot,"isBreakDef":breaker,"hit_index":index}
 	var origin=Vector2(x,y)
-	var extra={"track":breaker,"cast":fighters[side].cast_serial if player_cast else -1,"frame":10 if breaker else 8+index%2,"release_origin":origin,"profile_id":fighters[side].profile_id if player_cast else "assist","move_id":"fy2.si" if player_cast else "qin.si","effect_id":"C-fy2-fx-si" if player_cast else ""}
+	var extra={"track":breaker,"cast":fighters[side].cast_serial if player_cast else -1,"frame":10 if breaker else 8+index%2,"release_origin":origin,"profile_id":fighters[side].profile_id if player_cast else "assist","move_id":str(move.get("move_id", "")) if player_cast else "qin.si","effect_id":str(fighters[side].get_art_config().get("legacy_super_effect", "")) if player_cast else ""}
 	if player_cast:
 		extra.merge({"sword_index":index,"origin_side":side,"resolved":false,"trail":[]})
 		var event=extra.duplicate()
@@ -2950,8 +3045,8 @@ func draw_fighter(f):
 		energy = 0.75
 	elif f.is_berserk_active():
 		energy = 0.95
-	elif f.transformed or f.profile_id in ["fy2","lg2","lg3"]:
-		energy = 0.55 if f.profile_id == "lg3" else 0.42
+	elif f.transformed or f.form_index > 0:
+		energy = float(f.get_vfx_config().get("idle_aura_strength", 0.42))
 	var hit_flash_val: float = 0.0
 	if arrival_flash:
 		hit_flash_val = 0.65
@@ -3099,9 +3194,8 @@ func cast_anchor_sample(caster):
 func emitter(caster,move):
 	var sample=cast_anchor_sample(caster)
 	if sample.has("palm"):return simulation_actor_anchor(caster,sample,"palm")
-	if move.get("move_id")=="fy2.si":
-		# The fallback offset follows the same stance timing while the A08 landmarks are pending.
-		var palms=[[29,-59],[40,-63],[-12,-102],[-3,-114],[0,-115],[49,-95],[-16,-101],[27,-55]]
+	if move.get("move_id", "") == caster.profile.animation.get("legacy_super", "") and caster.get_art_config().has("legacy_super_palms"):
+		var palms: Array = caster.get_art_config().legacy_super_palms
 		var palm=palms[five_swords_cell(maxi(0,caster.elapsed-1))]
 		return Vector2(caster.x+palm[0]*caster.face,caster.y+palm[1])
 	var anchors=move.get("emitter_positions",[[32,-88],[43,-95],[55,-90]])
@@ -3135,17 +3229,25 @@ func move_list_rows(f,side):
 	for row in command:
 		var slot=row[1]
 		var move=f.moves.get(slot,{})
-		rows.append([row[0],slot,stage4b_move_name(f,slot),move_requirement(f,slot,move)])
+		if slot == "万解" and int(f.get_transform_config().get("awakening_form", -1)) >= 0:
+			rows.append(["长按 " + awakening_key_label(side), slot, "主动觉醒", move_requirement(f, slot, move)])
+			var special_chord := str(f.get_transform_config().get("special_transform_chord", ""))
+			var chord_slot: int = KEYS.find(special_chord)
+			if chord_slot >= 0:
+				var special_key := "%s+%s" % [key_label_for(side, KEYS.find("attack")), key_label_for(side, chord_slot)]
+				rows.append([special_key, "专属觉醒", str(move.get("name", "变身")), "%d 气" % int(move.get("qi", 0))])
+		elif not move.is_empty() or slot == "瞬步":
+			rows.append([row[0],slot,stage4b_move_name(f,slot),move_requirement(f,slot,move)])
 	return rows
 
 func move_requirement(f,slot,move):
 	if slot=="瞬步":return "%d 耐力 · 带上下方向 %d"%[v5_rules.dash_stamina_cost,v5_rules.ghost_stamina_cost]
-	if f.profile_id=="fy" and slot=="招2":
+	if f.uses_river_parry() and str(f.get_counter_config().get("kind", "")) == "river" and slot=="招2":
 		return "≥%d 水 · F%d–%d"%[v5_rules.river_parry_min_water,v5_rules.river_parry_first_tick,v5_rules.river_parry_last_tick]
 	if slot=="招2":
 		var window=f.parry_window()
 		return "受击触发 · F%d–%d"%[window.x,window.y]
-	if slot=="万解":return "仅未觉醒时"
+	if slot=="万解":return "满 3 格气 · 长按 18 帧"
 	if slot=="摔1":return "贴身 / 空中均可"
 	var cost=int(move.get("qi",0))
 	if cost>0:return "%d 气%s"%[cost," · 当前不足" if f.qi<cost else ""]
@@ -3155,7 +3257,10 @@ func move_requirement(f,slot,move):
 func result_portrait(profile):
 	var key="stage4/"+profile+"-win"
 	if pics.has(key):return key
-	return {"fy":"portraits/big_fy","fy2":"portraits/win_fy","lg":"portraits/big_lg","lg3":"portraits/win_lg"}.get(profile,"")
+	var manifest = fighter_registry.get_manifest_for_profile(profile)
+	if manifest == null:
+		return ""
+	return str(manifest.get_art_config(profile).get("victory", ""))
 
 func viewport_cover(texture: Texture2D, rect: Rect2) -> void:
 	var texture_size := texture.get_size()
@@ -3239,12 +3344,27 @@ func capture_v4(destination):
 func perf_v5(destination):
 	return await battle_qa.perf_v5(destination)
 
+func playable_profile_ids() -> Array[String]:
+	var out: Array[String] = []
+	for id in ids:
+		var manifest = fighter_registry.get_manifest(str(id))
+		if manifest != null:
+			for form_id in manifest.get_form_ids():
+				out.append(str(form_id))
+	return out
+
 func validate_combat_profiles():
-	for id in ["fy","fy2","lg","lg2","lg3"]:
+	for id in playable_profile_ids():
 		var spec=combat_profiles.get(id,{})
 		var definitions=spec.get("moves",{})
 		var hero=ids.find(spec.get("base_id",""))
 		if hero<0:return false
+		if move_data.heroes[hero].is_empty():
+			for slot in spec.get("normal_chain", []):
+				if not definitions.has(slot) or definitions[slot].get("hit_frames", []).is_empty():
+					push_error("角色普攻配置缺项 %s/%s" % [id, slot])
+					return false
+			continue
 		for slot in STAGE3C_COMMANDS:
 			var entry=definitions.get(slot,{})
 			if not move_data.heroes[hero].has(slot) or str(entry.get("name","")).is_empty() or not str(entry.get("move_id","")).begins_with(id+"."):
@@ -3263,22 +3383,24 @@ func resume_match() -> void:
 
 func apply_training_profile(f: RefCounted, id: String) -> void:
 	var current: String = f.profile_id if id.is_empty() else id
-	var hero_index: int = 0 if current.begins_with("fy") else 1
+	var selected_manifest = fighter_registry.get_manifest_for_profile(current)
+	if selected_manifest == null:
+		return
+	var hero_index: int = ids.find(selected_manifest.id)
+	if hero_index < 0:
+		return
 	if not f.move.is_empty():
 		f.signal_fx.append(["interrupt", f.cast_serial, f.move.slot, f.unpaid_cost])
 	f.hero = hero_index
 	f.base_profile_id = ids[hero_index]
 	f.forms = databases[hero_index]
 	f.base_moves = move_data.heroes[hero_index]
-	f.rewound = current == "fy2"
-	f.lg_phase = STAGE4_PROFILES.find(current) - 1 if hero_index == 1 else 1
-	f.lg_exhausted = false
-	f.form = int(f.rewound or f.lg_phase > 1)
-	f.transformed = f.form != 0
-	f.fy_phase2_timer = 1620 if f.rewound else 0
-	f.lg_berserk = int(v5_rules.lg_berserk_ticks) if f.lg_phase == 3 else 0
-	f.river_frames = 0
-	f.refresh_profile()
+	f.ext.clear()
+	f._sync_handlers_for_base(true)
+	if f.forms.is_empty():
+		f.forms = [f._build_fallback_pack()]
+	f.set_form_index(selected_manifest.get_form_index(current))
+	f.phase_handler.on_training_form_selected(f)
 	f.stun = 0
 	f.impact_hold = 0
 	f.flight_age = 0
@@ -3365,8 +3487,9 @@ func training_key(code: Key) -> bool:
 				return false
 			step_request = true
 		KEY_F3:
-			training_profile = STAGE4_PROFILES[(STAGE4_PROFILES.find(f.profile_id) + 1) % STAGE4_PROFILES.size()]
-			chosen[training_side] = 0 if training_profile.begins_with("fy") else 1
+			var profiles := playable_profile_ids()
+			training_profile = profiles[(profiles.find(f.profile_id) + 1) % profiles.size()]
+			chosen[training_side] = ids.find(fighter_registry.resolve_base_id(training_profile))
 			apply_training_profile(f, training_profile)
 		KEY_F4:
 			new_round()
@@ -3420,13 +3543,14 @@ func profile_strike(side,move,index,hit):
 	var id=stage3c_fx.get([a.profile_id,STAGE3C_COMMANDS[move.slot]],"")
 	var fallback=str(a.profile.vfx_palette.ultimate)
 	var reach=float(move.reach)
-	var motion=float(move.step)
+	var motion := float(move.step) * float(a.get_combat_config().get("move_speed_scale", 1.0))
+	var height_scale: float = a.get_normal_height_scale() if a.get_combat_config().get("scale_skill_bounds", false) else 1.0
 	if a.movement.get("stage5a",false):
 		if behavior=="tri_union":
 			tri_union_strike(side,move,index,hit)
 			return
 		if move.slot=="上必杀" and behavior in ["pierce","tri_breath"]:
-			cast_projectile(side,origin,Vector2(a.face*(42 if behavior=="pierce" else 33),0),Vector2(reach,109),hit,
+			cast_projectile(side,origin,Vector2(a.face*(42 if behavior=="pierce" else 33),0),Vector2(reach,109.0 * height_scale),hit,
 				"dragon_roar",38,{"effect_id":id,"stage":index,"trail":[],"weakens":false})
 			impact_audio.play_effect("sword_fly")
 			return
@@ -3442,7 +3566,7 @@ func profile_strike(side,move,index,hit):
 		if motion!=0:a.vx=motion*a.face
 		var spread=float(index-1)*5.0 if behavior in ["triple_fang","twin_fang","cross"] else 0.0
 		var projectile_kind="boomerang_fang" if behavior in ["triple_fang","twin_fang"] else "profile_bolt"
-		var extent=Vector2(reach,62 if behavior not in ["tri_breath","pierce"] else 109)
+		var extent=Vector2(reach,(62.0 if behavior not in ["tri_breath","pierce"] else 109.0) * height_scale)
 		for bolt in range(int(pattern[2])):
 			var vertical=float(pattern[1])+spread+(bolt-1)*7.0 if pattern[2]>1 else float(pattern[1])+spread
 			var speed=float(move.get("bolt_speed",pattern[0])) if a.movement.get("stage5c",false) else float(pattern[0])
@@ -3497,6 +3621,9 @@ func profile_strike(side,move,index,hit):
 		var left=a.x-22 if direction>0 else a.x-reach
 		var top=a.y-(61 if low else 113)
 		area=Rect2(left,top,reach+22,62 if low else 125)
+	var bottom: float = area.end.y
+	area.size.y *= height_scale
+	area.position.y = bottom - area.size.y
 	var center=area.get_center()
 	var large=behavior in ["tri_union","gate_crush","earth_sky","sky_zone"]
 	var paint_size=area.size*1.19
@@ -3529,7 +3656,8 @@ func tri_union_strike(side,move,index,hit):
 	var phase=int(index/3)
 	var final=index==move.hit_frames.size()-1
 	var aim=float(a.get_meta("profile_target",b.x))
-	var area=Rect2(aim-float(move.reach)*0.5,-300,float(move.reach),300)
+	var tall: float = 300.0 * a.get_normal_height_scale()
+	var area := Rect2(aim-float(move.reach)*0.5,-tall,float(move.reach),tall)
 	var visual=Vector2(b.x if linked else aim,b.y-65 if linked else -78)
 	notify_cast(side,"超必杀",move,{"segment":index+1,"phase":phase,"segment_point":visual,"finisher":final})
 	var fx_id=stage3c_fx.get([a.profile_id,"SI"],"")
@@ -3577,14 +3705,24 @@ func pull_tri_union(side):
 	b.vy=0.0
 
 func profile_face(profile):
-	match profile:
-		"fy2":return "faces/fy_phase2"
-		"lg3":return "faces/lg_phase3"
-	return mugshot("lg" if profile.begins_with("lg") else "fy")
+	var manifest = fighter_registry.get_manifest_for_profile(profile)
+	if manifest == null:
+		return mugshot(profile)
+	var art: Dictionary = manifest.get_art_config(profile)
+	var faces: Dictionary = art.get("phase_faces", {})
+	return str(faces.get(profile, art.get("mugshot", mugshot(manifest.id))))
 
 func profile_select(profile):
 	var key="stage4/"+profile+"-select"
-	return key if pics.has(key) else ("portraits/big_"+profile if profile in ["fy","lg"] else profile_face(profile))
+	if pics.has(key):
+		return key
+	var manifest = fighter_registry.get_manifest_for_profile(profile)
+	if manifest != null:
+		var art: Dictionary = manifest.get_art_config(profile)
+		var select := str(art.get("select", "portraits/big_" + profile))
+		if pics.has(select):
+			return select
+	return profile_face(profile)
 
 func load_stage4_art():
 	stage4=read_data("res://data/config/stage4-assets.json")
@@ -3623,7 +3761,7 @@ func stage4_marker(label,position,size):
 	if stage4_loaded.has("D10"):
 		var index=int(stage4_loaded.D10.indices.get(label,-1))
 		if index>=0:draw_pixel_frame("stage4/hud-markers",index,position,Vector2(size,size))
-	elif label not in STAGE4_PROFILES:
+	elif label not in playable_profile_ids():
 		txt({"parry":"反","break":"破","expiry":"寿"}.get(label,""),position+Vector2(-8,5),12,GOLD)
 
 func stage4_frame(rect,label):
@@ -3684,11 +3822,7 @@ func stage3c_pose(f,victory=false,profile=""):
 
 func stage3c_icon(f,slot,pos,span):
 	if not pixel_atlases.has("stage3c/C-icons"):return
-	var index=-1
-	match f.profile_id:
-		"fy":index=0 if slot=="招1" else (1 if slot=="超必杀" else -1)
-		"fy2":index=2 if slot=="超必杀" else -1
-		"lg":index={"招1":3,"上必杀":4,"超必杀":5}.get(slot,-1)
+	var index := int(f.get_art_config().get("move_icons", {}).get(slot, -1))
 
 	if index>=0:draw_pixel_frame("stage3c/C-icons",index,pos,Vector2(span,span))
 

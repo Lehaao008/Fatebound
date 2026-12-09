@@ -24,6 +24,8 @@
     "air_chase_stop_dist": 52.0
   },
   "art": {
+    "projectile_atlas": "stage4b/E-fx-lg-u",
+    "cutin": "E-cutin-lg-hq",
     "locomotion_family": "lg",
     "peak_cell": 9,
     "mugshot": "faces/lg",
@@ -63,6 +65,7 @@
     }
   },
   "vfx": {
+    "cast_sigil": "E-vfx-lg-cast-draconic-aura",
     "guard_style": "dragon_qi_barrier",
     "parry_style": "dragon_scale_qi_wall",
     "parry_sfx": "dragon_roar",
@@ -104,6 +107,10 @@
       "transform": {
         "tracker": "dragon_phase",
         "phase": 1,
+        "awakening_form": 1,
+        "awakening_style": "dragon",
+        "awakening_title": "孽龙狂化",
+        "ai_awaken": true,
         "manual": "dragon",
         "cpu_hp_threshold": 0.55,
         "revive_hp_threshold": 0.15,
@@ -134,6 +141,10 @@
         "hit_label": "九龙"
       },
       "art": {
+        "form_label": "紫鬃龙威",
+        "short_form_label": "龙威",
+        "move_icons": {"招1": 3, "上必杀": 4, "超必杀": 5},
+        "victory": "portraits/big_lg",
         "locomotion_family": "lg",
         "peak_cell": 9,
         "mugshot": "faces/lg"
@@ -158,7 +169,12 @@
       "pack_index": 1,
       "normal_chain": ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"],
       "combat": {
-        "air_chase_stop_dist": 42.0
+        "air_chase_stop_dist": 42.0,
+        "move_speed_scale": 1.10,
+        "damage_dealt_scale": 1.15,
+        "damage_taken_scale": 0.90,
+        "guard_max_override": 210,
+        "normal_reach_scale": 1.20
       },
       "transform": {
         "tracker": "dragon_phase",
@@ -191,6 +207,9 @@
         "hit_label": "护印"
       },
       "art": {
+        "form_label": "孽龙狂化",
+        "short_form_label": "孽龙",
+        "move_icons": {},
         "locomotion_family": "lg",
         "peak_cell": {
           "default": 9,
@@ -199,6 +218,7 @@
         "mugshot": "faces/lg"
       },
       "vfx": {
+        "ambient_style": "dragon",
         "tint": "#d2a0ec",
         "swing": "#d68ff0"
       },
@@ -218,6 +238,7 @@
       "pack_index": 1,
       "normal_chain": ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"],
       "combat": {
+        "move_speed_scale": 1.18, "damage_dealt_scale": 1.28, "damage_taken_scale": 0.78, "guard_max_override": 240, "guard_drain_scale": 0.75, "guard_recovery_scale": 1.35, "normal_reach_scale": 1.38, "normal_height_scale": 1.18, "scale_skill_bounds": true,
         "air_chase_stop_dist": 52.0
       },
       "transform": {
@@ -251,11 +272,16 @@
         "hit_label": "护印"
       },
       "art": {
+        "form_label": "三气归来",
+        "short_form_label": "三气",
+        "move_icons": {},
+        "victory": "portraits/win_lg",
         "locomotion_family": "lg",
         "peak_cell": 9,
         "mugshot": "faces/lg_phase3"
       },
       "vfx": {
+        "idle_aura_strength": 0.55,
         "tint": "#f0c97a",
         "swing": "#f2b857"
       },
