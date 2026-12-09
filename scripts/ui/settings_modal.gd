@@ -42,7 +42,7 @@ var settings_store = null
 var master_volume := 100
 var resolution_index := 2 # 1600x1200 (2x 整数倍推荐)
 var window_mode_index := 0 # 0=窗口化, 1=无边框全屏, 2=独占全屏
-var integer_scale := true
+var integer_scale := false
 var vsync_enabled := true
 var drag_mode := "" # "", "quick", "quick_master", "mixer"
 var drag_channel := -1
@@ -126,7 +126,7 @@ func build_menu(arena) -> Array:
 			out.append(["<", Rect2(456.0, 144.0, 44.0, 42.0), "res_prev"])
 			out.append([">", Rect2(688.0, 144.0, 44.0, 42.0), "res_next"])
 			out.append([arena.display_ctrl.get_window_mode_label(), Rect2(456.0, 214.0, 276.0, 42.0), "win_mode"])
-			out.append(["2x 整数锐利  " + arena.on_off(integer_scale), Rect2(456.0, 284.0, 276.0, 42.0), "int_scale"])
+			out.append(["复古 4:3 整数框  " + arena.on_off(integer_scale), Rect2(456.0, 284.0, 276.0, 42.0), "int_scale"])
 			out.append(["垂直同步 VSync  " + arena.on_off(vsync_enabled), Rect2(456.0, 354.0, 276.0, 42.0), "vsync"])
 			out.append(["场景动态粒子  " + arena.on_off(arena.stage_motion), Rect2(456.0, 424.0, 276.0, 42.0), "motion"])
 			out.append(["返回", Rect2(28.0, 534.0, 118.0, 44.0), "back"])
@@ -402,7 +402,7 @@ func _draw_tab_display(canvas: CanvasItem, arena, router) -> void:
 	var rows := [
 		["窗口分辨率", "预设范围 800×600 至 1920×1080（窗口模式即时生效）", 164.0],
 		["显示模式", "切换窗口、无边框全屏与独占全屏（快捷键 Alt+Enter / F11）", 234.0],
-		["整数锐利缩放", "开启 2x 整数缩放，防止像素精灵在高分屏插值发虚", 304.0],
+		["画面比例", "默认铺满屏幕；开启复古整数框后固定 4:3", 304.0],
 		["垂直同步 VSync", "开启以消除画面撕裂，竞技低延迟可按需关闭", 374.0],
 		["场景动态粒子", "王庭飞雪与灵气微尘粒子效果", 444.0],
 	]

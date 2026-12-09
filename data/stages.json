@@ -100,5 +100,66 @@
         "world_height": 250
       }
     }
+  },
+  {
+    "id": "zhenyang_feige",
+    "name": "真阳楼 · 飞阁仙台",
+    "seed": 20261209,
+    "left": 0,
+    "right": 4400,
+    "ground": 514,
+    "bottom": 600.15,
+    "spawn": [
+      [
+        1980,
+        555
+      ],
+      [
+        2420,
+        555
+      ]
+    ],
+    "parallax": {
+      "palace": 0.25,
+      "rail": 0.5,
+      "edge": 0.85,
+      "floor": 1
+    },
+    "layers": {
+      "keys": [
+        "s11/zhenyang-far",
+        "s11/zhenyang-mid",
+        "s11/zhenyang-floor"
+      ],
+      "height": 700,
+      "ground_world_height": 410,
+      "pan_limit": 1800,
+      "ground_parallax": 1.0,
+      "landmarks": [
+        140,
+        3060
+      ],
+      "corner_totems": {
+        "enabled": false
+      },
+      "baseline": 0.78,
+      "parallax": [
+        0.08,
+        0.36
+      ]
+    },
+    "subtitle": "北原王庭 · 八十八角真阳楼",
+    "preview": "s11/zhenyang-preview",
+    "platforms": [
+      {
+        "id": "upper_center",
+        "x_min": 1840,
+        "x_max": 2560,
+        "y_offset": -152.0,
+        "one_way": true,
+        "art": "s11/zhenyang-platform",
+        "art_height": 60
+      }
+    ]
   }
 ]

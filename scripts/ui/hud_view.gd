@@ -35,7 +35,7 @@ func sync_hp_shaders(arena, hp_nodes: Array, ui_time: float) -> void:
 			continue
 		var f = arena.fighters[side]
 		var target_rect := HP_RECT_P1 if side == 0 else HP_RECT_P2
-		rect_node.position = target_rect.position
+		rect_node.position = target_rect.position + Vector2(floorf((arena.get_viewport_rect().size.x - T.VIEWPORT.x) * 0.5), 0.0)
 		rect_node.size = target_rect.size
 		var mat := rect_node.material as ShaderMaterial
 		if mat == null:
@@ -55,14 +55,15 @@ func sync_hp_shaders(arena, hp_nodes: Array, ui_time: float) -> void:
 func draw_backdrop_strips(canvas: CanvasItem, arena) -> void:
 	if arena.stage4_mask or arena.suppress_hud or arena.stage_only or arena.fighters.size() < 2:
 		return
+	var viewport_size: Vector2 = arena.get_viewport_rect().size
 	# 顶栏 y=0..94 与底栏 y=550..600（绝对不侵入中央 y=94..550 战场净空）
-	canvas.draw_rect(Rect2(0.0, 0.0, 800.0, T.HUD_TOP_H), T.BG_HUD_BAR)
-	canvas.draw_rect(Rect2(0.0, T.HUD_TOP_H - 3.0, 800.0, 1.0), T.HAIRLINE_GOLD)
-	canvas.draw_rect(Rect2(0.0, T.HUD_TOP_H - 2.0, 800.0, 2.0), T.PIXEL_OUTLINE)
+	canvas.draw_rect(Rect2(0.0, 0.0, viewport_size.x, T.HUD_TOP_H), T.BG_HUD_BAR)
+	canvas.draw_rect(Rect2(0.0, T.HUD_TOP_H - 3.0, viewport_size.x, 1.0), T.HAIRLINE_GOLD)
+	canvas.draw_rect(Rect2(0.0, T.HUD_TOP_H - 2.0, viewport_size.x, 2.0), T.PIXEL_OUTLINE)
 
-	canvas.draw_rect(Rect2(0.0, T.HUD_BOTTOM_Y, 800.0, T.HUD_BOTTOM_H), T.BG_HUD_BAR)
-	canvas.draw_rect(Rect2(0.0, T.HUD_BOTTOM_Y, 800.0, 2.0), T.PIXEL_OUTLINE)
-	canvas.draw_rect(Rect2(0.0, T.HUD_BOTTOM_Y + 2.0, 800.0, 1.0), T.HAIRLINE_GOLD)
+	canvas.draw_rect(Rect2(0.0, viewport_size.y - T.HUD_BOTTOM_H, viewport_size.x, T.HUD_BOTTOM_H), T.BG_HUD_BAR)
+	canvas.draw_rect(Rect2(0.0, viewport_size.y - T.HUD_BOTTOM_H, viewport_size.x, 2.0), T.PIXEL_OUTLINE)
+	canvas.draw_rect(Rect2(0.0, viewport_size.y - T.HUD_BOTTOM_H + 2.0, viewport_size.x, 1.0), T.HAIRLINE_GOLD)
 
 func draw_foreground(canvas: CanvasItem, arena, router) -> void:
 	if arena.stage4_mask or arena.suppress_hud or arena.stage_only or arena.fighters.size() < 2:
@@ -71,8 +72,10 @@ func draw_foreground(canvas: CanvasItem, arena, router) -> void:
 	var titlefont: Font = arena.titlefont
 	var mono: Font = router.mono_font
 	var ui_time: float = router.ui_clock_sec
+	var bottom_offset: float = arena.get_viewport_rect().size.y - T.VIEWPORT.y
 
 	for side in 2:
+		canvas.draw_set_transform(Vector2.ZERO)
 		var f = arena.fighters[side]
 		var mirror: bool = side == 1
 		var align := HORIZONTAL_ALIGNMENT_RIGHT if mirror else HORIZONTAL_ALIGNMENT_LEFT
@@ -151,6 +154,7 @@ func draw_foreground(canvas: CanvasItem, arena, router) -> void:
 			var ex := (458.0 + float(w_i) * 18.0) if mirror else (342.0 - float(w_i) * 18.0)
 			_draw_win_seal(canvas, Vector2(ex, 76.0), arena.arcade_match and arena.round_wins[side] > w_i)
 
+		canvas.draw_set_transform(Vector2(0.0, bottom_offset))
 		# === 底栏 y=550..600：三段像素晶格爆闪气槽 + 援护玉牌 ===
 		var assist_rect := Rect2(748.0 if mirror else 14.0, 556.0, 38.0, 38.0)
 		var assist_ready: bool = float(f.support) >= 100.0
@@ -214,6 +218,7 @@ func draw_foreground(canvas: CanvasItem, arena, router) -> void:
 		var sup_lbl := "援护就绪" if assist_ready else "援护 %d%%" % roundi(f.support)
 		P.draw_pixel_text(canvas, font, Vector2(qi_num_x, 591.0), sup_lbl, qi_align, 78.0, T.FONT_SMALL, T.ACCENT_JADE_BRIGHT if assist_ready else T.TEXT_MUTED)
 
+		canvas.draw_set_transform(Vector2.ZERO)
 		# === 瞬态战场提示（严禁在中央放常驻框体） ===
 		var note_offset := 28.0 if arena.training and mirror else 0.0
 		if f.notice_ticks > 0:
@@ -239,6 +244,7 @@ func draw_foreground(canvas: CanvasItem, arena, router) -> void:
 
 	# === 中央计时玄玉碑与静默暂停像素牌 ===
 	var timer_rect := Rect2(352.0, 8.0, 96.0, 48.0)
+	canvas.draw_set_transform(Vector2.ZERO)
 	var low_time: bool = arena.time_left <= 600
 	P.draw_jade_tablet(canvas, timer_rect, T.BG_PANEL, T.ACCENT_CINNABAR_BRIGHT if low_time else T.HAIRLINE_GOLD, T.HAIRLINE_DIM, T.CHAMFER_SM, low_time, false)
 	var time_str := "%02d" % maxi(0, ceili(float(arena.time_left) / 60.0))
@@ -262,16 +268,18 @@ func draw_foreground(canvas: CanvasItem, arena, router) -> void:
 		var detail := "平局" if arena.round_winner < 0 else str(arena.fighters[arena.round_winner].profile.hud_theme.title) + " 取得胜点"
 		draw_round_banner(canvas, arena, lbl, detail)
 
-static func draw_round_banner(canvas: CanvasItem, arena, label: String, detail: String = "") -> void:
-	var band := Rect2(0.0, 212.0, 800.0, 120.0)
+static func draw_round_banner(canvas: CanvasItem, arena, label: String, detail: String = "", offset := Vector2.ZERO) -> void:
+	var viewport_size: Vector2 = arena.get_viewport_rect().size
+	var canvas_offset: Vector2 = offset if offset != Vector2.ZERO else (canvas.position if canvas is Node2D else Vector2.ZERO)
+	var band := Rect2(-canvas_offset.x, (viewport_size.y - 600.0) * 0.5 + 212.0 - canvas_offset.y, viewport_size.x, 120.0)
 	canvas.draw_rect(band, T.with_alpha(T.BG_VOID, 0.88))
-	canvas.draw_rect(Rect2(0.0, band.position.y, 800.0, 2.0), T.PIXEL_OUTLINE)
-	canvas.draw_rect(Rect2(0.0, band.position.y + 2.0, 800.0, 2.0), T.ACCENT_GOLD)
-	canvas.draw_rect(Rect2(0.0, band.end.y - 4.0, 800.0, 2.0), T.ACCENT_GOLD)
-	canvas.draw_rect(Rect2(0.0, band.end.y - 2.0, 800.0, 2.0), T.PIXEL_OUTLINE)
-	P.draw_calligraphy_text(canvas, arena.titlefont, Vector2(0.0, 282.0), label, HORIZONTAL_ALIGNMENT_CENTER, 800.0, T.FONT_DISPLAY, T.ACCENT_GOLD_BRIGHT, 5)
+	canvas.draw_rect(Rect2(band.position.x, band.position.y, band.size.x, 2.0), T.PIXEL_OUTLINE)
+	canvas.draw_rect(Rect2(band.position.x, band.position.y + 2.0, band.size.x, 2.0), T.ACCENT_GOLD)
+	canvas.draw_rect(Rect2(band.position.x, band.end.y - 4.0, band.size.x, 2.0), T.ACCENT_GOLD)
+	canvas.draw_rect(Rect2(band.position.x, band.end.y - 2.0, band.size.x, 2.0), T.PIXEL_OUTLINE)
+	P.draw_calligraphy_text(canvas, arena.titlefont, band.position + Vector2(0.0, 70.0), label, HORIZONTAL_ALIGNMENT_CENTER, band.size.x, T.FONT_DISPLAY, T.ACCENT_GOLD_BRIGHT, 5)
 	if not detail.is_empty():
-		P.draw_pixel_text(canvas, arena.font, Vector2(0.0, 312.0), detail, HORIZONTAL_ALIGNMENT_CENTER, 800.0, T.FONT_BODY, T.TEXT_PRIMARY)
+		P.draw_pixel_text(canvas, arena.font, band.position + Vector2(0.0, 100.0), detail, HORIZONTAL_ALIGNMENT_CENTER, band.size.x, T.FONT_BODY, T.TEXT_PRIMARY)
 
 ## 像素阶梯菱形胜点朱砂印（零抗锯齿）
 func _draw_win_seal(canvas: CanvasItem, center: Vector2, lit: bool) -> void:

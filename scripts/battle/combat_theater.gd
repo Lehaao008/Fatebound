@@ -472,13 +472,11 @@ func _draw_dim(viewport: Rect2) -> void:
 	var s := _last
 	if s.is_empty() or float(s.dim_alpha) <= 0.001:
 		return
-	# The health and qi HUD strips are outside the playfield dimmer.
-	var field := Rect2(viewport.position + Vector2(0, viewport.size.y * 94.0 / 600.0),
-		Vector2(viewport.size.x, viewport.size.y * 456.0 / 600.0))
-	RenderingServer.canvas_item_add_rect(_dim_item, field, Color(INK, float(s.dim_alpha)))
+	# The HUD draws above the full-viewport dimmer.
+	RenderingServer.canvas_item_add_rect(_dim_item, viewport, Color(INK, float(s.dim_alpha)))
 	var tint := float(s.crimson) * 0.18
 	if tint > 0.001:
-		RenderingServer.canvas_item_add_rect(_dim_item, field, Color(CRIMSON, tint))
+		RenderingServer.canvas_item_add_rect(_dim_item, viewport, Color(CRIMSON, tint))
 
 
 func clear_overlay() -> void:

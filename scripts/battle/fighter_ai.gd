@@ -222,9 +222,17 @@ func decide(state: Dictionary) -> Dictionary:
 
 	_resolve_self_side(me, foe, me_x, foe_x, shots)
 
-	var on_ground: bool = me_y >= 0.0
-	var is_air: bool = me_y < 0.0
-	var foe_air: bool = foe_y < 0.0
+	var on_ground: bool = _b(me, "grounded", me_y >= 0.0)
+	var is_air: bool = not on_ground
+	var foe_air: bool = not _b(foe, "grounded", foe_y >= 0.0)
+	var enemy_platform: Dictionary = foe.get("platform_support", {})
+	if not enemy_platform.is_empty() and me_y > foe_y + 50.0 and not me_locked and me_stun == 0:
+		var target := clampf(foe_x, float(enemy_platform.x_min) + 32.0, float(enemy_platform.x_max) - 32.0)
+		if absf(target - me_x) > 38.0:
+			hold["right" if target > me_x else "left"] = true
+		if on_ground and me_x >= float(enemy_platform.x_min) + 12.0 and me_x <= float(enemy_platform.x_max) - 12.0:
+			pressed["jump"] = true
+		return _pack(hold, pressed, "platform_approach")
 
 	var dx_to_foe: float = foe_x - me_x
 	var dist: float = absf(dx_to_foe)

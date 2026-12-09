@@ -51,7 +51,7 @@ const WINDOW_MODE_LABELS: Array[String] = [
 
 var resolution_index: int = DEFAULT_RESOLUTION_INDEX
 var window_mode: int = DEFAULT_WINDOW_MODE
-var integer_scale: bool = true
+var integer_scale: bool = false
 var vsync: bool = true
 var stage_motion: bool = true
 
@@ -232,9 +232,9 @@ func apply(window: Window = null) -> Dictionary:
 	)
 
 	if window != null:
-		window.content_scale_size = BASE_VIEWPORT
+		update_content_scale(window)
 		window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+		window.content_scale_aspect = (Window.CONTENT_SCALE_ASPECT_KEEP if integer_scale else Window.CONTENT_SCALE_ASPECT_EXPAND)
 		window.content_scale_stretch = (
 			Window.CONTENT_SCALE_STRETCH_INTEGER
 			if integer_scale
@@ -247,11 +247,32 @@ func apply(window: Window = null) -> Dictionary:
 	return snapshot
 
 
+func update_content_scale(window: Window) -> void:
+	var logical := BASE_VIEWPORT
+	var pixels := window.size
+	if not integer_scale and pixels.y > 0:
+		# Canvas Items truncates expanded logical dimensions to integers. Match
+		# the exact monitor ratio when a nearby integer size exists.
+		var wider := pixels.x * BASE_VIEWPORT.y >= pixels.y * BASE_VIEWPORT.x
+		for extra in range(9):
+			var height := BASE_VIEWPORT.y + extra
+			var width := BASE_VIEWPORT.x + extra
+			if wider and (height * pixels.x) % pixels.y == 0:
+				logical = Vector2i(height * pixels.x / pixels.y, height)
+				break
+			if not wider and pixels.x > 0 and (width * pixels.y) % pixels.x == 0:
+				logical = Vector2i(width, width * pixels.y / pixels.x)
+				break
+	if window.content_scale_size != logical:
+		window.content_scale_size = logical
+
+
 func to_dict() -> Dictionary:
 	return {
 		"resolution_index": resolution_index,
 		"window_mode": window_mode,
 		"integer_scale": integer_scale,
+		"integer_scale_opt_in": integer_scale,
 		"vsync": vsync,
 		"motion": stage_motion,
 	}
@@ -279,6 +300,6 @@ func reset_defaults() -> void:
 	resolution_index = DEFAULT_RESOLUTION_INDEX
 	window_mode = DEFAULT_WINDOW_MODE
 	previous_fullscreen_mode = WindowMode.BORDERLESS_FULLSCREEN
-	integer_scale = true
+	integer_scale = false
 	vsync = true
 	stage_motion = true

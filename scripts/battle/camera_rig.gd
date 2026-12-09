@@ -285,7 +285,7 @@ func projection_scale():
 ## 投影阶段对相机 x 取整（不回写模拟状态），整幅画面按整像素平移，杜绝亚像素漂浮。
 func scr(x,y):
 	var z: float=arena.zoom_factor
-	return Vector2(400.0+(x-roundf(arena.camera))*z,float(arena.stage_data.ground)+(y-arena.camera_y-FLOOR_SCR_Y)*z)+_shake_offset()
+	return Vector2(arena.get_viewport_rect().size.x*0.5+(x-roundf(arena.camera))*z,float(arena.stage_data.ground)+(y-arena.camera_y-FLOOR_SCR_Y)*z)+_shake_offset()
 
 ## 水平：26px 屏幕死区 + 临界阻尼弹簧（精确闭式解，任意 dt 不过冲），再夹舞台边界与屏缘硬保险。
 func _update_camera_x(a,b) -> void:
@@ -306,7 +306,7 @@ func _update_camera_x(a,b) -> void:
 ## 以两人 x 的 min / max 作为夹取区间，等价于「1P 夹取 ∩ 2P 夹取」；两人间距超过 2*reach 时交集为空，
 ## 此时严格居中并清零弹簧速度，保证反向跑开时 1P / 2P 都留在屏内，不会有一方被甩出屏幕。
 func _clamp_camera_x(a,b,z: float) -> void:
-	var half: float=VIEW.x*0.5/z
+	var half: float=arena.get_viewport_rect().size.x*0.5/z
 	var bounds: Array=stage_bounds()
 	if bounds[1]-bounds[0]>2.0*half:
 		var low: float=bounds[0]+half
@@ -317,7 +317,7 @@ func _clamp_camera_x(a,b,z: float) -> void:
 		elif arena.camera>high:
 			arena.camera=high
 			_v_x=0.0
-	var reach: float=(VIEW.x*0.5-screen_edge_pad)/z
+	var reach: float=(arena.get_viewport_rect().size.x*0.5-screen_edge_pad)/z
 	var lo_x: float=minf(a.x,b.x)
 	var hi_x: float=maxf(a.x,b.x)
 	if hi_x-lo_x<=2.0*reach:
@@ -337,6 +337,9 @@ func _update_camera_y(a,b) -> void:
 	var headroom: float=float(a.movement.actor_headroom_world)
 	var lowest: float=minf(a.y,b.y)
 	var air_lift: float=clampf((AIR_LIFT_START-lowest)*AIR_LIFT_RATIO,0.0,AIR_LIFT_MAX_SCREEN/z)
+	if not arena.stage_data.get("platforms", []).is_empty():
+		var upper_floor: float = minf(float(a.support_platform.get("y_offset", 0.0)), float(b.support_platform.get("y_offset", 0.0)))
+		air_lift = maxf(air_lift, -upper_floor * 0.42)
 	var head_lift: float=maxf(0.0,top_floor+screen_edge_pad/z-lowest+headroom)
 	var goal: float=-minf(maxf(air_lift,head_lift),AIR_LIFT_MAX_SCREEN/z)
 	var lift: Vector2=_spring(_lift,_v_lift,goal,omega_y)
@@ -345,7 +348,7 @@ func _update_camera_y(a,b) -> void:
 	arena.camera_y=top_floor+_lift-FLOOR_SCR_Y+float(arena.stage_data.ground)/z
 
 func _top_floor(z: float) -> float:
-	return FLOOR_SCR_Y-FLOOR_SCREEN_Y/z
+	return FLOOR_SCR_Y-(FLOOR_SCREEN_Y + arena.get_viewport_rect().size.y - VIEW.y)/z
 
 func _stage_baseline(layers: Dictionary) -> float:
 	return float(layers.get("baseline",arena.stage3a.get("wangting_ground_baseline_fraction",0.78)))
@@ -413,7 +416,8 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 	if not art["keys"].all(func(key):return arena.pics.has(key)):return false
 	var baseline=_stage_baseline(art)
 	var parallax=art.get("parallax",arena.stage3a.get("wangting_parallax",[]))
-	var scale=destination.size/VIEW
+	var scale=Vector2.ONE * (destination.size.y / VIEW.y) if destination.size.y < VIEW.y else Vector2.ONE
+	var frame: Vector2 = destination.size / scale
 	var anchor=stage_anchor(stage)
 	var live=is_equal_approx(float(stage_camera),float(arena.camera)) and is_equal_approx(float(projection),float(arena.zoom_factor))
 	var impact_ofs := _shake_offset() if live else Vector2.ZERO
@@ -430,8 +434,8 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 			draw_corner_totems(stage,destination,camera_x,horizon,float(projection),shake_x)
 			var locked=float(art.get("ground_world_height",art.height))*float(projection)
 			var tile_w=locked*aspect
-			var height=maxf(locked,(VIEW.y+SHAKE_MAX-horizon)/maxf(1.0-baseline,0.01))
-			var origin_x=roundf(400.0+(anchor-camera_x)*float(projection)*float(art.get("ground_parallax",ground_parallax))+shake_x-tile_w*0.5)
+			var height=maxf(locked,(frame.y+SHAKE_MAX-horizon)/maxf(1.0-baseline,0.01))
+			var origin_x=roundf(frame.x*0.5+(anchor-camera_x)*float(projection)*float(art.get("ground_parallax",ground_parallax))+shake_x-tile_w*0.5)
 			_tile_row(texture,origin_x,tile_w,horizon-height*baseline,height,baseline,horizon,false,destination,scale)
 		else:
 			# 远 / 中景以地平线为锚点向上生长：基准高 660 / 640 px，缩放系数按 0.35 / 0.65 与 projection 耦合，
@@ -448,7 +452,7 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 			var top=horizon-height*baseline
 			if layer_index==0:
 				_draw_sky_fill(texture,destination,scale,top)
-			_tile_row(texture,400.0-pan+roundf(shake_x*(0.5 if is_mid else 0.2))-tile_w*0.5,tile_w,top,height,baseline,horizon,false,destination,scale)
+			_tile_row(texture,frame.x*0.5-pan+roundf(shake_x*(0.5 if is_mid else 0.2))-tile_w*0.5,tile_w,top,height,baseline,horizon,false,destination,scale)
 	return true
 
 ## far 上缘之上的天空渐变：下缘取 far 贴图首行均值（与贴图上缘无缝），向上渐深至屏幕顶端。
@@ -487,7 +491,7 @@ func _sky_seam_color(texture: Texture2D) -> Color:
 func _tile_row(texture, origin_x, tile_w, top, height, baseline, horizon, seam_split, destination, scale):
 	if tile_w<=1.0:return
 	var first=floori(-origin_x/tile_w)
-	var last=floori((VIEW.x-origin_x)/tile_w)
+	var last=floori((destination.size.x/scale.x-origin_x)/tile_w)
 	var size=texture.get_size()
 	for k in range(first,last+1):
 		var left=origin_x+k*tile_w
@@ -511,7 +515,7 @@ func stage_anchor(stage) -> float:
 	return (left+right)*0.5 if right-left>=WIDE_STAGE_MIN else LEGACY_CENTER
 
 func draw_layer(texture, world: Rect2, texture_rect: Rect2, destination: Rect2, scale: Vector2, mirror: bool = false):
-	var visible=world.intersection(Rect2(Vector2.ZERO,VIEW))
+	var visible=world.intersection(Rect2(Vector2.ZERO,destination.size/scale))
 	if not visible.has_area():return
 	var ratio=texture_rect.size/world.size
 	var source_y=texture_rect.position.y+(visible.position.y-world.position.y)*ratio.y
@@ -548,10 +552,12 @@ func draw_corner_totems(stage, destination: Rect2, stage_camera: float, ground: 
 	# foot_y 是地板线锁在 FLOOR_SCREEN_Y 时的脚底屏幕 y：按地板线相对偏移并随 projection 缩放，镜头抬升时图腾仍踩在地面上。
 	var foot=ground+(float(config.get("foot_y",FLOOR_SCREEN_Y+float(config.get("sink",TOTEM_DEFAULTS.sink))))-FLOOR_SCREEN_Y)*projection
 	for side in xs.size():
-		var sx=400.0+(float(xs[side])-stage_camera)*projection+shake_x
+		var scale := Vector2.ONE * minf(1.0, destination.size.y / VIEW.y)
+		var frame := destination.size / scale
+		var sx=frame.x*0.5+(float(xs[side])-stage_camera)*projection+shake_x
 		var world=Rect2(sx-width*0.5,foot-height,width,height)
-		if world.intersects(Rect2(Vector2.ZERO,VIEW)):
-			draw_layer(sheet,world,region,destination,destination.size/VIEW,side%2==1)
+		if world.intersects(Rect2(Vector2.ZERO,frame)):
+			draw_layer(sheet,world,region,destination,scale,side%2==1)
 
 func _corner_totem_sheet() -> Texture2D:
 	if _totem_checked:return _totem_sheet

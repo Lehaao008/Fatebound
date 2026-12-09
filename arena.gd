@@ -42,7 +42,7 @@ var stage5c_atlases: Dictionary = {}
 var stage5c_loaded: Dictionary = {}
 var stage5b_raw_atlases: Dictionary = {}
 var stage5c_effects: Array[Dictionary] = []
-const STAGE_NAMES=["王庭福地 · 真阳楼","天庭 · 宿命战场","随机战场"]
+const STAGE_NAMES=["王庭福地 · 真阳楼","天庭 · 宿命战场","真阳楼 · 飞阁仙台","随机战场"]
 const ASSIST_NAMES=["白凝冰","黑楼兰","秦百胜"]
 const ASSIST_IDS=["bai","hei","qin"]
 const GOLD=Color("#dcc697")
@@ -379,6 +379,12 @@ func _ready():
 	impact_audio=preload("res://combat_audio.gd").new()
 	add_child(impact_audio)
 	stages=read_data("res://data/stages.json")
+	for stage_data_entry in stages:
+		var surfaces: Array = []
+		for surface in stage_data_entry.get("platforms", []):
+			if surface is Dictionary and surface.get("one_way", false) == true and float(surface.get("x_min", INF)) < float(surface.get("x_max", -INF)) and float(surface.get("y_offset", 0)) < 0.0:
+				surfaces.append(surface)
+		stage_data_entry["platforms"] = surfaces
 	legacy_stages=stages.duplicate(true)
 	for entry in legacy_stages:
 		entry.right=2047
@@ -430,6 +436,7 @@ func _ready():
 	load_round_config()
 	ui_router.setup(self)
 	bind_settings_store(settings_store)
+	get_window().size_changed.connect(display_ctrl.update_content_scale.bind(get_window()))
 	ui_router.on_view_changed(view)
 	build_menu()
 	update_menu_audio()
@@ -754,6 +761,11 @@ func load_pixel_atlases():
 		var frames=actor_atlas("stage3a/"+key,4,8,Vector2(128,96))
 		if not frames.is_empty():pixel_atlases["stage3a/"+key]=frames
 	for key in stage3a.wangting_layers:cache_pixel("stage3a/"+key)
+	for entry in stages:
+		if entry.get("preview", "") != "":cache_pixel(entry.preview)
+		for key in entry.get("layers", {}).get("keys", []):cache_pixel(key)
+		for platform in entry.get("platforms", []):
+			if platform.get("art", "") != "":cache_pixel(platform.art)
 	for item in stage3b.sheets.values():
 		var actor=item.type=="actor"
 		var key="stage3b/"+item.key
@@ -785,6 +797,7 @@ func mugshot(id):
 
 func stage_picture(index):
 	var id=stages[index].id
+	if stages[index].has("preview"):return stages[index].preview
 	return "stage_"+id if pics.has("stage_"+id) else "fallback_"+id
 
 func draw_stage_plate(index,rect):
@@ -885,7 +898,7 @@ func dispatch(cmd):
 			loading_frames=10
 			go("loading")
 		"stage_prev","stage_next":
-			selected_stage=posmod(selected_stage+(1 if cmd=="stage_next" else -1),3)
+			selected_stage=posmod(selected_stage+(1 if cmd=="stage_next" else -1),stages.size()+1)
 			build_menu()
 		"settings":
 			settings_from=view
@@ -1096,6 +1109,13 @@ func _handle_joypad_input(e: InputEvent) -> void:
 				if ui_router != null:ui_router.queue_redraw()
 
 func _input(e):
+	if e is InputEventMouse and ui_router != null:
+		var offset: Vector2 = ui_router.panel_offset()
+		if view == "fight":
+			offset.y = 0.0
+		if offset != Vector2.ZERO:
+			e = e.duplicate()
+			e.position -= offset
 	if e is InputEventJoypadButton or e is InputEventJoypadMotion:
 		_handle_joypad_input(e)
 		return
@@ -1133,11 +1153,18 @@ func _input(e):
 				if m[1].has_point(e.position):
 					dispatch(m[2])
 					break
+	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_RIGHT and e.pressed and view=="select" and ui_router != null:
+		ui_router.select_view.act(self, ui_router, selected_slot, Vector2i.ZERO, -1)
+		return
 	if not e is InputEventKey:return
 	if view == "select" and ui_router != null and ui_router.select_view.handle_direction_event(self, ui_router, e):
 		return
 	if e.echo:return
 	var code=e.keycode
+	if view=="select" and e.pressed and code==KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		dispatch("back")
+		return
 	if view == "select" and e.physical_keycode in [KEY_KP_1, KEY_KP_2]:
 		code=e.physical_keycode
 	if rebinding>=0 and e.pressed:
@@ -1206,7 +1233,7 @@ func begin_match():
 		if pick_idx not in playable:
 			pick_idx = playable[seed_rng.randi_range(0, playable.size() - 1)] if not playable.is_empty() else 0
 		chosen[s] = ui_router.resolve_fighter_index(pick_idx) if ui_router != null else clampi(pick_idx, 0, ids.size() - 1)
-	stage_index=seed_rng.randi_range(0,1) if selected_stage==2 else selected_stage
+	stage_index=seed_rng.randi_range(0,stages.size()-1) if selected_stage==stages.size() else selected_stage
 	match_config=[1,round_config.hp,round_config.time,0,round_config.get("wins",2),mode,difficulty]
 	stage_data=stages[stage_index]
 	round_wins=[0,0]
@@ -1287,6 +1314,8 @@ func new_round(carry=[]):
 			f.pushbox_half_width = minf(f.pushbox_half_width, 28.0)
 		f.left_edge=stage_data.left
 		f.right_edge=stage_data.right
+		f.platforms=stage_data.get("platforms", [])
+		f.platform_jump_velocity=float(stage_data.get("platform_jump_velocity", -34.0))
 		f.face=1 if s==0 else -1
 		f.assist=supports[s]
 		fighters.append(f)
@@ -1622,7 +1651,7 @@ func advance_match():
 			else:
 				f.revive()
 				var threshold: float = float(f.profile.transform_rule.cpu_hp_threshold)
-				var can_cpu_transform: bool = f.stun <= 0 and f.y >= 0.0 and f.impact_hold <= 0 and f.action not in ["击飞", "击飞_落", "击飞_弹", "被打", "倒地", "击飞_倒"]
+				var can_cpu_transform: bool = f.stun <= 0 and not f.is_airborne() and f.impact_hold <= 0 and f.action not in ["击飞", "击飞_落", "击飞_弹", "被打", "倒地", "击飞_倒"]
 				if s==1 and mode==0 and threshold>0 and f.hp<f.hp_max*threshold and can_cpu_transform:
 					f.transform_now()
 					f.signal_fx.append(["cut","万解"])
@@ -1772,7 +1801,7 @@ func torso_box(f):
 	if f.action in ["击飞_倒","起身"] and f.invul>0:return Rect2()
 	if f.action=="击飞_倒":return Rect2(f.x-36,f.y-37,72,34)
 	if f.action.begins_with("防御") or f.action=="砍技1":return Rect2(f.x-27,f.y-80,54,61)
-	if f.y<0:return Rect2(f.x-25,f.y-104,50,83)
+	if f.is_airborne():return Rect2(f.x-25,f.y-104,50,83)
 	var height=float(f.profile.hud_theme.torso_height)
 	return Rect2(f.x-27,f.y-height,54,height-16)
 
@@ -1793,7 +1822,7 @@ func solve_pushbox(a,b,was_left):
 			right.x=right.right_edge
 			left.x=right.x-width
 	if not diagnostic_mode:
-		var max_sep := minf(920.0, 2.0 * ((400.0 - 44.0) / maxf(zoom_factor, 0.75)))
+		var max_sep := minf(920.0, 712.0 / maxf(zoom_factor, 0.75))
 		if right.x - left.x > max_sep:
 			var center: float = (left.x + right.x) * 0.5
 			left.x = clampf(center - max_sep * 0.5, left.left_edge, left.right_edge)
@@ -2817,7 +2846,7 @@ func layer(key,ratio):
 	for start in [-shift,800-shift]:tex(key,Rect2(start,stage_data.ground-554.15,800,600))
 func stage():
 	var pan=clampf((camera-1005.6)*stage_data.parallax.palace,-85,85)
-	if draw_stage_layers(stage_index,Rect2(0,0,800,600),camera,scr(camera,22).y,projection_scale()):pass
+	if draw_stage_layers(stage_index,get_viewport_rect(),camera,scr(camera,22).y,projection_scale()):pass
 	elif pics.has("stage_"+stage_data.id):
 		draw_stage_plate(stage_index,Rect2(-90-pan,-22,980,600))
 	else:
@@ -2827,9 +2856,19 @@ func stage():
 			var shift=fposmod(camera*ratio,800.0)
 			for start in [-shift,800-shift]:pixel_tex("fallback_"+key,Rect2(start,stage_data.ground-554.15,800,600),Color(0.93,0.87,0.96) if stage_index==1 else Color(1.14,1.12,1.06))
 		draw_rect(Rect2(0,0,800,285),Color(0.01,0.015,0.03,0.23))
+	for platform in stage_data.get("platforms", []):
+		var left: Vector2 = scr(float(platform.x_min), float(platform.y_offset) + 22.0)
+		var width: float = float(platform.x_max - platform.x_min) * projection_scale()
+		var height: float = float(platform.get("art_height", 42.0)) * projection_scale()
+		var lip := Rect2(left, Vector2(width, height))
+		if pics.has(platform.get("art", "")):
+			pixel_tex(platform.art, lip)
+		else:
+			draw_rect(lip, Color("#364554"))
+			draw_rect(Rect2(left, Vector2(width, 2.0)), Color("#d1bd8c"))
 	if stage_motion:
 		for j in 12:
-			var x=fposmod(j*81+tick*0.23,800)
+			var x=fposmod(j*81+tick*0.23,get_viewport_rect().size.x)
 			var y=110+fposmod(j*31+tick*0.085,267)
 			draw_rect(Rect2(x,y,2,1),Color(0.9,0.81,0.5,0.46))
 
@@ -2879,6 +2918,13 @@ func draw_fighter(f):
 	if sample.is_empty():return
 	var rpos: Vector2 = f.render_pos(render_interp_alpha)
 	var foot=scr(rpos.x,rpos.y+22)
+	if not f.platforms.is_empty():
+		var surface: float = f.shadow_floor(rpos)
+		var shadow: Vector2 = scr(rpos.x, surface + 22.0)
+		var strength := clampf(1.0 - (surface - rpos.y) / 240.0, 0.22, 1.0)
+		draw_set_transform(shadow + Vector2(0.0, 2.0), 0.0, Vector2(2.8, 0.45) * strength * projection_scale())
+		draw_circle(Vector2.ZERO, 10.0, Color(0.04, 0.035, 0.06, 0.55 * strength))
+		draw_set_transform(Vector2.ZERO)
 	var side := fighters.find(f)
 	var canon_counter: bool = side >= 0 and int(status_frames[side][0]) >= 46 and plugins.vfx != null and plugins.vfx.defense_style(f.profile_id).has("parry_style")
 	var tint=Color.WHITE
@@ -2917,9 +2963,10 @@ func draw_fighter(f):
 	if canon_counter:hit_flash_val=minf(hit_flash_val,0.23)
 	if not suppress_vfx and battle_shaders.fighter_shader != null and (arrival_flash or energy>0.0 or hit_flash_val>0.0):
 		var size=sample.texture.get_size()
-		var center=foot+(size*0.5-sample.foot)*scale*projection_scale()*Vector2(f.face,1)
+		var pixel_scale: Vector2 = screen_pixel_aspect() * scale * float(projection_scale())
+		var center=foot+(size*0.5-sample.foot)*pixel_scale*Vector2(f.face,1)
 		var aura_tint: Color = Color.WHITE if arrival_flash else (f.hit_flash_color if hit_flash_val > 0.0 and energy <= 0.0 else color)
-		battle_shaders.fighter(sample.texture,center,size*scale*projection_scale(),f.face,aura_tint,energy,hit_flash_val)
+		battle_shaders.fighter(sample.texture,center,size*pixel_scale,f.face,aura_tint,energy,hit_flash_val)
 		var material := battle_shaders.fighter_sprites[battle_shaders.fighter_count - 1].material as ShaderMaterial
 		if material != null:
 			material.set_shader_parameter("aura_color", aura_tint)
@@ -2927,9 +2974,15 @@ func draw_fighter(f):
 			material.set_shader_parameter("flash_amount", hit_flash_val)
 			material.set_shader_parameter("time_sec", float(trace_tick) / 60.0)
 
+func screen_pixel_aspect() -> Vector2:
+	var fit := get_viewport().get_stretch_transform()
+	# Resizable windows can have an irreducible aspect with integer logical sizes.
+	# Correct the horizontal sprite footprint before the engine scales the canvas.
+	return Vector2(fit.y.length() / maxf(fit.x.length(), 0.001), 1.0)
+
 func draw_sample(sample,foot,face,world_scale,tint):
 	var texture=sample.texture
-	var scale=world_scale*projection_scale()
+	var scale := screen_pixel_aspect() * float(world_scale) * float(projection_scale())
 	var direction := Vector2(face, 1)
 	var origin: Vector2 = (foot - sample.foot * scale * direction).round()
 	var rect := Rect2(Vector2.ZERO, texture.get_size() * scale)
@@ -2997,14 +3050,14 @@ func draw_cutin():
 
 func battle():
 	if stage4_mask:
-		draw_rect(Rect2(0,0,800,600),Color.BLACK)
+		draw_rect(get_viewport_rect(),Color.BLACK)
 		draw_battle_effects(true)
 		draw_battle_effects(false)
 		return
 	stage()
 	var super_freeze=int(theater_state.get("tier",0))>0
 	if not super_freeze and not suppress_dimming and cut>0 and not suppress_vfx:
-		draw_rect(Rect2(0,0,800,600),Color(0.01,0.02,0.026,0.22*clampf(cut/5.0,0,1)))
+		draw_rect(get_viewport_rect(),Color(0.01,0.02,0.026,0.22*clampf(cut/5.0,0,1)))
 	draw_battle_effects(true)
 	for ally in allies:
 		var frames=pixel_motion.get("stage2-assists",pixel_motion.get("assist_sheets",[]))
@@ -3021,10 +3074,10 @@ func battle():
 	if round_config.boxes or (training and training_diagnostics):
 		for f in fighters:draw_collision_boxes(f)
 	if not suppress_vfx:
-		if flash>0 and flash_alpha>0.001:draw_rect(Rect2(0,0,800,600),Color(1,0.96,0.86,minf(flash_alpha,0.35)))
+		if flash>0 and flash_alpha>0.001:draw_rect(get_viewport_rect(),Color(1,0.96,0.86,minf(flash_alpha,0.35)))
 		draw_phase_scene()
 		if super_freeze:
-			var viewport=Rect2(0,0,800,600)
+			var viewport=get_viewport_rect()
 			theater.draw_front(self,viewport,titlefont,not suppress_banner,not suppress_skill_text)
 			if not suppress_banner and plugins.vfx!=null:
 				plugins.vfx.draw_super_portrait(self,viewport,theater_state,pixel_atlases)
@@ -3104,6 +3157,12 @@ func result_portrait(profile):
 	if pics.has(key):return key
 	return {"fy":"portraits/big_fy","fy2":"portraits/win_fy","lg":"portraits/big_lg","lg3":"portraits/win_lg"}.get(profile,"")
 
+func viewport_cover(texture: Texture2D, rect: Rect2) -> void:
+	var texture_size := texture.get_size()
+	var factor := maxf(rect.size.x / texture_size.x, rect.size.y / texture_size.y)
+	var region := rect.size / factor
+	draw_texture_rect_region(texture, rect, Rect2((texture_size - region) * 0.5, region))
+
 func _draw():
 	theater.clear_overlay()
 	if plugins.vfx!=null:plugins.vfx.clear_portrait()
@@ -3118,18 +3177,18 @@ func _draw():
 	match view:
 		"title":
 			var background="title_bg" if pics.has("title_bg") else "fallback_title"
-			if pics.has(background):pixel_tex(background,Rect2(0,0,800,600))
-			else:tex("poster",Rect2(0,0,800,600))
+			var art: Texture2D = pics.get(background, pics.get("poster"))
+			if art != null:viewport_cover(art, get_viewport_rect())
 		"select","settings","match":
-			draw_stage_plate(0,Rect2(0,0,800,600))
+			draw_stage_plate(0,get_viewport_rect())
 		"fight":
 			if not fighters.is_empty():battle()
 		"pause":
 			if not fighters.is_empty():battle()
 		"result":
-			draw_stage_plate(stage_index,Rect2(0,0,800,600))
+			draw_stage_plate(stage_index,get_viewport_rect())
 		"loading":
-			draw_stage_plate(stage_index,Rect2(0,0,800,600))
+			draw_stage_plate(stage_index,get_viewport_rect())
 	if ui_router != null:
 		ui_router.sync_layers()
 

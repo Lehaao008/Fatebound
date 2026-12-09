@@ -252,7 +252,7 @@ func test_display_controller() -> void:
 	expect(dc.get_resolution_size(1) == Vector2i(1280, 960), "preset 1 is 1280x960")
 	expect(dc.get_resolution_size(2) == Vector2i(1600, 1200), "preset 2 is 1600x1200")
 	expect(dc.get_resolution_size(3) == Vector2i(1920, 1080), "preset 3 is 1920x1080")
-	expect(dc.resolution_index == 2 and dc.is_exact_2x_integer_sharp(), "default is 1600x1200 2x integer sharp")
+	expect(dc.resolution_index == 2 and not dc.integer_scale, "default uses fractional viewport expansion")
 
 	# 边界裁剪
 	dc.set_resolution_index(999)

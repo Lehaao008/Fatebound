@@ -31,6 +31,8 @@ func _cleanup_sandbox(dir_path: String) -> void:
 	DirAccess.remove_absolute(abs_dir)
 
 func run():
+	# Pin the original 4:3 input contract even when the headless display reports 64×64.
+	root.size = Vector2i(800, 600)
 	var args=OS.get_cmdline_user_args()
 	if args.is_empty():
 		quit(2)

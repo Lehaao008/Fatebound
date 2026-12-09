@@ -33,7 +33,8 @@ const FIELD_SPECS: Dictionary = {
 	"display": {
 		"resolution_index": {"type": "int", "min": 0, "max": 3, "default": 2},
 		"window_mode": {"type": "int", "min": 0, "max": 2, "default": 0},
-		"integer_scale": {"type": "bool", "default": true},
+		"integer_scale": {"type": "bool", "default": false},
+		"integer_scale_opt_in": {"type": "bool", "default": false},
 		"vsync": {"type": "bool", "default": true},
 		"motion": {"type": "bool", "default": true},
 	},
@@ -390,6 +391,9 @@ func load_all() -> Dictionary:
 	var k_cfg: ConfigFile = k_res["config"]
 
 	var display_data: Dictionary = _read_section_sanitized(s_cfg, "display", s_defaults["display"])
+	# The old true value was written by default, without recording an opt-in.
+	if not display_data.integer_scale_opt_in:
+		display_data["integer_scale"] = false
 	var settings_has_motion: bool = int(s_res["error"]) == OK and s_cfg.has_section_key("display", "motion")
 	if not settings_has_motion and int(k_res["error"]) == OK and k_cfg.has_section_key("display", "motion"):
 		display_data["motion"] = sanitize_field("display", "motion", k_cfg.get_value("display", "motion", true))

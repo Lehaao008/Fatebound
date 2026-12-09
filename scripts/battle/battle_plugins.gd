@@ -219,7 +219,7 @@ func snapshot_fighter(f) -> Dictionary:
 		"locked": f.locked, "stun": f.stun, "weakened": f.weakened,
 		"combo": f.combo, "invul": f.invul, "flight_age": f.flight_age,
 		"space_lock": f.space_lock, "cumulative_hurt": f.cumulative_hurt,
-		"grounded": f.y >= 0, "stage5c": f.movement.get("stage5c",false),
+		"grounded": not f.is_airborne(), "platform_support": f.support_platform, "stage5c": f.movement.get("stage5c",false),
 		"backstep_cooldown": f.backstep_cooldown,
 		"river_water": f.river_water, "river_sealed": f.river_sealed,
 		"lg_phase": f.lg_phase, "lg_berserk": f.lg_berserk, "lg_exhausted": f.lg_exhausted,

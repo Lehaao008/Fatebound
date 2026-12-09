@@ -46,12 +46,12 @@ var training_drawer = TrainingDrawerScript.new()
 var hud_view = HUDViewScript.new()
 var result_view = ResultViewScript.new()
 
-var hud_root: Node2D
+var hud_root: Control
 var hud_bg: _LayerCanvas
 var hud_fg: _LayerCanvas
 var hp_bar_rects: Array = []
 
-var overlay_root: Node2D
+var overlay_root: Control
 var overlay_backdrop: ColorRect
 var overlay_canvas: _LayerCanvas
 
@@ -74,7 +74,8 @@ func setup(owner) -> void:
 	sfx_synth.setup(arena)
 
 	# === HUDLayer (Z = 95) ===
-	hud_root = Node2D.new()
+	hud_root = Control.new()
+	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_root.name = "HUDLayer"
 	hud_root.z_index = HUD_Z
 	hud_root.z_as_relative = false
@@ -116,7 +117,8 @@ func setup(owner) -> void:
 	hud_root.add_child(hud_fg)
 
 	# === OverlayLayer (Z = 105，稳居超必杀立绘 Z=90..92 与 HUD Z=95 之上) ===
-	overlay_root = Node2D.new()
+	overlay_root = Control.new()
+	overlay_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_root.name = "OverlayLayer"
 	overlay_root.z_index = OVERLAY_Z
 	overlay_root.z_as_relative = false
@@ -147,6 +149,8 @@ func setup(owner) -> void:
 	overlay_canvas._draw_cb = Callable(self, "_draw_overlay")
 	overlay_root.add_child(overlay_canvas)
 
+	arena.get_viewport().size_changed.connect(_on_viewport_size_changed)
+	_on_viewport_size_changed()
 	settings_modal.load_extra_settings(arena)
 
 func bind_settings_store(store) -> void:
@@ -217,14 +221,15 @@ func get_assists() -> Array:
 	]
 
 func get_stages_meta() -> Array:
-	var list = _roster_config.get("stages", [])
-	if list is Array and not list.is_empty():
-		return list
-	return [
-		{"id": "wangting", "name": "王庭福地 · 真阳楼", "subtitle": "北原风雪 · 八十八角真阳楼"},
-		{"id": "tianting", "name": "天庭 · 宿命战场", "subtitle": "中洲仙阙 · 宿命大战遗址"},
-		{"id": "random", "name": "随机战场", "subtitle": "宿命择地 · 未知战场"},
-	]
+	var configured: Array = _roster_config.get("stages", [])
+	var by_id := {}
+	for entry in configured:
+		by_id[entry.id] = entry
+	var result: Array = []
+	for stage in arena.stages:
+		result.append(by_id.get(stage.id, stage))
+	result.append(by_id.get("random", {"id": "random", "name": "随机战场", "subtitle": "宿命择地 · 未知战场"}))
+	return result
 
 func resolve_fighter_index(roster_index: int) -> int:
 	var roster := get_roster()
@@ -376,6 +381,19 @@ func handle_tab_step(delta: int) -> bool:
 		return true
 	return false
 
+func panel_offset() -> Vector2:
+	return ((arena.get_viewport_rect().size - T.VIEWPORT) * 0.5).floor()
+
+func _on_viewport_size_changed() -> void:
+	var viewport_size: Vector2 = arena.get_viewport_rect().size
+	hud_root.size = viewport_size
+	overlay_root.size = viewport_size
+	overlay_backdrop.size = viewport_size
+	hud_fg.position = Vector2(panel_offset().x, 0.0)
+	overlay_canvas.position = panel_offset()
+	arena.queue_redraw()
+	queue_redraw()
+
 func sync_layers() -> void:
 	if arena == null or hud_root == null or overlay_root == null:
 		return
@@ -389,7 +407,7 @@ func sync_layers() -> void:
 		overlay_backdrop.visible = arena.view in ["title", "select", "settings", "pause", "result", "match", "loading"]
 		var mat := overlay_backdrop.material as ShaderMaterial
 		if mat != null:
-			mat.set_shader_parameter("rect_size", T.VIEWPORT)
+			mat.set_shader_parameter("rect_size", overlay_backdrop.size)
 			mat.set_shader_parameter("time_sec", ui_clock_sec)
 			match arena.view:
 				"title":
@@ -445,7 +463,7 @@ func _draw_overlay(canvas: CanvasItem) -> void:
 		"match":
 			_draw_match_modal(canvas)
 		"loading":
-			HUDViewScript.draw_round_banner(canvas, arena, "入场中", str(arena.stage_data.get("name", "")))
+			HUDViewScript.draw_round_banner(canvas, arena, "入场中", str(arena.stage_data.get("name", "")), panel_offset())
 
 func _draw_match_modal(canvas: CanvasItem) -> void:
 	var font: Font = arena.font

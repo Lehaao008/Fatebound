@@ -151,12 +151,8 @@ func both_ready() -> bool:
 	return phases[0] == READY and phases[1] == READY
 
 func _back(arena, router) -> void:
-	if phases[0] == MAIN and phases[1] == MAIN:
-		arena.go("menu")
-	else:
-		for side in 2:
-			phases[side] = maxi(MAIN, int(phases[side]) - 1)
-		router.queue_redraw()
+	clear_repeat()
+	arena.go("title")
 
 func handle_command(arena, router, cmd: String) -> bool:
 	if cmd == "back":
@@ -263,7 +259,7 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 	# 宽幅舞台缩略预览
 	P.draw_jade_tablet(canvas, STAGE_PREVIEW_RECT, T.BG_PANEL, T.HAIRLINE_GOLD, T.HAIRLINE_DIM, T.CHAMFER_SM, false, false)
 	var thumb_rect := Rect2(STAGE_PREVIEW_RECT.position + Vector2(6.0, 6.0), Vector2(STAGE_PREVIEW_RECT.size.x - 12.0, 50.0))
-	if arena.selected_stage < 2:
+	if arena.selected_stage < arena.stages.size():
 		_draw_stage_thumb(canvas, arena, arena.selected_stage, thumb_rect)
 		canvas.draw_rect(thumb_rect, Color(0.04, 0.05, 0.06, 0.16))
 	else:
@@ -299,7 +295,10 @@ func _draw_stage_thumb(canvas: CanvasItem, arena, index: int, rect: Rect2) -> vo
 		if not layers_keys.is_empty():
 			tex = arena.pics.get(layers_keys[0])
 	if tex != null:
-		canvas.draw_texture_rect(tex, rect, false)
+		var size := tex.get_size()
+		var scale := maxf(rect.size.x / size.x, rect.size.y / size.y)
+		var crop := rect.size / scale
+		canvas.draw_texture_rect_region(tex, rect, Rect2((size - crop) * 0.5, crop))
 	else:
 		canvas.draw_rect(rect, T.BG_ELEVATED)
 

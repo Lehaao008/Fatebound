@@ -99,6 +99,11 @@ var walk_distance := 0.0
 var locomotion=preload("res://scripts/battle/locomotion_controller.gd").new()
 var animation_step=0
 const FALL_ACCEL=2.5
+var platforms: Array = []
+var support_platform: Dictionary = {}
+var platform_drop_ticks := 0
+var platform_jump_velocity := -34.0
+
 var jumps_used=0
 var phase_frames=0
 var pass_through_frames := 0
@@ -501,6 +506,36 @@ func is_berserk_active() -> bool:
 func is_parry_spent() -> bool:
 	return counter_handler.is_parry_spent(self) if counter_handler != null else profile_parry_spent
 
+func is_airborne() -> bool:
+	return y < 0.0 and (support_platform.is_empty() or y != float(support_platform.y_offset) or not _over_platform(support_platform, x) or vy != 0.0)
+
+func _over_platform(platform: Dictionary, at_x: float) -> bool:
+	return at_x >= float(platform.x_min) and at_x <= float(platform.x_max)
+
+func _detach_unsupported_platform() -> void:
+	if not support_platform.is_empty() and is_airborne():
+		support_platform = {}
+		landing_frames = 0
+
+func shadow_floor(at: Vector2) -> float:
+	var plane := 0.0
+	for platform in platforms:
+		var top := float(platform.y_offset)
+		if top >= at.y and top < plane and _over_platform(platform, at.x):
+			plane = top
+	return plane
+
+func _landing_platform(before_y: float) -> Dictionary:
+	var surface: Dictionary = {}
+	var highest := 0.0
+	if platform_drop_ticks == 0 and vy >= 0.0:
+		for platform in platforms:
+			var top := float(platform.y_offset)
+			if top < highest and before_y <= top + 4.0 and y >= top and _over_platform(platform, x):
+				surface = platform
+				highest = top
+	return surface
+
 func reset_transient() -> void:
 	combo = 0
 	combo_time = 0
@@ -665,8 +700,8 @@ func try_command(button: String) -> bool:
 		var continuation=chain_follow if movement.get("stage4d",false) and not locked and tick<chain_expires and chain_follow!="" else first_normal
 		label=next.get("attack",continuation)
 	if label=="摔1" and not entry.get("within_throw",false):return false
-	if label=="超必杀" and y<0:return false
-	if label in ["跳砍","跳招","空中必杀"] and y>=0:return false
+	if label=="超必杀" and is_airborne():return false
+	if label in ["跳砍","跳招","空中必杀"] and not is_airborne():return false
 	var base=label
 	var route_direction=bool(get_transform_config().get("directional_routes",false)) or entry.get("neutral",true)
 	if route_direction:label=route_for(label)
@@ -707,7 +742,7 @@ func queue_commands(other, down: Dictionary, pressed: Dictionary):
 	var low=down.get("down",false) or pressed.get("down",false)
 	var up=down.get("up",false) or pressed.get("up",false)
 	var dir=int(down.get("right",false) or pressed.get("right",false))-int(down.get("left",false) or pressed.get("left",false))
-	var air=y<0 and landing_frames==0
+	var air=is_airborne() and landing_frames==0
 	var throw_reach=absf(other.y-y)<70 and absf(other.x-x)<=float(movement.get("throw_range",96))
 	if pressed.get("attack",false):
 		var label="normal"
@@ -924,6 +959,14 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 	var a=pending.has("attack")
 	var k=pending.has("jump")
 	var dash=pending.has("dash")
+	if not support_platform.is_empty() and not is_airborne() and stun == 0 and low and pressed.get("jump", false) and (not locked or action in ["防御", "落地"]):
+		support_platform = {}
+		platform_drop_ticks = 12
+		landing_frames = 0
+		vy = 2.0
+		play("落")
+		consume(["jump"])
+		return
 	var follow=move.get("jump_follow_ticks",[])
 	var jump_follow=move_clean_contact and not follow.is_empty() and elapsed>=int(follow[0]) and elapsed<=int(follow[1])
 	if turn_window>0 and dir!=0 and stun==0 and not (stage5c and action=="瞬步" and dash_remaining==1):face=dir
@@ -954,7 +997,7 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 			begin_stage5c_dash(other,dir,low,false,18,true)
 			consume(["dash","jump"])
 	elif stun>0:
-		var airborne=y<0 or tech_frames>0
+		var airborne=is_airborne() or tech_frames>0
 		var escape_ready=cumulative_hurt>=float(movement.get("escape_hurt_threshold",360.0))
 		var price=25 if escape_ready else (50 if airborne else 60)
 		if (dash or (k and airborne)) and qi>=price and space_lock==0:
@@ -981,7 +1024,7 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 			landing_frames=0
 			if action!="防御":play("防御")
 			vx=0
-	elif y<0:
+	elif is_airborne():
 		var follow_launch := dash_follow_launch and dash_cancel_open()
 		if (air_chain or dash_cancel_open()) and (try_command("super") or try_command("skill") or try_command("attack")):
 			if follow_launch and action == "跳砍":
@@ -1054,18 +1097,21 @@ func step_sprint(dir: int) -> void:
 func start_air_jump(dir):
 	var modern=movement.get("stage4d",false)
 	var ceiling=world_top if modern else maxf(world_top,-365.0)
-	if y<0 and y<=ceiling+1.0:return
-	if y<0 and jumps_used>=1+int(movement.get("max_air_jumps",1)) and not movement.get("unlimited_mobility",false):
+	if is_airborne() and y<=ceiling+1.0:return
+	if is_airborne() and jumps_used>=1+int(movement.get("max_air_jumps",1)) and not movement.get("unlimited_mobility",false):
 		return
 	var next_count=jumps_used+1
 	play("跳")
 	jumps_used=next_count
 	jump_age=0
 	air_chain=true
+	support_platform = {}
 	y=minf(y,-0.001)
 	ordinary_jump=true
 	fast_fall=false
 	vy=float(movement.get("jump_velocity_world",-28.1) if next_count==1 else movement.get("double_jump_velocity_world",-23.8))
+	if next_count == 1 and not platforms.is_empty():
+		vy = minf(vy, platform_jump_velocity)
 	if modern:
 		if dir!=0:vx=dir*float(movement.jump_run_velocity)
 	else:vx=dir*5.5
@@ -1080,7 +1126,7 @@ func try_dash(other,dir,low,up):
 		var launch_chase: bool = not low and can_chase_launch(other)
 		if space_lock>0 or (not guarding and not launch_chase and not can("瞬步")) or stamina<float(movement.dash_stamina_cost):
 			return false
-		if y<0 and air_dashes_used>=int(movement.max_air_dashes):return false
+		if is_airborne() and air_dashes_used>=int(movement.max_air_dashes):return false
 		stamina-=float(movement.dash_stamina_cost)
 		if guarding:
 			stun=0
@@ -1089,7 +1135,7 @@ func try_dash(other,dir,low,up):
 		begin_stage5c_dash(other, dir, low, up, int(movement.dash_invul_ticks), false, launch_chase)
 		return true
 	if space_lock>0 or (locked and not (can("瞬步") if modern else (action=="瞬步" or next.has("瞬步")))):return false
-	var air=y<0
+	var air=is_airborne()
 	var stam_cost=float(movement.get("ghost_stamina_cost",35.0)) if low or up else float(movement.get("dash_stamina_cost",30.0))
 	if stamina<stam_cost or (air and air_dashes_used>=int(movement.get("max_air_dashes",1))):return false
 	stamina=maxf(0.0,stamina-stam_cost)
@@ -1132,11 +1178,11 @@ func try_dash(other,dir,low,up):
 
 func can_chase_launch(other) -> bool:
 	return move_clean_contact and absf(other.x - x) <= 520.0 and other.stun > 0 \
-		and other.y < 0.0 and other.action in ["击飞", "击飞_落", "击飞_弹"]
+		and other.is_airborne() and other.action in ["击飞", "击飞_落", "击飞_弹"]
 
 func begin_stage5c_dash(other, dir: int, low: bool, up: bool, immunity: int, substitution := false, launch_chase := false) -> void:
 	var origin := Vector2(x, y)
-	var airborne := y < 0.0
+	var airborne := is_airborne()
 	var direction := dir if dir != 0 else face
 	var travel := float(movement.ghost_step if low else (movement.air_dash if airborne else movement.dash))
 	var target_x := x + direction * travel
@@ -1294,7 +1340,7 @@ func advance_move(other):
 				chain_follow=str(slots[following_idx])
 				chain_expires=tick+int(movement.get("normal_chain_reset_ticks",0))
 		if action=="万解":transform_now()
-		else:play("落" if y<0 else "站立")
+		else:play("落" if is_airborne() else "站立")
 	else:
 		if elapsed%2==0:frame=mini(last,frame+1)
 	return true
@@ -1316,7 +1362,7 @@ func advance_normal_step(other: RefCounted, hit_frame: int) -> void:
 		var gap: float = maxf(0.0, separation - pushbox_half_width - other.pushbox_half_width - standoff)
 		var free: float = minf(dx, gap)
 		var push: float = (dx - free) * push_ratio
-		if y < 0.0 or other.y < 0.0 or other.action in ["击飞_倒", "起身"]:
+		if is_airborne() or other.is_airborne() or other.action in ["击飞_倒", "起身"]:
 			push = 0.0
 		var other_edge: float = other.right_edge if face > 0 else other.left_edge
 		push = minf(push, maxf(0.0, (other_edge - other.x) * face))
@@ -1351,6 +1397,7 @@ func advance_phase():
 		phase_handler.on_tick(self)
 
 func advance(other):
+	var ignore_platforms := platform_drop_ticks > 0
 	if impact_hold>0:
 		impact_hold-=1
 		return
@@ -1389,7 +1436,7 @@ func advance(other):
 		else:
 			var active_combat: bool = stun == 0 and not is_exhausted() and (
 				action == "走"
-				or (y < 0.0 and action != "瞬步")
+				or (is_airborne() and action != "瞬步")
 				or (locked and action != "瞬步" and not SUPER_QI_COST.has(action) and not action.begins_with("击飞") and action != "被打")
 				or (action == "防御" and absf(other.x - x) <= 360.0)
 			)
@@ -1429,7 +1476,7 @@ func advance(other):
 		if not stage5c_dash and animation_step<=mini(3,int(movement.dash_travel_ticks)-1):
 			signal_fx.append(["afterimage",x,y,face])
 	else:
-		var jump_steering=modern and ordinary_jump and y<0 and not locked and stun==0
+		var jump_steering=modern and ordinary_jump and is_airborne() and not locked and stun==0
 		x=clampf(x+vx*0.5,left_edge,right_edge)
 		if wall_launch_direction!=0 and not other.wall_bounce_spent:
 			var wall=left_edge+120.0 if wall_launch_direction<0 else right_edge-120.0
@@ -1443,7 +1490,8 @@ func advance(other):
 				signal_fx.append(["wall_bounce",x,y,int(signf(vx))])
 				return
 		if not jump_steering and not (movement.get("stage5b",false) and action=="走"):
-			vx=move_toward(vx,0,0.065 if y<0 else 0.6)
+			vx=move_toward(vx,0,0.065 if is_airborne() else 0.6)
+	_detach_unsupported_platform()
 	if action=="走":walk_distance+=(x-prior_x)*face
 	if jump_windup>0:
 		jump_windup-=1
@@ -1454,7 +1502,7 @@ func advance(other):
 		landing_frames-=1
 		if landing_frames==0 and stun==0:play("防御" if held.get("down",false) else "站立")
 		return
-	if not steer_dash_height and (y<0 or vy!=0):
+	if not steer_dash_height and (is_airborne() or vy!=0):
 		jump_age+=1
 		if flight_age>0:flight_age+=1
 		if modern and flight_age>0 and tick-last_juggle_hit>=int(movement.get("juggle_reset_ticks",40)) and stun==0:
@@ -1467,27 +1515,34 @@ func advance(other):
 				accel*=minf(float(movement.get("juggle_gravity_cap",1.6)),float(movement.get("juggle_gravity_scale",1.08))*pow(float(movement.get("juggle_gravity_step",1.08)),juggle_hits))
 			elif jump_physics:
 				accel=2.0*float(movement.jump_descent_accel if fast_fall or vy>4.0 else (movement.jump_ascent_accel if vy< -4.0 else movement.jump_apex_accel))
+		var before_y: float = y
 		y+=vy*0.5+(accel*0.125 if gravity else 0.0)
 		if gravity:vy+=accel*0.5
 		var ceiling=world_top if modern else maxf(world_top,-365.0)
 		if y<ceiling:
 			y=ceiling
 			vy=maxf(vy,0)
-		if y>=-0.002 and vy>0:
+		var platform: Dictionary = {} if ignore_platforms else _landing_platform(before_y)
+		if ignore_platforms:
+			platform_drop_ticks -= 1
+		if (y>=-0.002 and vy>0) or not platform.is_empty():
 			ordinary_jump=false
 			fast_fall=false
 			wall_launch_direction=0
-			y=0
+			support_platform = platform
+			y = float(platform.get("y_offset", 0.0))
 			vy=0
 			jumps_used=0
 			air_dashes_used=0
+			platform_drop_ticks=0
 			if flight_age>0:
 				signal_fx.append(["log","juggle_ground frames=%d bounce=%s"%[flight_age,not bounced]])
 				tech_frames=int(movement.get("air_recovery_ticks",12)) if modern else 24
 				if not bounced:
 					bounced=true
 					vy=-6
-					y=-0.001
+					y-=0.001
+					support_platform = {}
 					play("击飞_弹")
 				else:
 					flight_age=0
@@ -1508,14 +1563,14 @@ func advance(other):
 	if stun>0:
 		stun-=1
 		hurt_elapsed+=1
-		if y<0 and vy>0 and action=="击飞":play("击飞_落")
+		if is_airborne() and vy>0 and action=="击飞":play("击飞_落")
 		if stun==0 and flight_age>0 and not modern:stun=1
 		if stun==0:
 			hurt_alternator=0
 			cumulative_hurt=0.0
 			if guard_crushed:
 				sync_guard_config(true)
-			if modern and y<0:
+			if modern and is_airborne():
 				play("落")
 				air_chain=true
 			elif action.begins_with("击飞"):
@@ -1529,12 +1584,12 @@ func advance(other):
 	if action=="瞬步" and move.is_empty():
 		if not modern and animation_step>=int(movement.get("dash_cancel_tick",7)):
 			for label in ["砍1","跳砍"]:next[label]=true
-		if animation_step>=int(movement.get("dash_total_ticks",12)):play("落" if y<0 else "站立")
+		if animation_step>=int(movement.get("dash_total_ticks",12)):play("落" if is_airborne() else "站立")
 		return
 	if advance_move(other):
 		return
 	if animation_step%2!=0:return
-	if y<0 and not locked:
+	if is_airborne() and not locked:
 		frame=mini(last,frame+1)
 		return
 	for e in row().events:
@@ -1580,7 +1635,7 @@ func advance(other):
 				return
 			"idle","endAct":
 				if locked and action!="万解":
-					play("落" if y<0 else "站立")
+					play("落" if is_airborne() else "站立")
 					return
 			_:
 				if CANCEL.has(method):next[CANCEL[method]]=true
@@ -1592,7 +1647,7 @@ func advance(other):
 			play("超必杀2")
 			touch_branch=landing
 		elif action=="防御" and held.get("down",false):frame=int(data.labels[action])
-		else:play("落" if y<0 else "站立")
+		else:play("落" if is_airborne() else "站立")
 	else:frame+=1
 func rect(raw: Array) -> Rect2:
 	var left=x+(raw[0] if face==1 else -raw[2])
@@ -1643,7 +1698,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	var failed=counter_handler != null and counter_handler.is_counter_fail_state(self)
 	var slot=str(h.get("slot",source.action))
 	var stage5c=movement.get("stage5c",false)
-	var guard_stance: bool = action in ["防御","防御恢复"] or (landing_frames > 0 and y >= 0.0 and held.get("down", false))
+	var guard_stance: bool = action in ["防御","防御恢复"] or (landing_frames > 0 and not is_airborne() and held.get("down", false))
 	var guard=guard_stance and type!=11
 	var broken=guard and bool(h.get("isBreakDef",false))
 	var gcfg: Dictionary = guard_cfg()
@@ -1723,7 +1778,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 			source.phase_handler.on_hit_dealt(source, self, slot, h, true)
 		if not armor and not analyze:cumulative_hurt+=damage
 	source.contact=true
-	if source.y<0:
+	if source.is_airborne():
 		source.air_attack_hit=true
 		source.vx*=0.8
 	source.made_contact_at=source.elapsed
@@ -1753,7 +1808,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	# Stage 5C normals author their launch in the vertical knockback. Hit type still controls impact feedback.
 	if stage5c and source.is_normal_slot(slot) and raw_kb is Array and raw_kb.size() >= 2:
 		launches = float(raw_kb[1]) < 0.0 and clean_hit
-	var fly: bool = launches or y < 0 or h.get("dive", false) or (h.get("finisher", false) and not guard)
+	var fly: bool = launches or is_airborne() or h.get("dive", false) or (h.get("finisher", false) and not guard)
 	var push={0:6,1:10,2:18,3:0,5:40,6:24,11:0}.get(type,10)
 	var duration={0:8,1:12,2:18,3:22,5:26,6:42,11:30}.get(type,12)
 	if guard and not broken:duration=5
@@ -1774,7 +1829,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 				duration=maxi(int(movement.get("juggle_hitstun_floor",8)),roundi(duration*pow(float(movement.get("juggle_hitstun_decay",0.82)),juggle_hits+1)))
 		var crush_stun: int = int(gcfg.get("crush_stun_ticks", 42))
 		stun=crush_stun if stage5c and broken else maxi(old,duration)
-		if stun==0 and not (guard and not broken):play("落" if y<0 else "站立")
+		if stun==0 and not (guard and not broken):play("落" if is_airborne() else "站立")
 		source.combo_time=int(movement.get("combo_scaling_reset_ticks",90))
 	else:
 		if failed:duration+=8
@@ -1815,7 +1870,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 				var slide_px: float = kb_x if clean_hit else kb_x*0.65
 				var source_slots: Array = source.get_normal_slots()
 				var follow_index := source_slots.find(slot) + 1
-				if clean_hit and y >= 0.0 and source.y >= 0.0 and follow_index > 0 and follow_index < source_slots.size():
+				if clean_hit and not is_airborne() and not source.is_airborne() and follow_index > 0 and follow_index < source_slots.size():
 					# Reserve travel for the last windup step and the per-tick recoil integration.
 					var follow_move: Dictionary = source.moves.get(str(source_slots[follow_index]), {})
 					var follow_step := float(follow_move.get("step", 0.0))
@@ -1844,6 +1899,6 @@ func recover_phase(ratio: float, immunity: int, title: String):
 	invul=immunity
 	sync_guard_config(true)
 	snapshot_prev_render_pos()
-	play("站立" if y>=0 else "落")
+	play("站立" if not is_airborne() else "落")
 	display_name=title
 	banner=36

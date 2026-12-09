@@ -58,11 +58,14 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 		P.draw_centered_text(canvas, titlefont, char_rect, vertical_chars[idx], T.FONT_H3, T.ACCENT_GOLD_BRIGHT if idx < 2 else T.TEXT_SECONDARY, 0.0, true)
 
 	# 底部像素键位提示条
-	var footer := Rect2(0.0, 556.0, 800.0, 44.0)
+	var size: Vector2 = arena.get_viewport_rect().size
+	var offset: Vector2 = router.panel_offset()
+	var footer := Rect2(-offset.x, size.y - offset.y - 44.0, size.x, 44.0)
 	canvas.draw_rect(footer, T.with_alpha(T.BG_VOID, 0.90))
-	canvas.draw_rect(Rect2(0.0, 556.0, 800.0, 2.0), T.PIXEL_OUTLINE)
-	canvas.draw_rect(Rect2(0.0, 558.0, 800.0, 1.0), T.HAIRLINE_GOLD)
+	canvas.draw_rect(Rect2(footer.position, Vector2(footer.size.x, 2.0)), T.PIXEL_OUTLINE)
+	canvas.draw_rect(Rect2(footer.position + Vector2(0.0, 2.0), Vector2(footer.size.x, 1.0)), T.HAIRLINE_GOLD)
 
+	canvas.draw_set_transform(Vector2(0.0, footer.position.y - 556.0))
 	var hx := 28.0
 	var hints := [
 		["↑↓", "选择"],
@@ -77,4 +80,5 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 		P.draw_pixel_text(canvas, font, Vector2(hx, 583.0), pair[1], HORIZONTAL_ALIGNMENT_LEFT, 80.0, T.FONT_SMALL, T.TEXT_SECONDARY)
 		hx += ceilf(font.get_string_size(pair[1], HORIZONTAL_ALIGNMENT_LEFT, -1, T.FONT_SMALL).x) + 18.0
 
-	P.draw_pixel_text(canvas, mono, Vector2(616.0, 583.0), "STAGE 9 · 暗金玄玉", HORIZONTAL_ALIGNMENT_RIGHT, 156.0, T.FONT_SMALL, T.TEXT_MUTED)
+	P.draw_pixel_text(canvas, mono, Vector2(616.0, 583.0), "STAGE 11 · 飞阁仙台", HORIZONTAL_ALIGNMENT_RIGHT, 156.0, T.FONT_SMALL, T.TEXT_MUTED)
+	canvas.draw_set_transform(Vector2.ZERO)
