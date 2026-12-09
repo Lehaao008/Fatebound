@@ -1,50 +1,64 @@
 {
-  "stage": "Stage 9",
-  "branch": "s9/overhaul-rc",
-  "source_commit": "e8f3819b5d2d9686ffc24b86b087cbff29f9b319",
-  "commit": "e8f3819b5d2d9686ffc24b86b087cbff29f9b319",
+  "stage": "Stage 10",
+  "branch": "s10/overhaul-rc",
+  "source_commit": "15e93ae4a7f02d329c92f678ce596b544db85578",
+  "commit": "15e93ae4a7f02d329c92f678ce596b544db85578",
   "pck_path": "build/Stage9-Windows/FateCourtDuel.pck",
   "exe_path": "build/Stage9-Windows/FateCourtDuel.exe",
-  "compat_s8_pck_path": "build/Stage8-Windows/FateCourtDuel.pck",
-  "compat_s8_exe_path": "build/Stage8-Windows/FateCourtDuel.exe",
-  "compat_pck_path": "build/Stage7-Windows/FateCourtDuel.pck",
-  "compat_exe_path": "build/Stage7-Windows/FateCourtDuel.exe",
-  "pck_bytes": 163777584,
-  "pck_sha256": "282565CDD344FD2749F11E6BAD3038485A7890719706B1269173CFB0B52FC058",
+  "pck_bytes": 163848700,
+  "pck_sha256": "0230F67F4B63DADE4494BB35C47A5F9F5C6AE5482B4F9CC260789DF7DB25EBAA",
   "exe_bytes": 109268480,
   "exe_sha256": "D34D36F3BE1A6C49C56525AE86469B92E4F417DDF0B43CF00DD80C385C4B0562",
+  "compatibility_builds": {
+    "9": "build/Stage9-Windows",
+    "8": "build/Stage8-Windows",
+    "7": "build/Stage7-Windows"
+  },
   "pck_contents_verified": {
     "fusion_pixel_ttf": true,
     "mashanzheng_ttf": true,
     "fontdata_imported": true,
-    "gold_ink_bar_shader": true
+    "gold_ink_bar_shader": true,
+    "dragon_qi_head": true,
+    "feng_jiuge_portrait": true,
+    "feng_jiuge_avatar": true,
+    "feng_jiuge_stance": true
   },
   "standalone_smoke": {
-    "exit_code": 0,
-    "stderr_lines": 0,
     "frames": 180,
+    "exit_code": 0,
     "renderer": "gl_compatibility"
   },
-  "gates": {
-    "qa_stage9_overhaul_strict_all": "STAGE9_OVERHAUL_PASS (W1..W5 all ready, 0 missing glyphs, 0 penetration, 0.00 HP chip on normal/super100/super300, lg->lg2->lg3 reach 100/120/140 & dmg 326/415/536, 6hit Qi +117.7, peak_cam_ofs=13.0, peak_shader_flash=1.0)",
-    "audit_stage8_golden": "12/12 MATCH (strict) + CAMERA_ISOLATION PASS",
-    "audit_stage5d_anti_slop_require_pck": "15/15 PASS, 0 WARN (1P KEY_J=74 + qa-stage4 sandbox + 0 APPDATA pollution + PCK <= 2048 MiB)",
-    "qa_stage8_settings": "195/195 PASS",
-    "qa_stage8_manifest_extensibility": "PASS",
-    "qa_stage4": "0 failures + restart persistence PASS (sandbox isolated, 0 real APPDATA writes)",
-    "qa_stage5c": "STAGE5C_ENGINE_PASS (--require-stage5c-assets)",
-    "qa_stage5c_scale": "45/45 + 35/35 PASS",
-    "qa_stage5d": "STAGE5D_ENGINE_PASS + STAGE5D_CUTIN_PASS",
-    "qa_locomotion": "LOCOMOTION_MEASURED PASS",
-    "check_run_cycle": "10/10 ATLASES PASS",
-    "qa_stage5c_hard_180s": "HARD_VS_HARD_PASS (10815 physics steps, 5 matches, 0 crashes, 2/2 deterministic replays)"
+  "acceptance": {
+    "passed": 19,
+    "failed": 0,
+    "stage5d_warnings": 0,
+    "host_appdata_files_unchanged": 30
   },
-  "visual_proofs": [
-    "handoff/S9/visual-proof/01_pixel_ui_title_and_select.png",
-    "handoff/S9/visual-proof/02_pixel_ui_settings_pause_hud_result.png",
-    "handoff/S9/visual-proof/03_guard_sword_tsunami_zero_passthrough_strip.png",
-    "handoff/S9/visual-proof/04_sword_tsunami_and_combo_slashes_60fps_strip.png",
-    "handoff/S9/visual-proof/05_heavy_hitfeel_and_lg_phase_reach_strip.png",
-    "handoff/S9/visual-proof/s9_live_60fps_showcase.mp4"
-  ]
+  "gates": {
+    "Stage 10 专项门禁": "STAGE10_BVN_CANON_PASS failures=0",
+    "Stage 9 严格合包门禁": "STAGE9_OVERHAUL_PASS",
+    "Stage 8 黄金回放": "matched=12/12 approved_drift=0",
+    "Stage 8 镜头隔离": "camera_isolation=PASS",
+    "Stage 8 设置": "STAGE8_SETTINGS_QA passed=195 failures=0",
+    "Stage 8 FighterManifest 扩展": "STAGE8_MANIFEST_EXTENSIBILITY_PASS",
+    "Stage 4 战斗回归": "STAGE4_REGRESSION failures=0",
+    "Stage 4 重启持久化": "STAGE4_SETTINGS_RECORD",
+    "Stage 5D 严格审计": "Stage 5D 门禁 15/15",
+    "Stage 5D 引擎": "STAGE5D_ENGINE_PASS",
+    "Stage 5D 特写裁切": "STAGE5D_CUTIN_PASS",
+    "Stage 5C 发布包实测": "STAGE5C_ENGINE_PASS",
+    "Stage 5C 发布包图集": "STAGE5C_ASSETS_READY",
+    "Stage 5C 核心身高": "STAGE5C_SCALE_PASS 45/45",
+    "Stage 5C 扩展身高": "STAGE5C_SCALE_EXTENDED_PASS 35/35",
+    "移动与四种镜头距离实测": "LOCOMOTION_MEASURED",
+    "跑步与起停转身图集": "ALL 10 RUN & MOVE-TRANS ATLASES PASSED",
+    "最终包 Hard 对战 180 秒": "HARD_VS_HARD_PASS",
+    "最终包 Hard 两种子回放": "HARD_VS_HARD_VERIFY seed=4042415 ticks=1800 MATCH"
+  },
+  "visual_proof_sha256": {
+    "01_lg_guzhenren_parry_and_guard_strip.png": "671C5A85B3AB1500950DD46D1EF6DEFA9316B97B2CF9B2D3928D2A885CA471DA",
+    "02_bvn_24slot_select_1p_2p_cursors.png": "95E0BE3F63AB27A0B4D0779D1D56C710D7883FED92A98FC1DE16C5C4C89B68A8",
+    "03_feng_jiuge_character_design_sheet.png": "CA63536AEF1B75C008D8AB15FB8DA9DB259E4DCA07A44DC159CA8A9281A2F03D"
+  }
 }
