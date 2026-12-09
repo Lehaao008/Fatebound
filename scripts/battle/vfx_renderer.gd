@@ -2933,19 +2933,14 @@ func _draw_guard_shatters(canvas: CanvasItem) -> void:
 			continue
 		var pos := _w(sh["p"])
 		var sz := float(sh["size"]) * _s * (1.0 - t * 0.25)
-		var rot := float(sh["rot"])
-		var sides := clampi(int(sh.get("sides", 4)), 3, 5)
-		var poly := PackedVector2Array()
-		for i in sides:
-			var a := rot + float(i) * TAU / float(sides)
-			var r_mod := 1.0 if i % 2 == 0 else 0.64
-			poly.append(pos + Vector2(cos(a) * sz * r_mod, sin(a) * sz * 0.85))
-		var col: Color = sh["col"]
+		var outer: Color = sh["col"]
 		var rim: Color = sh["rim"]
-		canvas.draw_colored_polygon(poly, Color(col.r, col.g, col.b, 0.82 * fade))
-		var outline := PackedVector2Array(poly)
-		outline.append(poly[0])
-		canvas.draw_polyline(outline, Color(rim.r, rim.g, rim.b, 0.92 * fade), maxf(1.0, 1.5 * _s), true)
+		var unit := maxf(_pix, roundf(sz / _pix) * _pix)
+		var size := Vector2(unit * 1.5, unit)
+		canvas.draw_set_transform(_snap(pos), snappedf(float(sh["rot"]), PI * 0.25), Vector2.ONE)
+		canvas.draw_texture_rect(_EMBER_STAMP, Rect2(-size * 0.5, size), false, Color(outer, 0.9 * fade))
+		canvas.draw_texture_rect(_EMBER_STAMP, Rect2(-size * 0.37, size * 0.46), false, Color(rim, 0.86 * fade))
+		canvas.draw_set_transform(Vector2.ZERO)
 
 # ───────────────────────────── Heavy-Swing & Rush Motion Ghosts (Separate from _shunpo_ghosts!) ─────────────────────────────
 
