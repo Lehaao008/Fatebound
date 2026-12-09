@@ -117,14 +117,20 @@ func selection_checks() -> void:
 	p2_hold.pressed = true
 	arena._input(p1_hold)
 	arena._input(p2_hold)
+	var roster_size: int = arena.ui_router.get_roster().size()
+	var rightmost := 2 if roster_size >= 3 else 1
+	var separate := true
 	for frame in 3600:
 		arena.ui_router.step_ui(1.0 / 60.0)
-		expect(selection.cursors == [1, 7], "both held directions resolve independently for 60 simulated seconds")
+		separate = separate and selection.cursors[0] in [1, rightmost] and selection.cursors[1] == 7
+	expect(separate and selection.cursors[0] == rightmost, "both held directions resolve independently for 60 simulated seconds")
 	p1_hold.pressed = false
 	p2_hold.pressed = false
 	arena._input(p1_hold)
 	arena._input(p2_hold)
 	key(KEY_UP)
+	if rightmost > 1:
+		key(KEY_A)
 	key(KEY_D, true)
 	expect(selection.form_preview[0] == 1 and selection.cursors[0] == 1, "form preview stays in cell")
 	await screenshot("select-shared")
@@ -186,16 +192,16 @@ func selection_checks() -> void:
 	key(KEY_J)
 	key(KEY_DOWN)
 	key(KEY_KP_1)
-	expect(selection.phases == [2, 1] and arena.select_heroes[1] == 2, "training P2 can confirm random")
+	expect(selection.phases == [2, 1] and arena.select_heroes[1] == roster_size, "training P2 can confirm random")
 	arena.dispatch("pvp")
-	arena.select_heroes = [2, 1]
+	arena.select_heroes = [roster_size, 1]
 	arena.round_config["wins"] = 2
 	arena.held[0]["attack"] = true
 	arena.taps[0]["attack"] = true
 	arena.begin_match()
 	expect(arena.held[0].is_empty() and arena.taps[0].is_empty(), "match entry clears selection input")
 	var resolved: Array = arena.chosen.duplicate()
-	expect(resolved[0] in [0, 1] and arena.select_heroes[0] == 2, "random remains unresolved until match entry")
+	expect(resolved[0] in range(roster_size) and arena.select_heroes[0] == roster_size, "random remains unresolved until match entry")
 	for winner in [0, 1]:
 		arena.round_winner = winner
 		arena.round_wins[winner] += 1

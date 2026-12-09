@@ -337,6 +337,7 @@ var _sigils: Array = []
 var _swings: Array = []
 var _bursts: Array = []
 var stage12_bursts: Array[Dictionary] = []
+var frost_prison_atlases: Dictionary = {}
 var _craters: Array = []
 var _events: Array = []
 var _cutins: Array = []
@@ -402,6 +403,7 @@ func reset() -> void:
 	_swings.clear()
 	_bursts.clear()
 	stage12_bursts.clear()
+	frost_prison_atlases.clear()
 	_craters.clear()
 	_events.clear()
 	_cutins.clear()
@@ -1230,8 +1232,29 @@ func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 func on_stage12_burst(feet: Vector2, kind: String, face: int, atlas: String = "") -> void:
 	if stage12_bursts.size() >= 64:
 		stage12_bursts.pop_front()
-	var major := kind in ["dragon", "frost", "river", "blue_coffin", "immortal_burial"]
-	stage12_bursts.append({"feet": feet, "kind": kind, "face": face, "atlas": atlas, "age": 0, "life": 40 if major else 20})
+	var life := 24
+	match kind:
+		"dragon", "frost":
+			life = 73
+		"river", "ice_vortex", "frost_mirror", "serpent_mirror", "immortal_waves", "dragon_prison":
+			life = 42
+		"immortal_burial":
+			life = 65
+		"freeze", "shatter", "cold_eye", "ice_bolts":
+			life = 34
+	stage12_bursts.append({"feet": feet, "kind": kind, "face": face, "atlas": atlas, "age": 0, "life": life})
+
+func on_frost_state(fighter, source_form: String, shattered: bool) -> void:
+	var prison := "E-vfx-bnb2-frost-prison" if source_form == "bnb2" else "E-vfx-bnb-ice-coffin"
+	var burst := "E-vfx-bnb2-dragon-breath" if source_form == "bnb2" else "E-vfx-bnb-ice-burst"
+	var key: int = fighter.get_instance_id()
+	if shattered:
+		frost_prison_atlases.erase(key)
+	else:
+		frost_prison_atlases[key] = prison
+	var freeze_sheet := prison if source_form == "bnb2" else "E-vfx-bnb-bluebird-coffin"
+	on_stage12_burst(Vector2(fighter.x, fighter.y), "shatter" if shattered else "freeze",
+		fighter.face, burst if shattered else freeze_sheet)
 
 func _draw_stage12(canvas: CanvasItem) -> void:
 	for f in _fighters:
@@ -1242,7 +1265,12 @@ func _draw_stage12(canvas: CanvasItem) -> void:
 			var glow := Color.from_string(str(f.get_vfx_config().get("cast", "")), Color("#B6E9FF"))
 			_draw_pixel_ring(canvas, feet, 78.0 * _s, progress, glow, charge)
 		if int(f.ext.get("frozen_ticks", 0)) > 0:
-			_draw_ice_coffin(canvas, feet, 1.0)
+			var coffin := "stage5c/" + str(frost_prison_atlases.get(f.get_instance_id(), "E-vfx-bnb-ice-coffin"))
+			if _atlases.has(coffin):
+				_draw_vfx_frame(canvas, coffin, 7 + posmod(int(_current_tick / 4), 2), feet - Vector2(0, 88) * _s,
+					Vector2(245, 245) * _s, 1, 0, Color(1, 1, 1, 0.72))
+			else:
+				_draw_ice_coffin(canvas, feet, 1.0)
 		else:
 			for i in int(f.ext.get("frost_stacks", 0)):
 				var angle := float(i) * TAU / 3.0 + float(_current_tick) * 0.12
@@ -1289,34 +1317,47 @@ func _draw_stage12_burst(canvas: CanvasItem, burst: Dictionary) -> void:
 	var sheet := "stage5c/" + str(burst.atlas)
 	var frames: Array = _atlases.get(sheet, [])
 	if not frames.is_empty():
-		var center := feet + Vector2(face * 66.0, -70.0) * _s
-		_draw_vfx_frame(canvas, sheet, mini(frames.size() - 1, int(t * frames.size())), center, Vector2(274, 238) * _s, face, 0.0, Color(1, 1, 1, alpha))
+		var size := Vector2(288, 244)
+		var offset := Vector2(94, -87)
+		match kind:
+			"dragon":
+				size = Vector2(436, 490)
+				offset = Vector2(0, -208)
+			"blue_coffin", "freeze", "shatter", "dragon_prison":
+				size = Vector2(280, 280)
+				offset = Vector2(0, -112)
+			"cold_eye":
+				size = Vector2(maxf(720.0, _viewport.size.x / _s), 282)
+				offset = Vector2(size.x * 0.39, -110)
+			"frost", "immortal_burial":
+				size = Vector2(470, 398)
+				offset = Vector2(110, -150)
+			"frost_mirror", "serpent_mirror":
+				offset = Vector2(36, -78)
+		var center := feet + Vector2(offset.x * face, offset.y) * _s
+		_draw_vfx_frame(canvas, sheet, mini(frames.size() - 1, int(t * frames.size())), center, size * _s, face, 0.0, Color(1, 1, 1, alpha))
+		if kind not in ["dragon", "frost", "shatter"]:
+			return
 	if kind in ["dragon", "frost", "river"]:
 		_draw_pixel_ring(canvas, feet, (44.0 + 240.0 * t) * _s, 1.0, Color(hue, alpha), burst.age)
-		var center := feet - Vector2(0, 180) * _s
-		var art := "stage5c/E-vfx-lg-awakening-pillar" if dragon else ""
-		if _atlases.has(art):
-			var pillar_frames: Array = _atlases[art]
-			_draw_vfx_frame(canvas, art, mini(pillar_frames.size() - 1, int(t * pillar_frames.size())), center, Vector2(338, 510) * _s, face, 0.0, Color(1, 1, 1, alpha))
-		for i in 10:
-			var dx := sin(float(i) * 1.7 + t * 7.0) * (28.0 + t * 50.0)
-			var top := (267.0 + float(i % 4) * 51.0) * minf(1.0, t * 6.0 + 0.25)
-			_draw_ice_shard(canvas, feet + Vector2(dx, -top * 0.52) * _s, Vector2(6 + i % 3 * 4, top * 0.55) * _s, Color(hue.lerp(light, float(i % 3) * 0.30), alpha * 0.8))
+		if frames.is_empty():
+			for i in 10:
+				var dx := sin(float(i) * 1.7 + t * 7.0) * (28.0 + t * 50.0)
+				var top := (267.0 + float(i % 4) * 51.0) * minf(1.0, t * 6.0 + 0.25)
+				_draw_ice_shard(canvas, feet + Vector2(dx, -top * 0.52) * _s, Vector2(6 + i % 3 * 4, top * 0.55) * _s, Color(hue.lerp(light, float(i % 3) * 0.30), alpha * 0.8))
 		if dragon:
-			var head := _w(burst.feet + Vector2(72 * face, -235.0 + t * 32.0))
-			var tex: Texture2D = preload("res://assets/sprites/enhanced/S10-dragon-qi-head.png")
-			canvas.draw_set_transform(head, 0.0, Vector2(face, 1))
-			canvas.draw_texture_rect(tex, Rect2(Vector2(-112, -74) * _s, Vector2(224, 148) * _s), false, Color(1.0, 0.7, 1.0, alpha))
-			canvas.draw_set_transform(Vector2.ZERO)
 			for i in 11:
 				var dx := (float(i) - 5.0) * 34.0 * t
 				var crack := PackedVector2Array([feet, feet + Vector2(dx * 0.4, -7.0 * (i % 2)) * _s, feet + Vector2(dx * 0.73, 12.0) * _s, feet + Vector2(dx, 18.0 - i % 3 * 12.0) * _s])
 				canvas.draw_polyline(crack, Color("#1b111f", alpha), maxf(2.0, _pix * 2.1))
 				canvas.draw_polyline(crack, Color("#eeb966", alpha * 0.82), maxf(1.0, _pix * 0.70))
-			for i in 5:
-				var j := sin(float(i * 7 + int(burst.age) % 3) * 2.3)
-				var bolt := PackedVector2Array([feet + Vector2(j * 48, -360) * _s, feet + Vector2(j * 72 - 14, -255) * _s, feet + Vector2(j * 48 + 26, -256) * _s, feet + Vector2(j * 31 - 22, -114) * _s])
-				canvas.draw_polyline(bolt, Color(light, alpha * 0.88), maxf(2.0, _pix))
+			for i in 12:
+				var azimuth := float(i) * 2.399963 + t * 2.8
+				var height := fposmod(float(i * 49) + t * 820.0, 325.0)
+				var at := (feet + Vector2(cos(azimuth) * (36.0 + height * 0.22), -height) * _s).round()
+				var spark := Vector2(signf(sin(azimuth)) * (4.0 + float(i % 3) * 3.0), -11.0) * _s
+				canvas.draw_polyline(PackedVector2Array([at, at + spark * Vector2(0.78, 0.3),
+					at + spark * Vector2(0.28, 0.58), at + spark]), Color(light, alpha * 0.85), maxf(1.0, _pix))
 	elif kind in ["freeze", "blue_coffin"]:
 		_draw_ice_coffin(canvas, feet, alpha)
 		if kind == "blue_coffin":
@@ -3060,6 +3101,19 @@ func _draw_guard_shields(canvas: CanvasItem, front: bool) -> void:
 		var center := _w(Vector2(float(fighter.x), float(fighter.y) - 65.0))
 		var opacity := 0.66 if str(fighter.action) == "防御恢复" else 1.0
 		var pulse := float(_guard_pulse.get(idx, 0.0))
+		var ward_atlas := ""
+		if style == "frost":
+			ward_atlas = "stage5c/E-vfx-bnb-frost-mirror"
+		elif style == "baixiang":
+			ward_atlas = "stage5c/E-vfx-bnb2-baixiang-serpent"
+		if not ward_atlas.is_empty() and _atlases.has(ward_atlas):
+			if front:
+				var face: int = fighter.face
+				var position := center + Vector2(12.0 * face, -8.0) * _s
+				var cell := 3 + posmod(int(_current_tick / 7), 4)
+				_draw_vfx_frame(canvas, ward_atlas, cell, position, Vector2(230, 228) * _s * (1.0 + pulse * 0.08),
+					face, 0.0, Color(1, 1, 1, opacity * lerpf(0.42, 0.88, _fighter_guard_ratio(fighter))))
+			continue
 		DefenseFX.guard(canvas, center, _s * (1.0 + pulse * 0.08), int(fighter.face), _current_tick, front, style, DefenseFX.colors(config, style == "dragon_qi_barrier"), opacity, _fighter_guard_ratio(fighter))
 
 func _draw_guard_impacts(canvas: CanvasItem) -> void:

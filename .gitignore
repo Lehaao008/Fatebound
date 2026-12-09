@@ -12,5 +12,7 @@ handoff/**/*.mp4
 /build/Stage8-Windows/
 /build/Stage9-Windows/
 /build/Stage10-Windows/
+/build/Stage12-Windows/
+/build/stage12-*
 !assets/**/*.png
 !art/**/*.png

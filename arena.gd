@@ -1950,7 +1950,7 @@ func effects(side):
 			"frost_freeze", "frost_shatter":
 				var shattered: bool = e[0] == "frost_shatter"
 				if plugins.vfx != null:
-					plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), "shatter" if shattered else "freeze", a.face)
+					plugins.vfx.on_frost_state(a, str(e[1]), shattered)
 				impact_audio.play_effect("ice_shatter" if shattered else "ice_freeze")
 				if shattered:
 					freeze_ticks = maxi(freeze_ticks, 8)
@@ -1960,7 +1960,8 @@ func effects(side):
 			"awakening_burst":
 				var style: String = e[1]
 				if plugins.vfx != null:
-					plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), style, a.face)
+					var awakening_atlas := {"dragon": "E-vfx-lg2-dragon-pillar", "frost": "E-vfx-bnb2-dragon-breath"}
+					plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), style, a.face, awakening_atlas.get(style, ""))
 				theater.trigger_super_freeze("p%d:%s" % [side + 1, a.profile_id], 2, "【觉醒 · %s】" % a.display_name, style)
 				theater.set_freeze_focus(a.x)
 				impact_audio.play_awakening(style, "%d:%d:awakening" % [side, trace_tick])
@@ -2034,10 +2035,11 @@ func effects(side):
 				if cue != "":
 					impact_audio.play_effect(cue, "%d:%d:cast" % [side, a.cast_serial])
 				var kind: String = str(e[2].get("effect_kind", ""))
-				if kind != "" and plugins.vfx != null:
+				var normal: bool = a.is_normal_slot(str(e[1]))
+				var baked_normal: bool = normal and a.get_art_config().get("normal_fx_baked", false)
+				if not kind.is_empty() and kind != "blue_coffin" and not baked_normal and plugins.vfx != null:
 					plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), kind, a.face, str(e[2].get("effect_atlas", "")))
 				var sample=actor_pose(a)
-				var normal=a.is_normal_slot(str(e[1]))
 				var slot=str(e[1])
 				var canon_ward: bool = slot == "招2" and plugins.vfx != null and plugins.vfx.defense_style(a.profile_id).has("guard_style")
 				if a.movement.get("stage5c",false) and slot in ["招1","招2","招3","背身","砍技1","砍技2"] and not canon_ward:
@@ -2671,8 +2673,6 @@ func configured_strike(side: int, move: Dictionary, index: int) -> void:
 	var signed_gap: float = (b.x - a.x) * a.face
 	if (not move.get("omnidirectional", false) and signed_gap < -26.0) or absf(signed_gap) > reach or absf(b.y - a.y) > float(move.height):
 		return
-	if plugins.vfx != null:
-		plugins.vfx.on_stage12_burst(Vector2(b.x, b.y), str(move.effect_kind), a.face)
 	if int(move.get("freeze_ticks", 0)) > 0 and index > 0:
 		if move.get("shatter_requires_freeze", false) and int(b.ext.get("frozen_ticks", 0)) <= 0:
 			return
@@ -2941,7 +2941,10 @@ func layer(key,ratio):
 	for start in [-shift,800-shift]:tex(key,Rect2(start,stage_data.ground-554.15,800,600))
 func stage():
 	var pan=clampf((camera-1005.6)*stage_data.parallax.palace,-85,85)
-	if draw_stage_layers(stage_index,get_viewport_rect(),camera,scr(camera,22).y,projection_scale()):pass
+	var ground_y: float = scr(camera, 22).y
+	if stage_data.get("layers", {}).has("pixel_layer_anchors"):
+		ground_y -= camera_rig.get_impact_offset().y
+	if draw_stage_layers(stage_index,get_viewport_rect(),camera,ground_y,projection_scale()):pass
 	elif pics.has("stage_"+stage_data.id):
 		draw_stage_plate(stage_index,Rect2(-90-pan,-22,980,600))
 	else:
@@ -2957,7 +2960,12 @@ func stage():
 		var height: float = float(platform.get("art_height", 42.0)) * projection_scale()
 		var lip := Rect2(left, Vector2(width, height))
 		if pics.has(platform.get("art", "")):
-			pixel_tex(platform.art, lip)
+			if stage_data.layers.has("pixel_layer_anchors"):
+				var texture: Texture2D = pics[platform.art]
+				var source := camera_rig.platform_pixel_source(texture, lip.size / projection_scale())
+				draw_texture_rect_region(texture, lip, source)
+			else:
+				pixel_tex(platform.art, lip)
 		else:
 			draw_rect(lip, Color("#364554"))
 			draw_rect(Rect2(left, Vector2(width, 2.0)), Color("#d1bd8c"))

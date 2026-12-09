@@ -1544,9 +1544,10 @@ def gate_11_zero_size_drift(scale_log: Optional[Path]) -> GateResult:
         pattern = r"^STAGE5C_HEIGHT (\w+) (\S+) frames=(\d+) idle=([0-9.]+) low=([0-9.]+) high=([0-9.]+) drift=([0-9.eE+-]+) atlas=(\S+)(?: landmark_frames=\d+)?$"
         rows = re.findall(pattern, log, re.M)
         slots = ("站立", "跳", "被打", *NORMAL_6_SLOTS)
-        expected = {(name, action) for name in ALL_PROFILES for action in slots}
-        if {(row[0], row[1]) for row in rows} != expected or "STAGE5C_SCALE_PASS 45/45" not in log:
-            res.errors.append("缺少五形态 45 组 Godot 实际渲染缩放与不透明像素高度")
+        expected = {(name, action) for name in (*ALL_PROFILES, "bnb", "bnb2") for action in slots}
+        marker = f"STAGE5C_SCALE_PASS {len(expected)}/{len(expected)}"
+        if {(row[0], row[1]) for row in rows} != expected or marker not in log:
+            res.errors.append(f"缺少 {len(expected)} 组 Godot 实际渲染缩放与像素高度")
         maximum = 0.0
         for name, action, frames, idle, low, high, drift, atlas in rows:
             idle, low, high, drift = map(float, (idle, low, high, drift))
@@ -1555,7 +1556,7 @@ def gate_11_zero_size_drift(scale_log: Optional[Path]) -> GateResult:
             if idle <= 0 or low <= 0 or high < low or int(frames) < 1 or abs(actual-drift) > 1e-5 or actual > MAX_SIZE_DRIFT_RATIO:
                 res.errors.append(f"{name} {action} {atlas}: 运行时高度差 {actual:.2%}，上限 5%")
         if not res.errors:
-            res.details.append(f"45/45 组运行时姿态通过，最大逐帧高度差 {maximum:.2%}")
+            res.details.append(f"{len(expected)}/{len(expected)} 组运行时姿态通过，最大逐帧高度差 {maximum:.2%}")
     except (OSError, ValueError, ZeroDivisionError) as exc:
         res.errors.append(f"运行时高度报告无效: {exc}")
     res.passed = not res.errors

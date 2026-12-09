@@ -4,21 +4,21 @@
     "D01": {
       "source_sha256": "f5b56a5e4341f3376a07c5f643400a60e0ad25c2365ff13f34d338027803783a",
       "runtime_sha256": {
-        "tianting-far": "170d6e58f66adbd52cf0923bb3192b04c8f2e82f903c388c1ea2cb687939a38a"
+        "tianting-far": "1bab1142933ed2704fbdba6a88ddd3a837265f22cebcaef3b68ff13e07f7ec4e"
       },
       "alpha_check": "opaque"
     },
     "D02": {
       "source_sha256": "607e52cdde30442315d8c3d107146e6eb1d5deec79d3491871b262b310e98bd8",
       "runtime_sha256": {
-        "tianting-mid": "2a79db5003241cde554e211921298271e12241221feab0c9dd909a79c424913c"
+        "tianting-mid": "5ff126c1de22d8033d7c2d3a2e43ddcf105b389dafd0040edbd11379d51bdafe"
       },
       "alpha_check": "open_center"
     },
     "D03": {
       "source_sha256": "da5b7a544dbd6b95de8d7394bbde8685a0155bf6cf0aa5517065726c263c4dcb",
       "runtime_sha256": {
-        "tianting-ground": "2b77e988114a785d6a4374450968f3eedb1a5e00f46efac5a2c05a8eb7184db5"
+        "tianting-ground": "6eada26955d63823b68f50b8cc3472c9e5fffe610186a4edb640a6f42050f020"
       },
       "alpha_check": "ground"
     },

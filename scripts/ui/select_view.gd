@@ -338,7 +338,7 @@ func _draw_portrait_tablet(canvas: CanvasItem, arena, router, side: int, roster:
 		var forms: Array = entry.get("forms", [])
 		var form: Dictionary = forms[clampi(int(form_preview[side]), 0, forms.size() - 1)] if not forms.is_empty() else {}
 		var form_id := str(form.get("id", entry_id))
-		var tex: Texture2D = arena.pics.get("stage4/" + form_id + "-select")
+		var tex: Texture2D = arena.pics.get(arena.profile_select(form_id))
 		if tex == null:
 			tex = arena.pics.get("stage4/" + entry_id + "-select")
 		if tex == null:
@@ -393,7 +393,7 @@ func _draw_portrait_tablet(canvas: CanvasItem, arena, router, side: int, roster:
 		var cell := Rect2(rect.position.x + 12 + i * 64, rect.end.y - 58, 60, 46)
 		var entry: Dictionary = assists[i]
 		P.draw_jade_tablet(canvas, cell, T.BG_SLOT, side_accent if i == chosen_a else T.HAIRLINE_GOLD, Color.TRANSPARENT, T.CHAMFER_XS, false)
-		var tex: Texture2D = arena.pics.get(arena.mugshot(str(entry.get("id", ""))))
+		var tex: Texture2D = arena.pics.get(arena.profile_face(str(entry.get("id", ""))))
 		if tex != null:
 			canvas.draw_texture_rect(tex, Rect2(cell.position + Vector2(17, 3), Vector2(26, 26)), false)
 		P.draw_centered_text(canvas, font, Rect2(cell.position + Vector2(0, 29), Vector2(60, 15)), str(entry.get("name", "")), 10, T.TEXT_PRIMARY)
@@ -439,9 +439,9 @@ func _draw_menu_item(canvas: CanvasItem, arena, router, index: int, m: Array, ro
 			P.draw_centered_text(canvas, titlefont, face_rect, "?", 26, T.ACCENT_GOLD_BRIGHT)
 		else:
 			var entry: Dictionary = roster[int(cmd.trim_prefix("pick"))]
-			var tex: Texture2D = arena.pics.get(arena.mugshot(str(entry.get("id", ""))))
+			var tex: Texture2D = arena.pics.get(arena.profile_face(str(entry.get("id", ""))))
 			if tex == null:
-				tex = arena.pics.get(arena.mugshot(str(entry.get("base_id", ""))))
+				tex = arena.pics.get(arena.profile_face(str(entry.get("base_id", ""))))
 			if tex != null:
 				canvas.draw_texture_rect(tex, face_rect, false)
 			else:
@@ -458,7 +458,7 @@ func _draw_menu_item(canvas: CanvasItem, arena, router, index: int, m: Array, ro
 		var a_idx := int(cmd.trim_prefix("assist"))
 		var entry: Dictionary = assists[a_idx]
 		P.draw_jade_tablet(canvas, rect, T.BG_PANEL, T.HAIRLINE_GOLD_ACTIVE if active else T.HAIRLINE_GOLD, Color.TRANSPARENT, T.CHAMFER_XS, active)
-		var tex: Texture2D = arena.pics.get(arena.mugshot(str(entry.get("id", ""))))
+		var tex: Texture2D = arena.pics.get(arena.profile_face(str(entry.get("id", ""))))
 		if tex != null:
 			canvas.draw_texture_rect(tex, Rect2(rect.position + Vector2(7, 8), Vector2(30, 30)), false)
 		P.draw_pixel_text(canvas, font, rect.position + Vector2(42, 21), str(m[0]), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 45, 12, T.TEXT_PRIMARY)

@@ -1,6 +1,26 @@
 {
   "revision": 5,
   "profiles": {
+    "bnb": {
+      "world_standing_height": 120.0,
+      "native_reference_px": 182,
+      "px_to_world": 0.69,
+      "v4_atlas_scale": 1.0,
+      "fallback_atlas_scale": 1.25,
+      "legacy_root": [64, 105],
+      "idle_reference": {},
+      "atlases": {}
+    },
+    "bnb2": {
+      "world_standing_height": 123.0,
+      "native_reference_px": 183,
+      "px_to_world": 0.69,
+      "v4_atlas_scale": 1.0,
+      "fallback_atlas_scale": 1.25,
+      "legacy_root": [64, 105],
+      "idle_reference": {},
+      "atlases": {}
+    },
     "fy": {
       "world_standing_height": 120.0,
       "legacy_root": [

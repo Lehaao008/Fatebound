@@ -49,7 +49,7 @@ STRESS_REPORT_CANDIDATES = (
 
 
 def gate_02_stage6_run(root, sprites):
-    result = legacy.GateResult(2, "五形态跑步/起停转身：紧凑步幅 54~92px、下盘宽 ≥ 36px、前倾 14°~28°、接地/骨盆/换步", True)
+    result = legacy.GateResult(2, "七形态跑步/起停转身：紧凑步幅 54~92px、下盘宽 ≥ 36px、前倾 14°~28°、接地/骨盆/换步", True)
     for profile in run_cycle.FORMS:
         for action in ("run", "move-trans"):
             try:
@@ -58,7 +58,7 @@ def gate_02_stage6_run(root, sprites):
                 result.errors.append(f"E-{profile}-{action}: {exc}")
     result.passed = not result.errors
     if result.passed:
-        # 10 张图集共 160 格。文案严格跟随实际在跑的校验器版本，杜绝「门禁说 A、脚本查 B」。
+        # 14 张图集共 224 格。文案严格跟随实际在跑的校验器版本，杜绝「门禁说 A、脚本查 B」。
         try:
             rc_src = Path(run_cycle.__file__).read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -69,11 +69,11 @@ def gate_02_stage6_run(root, sprites):
         )
         if modern:
             result.details.append(
-                "10 张图集共 160 格通过。S1 紧凑步幅 54~92px、下盘宽度 ≥ 36px、前倾 14°~28°、接地/骨盆/换步全绿"
+                "14 张图集共 224 格通过。S1 紧凑步幅 54~92px、下盘宽度 ≥ 36px、前倾 14°~28°、接地/骨盆/换步全绿"
             )
         else:
             result.details.append(
-                "10 张图集共 160 格通过。S1 规范口径 = 紧凑步幅 54~92px / 下盘宽 ≥ 36px / 前倾 14°~28°；"
+                "14 张图集共 224 格通过。S1 规范口径 = 紧凑步幅 54~92px / 下盘宽 ≥ 36px / 前倾 14°~28°；"
                 "当前 check-run-cycle.py 仍为旧阈值（支撑脚行程 ≥ 120px、骨盆 ≤ 6px、前倾 ≤ 18°），"
                 "待 S1 移交该脚本后自动切换口径（本门禁不自行放宽校验）"
             )
@@ -582,9 +582,9 @@ def anti_tautology_scale_contract(scale_log):
     if not log:
         errors.append("缺少 --scale-log：反自欺身高门禁没有本次真实运行记录")
         return errors, details
-    if "STAGE5C_REALHEIGHT_PASS 5/5" not in log:
+    if "STAGE5C_REALHEIGHT_PASS 7/7" not in log:
         errors.append(
-            "scale-log 缺少 STAGE5C_REALHEIGHT_PASS 5/5：连续六连斩真实像素高度门禁未通过，"
+            "scale-log 缺少 STAGE5C_REALHEIGHT_PASS 7/7：连续六连斩真实像素高度门禁未通过，"
             "或日志来自未带该门禁的旧脚本（必须用当前 tools/qa-stage5c-scale.gd 重跑）"
         )
     elif "STAGE5C_REALHEIGHT " not in log:
@@ -594,7 +594,7 @@ def anti_tautology_scale_contract(scale_log):
             "scale-log 缺少 STAGE5C_CAMERA_EDGE_PASS：S6 拒签第 6 项（1202 wpx 极端间距 1P 脱框）回归未通过"
         )
     if not errors:
-        details.append("连续六连斩真实像素高度 5/5、镜头极端间距回归均实测通过")
+        details.append("连续六连斩真实像素高度 7/7、镜头极端间距回归均实测通过")
     return errors, details
 
 
@@ -630,8 +630,15 @@ def strike_preference_contract(root):
         errors.append(
             "以下普攻表未声明 prefer_strike=true（连段起手会回放 link 直立桥接格）: " + ", ".join(off)
         )
+    try:
+        bnb_forms = json.loads(legacy.read_text(root / "data/fighters/bnb/manifest.json"))["forms"]
+        preferred = {form["id"] for form in bnb_forms if form["art"].get("prefer_strike") is True}
+        if preferred != {"bnb", "bnb2"}:
+            errors.append("白凝冰双形态未注册 prefer_strike")
+    except (OSError, ValueError, KeyError) as exc:
+        errors.append(f"读取白凝冰动作配置失败: {exc}")
     if not errors:
-        details.append("30/30 张 E-*-j1..j6 均已声明 prefer_strike=true（连段起手强制走压身格）")
+        details.append("42/42 张普攻图集的连段起手使用压身攻击格")
     return errors, details
 
 

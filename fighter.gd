@@ -1816,7 +1816,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	if shatter and (not guard or broken):
 		clear_frost()
 		power += 52.0
-		signal_fx.append(["frost_shatter"])
+		signal_fx.append(["frost_shatter", hit_pid])
 	var raw_kb = h.get("knockback", cast_move.get("knockback", null)) if stage5c else null
 	var analyze=counter_handler != null and counter_handler.should_analyze_special(self, slot, guard)
 	var counter_armor=counter_handler != null and counter_handler.has_counter_armor(self)
@@ -1841,7 +1841,7 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 		not guard or broken, non_lethal_chip)
 	clean_hit=not guard or broken
 	if clean_hit and not shatter:
-		apply_frost(int(frost.get("frost_stacks", 0)), int(frost.get("freeze_ticks", 0)))
+		apply_frost(int(frost.get("frost_stacks", 0)), int(frost.get("freeze_ticks", 0)), hit_pid)
 	if clean_hit:hurt_alternator=(hurt_alternator if stun>0 else 0)+1
 	if movement.get("stage5a",false):
 		var qe: Dictionary = qi_cfg()
@@ -1977,7 +1977,7 @@ func clear_frost() -> void:
 	ext.erase("frost_stacks")
 	ext.erase("frost_mark_ticks")
 
-func apply_frost(stacks: int, force_ticks: int = 0) -> void:
+func apply_frost(stacks: int, force_ticks: int = 0, source_form: String = "") -> void:
 	if hp <= 0.0 or (stacks <= 0 and force_ticks <= 0) or int(ext.get("frozen_ticks", 0)) > 0:
 		return
 	var total := mini(3, int(ext.get("frost_stacks", 0)) + stacks)
@@ -1987,7 +1987,7 @@ func apply_frost(stacks: int, force_ticks: int = 0) -> void:
 		return
 	ext["frozen_ticks"] = clampi(force_ticks, 28, 38) if force_ticks > 0 else 32
 	ext.erase("awakening_ticks")
-	signal_fx.append(["frost_freeze"])
+	signal_fx.append(["frost_freeze", source_form])
 
 func tick_frost() -> bool:
 	var frozen := int(ext.get("frozen_ticks", 0))

@@ -410,6 +410,12 @@ func _shake_offset() -> Vector2:
 
 ## 舞台三层：far / mid 为背景视差层（以地平线为锚点向上绘制、高度随 projection 光学耦合、横向镜像平铺），
 ## ground 为 1:1 世界锁定层（parallax = 1.0、高度取 ground_world_height、与 scr() 同一套投影 → 脚底永不打滑）。
+const STAGE_PIXEL_WORLD_SIZE := 122.0 / 176.0
+
+func platform_pixel_source(texture: Texture2D, world_size: Vector2) -> Rect2:
+	var source_size := world_size / STAGE_PIXEL_WORLD_SIZE
+	return Rect2(Vector2((texture.get_width() - source_size.x) * 0.5, 0.0), source_size)
+
 func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0):
 	var stage=arena.stages[index]
 	var art=stage.layers
@@ -426,7 +432,12 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 	var camera_x=anchor if is_equal_approx(float(stage_camera),LEGACY_CENTER) else roundf(float(stage_camera))
 	var ground_index=int(art.get("ground_index",art["keys"].size()-1))
 	var pan_limit=float(art.get("pan_limit",stage.get("pan_limit",1200.0)))
+	var pixel_anchors: Array = art.get("pixel_layer_anchors", [])
 	for layer_index in art["keys"].size():
+		if layer_index < pixel_anchors.size():
+			_draw_pixel_stage_layer(stage, layer_index, ground_index, float(pixel_anchors[layer_index]),
+				destination, scale, frame, float(stage_camera), camera_x, float(ground), float(projection), impact_ofs)
+			continue
 		var texture=arena.pics[art["keys"][layer_index]]
 		var aspect=float(texture.get_width())/float(texture.get_height())
 		if layer_index==ground_index:
@@ -454,6 +465,45 @@ func draw_stage_layers(index, destination, stage_camera, ground, projection=1.0)
 				_draw_sky_fill(texture,destination,scale,top)
 			_tile_row(texture,frame.x*0.5-pan+roundf(shake_x*(0.5 if is_mid else 0.2))-tile_w*0.5,tile_w,top,height,baseline,horizon,false,destination,scale)
 	return true
+
+func _draw_pixel_stage_layer(stage: Dictionary, layer: int, ground_index: int, anchor_row: float,
+		destination: Rect2, scale: Vector2, frame: Vector2, stage_camera: float, camera_x: float,
+		ground: float, projection: float, impact: Vector2) -> void:
+	var art: Dictionary = stage.layers
+	var texture: Texture2D = arena.pics[art["keys"][layer]]
+	var is_ground := layer == ground_index
+	var is_mid := layer > 0 and not is_ground
+	var stage_x := stage_anchor(stage)
+	var texel := STAGE_PIXEL_WORLD_SIZE * projection * (1.0 if is_ground else 2.0)
+	var size := texture.get_size()
+	var tile_w := size.x * texel
+	var horizon := ground + (impact.y if is_ground else roundf(impact.y * (0.55 if is_mid else 0.25)))
+	var top := horizon - anchor_row * texel
+	var origin: float
+	if is_ground:
+		draw_corner_totems(stage, destination, camera_x, horizon, projection, impact.x)
+		origin = roundf(frame.x * 0.5 + (stage_x - camera_x) * projection * float(art.get("ground_parallax", ground_parallax)) + impact.x - tile_w * 0.5)
+	else:
+		var parallax: Array = art.get("parallax", arena.stage3a.get("wangting_parallax", []))
+		var factor := float(parallax[layer]) if layer < parallax.size() else 0.0
+		var limit := float(art.get("pan_limit", stage.get("pan_limit", 1200.0)))
+		var pan := clampf((stage_camera - stage_x) * factor, -limit, limit) * projection
+		origin = frame.x * 0.5 - pan + roundf(impact.x * (0.5 if is_mid else 0.2)) - tile_w * 0.5
+		if layer == 0:
+			_draw_sky_fill(texture, destination, scale, top)
+	_tile_row(texture, origin, tile_w, top, size.y * texel, 0.0, horizon, false, destination, scale)
+	if not is_ground:
+		return
+	# Continue the opaque floor at the same sampling scale and tile phase.
+	var strip := Rect2(0.0, anchor_row, size.x, size.y - anchor_row)
+	var strip_h := strip.size.y * texel
+	var bottom := top + size.y * texel
+	var first := floori(-origin / tile_w)
+	var last := floori((frame.x - origin) / tile_w)
+	for row in ceili(maxf(0.0, frame.y - bottom) / strip_h):
+		for column in range(first, last + 1):
+			var target := Rect2(origin + column * tile_w, bottom + row * strip_h, tile_w, strip_h)
+			draw_layer(texture, target, strip, destination, scale, posmod(column, 2) == 1, row % 2 == 0)
 
 ## far 上缘之上的天空渐变：下缘取 far 贴图首行均值（与贴图上缘无缝），向上渐深至屏幕顶端。
 func _draw_sky_fill(texture: Texture2D, destination: Rect2, scale: Vector2, top: float) -> void:
@@ -514,19 +564,20 @@ func stage_anchor(stage) -> float:
 	var right=float(stage.get("right",2047.0))
 	return (left+right)*0.5 if right-left>=WIDE_STAGE_MIN else LEGACY_CENTER
 
-func draw_layer(texture, world: Rect2, texture_rect: Rect2, destination: Rect2, scale: Vector2, mirror: bool = false):
+func draw_layer(texture, world: Rect2, texture_rect: Rect2, destination: Rect2, scale: Vector2, mirror: bool = false, mirror_y: bool = false):
 	var visible=world.intersection(Rect2(Vector2.ZERO,destination.size/scale))
 	if not visible.has_area():return
 	var ratio=texture_rect.size/world.size
-	var source_y=texture_rect.position.y+(visible.position.y-world.position.y)*ratio.y
-	var target=Rect2(destination.position+visible.position*scale,visible.size*scale)
-	if not mirror:
-		var source=Rect2(Vector2(texture_rect.position.x+(visible.position.x-world.position.x)*ratio.x,source_y),visible.size*ratio)
-		arena.draw_texture_rect_region(texture,target,source)
+	var source_x = texture_rect.end.x - (visible.end.x - world.position.x) * ratio.x if mirror else texture_rect.position.x + (visible.position.x - world.position.x) * ratio.x
+	var source_y = texture_rect.end.y - (visible.end.y - world.position.y) * ratio.y if mirror_y else texture_rect.position.y + (visible.position.y - world.position.y) * ratio.y
+	var target := Rect2(destination.position + visible.position * scale, visible.size * scale)
+	var source := Rect2(Vector2(source_x, source_y), visible.size * ratio)
+	if not mirror and not mirror_y:
+		arena.draw_texture_rect_region(texture, target, source)
 		return
-	var source_x=texture_rect.end.x-(visible.end.x-world.position.x)*ratio.x
-	arena.draw_set_transform(Vector2(target.end.x,target.position.y),0,Vector2(-1,1))
-	arena.draw_texture_rect_region(texture,Rect2(Vector2.ZERO,target.size),Rect2(Vector2(source_x,source_y),visible.size*ratio))
+	var origin := Vector2(target.end.x if mirror else target.position.x, target.end.y if mirror_y else target.position.y)
+	arena.draw_set_transform(origin, 0, Vector2(-1 if mirror else 1, -1 if mirror_y else 1))
+	arena.draw_texture_rect_region(texture, Rect2(Vector2.ZERO, target.size), source)
 	arena.draw_set_transform(Vector2.ZERO)
 
 ## 版边图腾 E-vfx-stage-corner-totems（512×512，4×3=12 帧）：x 缺省 140 / 3060（stages.json 可覆盖），脚踩地平线，

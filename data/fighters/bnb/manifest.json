@@ -55,7 +55,7 @@
           "normal_top": -96,
           "normal_height": 67,
           "sfx_cue": "ice_slash",
-          "effect_atlas": "E-vfx-bnb-j1"
+          "effect_atlas": "E-vfx-bnb-ice-arc"
         },
         "砍2": {
           "slot": "砍2",
@@ -105,7 +105,7 @@
           "normal_top": -96,
           "normal_height": 67,
           "sfx_cue": "ice_slash",
-          "effect_atlas": "E-vfx-bnb-j2"
+          "effect_atlas": "E-vfx-bnb-ice-arc"
         },
         "砍3": {
           "slot": "砍3",
@@ -155,7 +155,7 @@
           "normal_top": -96,
           "normal_height": 67,
           "sfx_cue": "ice_slash",
-          "effect_atlas": "E-vfx-bnb-j3"
+          "effect_atlas": "E-vfx-bnb-ice-burst"
         },
         "砍4": {
           "slot": "砍4",
@@ -205,7 +205,7 @@
           "normal_top": -96,
           "normal_height": 67,
           "sfx_cue": "ice_slash",
-          "effect_atlas": "E-vfx-bnb-j4"
+          "effect_atlas": "E-vfx-bnb-ice-arc"
         },
         "砍5": {
           "slot": "砍5",
@@ -255,7 +255,7 @@
           "normal_top": -96,
           "normal_height": 67,
           "sfx_cue": "ice_slash",
-          "effect_atlas": "E-vfx-bnb-j5"
+          "effect_atlas": "E-vfx-bnb-ice-arc"
         },
         "砍6": {
           "slot": "砍6",
@@ -305,7 +305,7 @@
           "normal_top": -96,
           "normal_height": 67,
           "sfx_cue": "ice_slash",
-          "effect_atlas": "E-vfx-bnb-j6"
+          "effect_atlas": "E-vfx-bnb-ice-burst"
         },
         "跳砍": {
           "slot": "跳砍",
@@ -337,7 +337,7 @@
           "qi": 0,
           "emitter_anchor": "right_hand",
           "sfx_cue": "ice_slash",
-          "effect_atlas": "E-vfx-bnb-kj"
+          "effect_atlas": "E-vfx-bnb-ice-arc"
         },
         "背身": {
           "slot": "背身",
@@ -345,7 +345,7 @@
           "name": "霜牙挑空",
           "style": "profile_action",
           "effect_kind": "frost_uppercut",
-          "body_pose": "sj",
+          "body_pose": "guard",
           "startup": 11,
           "active": 4,
           "recovery": 19,
@@ -370,7 +370,7 @@
           "emitter_anchor": "right_hand",
           "sfx_cue": "ice_slash",
           "launch": -17,
-          "effect_atlas": "E-vfx-bnb-sj"
+          "effect_atlas": "E-vfx-bnb-ice-spikes"
         },
         "砍技2": {
           "slot": "砍技2",
@@ -378,7 +378,7 @@
           "name": "踏霜瞬斩",
           "style": "configured_strike",
           "effect_kind": "frost_dash",
-          "body_pose": "wj",
+          "body_pose": "jk",
           "startup": 10,
           "active": 3,
           "recovery": 17,
@@ -403,7 +403,7 @@
           "emitter_anchor": "right_hand",
           "cross_distance": 92,
           "sfx_cue": "ice_slash",
-          "effect_atlas": "E-vfx-bnb-wj"
+          "effect_atlas": "E-vfx-bnb-ice-burst"
         },
         "招1": {
           "slot": "招1",
@@ -411,7 +411,7 @@
           "name": "冰锥齐射",
           "style": "configured_strike",
           "effect_kind": "ice_bolts",
-          "body_pose": "u",
+          "body_pose": "guard",
           "startup": 12,
           "active": 6,
           "recovery": 17,
@@ -438,7 +438,7 @@
           "emitter_anchor": "right_hand",
           "projectile_speed": 52,
           "sfx_cue": "ice_bolt",
-          "effect_atlas": "E-vfx-bnb-u"
+          "effect_atlas": "E-vfx-bnb-icicle-barrage"
         },
         "招2": {
           "slot": "招2",
@@ -446,7 +446,7 @@
           "name": "霜妖寒袭",
           "style": "configured_strike",
           "effect_kind": "frost_mirror",
-          "body_pose": "su",
+          "body_pose": "guard",
           "startup": 4,
           "active": 11,
           "recovery": 24,
@@ -468,7 +468,7 @@
           "qi": 0,
           "emitter_anchor": "right_hand",
           "sfx_cue": "ice_mist",
-          "effect_atlas": "E-vfx-bnb-su"
+          "effect_atlas": "E-vfx-bnb-frost-mirror"
         },
         "招3": {
           "slot": "招3",
@@ -476,7 +476,7 @@
           "name": "冰刃风暴",
           "style": "configured_strike",
           "effect_kind": "ice_vortex",
-          "body_pose": "wu",
+          "body_pose": "i",
           "startup": 18,
           "active": 30,
           "recovery": 22,
@@ -504,7 +504,7 @@
           "emitter_anchor": "right_hand",
           "sfx_cue": "ice_vortex",
           "movement_step": 8,
-          "effect_atlas": "E-vfx-bnb-wu"
+          "effect_atlas": "E-vfx-bnb-blade-storm"
         },
         "必杀": {
           "slot": "必杀",
@@ -538,7 +538,7 @@
           "qi": 100,
           "emitter_anchor": "right_hand",
           "sfx_cue": "ice_columns",
-          "effect_atlas": "E-vfx-bnb-i"
+          "effect_atlas": "E-vfx-bnb-frost-storm"
         },
         "超必杀": {
           "slot": "超必杀",
@@ -571,7 +571,7 @@
           "emitter_anchor": "right_hand",
           "cross_distance": 105,
           "sfx_cue": "ice_mist",
-          "effect_atlas": "E-vfx-bnb-si"
+          "effect_atlas": "E-vfx-bnb-frost-sigil"
         },
         "上必杀": {
           "slot": "上必杀",
@@ -607,7 +607,7 @@
           "sfx_cue": "ice_freeze",
           "projectile_speed": 58,
           "projectile_first_only": true,
-          "effect_atlas": "E-vfx-bnb-wi",
+          "effect_atlas": "E-vfx-bnb-bluebird-coffin",
           "shatter_requires_freeze": true
         }
       },
@@ -624,13 +624,24 @@
       },
       "art": {
         "locomotion_family": "bnb",
-        "mugshot": "faces/bnb",
+        "mugshot": "bnb/avatar_bnb_128",
         "cutin": "E-cutin-bnb-hq",
-        "select": "portraits/big_bnb",
-        "victory": "portraits/win_bnb",
+        "select": "bnb/portrait_bnb_512",
+        "victory": "bnb/portrait_bnb_512",
         "native_body": true,
         "short_form_label": "冰魄",
-        "form_label": "北冥冰魄体"
+        "form_label": "北冥冰魄体",
+        "effect_cell": 512,
+        "peak_cell": {
+          "1": 2,
+          "2": 2,
+          "3": 2,
+          "4": 2,
+          "5": 5,
+          "6": 2
+        },
+        "prefer_strike": true,
+        "normal_fx_baked": true
       },
       "vfx": {
         "guard_style": "frost",
@@ -712,7 +723,7 @@
           "normal_top": -99,
           "normal_height": 74,
           "sfx_cue": "ice_heavy",
-          "effect_atlas": "E-vfx-bnb2-j1"
+          "effect_atlas": "E-vfx-bnb2-sword-qi"
         },
         "砍2": {
           "slot": "砍2",
@@ -762,7 +773,7 @@
           "normal_top": -99,
           "normal_height": 74,
           "sfx_cue": "ice_heavy",
-          "effect_atlas": "E-vfx-bnb2-j2"
+          "effect_atlas": "E-vfx-bnb2-sword-qi"
         },
         "砍3": {
           "slot": "砍3",
@@ -815,7 +826,7 @@
             14
           ],
           "sfx_cue": "ice_heavy",
-          "effect_atlas": "E-vfx-bnb2-j3"
+          "effect_atlas": "E-vfx-bnb2-sword-qi"
         },
         "砍4": {
           "slot": "砍4",
@@ -865,7 +876,7 @@
           "normal_top": -99,
           "normal_height": 74,
           "sfx_cue": "ice_heavy",
-          "effect_atlas": "E-vfx-bnb2-j4"
+          "effect_atlas": "E-vfx-bnb2-sword-qi"
         },
         "砍5": {
           "slot": "砍5",
@@ -918,7 +929,7 @@
             16
           ],
           "sfx_cue": "ice_heavy",
-          "effect_atlas": "E-vfx-bnb2-j5"
+          "effect_atlas": "E-vfx-bnb2-sword-qi"
         },
         "砍6": {
           "slot": "砍6",
@@ -971,7 +982,7 @@
             18
           ],
           "sfx_cue": "ice_heavy",
-          "effect_atlas": "E-vfx-bnb2-j6"
+          "effect_atlas": "E-vfx-bnb2-sword-qi"
         },
         "跳砍": {
           "slot": "跳砍",
@@ -1003,7 +1014,7 @@
           "qi": 0,
           "emitter_anchor": "right_hand",
           "sfx_cue": "ice_heavy",
-          "effect_atlas": "E-vfx-bnb2-kj"
+          "effect_atlas": "E-vfx-bnb2-sword-qi"
         },
         "背身": {
           "slot": "背身",
@@ -1011,7 +1022,7 @@
           "name": "龙人寒柱升龙",
           "style": "profile_action",
           "effect_kind": "dragon_column",
-          "body_pose": "sj",
+          "body_pose": "guard",
           "startup": 13,
           "active": 14,
           "recovery": 21,
@@ -1037,7 +1048,7 @@
           "emitter_anchor": "right_hand",
           "sfx_cue": "ice_heavy",
           "launch": -24,
-          "effect_atlas": "E-vfx-bnb2-sj"
+          "effect_atlas": "E-vfx-bnb2-frost-prison"
         },
         "砍技2": {
           "slot": "砍技2",
@@ -1045,7 +1056,7 @@
           "name": "白相化雾瞬杀",
           "style": "configured_strike",
           "effect_kind": "serpent_mist",
-          "body_pose": "wj",
+          "body_pose": "j4",
           "startup": 12,
           "active": 5,
           "recovery": 22,
@@ -1075,7 +1086,7 @@
             20
           ],
           "movement_step": 13,
-          "effect_atlas": "E-vfx-bnb2-wj"
+          "effect_atlas": "E-vfx-bnb2-mist"
         },
         "招1": {
           "slot": "招1",
@@ -1083,7 +1094,7 @@
           "name": "冷眼 · 极寒洞穿",
           "style": "configured_strike",
           "effect_kind": "cold_eye",
-          "body_pose": "u",
+          "body_pose": "guard",
           "startup": 17,
           "active": 8,
           "recovery": 23,
@@ -1108,7 +1119,7 @@
           "emitter_anchor": "right_hand",
           "freeze_ticks": 36,
           "sfx_cue": "ice_beam",
-          "effect_atlas": "E-vfx-bnb2-u"
+          "effect_atlas": "E-vfx-bnb2-cold-eye-beam"
         },
         "招2": {
           "slot": "招2",
@@ -1116,7 +1127,7 @@
           "name": "白相仙蛇迷津雾",
           "style": "configured_strike",
           "effect_kind": "serpent_mirror",
-          "body_pose": "su",
+          "body_pose": "guard",
           "startup": 6,
           "active": 14,
           "recovery": 27,
@@ -1138,7 +1149,7 @@
           "qi": 0,
           "emitter_anchor": "right_hand",
           "sfx_cue": "ice_mist",
-          "effect_atlas": "E-vfx-bnb2-su"
+          "effect_atlas": "E-vfx-bnb2-baixiang-serpent"
         },
         "招3": {
           "slot": "招3",
@@ -1146,7 +1157,7 @@
           "name": "冰魄仙剑纵横",
           "style": "configured_strike",
           "effect_kind": "immortal_waves",
-          "body_pose": "wu",
+          "body_pose": "i",
           "startup": 20,
           "active": 22,
           "recovery": 25,
@@ -1173,7 +1184,7 @@
           "emitter_anchor": "right_hand",
           "projectile_speed": 35,
           "sfx_cue": "ice_swordwave",
-          "effect_atlas": "E-vfx-bnb2-wu"
+          "effect_atlas": "E-vfx-bnb2-sword-qi"
         },
         "必杀": {
           "slot": "必杀",
@@ -1207,7 +1218,7 @@
           "qi": 100,
           "emitter_anchor": "right_hand",
           "sfx_cue": "ice_columns",
-          "effect_atlas": "E-vfx-bnb2-i"
+          "effect_atlas": "E-vfx-bnb2-frost-prison"
         },
         "超必杀": {
           "slot": "超必杀",
@@ -1240,7 +1251,7 @@
           "qi": 100,
           "emitter_anchor": "right_hand",
           "sfx_cue": "ice_mist",
-          "effect_atlas": "E-vfx-bnb2-si"
+          "effect_atlas": "E-vfx-bnb2-dragon-breath"
         },
         "上必杀": {
           "slot": "上必杀",
@@ -1276,7 +1287,7 @@
           "emitter_anchor": "right_hand",
           "omnidirectional": true,
           "sfx_cue": "ice_burial",
-          "effect_atlas": "E-vfx-bnb2-wi"
+          "effect_atlas": "E-vfx-bnb2-baixiang"
         }
       },
       "transform": {
@@ -1289,13 +1300,24 @@
       },
       "art": {
         "locomotion_family": "bnb2",
-        "mugshot": "faces/bnb2",
+        "mugshot": "bnb/avatar_bnb2_128",
         "cutin": "E-cutin-bnb2-hq",
-        "select": "portraits/big_bnb2",
-        "victory": "portraits/win_bnb2",
+        "select": "bnb/portrait_bnb2_512",
+        "victory": "bnb/portrait_bnb2_512",
         "native_body": true,
         "short_form_label": "白相",
-        "form_label": "赤角龙人 · 白相"
+        "form_label": "赤角龙人 · 白相",
+        "effect_cell": 512,
+        "peak_cell": {
+          "1": 5,
+          "2": 5,
+          "3": 7,
+          "4": 5,
+          "5": 5,
+          "6": 6
+        },
+        "prefer_strike": true,
+        "normal_fx_baked": true
       },
       "vfx": {
         "guard_style": "baixiang",

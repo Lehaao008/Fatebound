@@ -81,6 +81,9 @@ func check_awakening(lg: int, bnb: int) -> void:
 			expect(f.profile_id == original + "2" and f.qi == 0.0 and f.invul > 0, original + " 18-tick cost and immunity")
 			expect(arena.theater.is_freeze_active() and absf(f.x - opponent.x) > before_gap, original + " awakening theater and pushback")
 			expect(arena.plugins.vfx != null and not arena.plugins.vfx.stage12_bursts.is_empty(), original + " activation VFX instantiated")
+			if original == "lg":
+				expect(arena.plugins.vfx.stage12_bursts.back().get("atlas") == "E-vfx-lg2-dragon-pillar",
+					"LG2 awakening queues the authored 12-frame dragon pillar")
 			expect(f.replay_snapshot().ext.get("active_awakened", false), original + " activation snapshots")
 	print("STAGE12_AWAKENING checked default keyboard on both sides for FY/LG/BNB, cancellation, KJ and burst")
 
@@ -182,7 +185,11 @@ func check_moves_and_frost(bnb: int) -> void:
 	f.set_form_index(1)
 	var second: Dictionary = f.moves.duplicate(true)
 	for slot in SLOTS:
-		for field in ["move_id", "frames", "damage", "reach", "effect_kind"]:
+		for moves in [first, second]:
+			var art: String = "stage5c/" + str(moves[slot].get("effect_atlas", ""))
+			var frames: Array = arena.pixel_atlases.get(art, [])
+			expect(frames.size() == 12 and frames[0].get_size() == Vector2(512, 512), slot + " uses 12 authored VFX frames")
+		for field in ["move_id", "frames", "damage", "reach", "effect_kind", "effect_atlas"]:
 			expect(first[slot][field] != second[slot][field], "%s independent %s" % [slot, field])
 		for profile in [0, 1]:
 			reset_pair(bnb, 0, 67.0)

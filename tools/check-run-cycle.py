@@ -1,4 +1,5 @@
 """Validate Stage 7 S1 compact BVN sprint atlases and export their run cycles. Requires Pillow."""
+import argparse
 import json
 import math
 import statistics
@@ -8,7 +9,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-FORMS = {"fy": 176, "fy2": 176, "lg": 181, "lg2": 181, "lg3": 181}
+FORMS = {"fy": 176, "fy2": 176, "lg": 181, "lg2": 181, "lg3": 181, "bnb": 178, "bnb2": 182}
 
 SPAN_MIN_PX = 54.0
 SPAN_MAX_PX = 92.0
@@ -205,7 +206,9 @@ def validate(form, action, root=ROOT, sprites=None, *, verbose=True):
 
 
 def main():
-    destination = ROOT / "handoff/S1"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--preview-dir", type=Path, default=ROOT / "handoff/S1")
+    destination = parser.parse_args().preview_dir
     destination.mkdir(parents=True, exist_ok=True)
     for form in FORMS:
         frames = validate(form, "run")
@@ -219,7 +222,7 @@ def main():
         preview[0].save(path, save_all=True, append_images=preview[1:], duration=65, loop=0)
         with Image.open(path) as gif:
             check(gif.n_frames == 16 and gif.info["loop"] == 0, path, "GIF export")
-    print("ALL 10 RUN & MOVE-TRANS ATLASES PASSED STAGE 7 COMPACT BVN GATES.")
+    print(f"ALL {2 * len(FORMS)} RUN & MOVE-TRANS ATLASES PASSED STAGE 7 COMPACT BVN GATES.")
 
 
 if __name__ == "__main__":

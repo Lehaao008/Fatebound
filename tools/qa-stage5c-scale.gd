@@ -1,6 +1,6 @@
 extends SceneTree
 
-const PROFILES := ["fy", "fy2", "lg", "lg2", "lg3"]
+const PROFILES := ["fy", "fy2", "lg", "lg2", "lg3", "bnb", "bnb2"]
 const CORE_ACTIONS := ["站立", "跳", "被打", "砍1", "砍2", "砍3", "砍4", "砍5", "砍6"]
 const EXTRA_ACTIONS := ["击飞", "瞬步", "防御", "跳砍", "砍技1", "砍技2", "背身"]
 const CHAIN_SLOTS := ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"]
@@ -38,9 +38,12 @@ func run():
 	var core_passed := 0
 	var extra_passed := 0
 	for profile in PROFILES:
-		arena.chosen = [0 if profile.begins_with("fy") else 1, 0]
+		arena.chosen = [arena.ids.find("bnb") if profile.begins_with("bnb") else (0 if profile.begins_with("fy") else 1), 0]
 		var f = arena.core_setup(500)[0]
-		arena.battle_qa.test_profile(f, profile)
+		if profile == "bnb2":
+			f.set_form_index(1)
+		else:
+			arena.battle_qa.test_profile(f, profile)
 		var baseline := 0.0
 		for slot in CORE_ACTIONS + EXTRA_ACTIONS:
 			var core: bool = slot in CORE_ACTIONS
@@ -114,14 +117,12 @@ func run():
 			snappedf(float(_extended_max[key]), 0.0001), " at=", _extended_label.get(key, "?"))
 	arena.queue_free()
 	await process_frame
-	if core_passed == 45:
-		print("STAGE5C_SCALE_PASS 45/45")
-	else:
-		print("STAGE5C_SCALE_RESULT ", core_passed, "/45")
-	if extra_passed == 35:
-		print("STAGE5C_SCALE_EXTENDED_PASS 35/35")
-	else:
-		print("STAGE5C_SCALE_EXTENDED_RESULT ", extra_passed, "/35")
+	var expected_core := PROFILES.size() * CORE_ACTIONS.size()
+	var expected_extra := PROFILES.size() * EXTRA_ACTIONS.size()
+	print("STAGE5C_SCALE_PASS " if core_passed == expected_core else "STAGE5C_SCALE_RESULT ",
+		core_passed, "/", expected_core)
+	print("STAGE5C_SCALE_EXTENDED_PASS " if extra_passed == expected_extra else "STAGE5C_SCALE_EXTENDED_RESULT ",
+		extra_passed, "/", expected_extra)
 	quit(int(_failures > 0))
 
 ## 反自欺核心：连续 6 连斩按真实帧序推进（携带 normal_previous 触发连接桥接帧），
@@ -130,9 +131,12 @@ func run():
 func check_continuous_chain(arena) -> void:
 	var passed := 0
 	for profile in PROFILES:
-		arena.chosen = [0 if profile.begins_with("fy") else 1, 0]
+		arena.chosen = [arena.ids.find("bnb") if profile.begins_with("bnb") else (0 if profile.begins_with("fy") else 1), 0]
 		var f = arena.core_setup(500)[0]
-		arena.battle_qa.test_profile(f, profile)
+		if profile == "bnb2":
+			f.set_form_index(1)
+		else:
+			arena.battle_qa.test_profile(f, profile)
 		var standing := measure_standing(arena, f, profile)
 		var baseline: float = standing.get("world", 0.0)
 		if baseline <= 0.0:

@@ -356,9 +356,10 @@ func check_assets():
 	var pack_counts=[0,0]
 	var stage5c_native=0
 	for item in arena.stage5c_atlases.values():
+		if int(item.get("pack", 0)) not in [3,4]:
+			continue
 		if item.kind == "body" and (item.id.ends_with("-air") or item.id.ends_with("-hit")):
 			continue
-		if int(item.pack) not in [3,4]:continue
 		pack_counts[int(item.pack)-3]+=1
 		if arena.stage5c_loaded.has(item.id):stage5c_native+=1
 	expect(pack_counts==[28,26],"Stage 5C atlas manifest counts")
@@ -371,7 +372,8 @@ func check_assets():
 	if "--require-stage5c-assets" in OS.get_cmdline_user_args():
 		expect(stage5c_native==54,"All 54 Stage 5C PNGs required")
 		for id in arena.stage5c_loaded:
-			expect(not arena.stage5c_loaded[id].is_empty(),"Missing per-frame anchors "+id)
+			if arena.stage5c_atlases[id].has("pack"):
+				expect(not arena.stage5c_loaded[id].is_empty(),"Missing per-frame anchors "+id)
 		for profile in ["fy","fy2","lg"]:
 			for segment in range(1,6):
 				var id := "E-%s-j%d" % [profile,segment]

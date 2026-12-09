@@ -251,6 +251,9 @@ func calibrated_render_scale(f, sample: Dictionary, units: float) -> float:
 	var key: String = sample.key
 	var scale_profile: Dictionary = _fighter_scale_profile(f)
 	if key.begins_with("stage5c/"):
+		var fixed_reference := float(scale_profile.get("native_reference_px", 0.0))
+		if fixed_reference > 0.0:
+			return float(scale_profile.world_standing_height) / fixed_reference
 		if not stage5c_render_scales.has(key):
 			var marks: Array = arena.stage5c_loaded.get(key.trim_prefix("stage5c/"), [])
 			var reference: Dictionary = marks[0] if not marks.is_empty() and marks[0] is Dictionary else {}
@@ -486,7 +489,9 @@ func load_manifest_atlases() -> void:
 			var body := str(move.get("body_pose", ""))
 			if body != "":
 				suffixes[body] = true
-			load_manifest_atlas(folder, str(move.get("effect_atlas", "")), profile, 256, false)
+			load_manifest_atlas(folder, str(move.get("effect_atlas", "")), profile, int(art.get("effect_cell", 256)), false)
+		for segment in range(1, manifest.get_normal_chain(profile).size()):
+			suffixes["link%d%d" % [segment, segment + 1]] = true
 		for suffix in suffixes:
 			var id: String = prefix + str(suffix)
 			load_manifest_atlas(folder, id, profile, 256, true)
@@ -497,7 +502,8 @@ func load_manifest_atlases() -> void:
 			var key := str(art.get(field, ""))
 			if not key.is_empty():
 				arena.cache_pixel(key)
-	load_manifest_atlas(folder, "E-vfx-lg-awakening-pillar", "", 256, false)
+	for id in ["E-vfx-lg2-dragon-pillar", "E-vfx-bnb-ice-coffin"]:
+		load_manifest_atlas(folder, id, "", 512, false)
 
 func load_manifest_atlas(folder: String, id: String, profile: String, cell: int, body: bool) -> void:
 	if id.is_empty() or arena.stage5c_loaded.has(id):
@@ -629,7 +635,7 @@ func stage5c_sample(id:String,cell:int) -> Dictionary:
 	var marks: Array=arena.stage5c_loaded.get(id,[])
 	if not marks.is_empty() and marks[cell] is Dictionary:
 		var points: Dictionary=marks[cell]
-		for pair in [["foot_anchor", "foot_anchor"], ["head", "head_top"], ["root", "root"], ["palm", "palm"], ["weapon", "weapon_tip"]]:
+		for pair in [["foot_anchor", "foot_anchor"], ["head", "head_top"], ["anatomical_head", "head"], ["root", "root"], ["palm", "palm"], ["weapon", "weapon_tip"]]:
 			var xy=points.get(pair[1],[])
 			if xy is Array and xy.size()==2:sample[pair[0]]=Vector2(xy[0],xy[1])
 	var root: Vector2 = sample.get("root", Vector2(128, 240))
@@ -694,7 +700,8 @@ func stage5c_pose(f) -> Dictionary:
 	var chained: bool = seg_idx > 0 and f.normal_previous == prev_slot
 	var atlas: Dictionary = arena.stage5c_atlases.get(id, {})
 	var bridge_ticks := 0
-	if not bool(atlas.get("prefer_strike", false)) and chained:
+	var prefer_strike := bool(atlas.get("prefer_strike", _fighter_art_cfg(f).get("prefer_strike", false)))
+	if not prefer_strike and chained:
 		var link="E-%s-link%d%d"%[f.profile_id,segment-1,segment]
 		if arena.pixel_motion.has("stage5c/"+link):
 			bridge_ticks=mini(LINK_BRIDGE_TICKS,first-1)
@@ -864,7 +871,8 @@ func stage4b_pose(f,include_stage5b=true):
 	if not new_art.is_empty():return new_art
 	if f.stun>0 or f.y<0:return {}
 	var profile=arena.stage4b.profiles.get(f.profile_id,{})
-	if profile.is_empty():return {}
+	if profile.is_empty():
+		return native_manifest_pose(f, false) if _fighter_art_cfg(f).get("native_body", false) else {}
 	if f.action=="站立":
 		var idle=profile.idle
 		if arena.pixel_motion.has("stage4b/"+idle.id):
