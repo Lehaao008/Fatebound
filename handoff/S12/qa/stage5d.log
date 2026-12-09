@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STAGE5D_SHUNPO three real sprites / 10 ticks / 480 px, both directions
+STAGE5D_TACTICAL_SHUNPO cross-up, point blank, air chase, substitution and arrival cancels
+STAGE5D_LAUNCH_CHASE combo=2
+STAGE5D_ATLASES dedicated links loaded=8/8, FY2 loaded=true
+STAGE5D_CUTIN_PASS z=90/91/92, 480/800/1280 px, centered glyph bounds with outline
+STAGE5D_ENGINE_PASS

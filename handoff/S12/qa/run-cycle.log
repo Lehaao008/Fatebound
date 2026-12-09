@@ -1,0 +1,15 @@
+PASS E-fy-run: stance=[62.0, 66.0] px, height=158..163 px, bob=11 px (ground_pelvis=2.0 px), lean=22.2 deg, lower_w_med=109.0 px
+PASS E-fy-move-trans: stance=[66.0, 66.0, 71.0] px, height=154..163 px, bob=9 px (ground_pelvis=4.0 px), lean=22.2 deg, lower_w_med=101.5 px
+PASS E-fy2-run: stance=[71.0, 69.0] px, height=158..163 px, bob=11 px (ground_pelvis=2.0 px), lean=22.2 deg, lower_w_med=102.0 px
+PASS E-fy2-move-trans: stance=[75.0, 73.0, 71.0] px, height=156..163 px, bob=7 px (ground_pelvis=3.0 px), lean=22.2 deg, lower_w_med=119.0 px
+PASS E-lg-run: stance=[57.0, 74.0] px, height=161..166 px, bob=11 px (ground_pelvis=3.0 px), lean=22.2 deg, lower_w_med=117.5 px
+PASS E-lg-move-trans: stance=[71.0, 71.0, 72.0] px, height=156..166 px, bob=10 px (ground_pelvis=5.0 px), lean=22.2 deg, lower_w_med=128.5 px
+PASS E-lg2-run: stance=[74.0, 60.0] px, height=161..166 px, bob=11 px (ground_pelvis=3.0 px), lean=22.2 deg, lower_w_med=108.0 px
+PASS E-lg2-move-trans: stance=[84.0, 67.0, 68.0] px, height=158..166 px, bob=8 px (ground_pelvis=4.0 px), lean=22.2 deg, lower_w_med=124.5 px
+PASS E-lg3-run: stance=[59.0, 67.0] px, height=162..167 px, bob=12 px (ground_pelvis=3.0 px), lean=16.1 deg, lower_w_med=112.0 px
+PASS E-lg3-move-trans: stance=[74.0, 75.0, 62.0] px, height=159..166 px, bob=7 px (ground_pelvis=4.0 px), lean=14.9 deg, lower_w_med=136.0 px
+PASS E-bnb-run: stance=[86, 86] px, height=151..162 px, bob=11 px (ground_pelvis=3.0 px), lean=23.2 deg, lower_w_med=125.5 px
+PASS E-bnb-move-trans: stance=[71, 70, 59] px, height=151..165 px, bob=14 px (ground_pelvis=4.0 px), lean=20.8 deg, lower_w_med=132.5 px
+PASS E-bnb2-run: stance=[85, 75] px, height=150..160 px, bob=12 px (ground_pelvis=3.0 px), lean=24.2 deg, lower_w_med=104.0 px
+PASS E-bnb2-move-trans: stance=[66, 67, 55] px, height=151..168 px, bob=17 px (ground_pelvis=4.0 px), lean=21.8 deg, lower_w_med=176.0 px
+ALL 14 RUN & MOVE-TRANS ATLASES PASSED STAGE 7 COMPACT BVN GATES.

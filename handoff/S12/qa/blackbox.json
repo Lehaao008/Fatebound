@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "stderr_bytes": 0,
+  "gl": true,
+  "engine_errors": [],
+  "host_appdata_unchanged": true,
+  "host_changed_paths": [],
+  "sandbox_data_dirs": [
+    "roaming\\FateCourtDuel"
+  ]
+}

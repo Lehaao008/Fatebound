@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STAGE8_W3_MANIFESTS fy=2forms lg=3forms _archetype_test=3forms/4normals
+STAGE8_W3_LOCOMOTION dx_right=70.6 family=_archetype_test
+STAGE8_W3_4HIT_CHAIN 60Hz=[15, 15, 16, 32] 4Hz=[15, 15, 16, 32]
+STAGE8_W3_COMBAT gauge=40.0->55.0 parry_count=1
+STAGE8_W3_TRANSFORM forms=0->1->2 exhausted=true revive_hp=550.0
+STAGE8_W3_AI ticks=120 active_ticks=116 deterministic=true
+STAGE8_MANIFEST_EXTENSIBILITY_PASS
+STAGE8_W3_BUGFIXES lg_berserk=480 pose_div0_safe=true lg2_chase_42px_hit=true

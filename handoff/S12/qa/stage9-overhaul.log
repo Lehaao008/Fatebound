@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STAGE9_MODULES strict_all=true ready={ "W1": true, "W2": true, "W3": true, "W4": true, "W5": true }
+STAGE9_W5_HIT_PLUGINS_PASS seg0_shake=1.8 seg8_seismic=(9.5,12.5) kick=(10.0,-9.0)
+STAGE9_W5_CAMERA_IMPACT_PASS alt0=(11.0, 2.0) slam0=(8.0, -12.0) sep900=(41.5,716.5)
+STAGE9_W5_SHADERS_PASS uniforms=["aura_strength", "aura_color", "flash_amount", "flash_color", "time_sec"]
+STAGE9_W5_AUDIO_PASS low_rms light=0.249 mid=0.274 heavy=0.304 guard=0.140
+STAGE9_W5_THEATER_FONT_PASS class=FontFile
+STAGE9_P1_FONTS body=FontFile title=FontFile missing_body=0 missing_title=0
+STAGE9_P2_GUARD waves=3 penetrated=0 hp_lost=0.00 drained=63.6/180.0 crush_stun=42 recovered=180.0
+STAGE9_P3_LG_SCALING reach={ "lg": 100.0, "lg2": 116.0, "lg3": 130.0 } damage={ "lg": 326.24, "lg2": 404.34, "lg3": 483.4816 }
+STAGE9_P4_QI_ECONOMY 6hit_qi=117.7 block_atk_qi=8.84 block_def_qi=10.20
+STAGE9_P5_LIVE_HITFEEL peak_cam_ofs=13.00 peak_shader_flash=1.00
+STAGE9_OVERHAUL_PASS

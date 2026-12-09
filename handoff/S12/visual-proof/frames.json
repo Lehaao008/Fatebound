@@ -1,0 +1,175 @@
+{
+  "01_select_24slot_bnb_and_jk_hud": {
+    "sha256": "65e65acd38aaf2d3d5da7bfca7c2f35f9f3d56c2d3702d7609ccdf01073f1c9b",
+    "frames": [
+      {
+        "frame": "select.png",
+        "sha256": "c48cd0df91bc79529808a7b70a818b91bbe3d1c53ba39b50718617292b7b72d8"
+      },
+      {
+        "frame": "hud.png",
+        "sha256": "3095673ba5da820d0444e5897a6a773bb77f55d742eb550d6ad45bbe35f0a34b"
+      },
+      {
+        "frame": "pause.png",
+        "sha256": "72a74001c4d0a50b1f43b791791b4f8c093744020413deacc9c626e7dde23736"
+      }
+    ]
+  },
+  "02_bnb_stage1_combo_and_ice_skills_strip": {
+    "sha256": "e87ee6cc574ae22faacbfcefbe0459f800b35b1a9d2dc55bbc81f2bf563dbfe7",
+    "frames": [
+      {
+        "frame": "form1_j1.png",
+        "sha256": "a611f3957c6013506ab9afd1bfc94b9b8dcce700297a76404cf6d52496bd8b51"
+      },
+      {
+        "frame": "form1_j2.png",
+        "sha256": "fd806bacc813b633a0cce187c9d7cb43b04cc177f53c3a02b0b63cf31cb7a673"
+      },
+      {
+        "frame": "form1_j3.png",
+        "sha256": "7bad9ee346573b787e6ee8df0b4bf81e5e9b70e100fad86b1454b6857891ca12"
+      },
+      {
+        "frame": "form1_j4.png",
+        "sha256": "8279fc6f06c11c5f704ea6ad1e6ff64353a33ca563c68b20157598d3d67e8142"
+      },
+      {
+        "frame": "form1_j5.png",
+        "sha256": "2cd0dedf3fd81987040bb4eecb55de93cdc3ee45a7544af9b69b808e9c2a5066"
+      },
+      {
+        "frame": "form1_j6.png",
+        "sha256": "7a448af06188019ac0e6a39eaf2d80e3d6022a93291050e218c48771f6d41907"
+      },
+      {
+        "frame": "form1_skill1.png",
+        "sha256": "30dae1b69fe40382a85af82d461e09cf758c5b002f332887909d1634b11cf20b"
+      },
+      {
+        "frame": "form1_skill2.png",
+        "sha256": "85a4e0c68f196822ed20e50b1c9cbb76d4d0f84ee2aaceaa2abd76a680f91327"
+      },
+      {
+        "frame": "form1_skill3.png",
+        "sha256": "c96c9ca150f8a6e6012b4e29daff3dc48c5632810963e819aa4d609e1e4407bd"
+      },
+      {
+        "frame": "bnb_frozen.png",
+        "sha256": "627fe210bcf2eac71e2a08ca966ab98b5a9f89a447ed281e5e64aff62481d018"
+      },
+      {
+        "frame": "bnb_shatter.png",
+        "sha256": "8e5bdb4f90be5a8cab3fd21a394b7d6b5c854c97b1f11b1990c4e2d031310af5"
+      },
+      {
+        "frame": "bnb_guard.png",
+        "sha256": "a15588f2bcf641ca75773705ff88d8902be902a2a9ab0a103cc9880bf48bc8c1"
+      }
+    ]
+  },
+  "03_jk_transform_bnb2_and_dukelong_lg2_lg3_strip": {
+    "sha256": "84b399c437a32bb1272bd74c70834bb56159d3e8f16c44bb945f57c424187b8c",
+    "frames": [
+      {
+        "frame": "bnb2_awakening_cutin.png",
+        "sha256": "eb5c49dbb9521f45f431441dc627e61eacf412c3aa9ec42eda4a931af3b93c2f"
+      },
+      {
+        "frame": "lg2_awakening_cutin.png",
+        "sha256": "e1e491d80562e6a28ba4657cf4b9dc902294b4d92d222e8b2821fa832160a3fe"
+      },
+      {
+        "frame": "lg3_sanqi.png",
+        "sha256": "92505a7debb6fd761d74b9e8377fda754f91e323253b2c255c03465b87fcae3b"
+      },
+      {
+        "frame": "bnb2_awakening.png",
+        "sha256": "0e2d6e806118f597ded98721416cb419472b8e34bb2b6afe70569f16abf74518"
+      },
+      {
+        "frame": "lg2_awakening.png",
+        "sha256": "4ca20d05b800d85e84cbcf88edc4ae6316d7277cbbab9cd1e6dac8b9d1fed3b7"
+      }
+    ]
+  },
+  "04_bnb2_distinct_combo_and_baixiang_skills_strip": {
+    "sha256": "1195d44d09721bbe0b7baeb720def63b8b9912f34dd7f31bec1e267c17655870",
+    "frames": [
+      {
+        "frame": "form2_j1.png",
+        "sha256": "4ad3fca50ea5b7929cada299fcaf3beeb7c25dda5dcb9cfbebd92813e1f25581"
+      },
+      {
+        "frame": "form2_j2.png",
+        "sha256": "e8084648c378b4e1e61b3aec2f85dd347ce4f4b797b4e7ab661e25b19bdddfa8"
+      },
+      {
+        "frame": "form2_j3.png",
+        "sha256": "70ba90ae500858f5fdcf91376fc264f6a72d29b9cae109c5ef329af8f1c63f0a"
+      },
+      {
+        "frame": "form2_j4.png",
+        "sha256": "0bccbfb05e453c71e557d8ff1ddacbbfeb60953ece052b36dd7f81108945ac19"
+      },
+      {
+        "frame": "form2_j5.png",
+        "sha256": "bf085d5307d0f3961b5a55b07700819a2c9a85d8bf7b6ac2ddb49f188f76bb34"
+      },
+      {
+        "frame": "form2_j6.png",
+        "sha256": "3a73098b5934aad7c3f2f1c7e1776b14e7e18b00cfd592adf9bea608939a1a64"
+      },
+      {
+        "frame": "form2_skill1.png",
+        "sha256": "b067303a76cfac2e21d130c7512bf37e5d4d559b5166359abfe65d9d99c2ae99"
+      },
+      {
+        "frame": "form2_skill2.png",
+        "sha256": "13298ef171cb46ba20b4e476ceafe6330bfea7aeb29e6ddee820c7f60f364064"
+      },
+      {
+        "frame": "form2_skill3.png",
+        "sha256": "36f71633f899f8af1144f9772cb36038373ea8899d680ab0462e03a7d10c46cf"
+      },
+      {
+        "frame": "form2_ultimate_cutin.png",
+        "sha256": "517e88405e25340a7523fb0fef30e80c6f446963a8efb3d1a1ceb1ffb9bfae89"
+      },
+      {
+        "frame": "form2_skill4.png",
+        "sha256": "3ae75d031b89c7a0fa75155451e3246d59e96bf56cf506c81a529390a7eb06fd"
+      },
+      {
+        "frame": "form2_skill5.png",
+        "sha256": "366e2e5b11d9230d8635aa26329d59a4c2258cd43ec64f7648034cb2ac0c2863"
+      }
+    ]
+  },
+  "05_unified_stages_all_fighters_comparison": {
+    "sha256": "9a6ae876015c9f7c5b95f96e02e148724f4f05ff48c7a23d34c219b685cb234a",
+    "frames": [
+      {
+        "frame": "wangting_all_fighters.png",
+        "sha256": "484d34e522a17008d6f7cf49e6c08eed755ad1912a553d8c118789f020d2d6f2"
+      },
+      {
+        "frame": "tianting_all_fighters.png",
+        "sha256": "43a98212a2149ce6c6cd80dd8951a38c05715db8bc15ef197a5f8e305d87cf22"
+      },
+      {
+        "frame": "zhenyang_feige_all_fighters.png",
+        "sha256": "d0ee21c726a7c2c72dffc5879116df1b79258f24f58d61a6fe5c15e3c74cff78"
+      }
+    ]
+  },
+  "stage12_showcase_60fps.mp4": {
+    "sha256": "b468a4af182139087a1de33c45bcf15ba44261d26fecb5f1ab0779e39d52ead4",
+    "width": 1280,
+    "height": 720,
+    "fps": 60,
+    "frames": 1421,
+    "duration_seconds": 23.683333333333334
+  }
+}

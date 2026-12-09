@@ -1,0 +1,78 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+python : SCRIPT ERROR: Invalid call. Nonexistent function 'defense_style' in base 'RefCounted (VFXProbe)'.
+所在位置 行:2 字符: 1
++ python build/stage12-godot.py --headless --script tools/qa-stage5a.gd ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (SCRIPT ERROR: I...ed (VFXProbe)'.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+   at: effects (res://arena.gd:2044)
+   GDScript backtrace (most recent call first):
+       [0] effects (res://arena.gd:2044)
+       [1] check_dispatch (res://tools/qa-stage5a.gd:105)
+       [2] run (res://tools/qa-stage5a.gd:68)
+WI lg P1 damage=207.42 qi=0.0
+WI lg P2 damage=207.42 qi=0.0
+WI lg2 P1 damage=187.404 qi=0.0
+WI lg2 P2 damage=187.404 qi=0.0
+WI lg3 P1 damage=299.5968 qi=0.0
+WI lg3 P2 damage=299.5968 qi=0.0
+SI airborne=false frames=[18, 24, 30, 38, 44, 50, 60, 68, 76] pulled=false launched=true
+SI airborne=true frames=[18, 24, 30, 38, 44, 50, 60, 68, 76] pulled=false launched=true
+ERROR: Skill callback covers every contracted slot
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: Round carried qi or generated passive qi
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: Idle guarding generated qi
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: Normal/received qi formula
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: Guard qi formula
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: Super contact awarded attacker qi or omitted hurt qi for 必杀
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: Super contact awarded attacker qi or omitted hurt qi for 上必杀
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: Super contact awarded attacker qi or omitted hurt qi for 超必杀
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: Super contact awarded attacker qi or omitted hurt qi for 空中必杀
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: SI pull, final launch, or cost failed
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: SI pull, final launch, or cost failed
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: Camera did not settle to the wide-view curve at 520 px
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: Optional choreography did not override move fields
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)
+ERROR: Choreography did not reach the banner and melee callback
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/qa-stage5a.gd:81)

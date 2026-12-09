@@ -1,0 +1,71 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+run speed=7.2 world_displacement_60=216.0 world_displacement_first_steps=[0.0, 3.60000000000002, 7.20000000000005, 10.8000000000001]
+run speed=9.0 world_displacement_60=270.0 world_displacement_first_steps=[0.0, 4.5, 9.0, 13.5]
+run speed=10.0 world_displacement_60=300.0 world_displacement_first_steps=[0.0, 5.0, 10.0, 15.0]
+dash setup=120 world=120 static_screen=113 stamina=76.0 follow=attack state=砍1
+dash setup=120 world=120 static_screen=113 stamina=76.0 follow=jump state=跳
+dash setup=270 world=270 static_screen=254 stamina=76.0 follow=attack state=砍1
+dash setup=270 world=270 static_screen=254 stamina=76.0 follow=jump state=跳
+dash setup=310 world=310 static_screen=291 stamina=76.0 follow=attack state=砍1
+dash setup=310 world=310 static_screen=291 stamina=76.0 follow=jump state=跳
+low wave jump_input_simulation_step=1 remaining_hp=1000.0
+low wave jump_input_simulation_step=13 remaining_hp=955.0
+ceiling step=0 y=-23.85 vy=-22.20 count=1 world_top=-520.00
+ceiling step=1 y=-34.54 vy=-20.55 count=1 world_top=-520.00
+ceiling step=2 y=-44.40 vy=-18.90 count=1 world_top=-520.00
+ceiling step=3 y=-53.44 vy=-17.25 count=1 world_top=-520.00
+ceiling step=4 y=-61.65 vy=-15.60 count=1 world_top=-520.00
+ceiling step=5 y=-69.04 vy=-13.95 count=1 world_top=-520.00
+ceiling step=6 y=-75.60 vy=-12.30 count=1 world_top=-520.00
+ceiling step=7 y=-81.34 vy=-10.65 count=1 world_top=-520.00
+ceiling step=8 y=-86.25 vy=-9.00 count=1 world_top=-520.00
+ceiling step=9 y=-90.34 vy=-7.35 count=1 world_top=-520.00
+ceiling step=10 y=-93.60 vy=-5.70 count=1 world_top=-520.00
+ceiling step=11 y=-96.04 vy=-4.05 count=1 world_top=-520.00
+ceiling step=12 y=-107.13 vy=-21.35 count=2 world_top=-520.00
+ceiling step=13 y=-117.39 vy=-19.70 count=2 world_top=-520.00
+ceiling step=14 y=-126.83 vy=-18.05 count=2 world_top=-520.00
+ceiling step=15 y=-135.44 vy=-16.40 count=2 world_top=-520.00
+ceiling step=16 y=-143.23 vy=-14.75 count=2 world_top=-520.00
+ceiling step=17 y=-150.19 vy=-13.10 count=2 world_top=-520.00
+ceiling step=18 y=-156.33 vy=-11.45 count=2 world_top=-520.00
+ceiling step=19 y=-161.64 vy=-9.80 count=2 world_top=-520.00
+ceiling step=20 y=-166.13 vy=-8.15 count=2 world_top=-520.00
+ceiling step=21 y=-169.79 vy=-6.50 count=2 world_top=-520.00
+ceiling step=22 y=-172.63 vy=-4.85 count=2 world_top=-520.00
+ceiling step=23 y=-174.64 vy=-3.20 count=2 world_top=-520.00
+ceiling step=24 y=-176.03 vy=-2.38 count=2 world_top=-520.00
+ceiling step=25 y=-187.12 vy=-21.35 count=3 world_top=-520.00
+ceiling step=26 y=-197.38 vy=-19.70 count=3 world_top=-520.00
+ceiling step=27 y=-206.82 vy=-18.05 count=3 world_top=-520.00
+ceiling step=28 y=-215.43 vy=-16.40 count=3 world_top=-520.00
+ceiling step=29 y=-223.22 vy=-14.75 count=3 world_top=-520.00
+ceiling step=30 y=-230.18 vy=-13.10 count=3 world_top=-520.00
+ceiling step=31 y=-236.32 vy=-11.45 count=3 world_top=-520.00
+ceiling step=32 y=-241.63 vy=-9.80 count=3 world_top=-520.00
+ceiling step=33 y=-246.12 vy=-8.15 count=3 world_top=-520.00
+ceiling step=34 y=-249.78 vy=-6.50 count=3 world_top=-520.00
+ceiling step=35 y=-252.62 vy=-4.85 count=3 world_top=-520.00
+ceiling step=36 y=-254.63 vy=-3.20 count=3 world_top=-520.00
+ceiling step=37 y=-256.03 vy=-2.38 count=3 world_top=-520.00
+ceiling step=38 y=-267.12 vy=-21.35 count=4 world_top=-520.00
+ceiling step=39 y=-277.38 vy=-19.70 count=4 world_top=-520.00
+ceiling step=40 y=-286.82 vy=-18.05 count=4 world_top=-520.00
+ceiling step=41 y=-295.43 vy=-16.40 count=4 world_top=-520.00
+ceiling step=42 y=-303.22 vy=-14.75 count=4 world_top=-520.00
+ceiling step=43 y=-310.18 vy=-13.10 count=4 world_top=-520.00
+ceiling step=44 y=-316.32 vy=-11.45 count=4 world_top=-520.00
+ceiling step=45 y=-321.63 vy=-9.80 count=4 world_top=-520.00
+ceiling step=46 y=-326.12 vy=-8.15 count=4 world_top=-520.00
+ceiling step=47 y=-329.78 vy=-6.50 count=4 world_top=-520.00
+ceiling step=48 y=-332.62 vy=-4.85 count=4 world_top=-520.00
+ceiling step=49 y=-334.63 vy=-3.20 count=4 world_top=-520.00
+ceiling step=50 y=-336.02 vy=-2.38 count=4 world_top=-520.00
+ceiling step=51 y=-337.01 vy=-1.56 count=4 world_top=-520.00
+ceiling step=52 y=-337.58 vy=-0.74 count=4 world_top=-520.00
+ceiling collision=true jump_apex=-337.58 after_landing_jumps=0
+lg3 configured_steps=360 observed_steps=360 seconds=6.0 scripted_si_damage=157.29
+lg3 configured_steps=480 observed_steps=480 seconds=8.0 scripted_si_damage=157.29
+lg3 configured_steps=540 observed_steps=540 seconds=9.0 scripted_si_damage=157.29
+STAGE3C_MOBILITY failures=0

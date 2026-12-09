@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+python : ERROR: Missing ranged atlas stage4b/E-fx-fy-u
+所在位置 行:2 字符: 1
++ python build/stage12-godot.py --headless --script tools/qa-stage4d-ar ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Missing ...age4b/E-fx-fy-u:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] fail (res://tools/qa-stage4d-art.gd:80)
+       [1] run (res://tools/qa-stage4d-art.gd:34)

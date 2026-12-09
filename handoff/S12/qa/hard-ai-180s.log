@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+HARD_VS_HARD_VERIFY seed=4042404 ticks=1800 MATCH
+HARD_VS_HARD_VERIFY seed=4042415 ticks=1800 MATCH
+HARD_VS_HARD_START difficulty_index=4 seed=4042404 duration_ms=180000 verified_replays=2
+HARD_VS_HARD_RESULT wall_ms=180008 physics_steps=10813 simulation_steps=8007 matches=5 decisions=[8007, 8007] casts=[225, 223] received_damage_events=[94, 107] peak_shots=4 actions=[{ "招2": 26, "砍1": 36, "砍技1": 33, "跳砍": 44, "砍技2": 20, "上必杀": 4, "砍2": 17, "砍3": 12, "超必杀": 3, "招1": 3, "砍4": 7, "击飞": 2, "击飞_弹": 1, "砍5": 3, "砍6": 1, "被打": 2, "落": 1, "跳招": 3, "背身": 2, "摔1": 2, "必杀": 2, "招3": 1 }, { "砍技1": 32, "砍技2": 19, "跳砍": 43, "上必杀": 6, "招2": 17, "砍1": 36, "砍2": 16, "砍3": 13, "砍4": 8, "跳招": 1, "招3": 8, "背身": 4, "招1": 6, "摔1": 5, "超必杀": 3, "被打": 3, "砍5": 2, "击飞": 1 }] crashes=0 verified_replays=2 deterministic_replay_match=true
+HARD_VS_HARD_PASS

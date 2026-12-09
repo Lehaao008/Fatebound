@@ -1,0 +1,46 @@
+[
+  {
+    "file": "avatar_bnb2_128.png",
+    "sha256": "86f7cbb877858240a1ada45c448643a1a9477a666e0938296101356b818c237b"
+  },
+  {
+    "file": "avatar_bnb_128.png",
+    "sha256": "bb73cbf0c5014a72d6ca82c9ebe9fd9ba812ae97f239937af2d6af4b9f8bdf1b"
+  },
+  {
+    "file": "bnb_dual_form_showcase.png",
+    "sha256": "459846f6f1e947f2a5edb3ddb9ba245ea6d7fcf4490732cf9dcf03eb71dc7970"
+  },
+  {
+    "file": "cutin_bnb2_512x256.png",
+    "sha256": "8157a2b8f2a2e58333e571332a2672ab0ea36da17d6a66404d383932c1bf1768"
+  },
+  {
+    "file": "cutin_bnb_512x256.png",
+    "sha256": "af07d6d8b392d544fd59d443a1cab37c515e03e694107b1d88ec0a72a7b96cf0"
+  },
+  {
+    "file": "E-cutin-bnb-hq.png",
+    "sha256": "025ca502c7b9e334e62c3b5f921099d543565c8dd667a466473071aa943f43ce"
+  },
+  {
+    "file": "E-cutin-bnb2-hq.png",
+    "sha256": "166de34c9afb41efa8634eca4a45a7faf1fc6955b1d2e1ffb842cdc8d2849a47"
+  },
+  {
+    "file": "idle_base_bnb2_256.png",
+    "sha256": "cef5df5e95e85d5337aad305c93cced6e96b2f104347152bfff042effad9f324"
+  },
+  {
+    "file": "idle_base_bnb_256.png",
+    "sha256": "7d349122f81ccd400c167004afdb968b15bfc274b91ac8812d6ef552b02bf254"
+  },
+  {
+    "file": "portrait_bnb2_512.png",
+    "sha256": "beb634d8549d33ee1f056cd5f60f40ac370b0d859d83395e58c01ac32dedea91"
+  },
+  {
+    "file": "portrait_bnb_512.png",
+    "sha256": "61c0d2bc4e4686c5752a5d95b84d4b60e7334f5bd2e7d816d7fd4a7949a1ee01"
+  }
+]

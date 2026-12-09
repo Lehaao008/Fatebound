@@ -1,0 +1,128 @@
+{
+  "passing": {
+    "stage11-fullscreen-esc-platform": {
+      "exit": 0,
+      "errors": 0
+    },
+    "stage12-bainingbing": {
+      "exit": 0,
+      "errors": 0
+    },
+    "stage10-bvn-canon": {
+      "exit": 0,
+      "errors": 0
+    },
+    "stage8-settings": {
+      "exit": 0,
+      "errors": 3,
+      "diagnostics": "三个故意损坏配置的解析错误，195 个检查通过"
+    },
+    "stage8-manifest-extensibility": {
+      "exit": 0,
+      "errors": 0
+    },
+    "stage9-overhaul": {
+      "exit": 0,
+      "errors": 0
+    },
+    "stage5c-scale": {
+      "exit": 0,
+      "errors": 0
+    },
+    "stage5c": {
+      "exit": 0,
+      "errors": 0
+    },
+    "stage5d": {
+      "exit": 0,
+      "errors": 0
+    },
+    "locomotion": {
+      "exit": 0,
+      "errors": 0
+    },
+    "stage4": {
+      "exit": 0,
+      "errors": 0
+    },
+    "stage4-restart": {
+      "exit": 0,
+      "errors": 0
+    },
+    "sprite-audit": {
+      "exit": 0
+    },
+    "run-cycle": {
+      "exit": 0
+    },
+    "stage11-native-1080p": {
+      "exit": 0
+    },
+    "stage11-native-1600p": {
+      "exit": 0
+    },
+    "stage5b-compat": {
+      "exit": 0
+    },
+    "stage3c-matrix-compat": {
+      "exit": 0
+    },
+    "stage3c-mobility-compat": {
+      "exit": 0
+    },
+    "pck-stage5c": {
+      "exit": 0
+    },
+    "pck-stage5c-scale": {
+      "exit": 0
+    },
+    "pck-stage12-bainingbing": {
+      "exit": 0
+    },
+    "pck-asset-inventory": {
+      "exit": 0
+    },
+    "golden-1": {
+      "exit": 0
+    },
+    "golden-2": {
+      "exit": 0
+    },
+    "camera-isolation": {
+      "exit": 0
+    },
+    "hard-ai-180s": {
+      "exit": 0
+    },
+    "anti-slop": {
+      "exit": 0
+    },
+    "windows-standalone-openGL": {
+      "exit": 0
+    },
+    "windows-export": {
+      "exit": 0
+    },
+    "native-gl-proof": {
+      "exit": 0
+    },
+    "mp4-decode": {
+      "exit": 0,
+      "fps": 60.0,
+      "width": 1280,
+      "height": 720,
+      "duration_seconds": 23.68,
+      "frames": 1421
+    }
+  },
+  "compatibility_probes": {
+    "stage5a": {
+      "exit": 1,
+      "reason": "旧脚本的回气、拉拽、演出与 520px 镜头曲线断言失败"
+    },
+    "stage4d-art": {
+      "exit": 5,
+      "reason": "旧路径 stage4b/E-fx-fy-u 缺少远程图集"
+    }
+  }
+}
