@@ -1,6 +1,11 @@
 extends SceneTree
 
 const ASSETS := "res://assets/portraits/feng_jiuge/"
+const REVIEWED_ART := {
+	"feng_jiuge_avatar_128.png": "8fa1917ba05423105ddf35d72c63fee4d48ee0d68de8d735cfbbbadced440967",
+	"feng_jiuge_idle_stance_256.png": "2eaeddaf022993c011238ad6ecec611dfa057df85ccd63adc5369684625b0923",
+	"feng_jiuge_portrait_512.png": "10ac1ea023e2cb5dd3467b7f9cb19af5070d663f23b15c812f12f8ed198b990f",
+}
 var arena
 var selection
 var failures := 0
@@ -201,6 +206,7 @@ func selection_checks() -> void:
 func asset_checks() -> void:
 	var files := {"feng_jiuge_portrait_512.png": 512, "feng_jiuge_avatar_128.png": 128, "feng_jiuge_idle_stance_256.png": 256}
 	for file: String in files:
+		expect(FileAccess.get_sha256(ASSETS.path_join(file)) == REVIEWED_ART.get(file), file + " matches inspected watermark-free artwork")
 		var texture := load(ASSETS.path_join(file)) as Texture2D
 		var img := texture.get_image() if texture != null else null
 		if img == null or img.is_empty():

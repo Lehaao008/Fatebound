@@ -2200,6 +2200,10 @@ func effects(side):
 				if contact.has("audio_segment"):
 					identity="%d:%d:%s:%s"%[1-side,contact.get("audio_cast",-1),str(contact.audio_segment),id]
 				impact_audio.play_effect(id,identity)
+				if id == "parry" and plugins.vfx != null:
+					var counter_sound := str(plugins.vfx.defense_style(a.profile_id).get("parry_sfx", ""))
+					if not counter_sound.is_empty():
+						impact_audio.play_effect(counter_sound,identity+":counter" if identity!="" else "")
 				var palette: Dictionary=fighters[1-side].profile.vfx_palette
 				if e[1]=="" and tier[0] in palette.get("hit_sfx_tiers",[]):
 					impact_audio.play_effect(palette.hit_sfx,identity+":layer" if identity!="" else "")
