@@ -1,10 +1,12 @@
 {
-  "version": "stage8-roster-v1",
+  "version": "stage10-roster-v1",
+  "grid": { "columns": 6, "rows": 4, "random_slot": 7 },
   "characters": [
     {
       "id": "fy",
       "base_id": "fy",
       "fighter_index": 0,
+      "slot": 0,
       "name": "方源",
       "title": "古月方源",
       "school": "万我 · 魔道",
@@ -22,6 +24,7 @@
       "id": "lg",
       "base_id": "lg",
       "fighter_index": 1,
+      "slot": 1,
       "name": "龙公",
       "title": "天庭龙公",
       "school": "气道 · 天庭",

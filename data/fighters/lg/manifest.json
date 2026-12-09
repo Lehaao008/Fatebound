@@ -63,6 +63,9 @@
     }
   },
   "vfx": {
+    "guard_style": "dragon_qi_barrier",
+    "parry_style": "dragon_scale_qi_wall",
+    "defense_palette": { "shadow": "#271936", "body": "#624275", "edge": "#BA814B", "light": "#FFE09A" },
     "atlas": "vfx_lg",
     "ultimate": "vfx_lg",
     "tint": "#dcc697",

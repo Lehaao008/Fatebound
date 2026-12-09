@@ -18,6 +18,7 @@ extends RefCounted
 ##   5. Pre-Baked Quantized Pixel-Art Stamp Fallback (`_init`):
 ##      - Strict 2px `#0A0B12` outlines and 4x4 Bayer-dithered cores; ZERO raw vector polygons!
 
+const DefenseFX = preload("res://scripts/battle/pixel_defense_vfx.gd")
 const FighterRegistryScript = preload("res://scripts/fighter_manifest/fighter_registry.gd")
 
 const GROUND_OFFSET := 22.0
@@ -357,6 +358,7 @@ var _last_guard_impact_tick := -2147483648
 var _last_guard_crush_tick := -2147483648
 var _glow_sig_cache: Dictionary = {}
 var _manifest_vfx_cache: Dictionary = {}
+var _defense_cache: Dictionary = {}
 var _manifest_reach_cache: Dictionary = {}
 var _add_swing_open := false
 var _fighters: Array = []
@@ -636,7 +638,9 @@ func on_guard_impact(point: Vector2, face: int, profile_id: String = "", guard_r
 	var ratio := clampf(guard_ratio, 0.0, 1.0)
 	_serial += 1
 	var seed := (_serial * 73856093 + int(absf(point.x)) * 37 + int(absf(point.y)) * 19) & 0x7fffffff
-	var tier_cols := _guard_tier_colors(ratio)
+	var defense := defense_style(profile_id)
+	var colors := DefenseFX.colors(defense, str(defense.get("guard_style", "")) == "dragon_qi_barrier")
+	var tier_cols := {"outer": colors[1], "rim": colors[2], "core": colors[3]}
 	var proj_pal := _resolve_palette_for(profile_id, {}) if profile_id != "" else PALETTES["neutral"]
 	if _guard_impacts.size() >= MAX_GUARD_IMPACTS:
 		_guard_impacts.pop_front()
@@ -661,7 +665,7 @@ func on_guard_impact(point: Vector2, face: int, profile_id: String = "", guard_r
 			_guard_pulse[idx] = 1.0
 	# Deflection sparks fanning along the shield tangent plane
 	var base_ang := 0.0 if f > 0 else PI
-	var spark_cols := [Color("#FFFDF0"), Color("#8CF5FF"), tier_cols["rim"], tier_cols["outer"]]
+	var spark_cols := [colors[3], colors[2], colors[1], colors[0]]
 	_spray(point, 14 if is_projectile else 9, base_ang - 1.38, base_ang + 1.38, 12.5 if is_projectile else 9.8, 13, 3.8, spark_cols, K_SPARK, 0.06, seed)
 	_spray(point, 6 if is_projectile else 4, base_ang - 1.05, base_ang + 1.05, 8.2, 14, 3.2, [tier_cols["outer"], Color("#FFFDF0")], K_EMBER, 0.14, seed + 173)
 	# Projectile shatter fragments exploding off the shield surface
@@ -672,7 +676,7 @@ func on_guard_impact(point: Vector2, face: int, profile_id: String = "", guard_r
 				_guard_shatters.pop_front()
 			var ang := lerpf(base_ang - 1.25, base_ang + 1.25, _h(seed, i + 400))
 			var spd := 6.5 + _h(seed, i + 440) * 9.0
-			var scol: Color = proj_pal["glow"] if i % 2 == 0 else Color("#E8FFFF")
+			var scol: Color = proj_pal["glow"] if i % 2 == 0 else colors[3]
 			_guard_shatters.append({
 				"p": point + Vector2(float(f) * 6.0, (_h(seed, i + 480) - 0.5) * 38.0),
 				"v": Vector2.from_angle(ang) * spd + Vector2(0.0, -2.5 - _h(seed, i + 520) * 3.5),
@@ -685,9 +689,9 @@ func on_guard_impact(point: Vector2, face: int, profile_id: String = "", guard_r
 				"life": 18 + int(_h(seed, i + 680) * 10.0),
 				"sides": 3 if i % 2 == 0 else 4,
 			})
-		_trigger_shine(Color("#D4FCFF"), 0.12)
+		_trigger_shine(colors[2], 0.08)
 
-func on_guard_crush(x, y = -68.0, face = 1) -> void:
+func on_guard_crush(x, y = -68.0, face = 1, profile_id: String = "") -> void:
 	if _last_guard_crush_tick == _clock:
 		return
 	_last_guard_crush_tick = _clock
@@ -702,6 +706,15 @@ func on_guard_crush(x, y = -68.0, face = 1) -> void:
 	f = -1 if f < 0 else 1
 	_serial += 1
 	var seed := (_serial * 65537 + int(absf(p.x)) * 71) & 0x7fffffff
+	var defense := defense_style(profile_id)
+	if not str(defense.get("guard_style", "")).is_empty():
+		var dragon := str(defense["guard_style"]) == "dragon_qi_barrier"
+		var cols := DefenseFX.colors(defense, dragon)
+		_guard_impacts.append({"p":p, "face":f, "outer":cols[1], "rim":cols[2], "core":cols[3], "age":0, "life":28, "is_projectile":true})
+		if _guard_impacts.size() > MAX_GUARD_IMPACTS:
+			_guard_impacts.pop_front()
+		_spray(p, 18, -PI, PI, 10.0, 25, 5.0, [cols[0], cols[1], cols[2], Color("#873527") if dragon else cols[3]], K_DEBRIS, 0.4, seed)
+		return
 	_push_event({
 		"kind": "guard_crush",
 		"sheet": VFX_GUARD_CRUSH,
@@ -879,6 +892,18 @@ func on_parry_counter(x, y = -72.0, face: int = 1, profile_id: String = "") -> v
 			f = -1 if float(d["face"]) < 0.0 else 1
 		if prof == "":
 			prof = str(d.get("profile_id", d.get("target_profile_id", "")))
+	var defense := defense_style(prof)
+	if not str(defense.get("parry_style", "")).is_empty():
+		var dragon := str(defense["parry_style"]) == "dragon_scale_qi_wall"
+		var cols := DefenseFX.colors(defense, dragon)
+		_serial += 1
+		var event_seed := (_serial * 114689 + int(absf(p.x)) * 41) & 0x7fffffff
+		_push_event({"kind": "canon_parry", "defense": defense, "p": p, "face": f, "layer": 1, "age": 0, "life": 28})
+		var angle := 0.0 if f > 0 else PI
+		_spray(p, 16, angle - 0.85, angle + 0.7, 11.0, 18, 4.0, [cols[1], cols[2], cols[3]], K_EMBER, 0.15, event_seed)
+		if dragon:
+			_spray(Vector2(p.x, 0.0), 10, -2.92, -0.22, 9.0, 23, 5.0, [cols[0], cols[1], cols[2]], K_DEBRIS, 0.42, event_seed + 123)
+		return
 	var is_lg := prof.begins_with("lg")
 	var glow_col := Color("#FFD84D") if is_lg else Color("#46E0B8")
 	_serial += 1
@@ -1023,7 +1048,7 @@ func on_hit_confirm(payload: Dictionary) -> void:
 	var target_prof := str(payload.get("target_profile_id", ""))
 	var is_lg_parry := result_str.contains("九龙") or target_prof.begins_with("lg")
 	if guard_crush:
-		on_guard_crush(point.x, point.y, face)
+		on_guard_crush(point.x, point.y, face, target_prof)
 	elif guard and not parry and _last_guard_impact_tick != _clock:
 		var g_ratio := float(payload.get("guard_ratio", -1.0))
 		if g_ratio < 0.0 and victim >= 0 and victim < _fighters.size():
@@ -1031,13 +1056,17 @@ func on_hit_confirm(payload: Dictionary) -> void:
 		if g_ratio < 0.0:
 			g_ratio = 1.0
 		var is_proj := _flag(payload.get("is_projectile", payload.get("projectile", false)), false)
-		on_guard_impact(point, -face, profile, g_ratio, is_proj)
+		on_guard_impact(point, -face, target_prof, g_ratio, is_proj)
 	if parry:
+		if defense_style(target_prof).has("parry_style"):
+			_casts = _casts.filter(func(c): return int(c["side"]) != victim or str(c["kind"]) != "ward")
 		on_parry_counter(point.x, point.y, -face, target_prof if target_prof != "" else ("lg" if is_lg_parry else "fy"))
 	elif not guard and level >= 2:
 		_trigger_shine(Color.WHITE, 0.20 if level >= 4 else 0.14)
 
-	_add_burst(point, face, level, pal, guard, parry, is_lg_parry, slot, not guard_crush)
+	var is_canon := defense_style(target_prof).has("guard_style")
+	if not is_canon or not (parry or guard or guard_crush):
+		_add_burst(point, face, level, pal, guard, parry, is_lg_parry, slot, not guard_crush)
 
 # ───────────────────────────── Deterministic Simulation Step ─────────────────────────────
 
@@ -1167,7 +1196,7 @@ func draw_back(canvas: CanvasItem, helpers: Dictionary) -> void:
 	_draw_events(canvas, 0)
 	_draw_motion_ghosts(canvas)
 	_draw_shunpo_ghosts(canvas)
-	_draw_guard_shields_back(canvas)
+	_draw_guard_shields(canvas, false)
 	_draw_particles(canvas, 0)
 
 func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
@@ -1180,7 +1209,7 @@ func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 			_draw_cast_front(canvas, c)
 	for w in _swings:
 		_draw_swing(canvas, w)
-	_draw_guard_shields_front(canvas)
+	_draw_guard_shields(canvas, true)
 	_draw_guard_impacts(canvas)
 	_draw_guard_shatters(canvas)
 	_draw_events(canvas, 1)
@@ -1659,6 +1688,8 @@ func _spawn_cast_sigil(feet: Vector2, face: int, profile: String, side: int, win
 	})
 
 func _draw_cast_sigil_for_cast(canvas: CanvasItem, c: Dictionary) -> void:
+	if str(c["kind"]) == "ward" and defense_style(str(c["profile"])).has("guard_style"):
+		return
 	var fdur := int(c["freeze_dur"])
 	var fage := int(c["freeze_age"])
 	var a := int(c["age"])
@@ -2237,6 +2268,12 @@ func _draw_ward(canvas: CanvasItem, c: Dictionary, front: bool) -> void:
 	var k := smoothstep(0.0, 4.0, float(a)) * (1.0 - smoothstep(float(total), float(int(c["end"])), float(a)))
 	if k <= 0.01:
 		return
+	var defense := defense_style(str(c["profile"]))
+	var style := str(defense.get("guard_style", ""))
+	if not style.is_empty():
+		var feet: Vector2 = c["feet"]
+		DefenseFX.guard(canvas, _w(feet + Vector2(0, -65)), _s, int(c["face"]), a * 2, front, style, DefenseFX.colors(defense, style == "dragon_qi_barrier"), k, 1.0)
+		return
 	var is_lg := str(c["profile"]).begins_with("lg")
 	var sheet := VFX_LG_NINE_DRAG if is_lg else VFX_FY_RIVER
 	var glow_c := Color("#FFC83B") if is_lg else Color("#2B9CFF")
@@ -2280,6 +2317,13 @@ func _draw_events(canvas: CanvasItem, layer: int) -> void:
 		var t := clampf(float(age) / float(life), 0.0, 1.0)
 		var fade := 1.0 - smoothstep(0.62, 1.0, t)
 		if fade <= 0.01:
+			continue
+		if str(ev["kind"]) == "canon_parry":
+			var point: Vector2 = ev["p"]
+			var config: Dictionary = ev["defense"]
+			if config.get("parry_style") == "dragon_scale_qi_wall":
+				DefenseFX.crack(canvas, _w(Vector2(point.x, 0.0)), _s, int(ev["face"]), t, config)
+			DefenseFX.parry(canvas, _w(point), _s, int(ev["face"]), t, config)
 			continue
 		var ft := maxf(1.0, float(ev.get("ft", 4)))
 		var start_c := int(ev.get("start_cell", 0))
@@ -2840,20 +2884,6 @@ func _spawn_skid_dust(pos: Vector2, face: int, seed: int, strength: float, col: 
 
 # ───────────────────────────── S-Key True Guard Shield & Shatter Painters ─────────────────────────────
 
-func _guard_tier_colors(ratio: float) -> Dictionary:
-	var r := clampf(ratio, 0.0, 1.0)
-	if r >= 0.55:
-		return {"outer": Color("#38E8C6"), "rim": Color("#FFE082"), "core": Color("#EEFFF9"), "crack": Color("#7CF5DA")}
-	if r >= 0.25:
-		var u := (r - 0.25) / 0.30
-		return {
-			"outer": Color("#FFB028").lerp(Color("#38E8C6"), u * 0.35),
-			"rim": Color("#FFF0A4"),
-			"core": Color("#FFF8DC"),
-			"crack": Color("#FF8822"),
-		}
-	return {"outer": Color("#FF3448"), "rim": Color("#FFAA58"), "core": Color("#FFF0EC"), "crack": Color("#FF1E32")}
-
 func _fighter_guard_ratio(fighter) -> float:
 	if fighter == null:
 		return 1.0
@@ -2867,136 +2897,31 @@ func _fighter_guard_ratio(fighter) -> float:
 		gmax = 100.0
 	return clampf(gm / gmax, 0.0, 1.0)
 
-func _hex_points(center: Vector2, rx: float, ry: float, rot: float = 0.0) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	for i in 6:
-		var a := rot + float(i) * TAU / 6.0 + PI / 6.0
-		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
-	return pts
+func defense_style(profile: String) -> Dictionary:
+	if not _defense_cache.has(profile):
+		var manifest = FighterRegistryScript.shared().get_manifest_for_profile(profile)
+		_defense_cache[profile] = manifest.get_vfx_config(profile) if manifest != null else {}
+	return _defense_cache[profile]
 
-func _draw_guard_shields_back(canvas: CanvasItem) -> void:
-	if _mask_mode or _fighters.is_empty():
+func _draw_guard_shields(canvas: CanvasItem, front: bool) -> void:
+	if _mask_mode:
 		return
 	for idx in _fighters.size():
-		var f = _fighters[idx]
-		if f == null or not ("action" in f):
+		var fighter = _fighters[idx]
+		if fighter == null or not ("action" in fighter) or str(fighter.action) not in ["防御", "防御恢复"]:
 			continue
-		var act := str(f.action)
-		if act != "防御" and act != "防御恢复":
-			continue
-		var ratio := _fighter_guard_ratio(f)
-		var cols := _guard_tier_colors(ratio)
-		var face := -1 if int(f.face) < 0 else 1
+		var config := defense_style(str(fighter.profile_id) if "profile_id" in fighter else "")
+		var style := str(config.get("guard_style", "ink_guard"))
+		var center := _w(Vector2(float(fighter.x), float(fighter.y) - 65.0))
+		var opacity := 0.66 if str(fighter.action) == "防御恢复" else 1.0
 		var pulse := float(_guard_pulse.get(idx, 0.0))
-		var center := _w(Vector2(float(f.x) + float(face) * 14.0, float(f.y) - 66.0))
-		var rx := (48.0 + pulse * 10.0) * _s
-		var ry := (76.0 + pulse * 10.0) * _s
-		var outer_c: Color = cols["outer"]
-		var hex_back := _hex_points(center, rx, ry, sin(float(_current_tick) * 0.08) * 0.04)
-		canvas.draw_colored_polygon(hex_back, Color(outer_c.r, outer_c.g, outer_c.b, 0.14 + pulse * 0.12))
-
-func _draw_guard_shields_front(canvas: CanvasItem) -> void:
-	if _mask_mode or _fighters.is_empty():
-		return
-	for idx in _fighters.size():
-		var f = _fighters[idx]
-		if f == null or not ("action" in f):
-			continue
-		var act := str(f.action)
-		if act != "防御" and act != "防御恢复":
-			continue
-		var is_rec := act == "防御恢复"
-		var ratio := _fighter_guard_ratio(f)
-		var cols := _guard_tier_colors(ratio)
-		var outer_c: Color = cols["outer"]
-		var rim_c: Color = cols["rim"]
-		var core_c: Color = cols["core"]
-		var crack_c: Color = cols["crack"]
-		var face := -1 if int(f.face) < 0 else 1
-		var pulse := float(_guard_pulse.get(idx, 0.0))
-		var danger := clampf((0.30 - ratio) / 0.30, 0.0, 1.0)
-		var jitter := Vector2(sin(float(_current_tick) * 1.9 + float(idx) * 3.1), cos(float(_current_tick) * 2.3)) * (2.6 * danger * _s)
-		var breathe := 1.0 + sin(float(_current_tick) * 0.16 + float(idx)) * 0.03 + pulse * 0.14
-		var alpha_mul := 0.58 if is_rec else 1.0
-		var center := _w(Vector2(float(f.x) + float(face) * 34.0, float(f.y) - 68.0)) + jitter
-		var rx := 34.0 * breathe * _s
-		var ry := 64.0 * breathe * _s
-
-		# 1. Translucent Hexagonal Spirit Barrier Fill
-		var hex := _hex_points(center, rx, ry, 0.0)
-		canvas.draw_colored_polygon(hex, Color(outer_c.r, outer_c.g, outer_c.b, (0.20 + pulse * 0.18) * alpha_mul))
-		var inner_hex := _hex_points(center + Vector2(float(face) * 3.0 * _s, 0.0), rx * 0.66, ry * 0.66, 0.0)
-		canvas.draw_colored_polygon(inner_hex, Color(core_c.r, core_c.g, core_c.b, (0.14 + pulse * 0.20) * alpha_mul))
-
-		# 2. Outer Hexagonal Rim + Inner Honeycomb Lattice Lines
-		var closed := PackedVector2Array(hex)
-		closed.append(hex[0])
-		canvas.draw_polyline(closed, Color(rim_c.r, rim_c.g, rim_c.b, (0.86 + pulse * 0.14) * alpha_mul), maxf(1.8, 2.8 * _s), true)
-		var closed_in := PackedVector2Array(inner_hex)
-		closed_in.append(inner_hex[0])
-		canvas.draw_polyline(closed_in, Color(outer_c.r, outer_c.g, outer_c.b, 0.68 * alpha_mul), maxf(1.0, 1.5 * _s), true)
-		for v_i in 6:
-			canvas.draw_line(hex[v_i], inner_hex[v_i], Color(rim_c.r, rim_c.g, rim_c.b, 0.42 * alpha_mul), maxf(1.0, 1.2 * _s), true)
-
-		# 3. Forward-Curving Crescent Aura Arc hugging the incoming attack face
-		var arc_pts := PackedVector2Array()
-		for s_i in 11:
-			var u := float(s_i) / 10.0
-			var a := lerpf(-1.26, 1.26, u)
-			arc_pts.append(center + Vector2(float(face) * cos(a) * rx * 1.18, sin(a) * ry * 1.08))
-		canvas.draw_polyline(arc_pts, Color(outer_c.r, outer_c.g, outer_c.b, (0.52 + pulse * 0.35) * alpha_mul), maxf(2.4, 5.2 * _s), true)
-		canvas.draw_polyline(arc_pts, Color(core_c.r, core_c.g, core_c.b, (0.88 + pulse * 0.12) * alpha_mul), maxf(1.2, 2.0 * _s), true)
-
-		# 4. Dynamic Fracture Cracks scaling inversely with guard_ratio (< 0.72)
-		if ratio < 0.72:
-			var crack_sev := clampf((0.72 - ratio) / 0.72, 0.0, 1.0)
-			var branch_cnt := clampi(2 + int(crack_sev * 5.0), 2, 7)
-			for b_i in branch_cnt:
-				var ca := float(b_i) * TAU / float(branch_cnt) + 0.35
-				var mid := center + Vector2(cos(ca) * rx * 0.46, sin(ca) * ry * 0.46)
-				var bend := center + Vector2(cos(ca + 0.24) * rx * (0.62 + crack_sev * 0.32), sin(ca + 0.24) * ry * (0.62 + crack_sev * 0.32))
-				canvas.draw_line(center, mid, Color(crack_c.r, crack_c.g, crack_c.b, (0.55 + crack_sev * 0.45) * alpha_mul), maxf(1.4, (1.6 + crack_sev * 1.6) * _s), true)
-				canvas.draw_line(mid, bend, Color(core_c.r, core_c.g, core_c.b, (0.65 + crack_sev * 0.35) * alpha_mul), maxf(1.0, 1.4 * _s), true)
+		DefenseFX.guard(canvas, center, _s * (1.0 + pulse * 0.08), int(fighter.face), _current_tick, front, style, DefenseFX.colors(config, style == "dragon_qi_barrier"), opacity, _fighter_guard_ratio(fighter))
 
 func _draw_guard_impacts(canvas: CanvasItem) -> void:
-	for gi in _guard_impacts:
-		var age := int(gi["age"])
-		var life := maxi(1, int(gi["life"]))
-		var t := clampf(float(age) / float(life), 0.0, 1.0)
-		var fade := 1.0 - smoothstep(0.35, 1.0, t)
-		if fade <= 0.02:
-			continue
-		var pos := _w(gi["p"])
-		var face := int(gi["face"])
-		var is_proj := bool(gi.get("is_projectile", false))
-		var is_crush := bool(gi.get("is_crush", false))
-		var c_out: Color = gi["outer"]
-		var c_rim: Color = gi["rim"]
-		var c_core: Color = gi["core"]
-		var grow := lerpf(0.35, 1.65 if is_crush else (1.35 if is_proj else 1.12), 1.0 - pow(1.0 - t, 2.2))
-		var rx := 42.0 * grow * _s
-		var ry := 64.0 * grow * _s
-		# Dual-layer expanding hexagonal rune ripples on the shield contact plane
-		var hex1 := _hex_points(pos, rx, ry, t * 0.35 * float(face))
-		var c1 := PackedVector2Array(hex1)
-		c1.append(hex1[0])
-		canvas.draw_polyline(c1, Color(c_out.r, c_out.g, c_out.b, 0.88 * fade), maxf(2.0, (4.8 - t * 2.4) * _s), true)
-		var hex2 := _hex_points(pos + Vector2(float(face) * 6.0 * _s * t, 0.0), rx * 0.72, ry * 0.72, -t * 0.45 * float(face))
-		var c2 := PackedVector2Array(hex2)
-		c2.append(hex2[0])
-		canvas.draw_polyline(c2, Color(c_rim.r, c_rim.g, c_rim.b, 0.94 * fade), maxf(1.4, (3.0 - t * 1.4) * _s), true)
-		if is_proj:
-			var c_proj: Color = gi.get("proj_col", c_rim)
-			var hex3 := _hex_points(pos, rx * 1.24, ry * 1.18, t * 0.2)
-			var c3 := PackedVector2Array(hex3)
-			c3.append(hex3[0])
-			canvas.draw_polyline(c3, Color(c_proj.r, c_proj.g, c_proj.b, 0.65 * fade), maxf(1.4, 2.4 * _s), true)
-		# Core incandescent contact flash star
-		if t < 0.45:
-			var sf := (1.0 - t / 0.45) * fade
-			var sr := (28.0 if is_proj else 20.0) * (1.0 + t * 0.8) * _s
-			canvas.draw_line(pos - Vector2(sr, 0.0), pos + Vector2(sr, 0.0), Color(c_core.r, c_core.g, c_core.b, sf), maxf(1.6, 3.0 * _s), true)
-			canvas.draw_line(pos - Vector2(0.0, sr * 1.3), pos + Vector2(0.0, sr * 1.3), Color(c_core.r, c_core.g, c_core.b, sf), maxf(1.6, 3.0 * _s), true)
+	for impact in _guard_impacts:
+		var t := float(impact["age"]) / maxi(1, int(impact["life"]))
+		var cols: Array[Color] = [impact["outer"], impact["outer"], impact["rim"], impact["core"]]
+		DefenseFX.splinters(canvas, _w(impact["p"]), _s, int(impact["face"]), t, cols, bool(impact.get("is_projectile", false)))
 
 func _draw_guard_shatters(canvas: CanvasItem) -> void:
 	for sh in _guard_shatters:

@@ -1,0 +1,163 @@
+extends RefCounted
+## Screen-space pixel silhouettes for defensive qi and reflected force.
+const HEAD := preload("res://assets/sprites/enhanced/S10-dragon-qi-head.png")
+const PALETTE_DRAGON := [Color("#271936"), Color("#624275"), Color("#BA814B"), Color("#FFE09A")]
+const PALETTE_RIVER := [Color("#162F31"), Color("#296665"), Color("#51A995"), Color("#C5F3D1")]
+static var _stamps: Dictionary = {}
+const PALETTE_INK := [Color("#292529"), Color("#5A4842"), Color("#A87952"), Color("#E9C993")]
+
+static func colors(config: Dictionary, dragon: bool) -> Array[Color]:
+	var fallback: Array = PALETTE_DRAGON if dragon else (PALETTE_RIVER if config.has("guard_style") else PALETTE_INK)
+	var palette: Dictionary = config.get("defense_palette", {})
+	var out: Array[Color] = []
+	for i in 4:
+		out.append(Color.from_string(str(palette.get(["shadow", "body", "edge", "light"][i], "")), fallback[i]))
+	return out
+
+static func guard(canvas: CanvasItem, center: Vector2, scale: float, face: int, tick: int, front: bool, style: String, cols: Array[Color], strength: float, meter: float) -> void:
+	var unit := maxf(1.0, 2.0 * scale)
+	var dragon := style == "dragon_qi_barrier"
+	if not front:
+		var back := Vector2(-30, 22) * Vector2(face, 1)
+		_stroke(canvas, center + back * scale, unit, face, [Vector2(-7, -22), Vector2(-19, -12), Vector2(-21, 3), Vector2(-12, 19), Vector2(4, 24), Vector2(20, 19)], cols[0], 4.0, strength * 0.7)
+		return
+	if dragon:
+		for row in 9:
+			var y := float(row * 7 - 28)
+			var x := 12.0 + sin(float(row) * PI / 8) * 13.0
+			for band in 3:
+				if meter < 0.35 and (row + band * 3) % 5 == 0:
+					continue
+				var scale_pos := Vector2(x + float(band * 5 - 8), y + (float(band % 2) - 0.5) * 4.0)
+				_scale(canvas, center, unit, face, scale_pos, cols, strength * (0.92 - band * 0.12), posmod(row - tick / 5, 9) == 0)
+		var spine: Array[Vector2] = [Vector2(-18, 24), Vector2(-8, 26), Vector2(8, 22), Vector2(21, 13), Vector2(25, 1), Vector2(22, -11), Vector2(14, -20), Vector2(13, -25), Vector2(20, -33)]
+		_stroke(canvas, center, unit, face, spine, cols[0], 4.0, strength)
+		_stroke(canvas, center, unit, face, spine, cols[2], 1.5, strength)
+		_head(canvas, center + Vector2(20.0 * face, -32.0) * unit, unit * 0.62, face, strength * 0.92)
+	else:
+		_water(canvas, center, unit, face, fmod(float(tick), 30.0) / 30.0, cols, strength, false)
+
+static func parry(canvas: CanvasItem, center: Vector2, scale: float, face: int, t: float, config: Dictionary) -> void:
+	var dragon := str(config.get("parry_style", "")) == "dragon_scale_qi_wall"
+	var cols := colors(config, dragon)
+	var e := 1.0 - pow(1.0 - t, 2.0)
+	var opacity := 1.0 - smoothstep(0.38, 1.0, t)
+	var unit := maxf(1.0, 2.0 * scale)
+	if dragon:
+		var p := center + Vector2((3.0 + 45.0 * e) * face, -9.0 - 7.0 * e) * unit
+		for n in 8:
+			var offset := Vector2(-7.0 * n, sin(n * 0.67 + e * 3.0) * (5.0 + n * 1.6))
+			_scale(canvas, p, unit * 1.4, face, offset, cols, opacity * (1.0 - n * 0.09), n % 2 == 0)
+		_head(canvas, p, unit * (1.12 + 0.25 * e), face, opacity)
+	else:
+		_water(canvas, center + Vector2(35.0 * e * face, 0.0) * unit, unit * (1.02 + e * 0.55), face, t, cols, opacity, true)
+	splinters(canvas, center, scale, face, t, cols, true)
+
+static func crack(canvas: CanvasItem, center: Vector2, scale: float, face: int, t: float, config: Dictionary) -> void:
+	var unit := maxf(1.0, scale * 2.0)
+	var cols := colors(config, true)
+	var opacity := 1.0 - smoothstep(0.25, 0.92, t)
+	var fissure := [Vector2(-15, 3), Vector2(-5, 1), Vector2(2, 2), Vector2(10, -4), Vector2(18, -3), Vector2(28, -7)]
+	_stroke(canvas, center, unit, face, fissure, cols[0], 3.0, opacity)
+	_stroke(canvas, center, unit, face, fissure, cols[2], 1.0, opacity)
+	_stroke(canvas, center, unit, face, [Vector2(2, 2), Vector2(10, 6), Vector2(18, 5), Vector2(22, 9)], cols[1], 2.0, opacity)
+
+static func splinters(canvas: CanvasItem, center: Vector2, scale: float, face: int, t: float, cols: Array[Color], heavy: bool) -> void:
+	var unit := maxf(1.0, scale * 2.0)
+	var opacity := 1.0 - t
+	for i in (11 if heavy else 6):
+		var spread := float(i) - (5.0 if heavy else 2.5)
+		var p := Vector2((7.0 + float(i % 4) * 4.0) * t * 3.0, spread * (2.6 + t * 5.0))
+		var len := maxf(3.0, (5.0 + float(i % 3) * 2.0) * opacity)
+		_poly(canvas, center, unit, face, [p, p + Vector2(len, -2), p + Vector2(len * 0.6, 1), p + Vector2(0, 2)], cols[2 + i % 2], opacity)
+
+static func _water(canvas: CanvasItem, center: Vector2, unit: float, face: int, phase: float, cols: Array[Color], strength: float, reflected: bool) -> void:
+	for n in 3:
+		var x := 14.0 + n * 5.0
+		var shift := sin(phase * TAU + n) * 3.0
+		var path: Array[Vector2] = [Vector2(x - 16, 32), Vector2(x - 7, 30), Vector2(x + 3, 20), Vector2(x + 8, 7), Vector2(x + 6, -5), Vector2(x + shift, -17), Vector2(x + 4, -28), Vector2(x + 13, -31), Vector2(x + 18, -25), Vector2(x + 14, -18)]
+		_stroke(canvas, center, unit, face, path, cols[0], 4.0, strength * 0.72)
+		_stroke(canvas, center, unit, face, path, cols[1 + n % 2], 2.0, strength)
+		_stroke(canvas, center, unit, face, path.slice(6), cols[3], 1.0, strength)
+	if reflected:
+		for n in 4:
+			var p := Vector2(10.0 + n * 5.0, -18.0 + n * 11.0)
+			_poly(canvas, center, unit, face, [p, p + Vector2(25, -4), p + Vector2(47 + 4 * n, -2), p + Vector2(18, 3)], cols[2 + n % 2], strength)
+
+static func _scale(canvas: CanvasItem, center: Vector2, unit: float, face: int, at: Vector2, cols: Array[Color], opacity: float, glint: bool) -> void:
+	_poly(canvas, center, unit, face, [at + Vector2(-5, -3), at + Vector2(3, -5), at + Vector2(7, -1), at + Vector2(3, 2), at + Vector2(-4, 3), at + Vector2(-6, 1)], cols[0], opacity)
+	_poly(canvas, center, unit, face, [at + Vector2(-4, -2), at + Vector2(3, -4), at + Vector2(6, -1), at + Vector2(3, 1), at + Vector2(-3, 2)], cols[1], opacity)
+	_stroke(canvas, center, unit, face, [at + Vector2(-4, -2), at + Vector2(3, -4), at + Vector2(6, -1)], cols[3 if glint else 2], 1.0, opacity)
+
+static func _head(canvas: CanvasItem, center: Vector2, unit: float, face: int, opacity: float) -> void:
+	var size := HEAD.get_size() * unit
+	canvas.draw_set_transform(center.round(), 0.0, Vector2(face, 1))
+	canvas.draw_texture_rect(HEAD, Rect2(-size * 0.5, size), false, Color(1.0, 1.0, 1.0, opacity))
+	canvas.draw_set_transform(Vector2.ZERO)
+
+static func _poly(canvas: CanvasItem, center: Vector2, unit: float, face: int, points: Array, color: Color, opacity: float) -> void:
+	_draw_stamp(canvas, center, unit, face, points, 0, Color(color, color.a * opacity))
+
+static func _stroke(canvas: CanvasItem, center: Vector2, unit: float, face: int, points: Array, color: Color, width: float, opacity: float) -> void:
+	_draw_stamp(canvas, center, unit, face, points, maxi(1, roundi(width)), Color(color, color.a * opacity))
+
+static func _draw_stamp(canvas: CanvasItem, center: Vector2, unit: float, face: int, points: Array, width: int, tint: Color) -> void:
+	var pixels: Array[Vector2i] = []
+	var low := Vector2i(4096, 4096)
+	var high := -low
+	for p: Vector2 in points:
+		var v := Vector2i(p.round())
+		pixels.append(v)
+		low = low.min(v)
+		high = high.max(v)
+	var pad := Vector2i(width, width)
+	low -= pad
+	high += pad
+	for i in pixels.size():
+		pixels[i] -= low
+	var key := str(width) + str(pixels)
+	var stamp: Texture2D = _stamps.get(key)
+	if stamp == null:
+		var size := high - low + Vector2i.ONE
+		var img := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+		if width == 0:
+			_raster_fill(img, pixels)
+		else:
+			for i in pixels.size() - 1:
+				_raster_line(img, pixels[i], pixels[i + 1], width)
+		stamp = ImageTexture.create_from_image(img)
+		if _stamps.size() >= 384:
+			_stamps.erase(_stamps.keys()[0])
+		_stamps[key] = stamp
+	var size := stamp.get_size() * unit
+	var origin := center.snapped(Vector2(unit, unit)) + Vector2(low.x * face, low.y) * unit
+	var rect := Rect2(origin if face > 0 else origin - Vector2(size.x, 0), size)
+	if face > 0:
+		canvas.draw_texture_rect(stamp, rect, false, tint)
+	else:
+		canvas.draw_set_transform(origin, 0.0, Vector2(-1, 1))
+		canvas.draw_texture_rect(stamp, Rect2(Vector2.ZERO, size), false, tint)
+		canvas.draw_set_transform(Vector2.ZERO)
+
+static func _raster_fill(img: Image, polygon: Array[Vector2i]) -> void:
+	for y in img.get_height():
+		var hooks: Array[float] = []
+		for i in polygon.size():
+			var a := polygon[i]
+			var b := polygon[(i + 1) % polygon.size()]
+			if (a.y > y) != (b.y > y):
+				hooks.append(a.x + float(y - a.y) * (b.x - a.x) / (b.y - a.y))
+		hooks.sort()
+		for i in range(0, hooks.size() - 1, 2):
+			for x in range(ceili(hooks[i]), floori(hooks[i + 1]) + 1):
+				img.set_pixel(x, y, Color.WHITE)
+
+static func _raster_line(img: Image, start: Vector2i, end: Vector2i, width: int) -> void:
+	var delta := end - start
+	var n := maxi(absi(delta.x), absi(delta.y))
+	for j in n + 1:
+		var t := float(j) / maxi(1, n)
+		var p := Vector2i(Vector2(start).lerp(Vector2(end), t).round())
+		for dy in width:
+			for dx in width:
+				img.set_pixelv(p + Vector2i(dx - width / 2, dy - width / 2), Color.WHITE)

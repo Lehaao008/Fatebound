@@ -70,6 +70,9 @@
     }
   },
   "vfx": {
+    "guard_style": "river_water_veil",
+    "parry_style": "reverse_flow_water_veil",
+    "defense_palette": { "shadow": "#162F31", "body": "#296665", "edge": "#51A995", "light": "#C5F3D1" },
     "atlas": "vfx_fy",
     "ultimate": "vfx_fy_ult",
     "tint": "#97d6bf",

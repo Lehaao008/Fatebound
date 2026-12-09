@@ -877,6 +877,8 @@ func dispatch(cmd):
 			training_opponent_profile=""
 			mode=int(cmd!="cpu")
 			selected_slot=0
+			if ui_router != null:
+				ui_router.select_view.reset(self, ui_router)
 			go("select")
 		"start":
 			held=[{},{}]
@@ -1032,6 +1034,18 @@ func _handle_joypad_input(e: InputEvent) -> void:
 			return
 		if not e.pressed:
 			return
+		if view == "select" and ui_router != null:
+			var selection = ui_router.select_view
+			match btn:
+				JOY_BUTTON_A, JOY_BUTTON_START: selection.act(self, ui_router, side, Vector2i.ZERO, 1)
+				JOY_BUTTON_B: selection.act(self, ui_router, side, Vector2i.ZERO, -1)
+				JOY_BUTTON_DPAD_UP: selection.act(self, ui_router, side, Vector2i.UP)
+				JOY_BUTTON_DPAD_DOWN: selection.act(self, ui_router, side, Vector2i.DOWN)
+				JOY_BUTTON_DPAD_LEFT: selection.act(self, ui_router, side, Vector2i.LEFT)
+				JOY_BUTTON_DPAD_RIGHT: selection.act(self, ui_router, side, Vector2i.RIGHT)
+				JOY_BUTTON_BACK: dispatch("back")
+				_: pass
+			return
 		if btn == JOY_BUTTON_LEFT_SHOULDER and ui_router != null and ui_router.handle_tab_step(-1):
 			queue_redraw()
 			return
@@ -1061,6 +1075,9 @@ func _handle_joypad_input(e: InputEvent) -> void:
 			if nx == int(_joy_axis_dir[side].x):
 				return
 			_joy_axis_dir[side].x = nx
+			if nx != 0 and view == "select" and ui_router != null:
+				ui_router.select_view.act(self, ui_router, side, Vector2i(nx, 0))
+				return
 			if nx != 0 and not menu.is_empty():
 				selected = posmod(selected + (1 if nx > 0 else -1), menu.size())
 				queue_redraw()
@@ -1070,6 +1087,9 @@ func _handle_joypad_input(e: InputEvent) -> void:
 			if ny == int(_joy_axis_dir[side].y):
 				return
 			_joy_axis_dir[side].y = ny
+			if ny != 0 and view == "select" and ui_router != null:
+				ui_router.select_view.act(self, ui_router, side, Vector2i(0, ny))
+				return
 			if ny != 0 and not menu.is_empty():
 				selected = posmod(selected + (1 if ny > 0 else -1), menu.size())
 				queue_redraw()
@@ -1113,8 +1133,13 @@ func _input(e):
 				if m[1].has_point(e.position):
 					dispatch(m[2])
 					break
-	if not e is InputEventKey or e.echo:return
+	if not e is InputEventKey:return
+	if view == "select" and ui_router != null and ui_router.select_view.handle_direction_event(self, ui_router, e):
+		return
+	if e.echo:return
 	var code=e.keycode
+	if view == "select" and e.physical_keycode in [KEY_KP_1, KEY_KP_2]:
+		code=e.physical_keycode
 	if rebinding>=0 and e.pressed:
 		_process_rebind_capture(e)
 		return
@@ -1137,6 +1162,8 @@ func _input(e):
 		if code==KEY_KP_7 and e.pressed:taps[1]["assist_sword"]=true
 		if code==KEY_F2 and e.pressed:step_request=true
 	if not e.pressed:return
+	if view == "select" and ui_router != null and ui_router.select_view.handle_key(self, ui_router, code):
+		return
 	if code in [KEY_Q, KEY_E] and view in ["settings", "pause"] and ui_router != null:
 		if ui_router.handle_tab_step(-1 if code == KEY_Q else 1):
 			queue_redraw()
@@ -1157,19 +1184,27 @@ func _input(e):
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not diagnostic_mode:
+		if ui_router != null:ui_router.select_view.clear_repeat()
 		held=[{},{}]
 		taps=[{},{}]
 		if view=="fight":go("pause")
 func begin_match():
+	held=[{},{}]
+	taps=[{},{}]
 	var seed_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	seed_rng.randomize()
 	match_seed=seed_rng.randi()
 	var roster_count: int = ui_router.get_roster().size() if ui_router != null else ids.size()
 	chosen=select_heroes.duplicate()
+	var playable: Array[int] = []
+	var roster: Array = ui_router.get_roster() if ui_router != null else []
+	for i in roster_count:
+		if ui_router == null or bool(roster[i].get("unlocked", true)):
+			playable.append(i)
 	for s in 2:
 		var pick_idx := int(chosen[s])
-		if pick_idx < 0 or pick_idx >= roster_count:
-			pick_idx = seed_rng.randi_range(0, maxi(0, roster_count - 1))
+		if pick_idx not in playable:
+			pick_idx = playable[seed_rng.randi_range(0, playable.size() - 1)] if not playable.is_empty() else 0
 		chosen[s] = ui_router.resolve_fighter_index(pick_idx) if ui_router != null else clampi(pick_idx, 0, ids.size() - 1)
 	stage_index=seed_rng.randi_range(0,1) if selected_stage==2 else selected_stage
 	match_config=[1,round_config.hp,round_config.time,0,round_config.get("wins",2),mode,difficulty]
@@ -1931,7 +1966,8 @@ func effects(side):
 				var sample=actor_pose(a)
 				var normal=e[1] in Fighter.NORMAL_SLOTS
 				var slot=str(e[1])
-				if a.movement.get("stage5c",false) and slot in ["招1","招2","招3","背身","砍技1","砍技2"]:
+				var canon_ward: bool = slot == "招2" and plugins.vfx != null and plugins.vfx.defense_style(a.profile_id).has("guard_style")
+				if a.movement.get("stage5c",false) and slot in ["招1","招2","招3","背身","砍技1","砍技2"] and not canon_ward:
 					var sigil="E-vfx-fy-cast-sigil" if a.base_profile_id=="fy" else "E-vfx-lg-cast-draconic-aura"
 					add_stage5c_effect(sigil,Vector2(a.x,0),Vector2(230,118),a.face,int(e[2].get("startup",16)),side)
 				if slot in SKILL_SLOTS and e[2].get("style")!="hammer":notify_cast(side,slot,e[2])
@@ -2046,7 +2082,7 @@ func effects(side):
 				spawn_pooled(shots,shot_pool,96,shot)
 			"guard_crush":
 				if plugins.vfx != null and plugins.vfx.has_method("on_guard_crush"):
-					plugins.vfx.on_guard_crush(float(e[1]), float(e[2]), int(e[3]))
+					plugins.vfx.on_guard_crush(float(e[1]), float(e[2]), int(e[3]), a.profile_id)
 				write_log("guard_crush side=%d profile=%s" % [side, a.profile_id])
 			"hit":
 				var tier=e[2]
@@ -2134,7 +2170,8 @@ func effects(side):
 				var point=contact.get("contact_point",Vector2(a.x,a.y-58))
 				if a.movement.get("stage5c",false):
 					if e[1]=="破防":
-						add_stage5c_effect("E-vfx-guard-crush",point,Vector2(198,198),-a.face,26)
+						if plugins.vfx == null or str(plugins.vfx.defense_style(a.profile_id).get("guard_style", "")).is_empty():
+							add_stage5c_effect("E-vfx-guard-crush",point,Vector2(198,198),-a.face,26)
 						impact_audio.play_effect("guard_crush")
 					elif e[1]=="防御" and not bool(contact.get("is_projectile",false)):
 						if plugins.vfx != null and plugins.vfx.has_method("on_guard_impact"):
@@ -2406,7 +2443,7 @@ func advance_shots():
 			var push_dir: float = float(signf(shot.v)) if not is_zero_approx(float(shot.v)) else float(a.face)
 			b.vx = push_dir * maxf(absf(b.vx), 4.2)
 			if plugins.vfx != null and plugins.vfx.has_method("on_guard_impact"):
-				plugins.vfx.on_guard_impact(point, b.face, str(shot.get("profile_id", a.profile_id)), b.guard_meter / maxf(1.0, b.guard_meter_max), true)
+				plugins.vfx.on_guard_impact(point, b.face, b.profile_id, b.guard_meter / maxf(1.0, b.guard_meter_max), true)
 			shot.life = 0
 			continue
 		if kind=="boomerang_fang":
@@ -2838,6 +2875,8 @@ func draw_fighter(f):
 	if sample.is_empty():return
 	var rpos: Vector2 = f.render_pos(render_interp_alpha)
 	var foot=scr(rpos.x,rpos.y+22)
+	var side := fighters.find(f)
+	var canon_counter: bool = side >= 0 and int(status_frames[side][0]) >= 46 and plugins.vfx != null and plugins.vfx.defense_style(f.profile_id).has("parry_style")
 	var tint=Color.WHITE
 	var color=Color(f.profile.vfx_palette.tint)
 	if f.hit_shake_ticks>0:
@@ -2851,6 +2890,7 @@ func draw_fighter(f):
 	if f.tint_frames>=2:tint=Color(1.65,1.65,1.65)
 	elif f.tint_frames==1:tint=f.hit_color if f.hit_color!=Color.WHITE else color.lightened(0.36)
 	if f.invul>0 and tick%4<2:tint=Color(1.45,1.45,1.4,0.82)
+	if canon_counter:tint=Color(1.12,1.06,1.15,1.0)
 	var scale=float(sample.render_scale)
 	draw_sample(sample,foot,f.face,scale,tint)
 	var energy: float = 0.0
@@ -2870,6 +2910,7 @@ func draw_fighter(f):
 		hit_flash_val = f.hit_flash_peak * clampf(ceilf(flash_ratio * 4.0) / 4.0, 0.0, 1.0)
 	elif f.tint_frames > 0:
 		hit_flash_val = clampf(float(f.tint_frames) / 5.0, 0.0, 0.85)
+	if canon_counter:hit_flash_val=minf(hit_flash_val,0.23)
 	if not suppress_vfx and battle_shaders.fighter_shader != null and (arrival_flash or energy>0.0 or hit_flash_val>0.0):
 		var size=sample.texture.get_size()
 		var center=foot+(size*0.5-sample.foot)*scale*projection_scale()*Vector2(f.face,1)

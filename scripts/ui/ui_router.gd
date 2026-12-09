@@ -198,6 +198,14 @@ func get_roster() -> Array:
 		{"id": "lg", "base_id": "lg", "fighter_index": 1, "name": "龙公", "school": "气道 · 天庭", "summary": "四眼免控 · 三气归来", "seal": "天", "accent": "#D8A94B", "forms": [{"id": "lg", "label": "紫鬃龙威"}, {"id": "lg2", "label": "龙御上宾"}, {"id": "lg3", "label": "三气归来"}]},
 	]
 
+func roster_grid_size() -> Vector2i:
+	var grid: Dictionary = _roster_config.get("grid", {})
+	return Vector2i(clampi(int(grid.get("columns", 6)), 4, 8), maxi(4, int(grid.get("rows", 4))))
+
+func random_grid_slot() -> int:
+	var grid: Dictionary = _roster_config.get("grid", {})
+	return int(grid.get("random_slot", 2))
+
 func get_assists() -> Array:
 	var list = _roster_config.get("assists", [])
 	if list is Array and not list.is_empty():
@@ -238,6 +246,7 @@ func resolve_fighter_index(roster_index: int) -> int:
 
 func on_view_changed(dest: String) -> void:
 	if dest != _last_view:
+		select_view.clear_repeat()
 		_last_view = dest
 		view_enter_t = 0.0 if DisplayServer.get_name() != "headless" else 1.0
 		_hover_weights.clear()
@@ -253,6 +262,8 @@ func play_sfx(cue: String, sfx_mix_pct: int = 100) -> void:
 	sfx_synth.play(cue, sfx_mix_pct)
 
 func step_ui(dt: float) -> void:
+	if arena.view == "select":
+		select_view.step(arena, self, dt)
 	ui_clock_sec += dt
 	view_enter_t = minf(1.0, view_enter_t + dt / T.VIEW_ENTER_DURATION)
 	if arena == null:
@@ -307,6 +318,8 @@ func _build_match_menu() -> Array:
 	return out
 
 func handle_command(cmd: String) -> bool:
+	if arena.view == "select" and select_view.handle_command(arena, self, cmd):
+		return true
 	if arena.view == "settings" and settings_modal.handle_command(arena, self, cmd):
 		return true
 	return false

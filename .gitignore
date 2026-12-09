@@ -9,5 +9,8 @@ handoff/**/*.avi
 handoff/**/*.mp4
 /handoff/R5/qa/release-hashes.json
 /build/Stage7-Windows/
+/build/Stage8-Windows/
+/build/Stage9-Windows/
+/build/Stage10-Windows/
 !assets/**/*.png
 !art/**/*.png
