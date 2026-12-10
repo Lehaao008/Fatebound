@@ -605,12 +605,53 @@ STRIKE_PREFERENCE_IDS = [
 ]
 
 
-def strike_preference_contract(root):
-    """Gate 13 追加：五形态 30 张 E-*-j1..j6 必须声明 prefer_strike=true。
+def bnb2_bridge_height_contract(root, sprites, form):
+    lock = json.loads(legacy.read_text(root / "data/config/stage14-art-lock.json"))
+    if lock["pack"] != "s14_art_pack_v2":
+        raise ValueError("白相衔接表需要哈希锁定的 Stage 14 R2 包")
 
-    否则各段起手会回放 E-*-link* 连接表的直立桥接格，造成 S6 拒签的
-    「6 连斩中途 5 次立正抽搐」。
-    """
+    def read_locked(sheet_id):
+        png = sprites / f"{sheet_id}.png"
+        marks = json.loads(legacy.read_text(root / "data/landmarks" / f"{sheet_id}.json"))
+        digest = hashlib.sha256(png.read_bytes()).hexdigest()
+        if digest != lock["atlases"][png.name] or digest != marks["sha256"]:
+            raise ValueError(f"{sheet_id} 的 PNG 与 R2 及 landmarks 哈希不一致")
+        return list(each_cell(read_sheet(sprites, sheet_id, 256, 4), 256)), marks
+
+    idle = read_sheet(sprites, "E-bnb2-idle", 256, 4).crop((0, 0, 256, 256)).getchannel("A").getbbox()
+    if idle is None:
+        raise ValueError("白相待机基准为空")
+    idle_height = idle[3] - idle[1]
+    maximum = 0.0
+    for segment in range(1, 7):
+        strike_frames, marks = read_locked(f"E-bnb2-j{segment}")
+        peak = int(marks["contact_peak_cell"])
+        move = form["moves"][f"砍{segment}"]
+        if (not 0 <= peak < len(strike_frames)
+                or peak != move["contact_cell"]
+                or peak != form["art"]["peak_cell"][str(segment)]
+                or marks["landmarks"][peak]["contact"] is not True
+                or not strike_frames[peak].getchannel("A").getbbox()):
+            raise ValueError(f"白相 J{segment} 的接触格与 R2 峰值不一致")
+        if segment == 1:
+            continue
+        link_id = f"E-bnb2-link{segment - 1}{segment}"
+        link_frames, _ = read_locked(link_id)
+        first, second = [link_frames[index].getchannel("A") for index in (2, 3)]
+        if first.tobytes() == second.tobytes():
+            raise ValueError(f"{link_id} 的两格衔接姿态重复")
+        for image in (first, second):
+            bbox = image.getbbox()
+            if not bbox:
+                raise ValueError(f"{link_id} 的衔接格为空")
+            maximum = max(maximum, (bbox[3] - bbox[1]) / idle_height)
+    if maximum > 1.08:
+        raise ValueError(f"白相衔接格高度 {maximum:.2%} 超过待机的 108%")
+    return f"白相 5 张 R2 衔接图集和 6 段接触格通过哈希与像素校验，衔接最高为待机的 {maximum:.2%}"
+
+
+def strike_preference_contract(root, sprites):
+    """Gate 13 约束普攻桥接姿态，防止连段起手重复切回直立姿态。"""
     errors, details = [], []
     path = root / "data/config/stage5c-atlases.json"
     try:
@@ -631,14 +672,20 @@ def strike_preference_contract(root):
             "以下普攻表未声明 prefer_strike=true（连段起手会回放 link 直立桥接格）: " + ", ".join(off)
         )
     try:
-        bnb_forms = json.loads(legacy.read_text(root / "data/fighters/bnb/manifest.json"))["forms"]
-        preferred = {form["id"] for form in bnb_forms if form["art"].get("prefer_strike") is True}
-        if preferred != {"bnb", "bnb2"}:
-            errors.append("白凝冰双形态未注册 prefer_strike")
-    except (OSError, ValueError, KeyError) as exc:
-        errors.append(f"读取白凝冰动作配置失败: {exc}")
+        bnb_forms = {
+            form["id"]: form for form in json.loads(
+                legacy.read_text(root / "data/fighters/bnb/manifest.json"))["forms"]
+        }
+        if bnb_forms["bnb"]["art"].get("prefer_strike") is not True:
+            errors.append("白凝冰一阶普攻需要 prefer_strike")
+        if bnb_forms["bnb2"]["art"].get("prefer_strike") is True:
+            details.append("白相的 6 段连段起手使用压身攻击格")
+        else:
+            details.append(bnb2_bridge_height_contract(root, sprites, bnb_forms["bnb2"]))
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+        errors.append(f"白凝冰动作配置校验失败: {exc}")
     if not errors:
-        details.append("42/42 张普攻图集的连段起手使用压身攻击格")
+        details.append("其余 36 张普攻表保持压身起手")
     return errors, details
 
 
@@ -770,7 +817,7 @@ def main():
     contracts = {
         7: camera_clamp_contract(root),
         11: anti_tautology_scale_contract(args.scale_log.resolve() if args.scale_log else None),
-        13: strike_preference_contract(root),
+        13: strike_preference_contract(root, sprites),
         15: default_bindings_and_appdata_contract(root),
     }
     for result in results:
