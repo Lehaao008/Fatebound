@@ -1036,6 +1036,13 @@ func on_hit_confirm(payload: Dictionary) -> void:
 	var side := int(payload.get("side", -1))
 	var victim := int(payload.get("target_side", -1))
 
+	if profile in ["bnb", "bnb2"] and not guard and not parry:
+		var segment := int(NORMAL_SLOT_INDEX.get(slot, 0))
+		var size := float(ICE_NORMAL_SPARK_SIZES[segment - 1]) if segment > 0 else 144.0 + level * 24.0
+		if profile == "bnb2":
+			size *= 1.12
+		_queue_stage12(point, "ice_impact", face, ICE_HIT_ATLAS, 20, {"size": size})
+
 	for c in _casts:
 		if int(c["side"]) == victim and not guard and not parry and int(c["age"]) < int(c["st"]):
 			c["end"] = mini(int(c["end"]), int(c["age"]) + 4)
@@ -1204,6 +1211,8 @@ func draw_back(canvas: CanvasItem, helpers: Dictionary) -> void:
 	_draw_motion_ghosts(canvas)
 	_draw_shunpo_ghosts(canvas)
 	_draw_guard_shields(canvas, false)
+	for burst in stage12_bursts:
+		_draw_ice_ground(canvas, burst)
 	_draw_particles(canvas, 0)
 
 func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
@@ -1216,7 +1225,7 @@ func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 			_draw_cast_front(canvas, c)
 	for w in _swings:
 		_draw_swing(canvas, w)
-	_draw_stage12(canvas)
+	_draw_stage12(canvas, helpers)
 	_draw_guard_shields(canvas, true)
 	_draw_guard_impacts(canvas)
 	_draw_guard_shatters(canvas)
@@ -1229,34 +1238,87 @@ func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 		canvas.draw_rect(_viewport, Color(_shine_color.r, _shine_color.g, _shine_color.b, _shine_alpha))
 	_add_swing_open = false
 
+const ICE_HIT_ATLAS := "E-vfx-bnb-hit-shatter"
+const ICE_SLASH_ATLAS := "E-vfx-bnb2-slash-waves"
+const ICE_SHARD_ATLAS := "E-vfx-bnb-ranged-j12-shards"
+const RANGED_ICE := {
+	"bnb_ranged_j1": [ICE_SHARD_ATLAS, 108.0, 8],
+	"bnb_ranged_j2": [ICE_SHARD_ATLAS, 124.0, 8],
+	"bnb_ranged_j3": ["E-vfx-bnb-ranged-j3-ground-spikes", 360.0, 10],
+	"bnb_ranged_j4": ["E-vfx-bnb-ranged-j4-ice-wheel", 172.0, 11],
+	"bnb_ranged_j5": ["E-vfx-bnb-ranged-j5-pillar", 496.0, 12],
+	"bnb_ranged_j6": ["E-vfx-bnb-ranged-j6-sword-rain", 465.0, 14],
+	"bnb_ranged_kj": ["E-vfx-bnb-ranged-kj-ice-rain", 326.0, 8],
+}
+const ICE_MELEE := ["immortal_sweep", "immortal_reverse", "mist_sword", "immortal_weave",
+	"mist_pierce", "mist_fall", "immortal_air"]
+const ICE_SKILL_LOOKS := {
+	"ice_bolts": Vector2(372, 296), "ice_vortex": Vector2(572, 440),
+	"frost_columns": Vector2(524, 412), "frost_mirror": Vector2(352, 304),
+	"frost_cross": Vector2(346, 322), "freeze": Vector2(354, 382), "blue_coffin": Vector2(460, 426),
+	"serpent_mist": Vector2(548, 420), "serpent_mirror": Vector2(438, 376),
+	"immortal_waves": Vector2(564, 328), "dragon_prison": Vector2(572, 425),
+	"mist_clones": Vector2(590, 402), "immortal_burial": Vector2(638, 498),
+	"frost": Vector2(570, 484), "dragon_column": Vector2(459, 420),
+}
+const ICE_NORMAL_SPARK_SIZES := [126.0, 138.0, 168.0, 178.0, 208.0, 236.0]
+
 func on_stage12_burst(feet: Vector2, kind: String, face: int, atlas: String = "") -> void:
+	var life := 24
+	var ranged: Array = RANGED_ICE.get(kind, [])
+	var detail := {}
+	if not ranged.is_empty() or kind in ICE_MELEE:
+		var target := feet + Vector2(face * 168.0, 0)
+		for fighter in _fighters:
+			if Vector2(fighter.x, fighter.y).distance_squared_to(feet) < 1.0:
+				detail["caster"] = fighter
+				detail["slot"] = str(fighter.move.get("slot", ""))
+				detail["delay"] = maxi(0, int(fighter.move.get("startup", 0)) - 4)
+				detail["projectile"] = float(fighter.move.get("projectile_speed", 0.0)) > 0.0
+			else:
+				target = Vector2(fighter.x, fighter.y)
+		detail["target"] = target
+	if not ranged.is_empty():
+		atlas = ranged[0]
+		life = int(detail.get("delay", ranged[2])) + 28
+	elif kind in ICE_MELEE:
+		atlas = ICE_SLASH_ATLAS
+		life = int(detail.get("delay", 4)) + 24
+	else:
+		match kind:
+			"dragon", "frost":
+				life = 73
+			"river", "ice_vortex", "frost_mirror", "serpent_mirror", "immortal_waves", "dragon_prison", "serpent_mist":
+				life = 42
+			"immortal_burial":
+				life = 65
+			"freeze", "shatter", "cold_eye", "ice_bolts":
+				life = 34
+		match kind:
+			"serpent_mist":
+				atlas = "E-vfx-bnb2-baixiang-serpent"
+			"immortal_waves":
+				atlas = ICE_SLASH_ATLAS
+	_queue_stage12(feet, kind, face, atlas, life, detail)
+
+func _queue_stage12(feet: Vector2, kind: String, face: int, atlas: String, life: int, detail: Dictionary) -> void:
 	if stage12_bursts.size() >= 64:
 		stage12_bursts.pop_front()
-	var life := 24
-	match kind:
-		"dragon", "frost":
-			life = 73
-		"river", "ice_vortex", "frost_mirror", "serpent_mirror", "immortal_waves", "dragon_prison":
-			life = 42
-		"immortal_burial":
-			life = 65
-		"freeze", "shatter", "cold_eye", "ice_bolts":
-			life = 34
-	stage12_bursts.append({"feet": feet, "kind": kind, "face": face, "atlas": atlas, "age": 0, "life": life})
+	detail.merge({"feet": feet, "kind": kind, "face": face, "atlas": atlas, "age": 0, "life": life})
+	stage12_bursts.append(detail)
 
 func on_frost_state(fighter, source_form: String, shattered: bool) -> void:
 	var prison := "E-vfx-bnb2-frost-prison" if source_form == "bnb2" else "E-vfx-bnb-ice-coffin"
-	var burst := "E-vfx-bnb2-dragon-breath" if source_form == "bnb2" else "E-vfx-bnb-ice-burst"
+	var burst := ICE_HIT_ATLAS
 	var key: int = fighter.get_instance_id()
 	if shattered:
 		frost_prison_atlases.erase(key)
 	else:
 		frost_prison_atlases[key] = prison
-	var freeze_sheet := prison if source_form == "bnb2" else "E-vfx-bnb-bluebird-coffin"
 	on_stage12_burst(Vector2(fighter.x, fighter.y), "shatter" if shattered else "freeze",
-		fighter.face, burst if shattered else freeze_sheet)
+		fighter.face, burst if shattered else prison)
 
-func _draw_stage12(canvas: CanvasItem) -> void:
+func _draw_stage12(canvas: CanvasItem, helpers: Dictionary) -> void:
 	for f in _fighters:
 		var feet: Vector2 = _w(Vector2(f.x, f.y))
 		var charge: int = f.awakening_ticks()
@@ -1276,13 +1338,139 @@ func _draw_stage12(canvas: CanvasItem) -> void:
 				var angle := float(i) * TAU / 3.0 + float(_current_tick) * 0.12
 				var shard := feet + Vector2(cos(angle) * 52.0, -65.0 + sin(angle) * 20.0) * _s
 				_draw_ice_shard(canvas, shard, Vector2(5.0, 13.0) * _s, Color("#C6F6FF"))
+		# Bluebird's cast is intentionally excluded from Arena's generic cast burst hook.
+		# Its authored cell follows the move clock, so interruption also ends the bird.
+		if f.locked and f.move.get("effect_kind", "") == "blue_coffin":
+			var cast_t := clampf(float(f.elapsed) / maxf(1.0, float(f.move.get("frames", 45))), 0.0, 1.0)
+			var position := feet + Vector2(f.face * (64.0 + cast_t * 132.0), -135.0) * _s
+			var bird_alpha := 1.0 - smoothstep(0.72, 1.0, cast_t)
+			_draw_vfx_frame(canvas, "E-vfx-bnb-bluebird-coffin", mini(11, int(cast_t * 12.0)),
+				position, Vector2(470, 418) * _s, f.face, 0.0, Color(1, 1, 1, bird_alpha))
+			_draw_ice_debris(canvas, position, cast_t, 176.0, bird_alpha, 14)
 		var aura: String = str(f.get_vfx_config().get("ambient_style", ""))
 		if aura == "frost":
 			for i in 9:
 				var angle := float(i) * TAU / 9.0 + float(_current_tick) * 0.035
 				canvas.draw_rect(Rect2((feet + Vector2(cos(angle) * 60.0, sin(angle) * 9.0 - float(i % 4) * 23.0) * _s).round(), Vector2(5.0, 2.0) * _s), Color(0.61, 0.91, 0.94, 0.45))
 	for burst in stage12_bursts:
-		_draw_stage12_burst(canvas, burst)
+		if RANGED_ICE.has(burst.kind) or burst.kind in ICE_MELEE:
+			_draw_ice_normal(canvas, burst, helpers)
+		elif burst.kind == "fy_cicada_phase2":
+			var phase := float(burst.age) / float(burst.life)
+			var origin := _w(burst.feet)
+			_draw_pixel_ring(canvas, origin, (36.0 + phase * 230.0) * _s, 1.0,
+				Color("#c8a24b", (1.0 - phase) * 0.8), burst.age)
+			_draw_pixel_ring(canvas, origin - Vector2(0, phase * 149.0) * _s,
+				(26.0 + phase * 118.0) * _s, 1.0, Color("#9fce80", 1.0 - phase), -burst.age)
+		elif burst.kind == "ice_impact":
+			var t := float(burst.age) / float(burst.life)
+			var at := _w(burst.feet)
+			var size := float(burst.size)
+			var alpha := 1.0 - smoothstep(0.43, 1.0, t)
+			_draw_vfx_frame(canvas, ICE_HIT_ATLAS, mini(11, burst.age * 12 / burst.life), at,
+				Vector2.ONE * size * _s, burst.face, 0.0, Color(1, 1, 1, alpha))
+			_draw_pixel_ring(canvas, at, size * (0.16 + t * 0.54) * _s, 1.0, Color("#d3fdff", alpha * 0.84), burst.age)
+			_draw_ice_debris(canvas, at, t, size * 0.73, alpha, 22)
+		else:
+			_draw_stage12_burst(canvas, burst)
+
+func _ice_ground_point(burst: Dictionary) -> Vector2:
+	var feet: Vector2 = burst.feet
+	var face: int = burst.face
+	match burst.kind:
+		"ice_impact":
+			return Vector2(feet.x, 0)
+		"bnb_ranged_j3", "bnb_ranged_j5", "bnb_ranged_j6", "bnb_ranged_kj":
+			var target: Vector2 = burst.target
+			var reach := 240.0 if burst.kind == "bnb_ranged_j3" else 320.0
+			return Vector2(feet.x + face * clampf((target.x - feet.x) * face, 36.0, reach), 0)
+		_:
+			return Vector2(feet.x + face * 76.0, 0)
+
+func _draw_ice_ground(canvas: CanvasItem, burst: Dictionary) -> void:
+	var kind: String = burst.kind
+	if not (RANGED_ICE.has(kind) or kind in ICE_MELEE or ICE_SKILL_LOOKS.has(kind) or kind == "ice_impact"):
+		return
+	if burst.age < int(burst.get("delay", 0)):
+		return
+	var t := float(burst.age - int(burst.get("delay", 0))) / float(burst.life - int(burst.get("delay", 0)))
+	var alpha := (1.0 - smoothstep(0.36, 1.0, t))
+	var ground := _w(_ice_ground_point(burst))
+	var span := (148.0 + 58.0 * t) * _s
+	for i in range(9):
+		var offset := (float(i) - 4.0) / 4.0
+		var p := (ground + Vector2(offset * span, -8.0 * _s)).round()
+		var crack := PackedVector2Array([p, p + Vector2(span * offset * 0.17, -7 * _s),
+			p + Vector2(span * offset * 0.24, 5 * _s), p + Vector2(span * offset * 0.42, 2 * _s)])
+		canvas.draw_polyline(crack, Color("#305974", alpha * 0.68), maxf(2.0, _s * 4.0))
+		canvas.draw_polyline(crack, Color("#8bdfeb", alpha * 0.55), maxf(1.0, _s * 1.5))
+		var mist := p + Vector2(burst.face * t * 36.0, -13.0 - i % 3 * 6.0 - t * 28.0) * _s
+		var band := Vector2(28 + i % 3 * 14, 3 + i % 2 * 4) * _s
+		canvas.draw_rect(Rect2(mist.round(), band), Color("#7daec8", alpha * 0.19))
+
+func _draw_ice_debris(canvas: CanvasItem, at: Vector2, t: float, spread: float, alpha: float, count: int) -> void:
+	for i in count:
+		var direction := Vector2.from_angle(i * 2.399963)
+		var p := at + (direction * spread * t * (0.25 + float(i % 7) * 0.1) + Vector2(0, 74 * t * t)) * _s
+		_draw_ice_shard(canvas, p, Vector2(2 + i % 5, 4 + i % 7) * _s,
+			Color(Color("#e1faff") if i % 3 == 0 else Color("#81cde2"), alpha * (0.62 + (i % 3) * 0.13)))
+
+func _draw_ice_normal(canvas: CanvasItem, burst: Dictionary, helpers: Dictionary) -> void:
+	var kind: String = burst.kind
+	var face: int = burst.face
+	var feet: Vector2 = burst.feet
+	var hand := _w(feet + Vector2(43.0 * face, -79.0))
+	var caster = burst.get("caster")
+	var sample_pose: Callable = helpers.get("actor_pose", Callable())
+	var world_anchor: Callable = helpers.get("pose_world_anchor", Callable())
+	if is_instance_valid(caster) and sample_pose.is_valid() and world_anchor.is_valid():
+		var sample: Dictionary = sample_pose.call(caster)
+		if sample.has("palm") and str(caster.move.get("slot", "")) == burst.get("slot"):
+			hand = _w(world_anchor.call(caster, sample, "palm"))
+	var ranged: Array = RANGED_ICE.get(kind, [])
+	var delay := int(burst.get("delay", int(ranged[2]) if not ranged.is_empty() else 4))
+	var elapsed := int(burst.age) - delay
+	if not ranged.is_empty() and elapsed < 8:
+		var bloom := clampf((float(elapsed) + 10.0) / 18.0, 0.0, 1.0)
+		_draw_pixel_ring(canvas, hand, (12.0 + bloom * 30.0) * _s, bloom,
+			Color("#b5f2ff", sin(bloom * PI)), burst.age)
+		_draw_ice_debris(canvas, hand, bloom, 50.0, sin(bloom * PI), 8)
+	if elapsed < 0:
+		return
+	var t := float(elapsed) / float(burst.life - delay)
+	var alpha := 1.0 - smoothstep(0.48, 1.0, t)
+	var ground := _w(_ice_ground_point(burst))
+	var cell := mini(11, int(t * 12.0))
+	var size := Vector2(400, 270)
+	var at := hand + Vector2(44.0 * face, 0) * _s
+	if not ranged.is_empty():
+		size = Vector2.ONE * float(ranged[1])
+		match kind:
+			"bnb_ranged_j1", "bnb_ranged_j2", "bnb_ranged_j4":
+				# Active shot instances own the travelling sheet when the move creates one.
+				if bool(burst.get("projectile", true)):
+					return
+				at = hand.lerp(ground - Vector2(0, 62.0) * _s, t)
+				if kind != "bnb_ranged_j4":
+					cell = mini(5, int(t * 6.0)) + (6 if kind == "bnb_ranged_j2" else 0)
+			"bnb_ranged_j3", "bnb_ranged_j5":
+				var foot_line := 420.0 if kind == "bnb_ranged_j3" else 441.0
+				at = ground - Vector2(0, size.y * (foot_line / 512.0 - 0.5)) * _s
+			"bnb_ranged_j6", "bnb_ranged_kj":
+				at = ground - Vector2(0, size.y * 0.44) * _s
+	else:
+		var slot := int(NORMAL_SLOT_INDEX.get(str(burst.get("slot", "")), 2))
+		size += Vector2(18, 8) * slot
+		var body: Dictionary = helpers.get("pixel_motion", {})
+		var poses: Array = body.get("stage5c/E-bnb2-j%d" % slot, [])
+		if poses.size() > 6 and elapsed < 13:
+			var ghost := _w(feet + Vector2((30.0 + elapsed * 4.0) * face, -85.0))
+			var span := Vector2.ONE * 208.0 * _s
+			canvas.draw_set_transform(ghost.round(), 0.0, Vector2(face, 1))
+			canvas.draw_texture_rect(poses[6], Rect2(-span * 0.5, span), false, Color(0.58, 0.92, 0.96, alpha * (1.0 - elapsed / 13.0) * 0.45))
+			canvas.draw_set_transform(Vector2.ZERO)
+	_draw_vfx_frame(canvas, str(burst.atlas), cell, at, size * _s, face, 0.0, Color(1, 1, 1, alpha))
+	_draw_ice_debris(canvas, at, t, size.x * 0.35, alpha, 12)
 
 func _draw_pixel_ring(canvas: CanvasItem, feet: Vector2, radius: float, progress: float, color: Color, age: int) -> void:
 	for i in ceili(48.0 * progress):
@@ -1334,8 +1522,15 @@ func _draw_stage12_burst(canvas: CanvasItem, burst: Dictionary) -> void:
 				offset = Vector2(110, -150)
 			"frost_mirror", "serpent_mirror":
 				offset = Vector2(36, -78)
+		if ICE_SKILL_LOOKS.has(kind):
+			size = ICE_SKILL_LOOKS[kind]
+			offset = Vector2(106.0, -size.y * 0.32)
+			if kind in ["freeze", "blue_coffin", "frost"]:
+				offset.x = 0.0
 		var center := feet + Vector2(offset.x * face, offset.y) * _s
 		_draw_vfx_frame(canvas, sheet, mini(frames.size() - 1, int(t * frames.size())), center, size * _s, face, 0.0, Color(1, 1, 1, alpha))
+		if ICE_SKILL_LOOKS.has(kind) or kind == "cold_eye":
+			_draw_ice_debris(canvas, center, t, size.x * 0.5, alpha, 19)
 		if kind not in ["dragon", "frost", "shatter"]:
 			return
 	if kind in ["dragon", "frost", "river"]:
@@ -1404,12 +1599,31 @@ func draw_custom_shot(canvas: CanvasItem, shot: Dictionary, helpers: Dictionary)
 		return false
 	var kind := str(shot.get("paint_kind", shot.get("kind", "")))
 	if kind == "ice_shard" and _ctx(canvas, helpers):
-		var at := _w(Vector2(shot.x, shot.y))
-		var face: float = signf(float(shot.v))
-		var wave: bool = str(shot.get("effect_kind", "")).contains("waves")
-		for i in 7:
-			var p := at - Vector2(face * i * (11 if wave else 5), sin(i * 0.8) * (18 if wave else 3)) * _s
-			_draw_ice_shard(canvas, p, Vector2(12 - i, (32 if wave else 11) - i) * _s, Color(0.64, 1.0, 0.98, 1.0 - i * 0.11))
+		var current := Vector2(shot.x, shot.y)
+		var previous := Vector2(shot.get("prev_x", current.x), shot.get("prev_y", current.y))
+		var at := _w(previous.lerp(current, clampf(float(helpers.get("render_interp_alpha", 1.0)), 0.0, 1.0)))
+		var velocity := Vector2(shot.v, shot.vy)
+		var face := -1 if velocity.x < 0.0 else 1
+		var effect := str(shot.get("effect_kind", ""))
+		var look: Array = RANGED_ICE.get(effect, [])
+		var wave := effect == "immortal_waves"
+		var atlas: String = ICE_SLASH_ATLAS if wave else ICE_SHARD_ATLAS
+		var width := 156.0 if wave else 136.0
+		var age := int(shot.get("age", 0))
+		var cell := posmod(age, 6) + (6 if effect == "bnb_ranged_j2" else 0)
+		if effect == "bnb_ranged_j4":
+			atlas = look[0]
+			width = look[1]
+			cell = posmod(age, 12)
+		var trail := velocity.normalized()
+		var alpha := clampf(float(shot.get("life", 6)) / 4.0, 0.3, 1.0)
+		for i in range(1, 9):
+			var p := at - (trail * i * (13.0 if wave else 8.0) + Vector2(0, sin(i * 1.5 + age * 0.31) * 9)) * _s
+			_draw_ice_shard(canvas, p, Vector2(8 - i * 0.55, 10 - i * 0.7) * _s,
+				Color("#b6f7ff", alpha * (0.76 - i * 0.077)))
+		var center := at + Vector2(0.16 * width * face, 0.0) * _s if atlas == ICE_SHARD_ATLAS else at
+		_draw_vfx_frame(canvas, atlas, cell, center, Vector2.ONE * width * _s, face,
+			0.0 if effect == "bnb_ranged_j4" else (velocity * float(face)).angle(), Color(1, 1, 1, alpha))
 		return true
 	var profile := _shot_str(shot, "profile_id")
 	var has_sword_idx := shot.has("sword_index")
@@ -3110,7 +3324,7 @@ func _draw_guard_shields(canvas: CanvasItem, front: bool) -> void:
 			if front:
 				var face: int = fighter.face
 				var position := center + Vector2(12.0 * face, -8.0) * _s
-				var cell := 3 + posmod(int(_current_tick / 7), 4)
+				var cell := 3
 				_draw_vfx_frame(canvas, ward_atlas, cell, position, Vector2(230, 228) * _s * (1.0 + pulse * 0.08),
 					face, 0.0, Color(1, 1, 1, opacity * lerpf(0.42, 0.88, _fighter_guard_ratio(fighter))))
 			continue

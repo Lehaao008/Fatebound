@@ -23,7 +23,8 @@ func draw_battle_effects(behind):
 		"scale":arena.projection_scale(),"ground":arena.stage_data.ground,"viewport":Rect2(0,0,800,600),
 		"stage_bounds":Vector2(arena.stage_data.left,arena.stage_data.right),"draw_pixel_frame":draw_pixel_frame,
 		"effect_ready":stage4b_effect_ready,"draw_atlas_effect":draw_stage4b_effect,"mask":arena.stage4_mask,
-		"draw_glow":arena.battle_shaders.glow,"fighters":arena.fighters,"actor_pose":arena.actor_pose}
+		"draw_glow":arena.battle_shaders.glow,"fighters":arena.fighters,"actor_pose":arena.actor_pose,
+		"pose_world_anchor":arena.pose_world_anchor,"pixel_motion":arena.pixel_motion}
 	if behind:arena.plugins.vfx.draw_back(arena,helpers)
 	else:arena.plugins.vfx.draw_front(arena,helpers)
 	arena.draw_set_transform(Vector2.ZERO)
@@ -106,6 +107,18 @@ func draw_shot(shot):
 	var direction=-1 if shot.v<0 else 1
 	var age=int(shot.get("age",0))
 	var kind=shot.get("paint_kind",shot.get("kind",""))
+	if kind == "ice_shard":
+		var atlas := "stage5c/E-vfx-bnb-ranged-j12-shards"
+		var effect := str(shot.get("effect_kind", ""))
+		var cell := posmod(age, 6) + (6 if effect == "bnb_ranged_j2" else 0)
+		var diameter := 136.0
+		if effect == "bnb_ranged_j4":
+			atlas = "stage5c/E-vfx-bnb-ranged-j4-ice-wheel"
+			cell = posmod(age, 12)
+			diameter = 172.0
+		if arena.pixel_atlases.has(atlas):
+			draw_pixel_frame(atlas, cell, pos, Vector2.ONE * diameter * arena.projection_scale(), direction)
+			return
 	var ranged_atlas=shot.get("u_atlas","")
 	if arena.pixel_atlases.has(ranged_atlas):
 		var extent=shot.get("extent",Vector2(64,64))
@@ -398,22 +411,23 @@ func draw_melee_atlas():
 
 func draw_phase_scene():
 	if arena.phase_scene.is_empty():return
-	var p=float(arena.phase_scene.age)/arena.phase_scene.life
+	var p := float(arena.phase_scene.age) / float(arena.phase_scene.life)
 	if not arena.suppress_dimming:arena.draw_rect(Rect2(0,0,800,600),Color(0.008,0.012,0.023,0.72*sin(p*PI)))
 	if arena.phase_scene.cicada:
-		var origin=Vector2(400,293)
-		for index in 11:
-			var point=origin
-			var angle=index*TAU/11+0.36
-			var direction=Vector2.from_angle(angle)
-			for segment in 4:
-				var next_point=point+direction*(34+segment*24)+Vector2(-direction.y,direction.x)*sin(index*3.5+segment)*31
-				arena.draw_line(point.round(),next_point.round(),Color(0.82,0.91,1,0.78*(1-p)),2)
-				point=next_point
-		var point=Vector2(lerpf(-60,860,p),294+sin(p*TAU)*123).round()
-		if arena.pics.has("cicada"):
-			var height=56+int(arena.tick%4<2)*12
-			arena.draw_texture_rect(arena.pics.cicada,Rect2(point-Vector2(45,height*0.5),Vector2(90,height)),false)
+		var fighter = arena.fighters[arena.phase_scene.side]
+		var focus: Vector2 = arena.scr(fighter.x, fighter.y - 68)
+		var atlas := "stage5c/E-vfx-fy-cicada-rebirth"
+		var opacity := sin(clampf(p * 1.12, 0.0, 1.0) * PI)
+		var cell := mini(11, int(p * 12.0))
+		draw_pixel_frame(atlas, cell, focus, Vector2(640, 554), fighter.face, -0.16 * p, Color("#8fbd89", opacity * 0.32))
+		draw_pixel_frame(atlas, cell, focus, Vector2(412, 412), fighter.face, 0.0, Color(1, 1, 1, 1.0 - smoothstep(0.74, 1.0, p)))
+		for i in 32:
+			var angle := i * 2.399963 + p * TAU * 1.15
+			var radius := (238.0 - 172.0 * p) * (0.42 + float(i % 5) * 0.14)
+			var at := focus + Vector2(cos(angle), sin(angle) * 0.76) * radius
+			var color := Color("#c8a24b") if i % 4 == 0 else Color("#a4da99")
+			var size := Vector2(3 + i % 4 * 2, 2 + i % 3)
+			arena.draw_rect(Rect2(at.round(), size), Color(color, opacity * (0.34 + i % 3 * 0.22)))
 	else:
 		var f=arena.fighters[arena.phase_scene.side]
 		var chest=arena.scr(f.x,f.y-66)
