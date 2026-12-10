@@ -58,7 +58,9 @@ func check_rhythm():
 					break
 				var hits: Array=a.move.hit_frames
 				var duration := int(a.move.frames)
-				var expected: int = duration if index == 5 else int(a.move.min_chain_commit_tick) + (0 if contact else a.rhythm.WHIFF_DELAY)
+				var expected := duration
+				if index < 5:
+					expected = int(hits[0]) + 1 if contact else int(a.move.min_chain_commit_tick) + a.rhythm.WHIFF_DELAY
 				for age in duration:
 					if age==int(hits[0]):a.move_clean_contact=contact
 					a.update_input(b,{},{"attack":true})
@@ -68,7 +70,7 @@ func check_rhythm():
 						expect(age+1==expected,"%s %s contact=%s beat=%d expected=%d"%[profile,action,contact,age+1,expected])
 						break
 				expect(a.action == ("站立" if index == 5 else "砍%d" % (index+2)), "%s %s completes" % [profile, action])
-			expect(total == (117 if contact else 137), "%s contact=%s full chain duration %d" % [profile, contact, total])
+			expect(total == (77 if contact else 137), "%s contact=%s full chain duration %d" % [profile, contact, total])
 			if contact:print("STAGE5C_CHAIN ",profile," ",total," ticks")
 	var pair=arena.core_setup(1000)
 	var a=pair[0]
@@ -154,8 +156,8 @@ func check_mash_rates():
 					last=tick
 					if a.action=="站立":break
 			results.append(intervals)
-		expect(results[0]==results[1] and results[0].size()==6,
-			"Actual 60Hz vs 4Hz fixed rhythm %s %s"%[profile,results])
+		expect(results == [[7,7,8,9,10,36],[15,15,15,15,15,36]],
+			"%s chain must commit promptly at 60 Hz and keep all six segments at 4 Hz: %s" % [profile,results])
 		print("STAGE5C_MASH ",profile," 60Hz=",results[0]," 4Hz=",results[1])
 
 func check_mobility():
