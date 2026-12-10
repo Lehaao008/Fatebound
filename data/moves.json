@@ -2134,195 +2134,251 @@
     }
   ],
   "assist": [
-    {"frost_stacks":1,
+    {
       "slot": "助攻0",
       "key": "O",
       "name": "冰刃风暴",
-      "novel_line": 11943,
-      "novel_quote": "洁白的冰刃风暴向古月青书冲撞过来，根根青藤根本挡不住这股白色",
-      "ownership": "本人",
-      "damage": 45,
-      "qi": 0,
-      "frames": 62,
+      "novel_line": 16753,
+      "novel_quote": "这冰刃风暴，乃是白凝冰独创之招数。",
+      "ownership": "原著角色",
+      "style": "frost_prison",
+      "damage": 30,
       "hitType": 1,
       "hit_frames": [
         24,
         36,
         48
       ],
-      "style": "ice",
-      "cancel_window": [
-        27,
-        59
+      "frames": 68,
+      "assist_reach": 340,
+      "assist_height": 268,
+      "hitstun": 15,
+      "blockstun": 8,
+      "hitstop": 4,
+      "cooldown_ticks": 720,
+      "body_atlas": "E-assist-bnb",
+      "effect_atlas": "E-vfx-bai-frost-prison",
+      "effect_size": [
+        560,
+        380
       ],
+      "effect_color": "#78ddef",
       "vfx_budget": 96,
-      "coverage_target": 0.12,
-      "banner_size": 64,
       "sfx": [
         "ult_charge",
         "hit_mid",
         "land"
       ],
-      "art_frames": [
-        "ally-v2-0-0.png",
-        "ally-v2-0-1.png",
-        "ally-v2-0-2.png",
-        "ally-v2-0-3.png"
-      ],
-      "vfx": "ally-0",
-      "super_armor": true
+      "effect_alternate": "E-vfx-assist-bnb-ice-storm",
+      "frost_stacks": 2,
+      "freeze_ticks": 18
     },
     {
       "slot": "助攻1",
       "key": "6",
       "name": "冰川",
-      "novel_line": 17095,
-      "novel_quote": "生长山峦，冰川拔地而起！",
-      "ownership": "本人",
-      "damage": 60,
-      "qi": 0,
-      "frames": 62,
+      "novel_line": 19433,
+      "novel_quote": "冰川拔地而起",
+      "ownership": "原著角色",
+      "style": "glacier",
+      "damage": 45,
       "hitType": 3,
       "hit_frames": [
         24,
-        32,
-        40
+        38,
+        52
       ],
-      "style": "glacier",
-      "cancel_window": [
-        27,
-        59
+      "frames": 68,
+      "assist_reach": 280,
+      "assist_height": 168,
+      "hitstun": 16,
+      "blockstun": 10,
+      "hitstop": 4,
+      "cooldown_ticks": 720,
+      "body_atlas": "E-assist-bnb",
+      "effect_atlas": "E-vfx-assist-bnb-glacier",
+      "effect_size": [
+        448,
+        300
       ],
+      "effect_color": "#a1eeff",
       "vfx_budget": 96,
-      "coverage_target": 0.12,
-      "banner_size": 64,
       "sfx": [
         "ult_charge",
         "hit_mid",
         "land"
       ],
-      "art_frames": [
-        "ally-v2-1-0.png",
-        "ally-v2-1-1.png",
-        "ally-v2-1-2.png",
-        "ally-v2-1-3.png"
-      ],
-      "vfx": "ally-1",
-      "super_armor": true
+      "knockback": [
+        6,
+        -11
+      ]
     },
     {
       "slot": "助攻2",
       "key": "O",
-      "name": "暗漩",
-      "novel_line": 47482,
-      "novel_quote": "在改良杀招暗漩的时候，又增添了宇道蛊虫。暗漩爆炸时，周围空间",
-      "ownership": "本人",
-      "damage": 70,
-      "qi": 0,
-      "frames": 62,
+      "name": "力道虚影巨人",
+      "novel_line": 61087,
+      "novel_quote": "力道虚影巨人声如巨雷，扑上飞熊虚像，右拳横甩",
+      "ownership": "原著角色",
+      "style": "giant",
+      "damage": 55,
       "hitType": 2,
       "hit_frames": [
-        32
+        30,
+        44
       ],
-      "style": "vortex",
-      "cancel_window": [
-        35,
-        59
+      "frames": 64,
+      "assist_reach": 320,
+      "assist_height": 900,
+      "hitstun": 16,
+      "blockstun": 12,
+      "hitstop": 4,
+      "cooldown_ticks": 720,
+      "body_atlas": "E-assist-hll",
+      "effect_atlas": "E-vfx-hei-giant-phantom",
+      "effect_size": [
+        560,
+        538
       ],
+      "effect_color": "#e9a052",
       "vfx_budget": 96,
-      "coverage_target": 0.12,
-      "banner_size": 64,
       "sfx": [
         "ult_charge",
         "hit_mid",
         "land"
       ],
-      "art_frames": [
-        "ally-v2-2-0.png",
-        "ally-v2-2-1.png",
-        "ally-v2-2-2.png",
-        "ally-v2-2-3.png"
+      "effect_alternate": "E-vfx-assist-hll-great-strength",
+      "impact_atlas": "E-vfx-hei-axe-shock",
+      "hit_types": [
+        2,
+        5
       ],
-      "vfx": "ally-2",
-      "super_armor": true
+      "launch": -25,
+      "space_lock": 20,
+      "guard_pressure_scale": 1.5
     },
     {
       "slot": "助攻3",
       "key": "6",
-      "name": "力拳",
-      "novel_line": 0,
-      "novel_quote": "",
-      "ownership": "自创",
-      "damage": 140,
-      "qi": 0,
-      "frames": 62,
+      "name": "暗漩",
+      "novel_line": 58589,
+      "novel_quote": "正是黑楼兰的招牌杀招",
+      "ownership": "原著角色",
+      "style": "vortex",
+      "damage": 55,
       "hitType": 2,
       "hit_frames": [
-        24,
-        32,
-        40
+        32
       ],
-      "style": "fist",
-      "cancel_window": [
-        27,
-        59
+      "frames": 72,
+      "assist_reach": 260,
+      "assist_height": 260,
+      "hitstun": 14,
+      "blockstun": 8,
+      "hitstop": 4,
+      "cooldown_ticks": 720,
+      "body_atlas": "E-assist-hll",
+      "effect_atlas": "E-vfx-hei-dark-vortex",
+      "effect_cell": 384,
+      "effect_size": [
+        456,
+        414
       ],
+      "effect_color": "#b28cce",
       "vfx_budget": 96,
-      "coverage_target": 0.12,
-      "banner_size": 64,
       "sfx": [
         "ult_charge",
         "hit_mid",
         "land"
       ],
-      "art_frames": [
-        "ally-v2-3-0.png",
-        "ally-v2-3-1.png",
-        "ally-v2-3-2.png",
-        "ally-v2-3-3.png"
-      ],
-      "vfx": "ally-3",
-      "super_armor": true
+      "effect_alternate": "E-vfx-assist-hll-vortex",
+      "pull_distance": 72,
+      "pull_ticks": 40
     },
     {
       "slot": "助攻4",
-      "key": "Shift＋O / 小键盘 7",
+      "key": "O",
       "name": "五指拳心剑",
-      "novel_line": 80400,
-      "novel_quote": "剑道仙级杀招——五指拳心剑",
-      "ownership": "本人（秦百胜）",
-      "damage": 50,
-      "qi": 120,
-      "frames": 62,
+      "novel_line": 83362,
+      "novel_quote": "剑仙薄青的五指拳心剑",
+      "ownership": "原著角色",
+      "style": "five_swords",
+      "damage": 39,
       "hitType": 3,
       "hit_frames": [
         24,
-        28,
-        32,
-        36,
-        42
+        29,
+        34,
+        39,
+        46
       ],
-      "style": "five_swords",
-      "cancel_window": [
-        11,
-        33
+      "frames": 70,
+      "assist_reach": 360,
+      "assist_height": 210,
+      "hitstun": 14,
+      "blockstun": 9,
+      "hitstop": 4,
+      "cooldown_ticks": 720,
+      "body_atlas": "E-assist-qin",
+      "effect_atlas": "E-vfx-assist-qin-five-swords",
+      "effect_size": [
+        512,
+        328
       ],
+      "effect_color": "#fff0b6",
       "vfx_budget": 96,
-      "coverage_target": 0.12,
-      "banner_size": 64,
       "sfx": [
-        "sword_fly",
+        "ult_charge",
         "hit_mid",
         "land"
       ],
-      "art_frames": [
-        "qin-support.png",
-        "wuzhi-1.png",
-        "wuzhi-2.png",
-        "wuzhi-3.png"
+      "ownership_detail": "薄青创招，秦百胜施展",
+      "projectile_box": [
+        30,
+        84
       ],
-      "vfx": "ally-4",
-      "super_armor": true
+      "projectile_lanes": [
+        -120,
+        -60,
+        0,
+        60,
+        120
+      ]
+    },
+    {
+      "slot": "助攻5",
+      "key": "6",
+      "name": "魂压",
+      "novel_line": 73375,
+      "novel_quote": "这一记仙道杀招，名为魂压",
+      "ownership": "原著角色",
+      "style": "soul_pressure",
+      "damage": 0,
+      "hitType": 11,
+      "hit_frames": [
+        32
+      ],
+      "frames": 60,
+      "assist_reach": 300,
+      "assist_height": 900,
+      "hitstun": 24,
+      "blockstun": 0,
+      "hitstop": 4,
+      "cooldown_ticks": 840,
+      "body_atlas": "E-assist-qin",
+      "effect_atlas": "E-vfx-qin-soul-pressure",
+      "effect_cell": 384,
+      "effect_size": [
+        600,
+        390
+      ],
+      "effect_color": "#bd91ff",
+      "vfx_budget": 96,
+      "sfx": [
+        "ult_charge",
+        "hit_mid",
+        "land"
+      ]
     }
   ]
 }

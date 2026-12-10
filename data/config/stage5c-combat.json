@@ -16,9 +16,10 @@
     "dash_pass_through_ticks": 6,
     "dash_cancel_tick": 5,
     "dash_total_ticks": 6,
-    "river_parry_first_tick": 16,
-    "river_parry_last_tick": 24,
-    "river_parry_duration_ticks": 30,
+    "river_parry_first_tick": 4,
+    "river_parry_last_tick": 12,
+    "river_parry_duration_ticks": 20,
+    "river_unseal_water": 120,
     "normal_ranges": [
       86,
       88,

@@ -1,7 +1,6 @@
 
 extends SceneTree
 
-const PROFILES = ["fy","fy2","lg","lg2","lg3"]
 const CASES = ["hit-range","guard","miss-range","interrupt","mirrored","edge"]
 
 func _initialize():
@@ -31,20 +30,24 @@ func run():
 	report.store_line("profile\tcommand\tcase\tmove_id\tasset\tcell\tstrike_steps\tdamage_events\tprojectiles\tattacker_qi\ttarget_hp\tinterrupted\tinput_match")
 	var failures=0
 	var count=0
-	for profile in PROFILES:
-		for slot in arena.STAGE3C_COMMANDS:
-			if str(slot).begins_with("派生"):continue
+	var command_slots: Dictionary = arena.STAGE3C_COMMANDS.duplicate()
+	command_slots["砍6"] = "J6"
+	for profile in arena.playable_profile_ids():
+		var definitions: Dictionary = arena.combat_profiles[profile].moves
+		for slot in command_slots:
+			if str(slot).begins_with("派生") or not definitions.has(slot):continue
 			for scenario in CASES:
-				failures+=int(not exercise(arena,report,profile,slot,scenario))
+				failures+=int(not exercise(arena,report,profile,slot,command_slots[slot],scenario))
 				count+=1
 	report.close()
 	print("STAGE3C_MATRIX rows=%d input_mismatches=%d"%[count,failures])
 	quit(int(failures>0))
 
-func exercise(arena,report,profile,slot,scenario) -> bool:
+func exercise(arena,report,profile,slot,command,scenario) -> bool:
 	var side=1 if scenario=="mirrored" else 0
-	var hero=0 if profile.begins_with("fy") else 1
-	arena.chosen=[hero,1-hero] if side==0 else [1-hero,hero]
+	var hero: int = arena.ids.find(arena.fighter_registry.resolve_base_id(profile))
+	var opponent: int = 1 if hero == 0 else 0
+	arena.chosen=[hero,opponent] if side==0 else [opponent,hero]
 	var distance=900 if scenario=="miss-range" else 92
 	var pair=arena.core_setup(distance)
 	var fighter=pair[side]
@@ -58,12 +61,19 @@ func exercise(arena,report,profile,slot,scenario) -> bool:
 	if slot in ["跳砍","跳招","空中必杀"]:
 		arena.test_keys(side,["jump"])
 		arena.core_step(3)
-	if slot in ["砍2","砍3","砍4","砍5"]:
-		fighter.play("砍"+str(int(slot.right(1))-1))
+	var normal_follow: bool = fighter.is_normal_slot(slot) and slot != fighter.get_normal_slots()[0]
+	if normal_follow:
+		var index: int = fighter.get_normal_slots().find(slot)
+		fighter.play(fighter.get_normal_slots()[index-1])
 		fighter.elapsed=maxi(int(fighter.move.cancel_window[0])-1,int(fighter.move.hit_frames[0]))
-	var input=arena.stage3c_command_keys(slot,side)
+	var input: Array = ["attack"] if normal_follow else arena.stage3c_command_keys(slot,side)
+	var intended = fighter.moves[slot].move_id
 	arena.test_keys(side,input)
-	var intended=fighter.moves[slot].move_id
+	if normal_follow and fighter.uses_rhythm():
+		var limit: int = fighter.rhythm.commit_tick(fighter.rhythm_id, fighter.move_clean_contact) + 4
+		for tick in limit:
+			if fighter.move.get("move_id", "") == intended:break
+			arena.core_step(1)
 	var actual=fighter.move.get("move_id","")
 	var sample=arena.actor_pose(fighter)
 	var strike_steps=fighter.move.get("hit_frames",[])
@@ -79,7 +89,7 @@ func exercise(arena,report,profile,slot,scenario) -> bool:
 	arena.core_step(160)
 	var matches=craft_expected(slot,scenario)==(intended==actual)
 	report.store_line("%s\t%s\t%s\t%s\t%s\t%d\t%s\t%d\t%d\t%.2f\t%.2f\t%s\t%s"%[
-		profile,arena.STAGE3C_COMMANDS[slot],scenario,actual,sample.get("key","legacy"),sample.get("cell",-1),strike_steps,
+		profile,command,scenario,actual,sample.get("key","legacy"),sample.get("cell",-1),strike_steps,
 		fighter.max_combo,arena.projectile_serial,fighter.qi,target.hp,interrupted,matches])
 	return matches
 

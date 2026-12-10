@@ -172,6 +172,10 @@ func legacy_actor_pose(f):
 func actor_pose(f,victory=false,include_stage5b=true):
 	var sample={}
 	if not arena.capture_pose.is_empty() and arena.fighters[0]==f and not victory:sample=arena.capture_pose.duplicate()
+	if sample.is_empty() and not victory and not _fighter_art_cfg(f).get("native_body", false):
+		var suffix := str(f.move.get("body_pose", ""))
+		if not suffix.is_empty() and f.stun == 0 and arena.round_intro_ticks <= 0:
+			sample = authored_move_pose(f, suffix)
 	if sample.is_empty() and _fighter_art_cfg(f).get("native_body", false):
 		sample = native_manifest_pose(f, victory)
 	if sample.is_empty() and not victory:sample=stage4b_pose(f,include_stage5b)
@@ -483,9 +487,14 @@ func load_manifest_atlases() -> void:
 	for profile in arena.playable_profile_ids():
 		var manifest = arena.fighter_registry.get_manifest_for_profile(profile)
 		var art: Dictionary = manifest.get_art_config(profile)
-		if not art.get("native_body", false):
-			continue
 		var prefix := "E-%s-" % profile
+		if not art.get("native_body", false):
+			for move in arena.combat_profiles[profile].get("moves", {}).values():
+				var suffix := str(move.get("body_pose", ""))
+				if not suffix.is_empty():
+					load_manifest_atlas(folder, prefix + suffix, profile, 256, true)
+					load_manifest_atlas(folder, prefix + suffix + "-body", profile, 256, true)
+			continue
 		var suffixes := {"idle": true, "run": true, "move-trans": true, "air": true, "hit": true, "guard": true, "win": true, "intro": true}
 		var moves: Dictionary = manifest.get_moves_for_form(profile)
 		for move in moves.values():
@@ -545,6 +554,18 @@ func load_manifest_atlas(folder: String, id: String, profile: String, cell: int,
 	arena.stage5c_loaded[id] = marks if marks.size() == cols * rows else []
 	arena.stage5c_atlases[id] = {"profile": profile, "kind": "body" if body else "vfx"}
 
+func authored_move_pose(f, suffix: String) -> Dictionary:
+	var id := "E-%s-%s" % [f.profile_id, suffix]
+	if arena.pixel_motion.has("stage5c/" + id + "-body"):
+		id += "-body"
+	var atlas: Array = arena.pixel_motion.get("stage5c/" + id, [])
+	if atlas.is_empty():
+		return {}
+	var duration := maxi(1, int(f.move.get("frames", 1)) - 1)
+	if f.action == "招2" and f.uses_river_parry():
+		duration = maxi(1, f.river_parry_duration() - 1)
+	return stage5c_sample(id, clampi(roundi(float(f.elapsed) * (atlas.size() - 1) / duration), 0, atlas.size() - 1))
+
 func native_manifest_pose(f, victory: bool) -> Dictionary:
 	var suffix := str(f.move.get("body_pose", "idle"))
 	var prefix := "E-%s-" % f.profile_id
@@ -565,6 +586,8 @@ func native_manifest_pose(f, victory: bool) -> Dictionary:
 	if arena.pixel_motion.has("stage5c/" + id + "-body"):
 		id += "-body"
 	if not arena.pixel_motion.has("stage5c/" + id):
+		if not victory and f.action not in ["站立", "走"] and arena.round_intro_ticks <= 0:
+			return {}
 		id = prefix + "idle"
 	var atlas: Array = arena.pixel_motion.get("stage5c/" + id, [])
 	if atlas.is_empty():
@@ -744,7 +767,7 @@ func stage5c_pose(f) -> Dictionary:
 		if arena.pixel_motion.has("stage5c/"+link):
 			bridge_ticks=mini(LINK_BRIDGE_TICKS,first-1)
 			if f.elapsed<bridge_ticks:return stage5c_sample(link, 2 + f.elapsed)
-	var peak_cell: int = f.get_peak_cell(segment) if f.has_method("get_peak_cell") else 9
+	var peak_cell: int = int(f.move.get("contact_cell", f.get_peak_cell(segment)))
 	if arena.freeze_ticks > 0 and f.normal_contact_age >= 0 and f.elapsed == f.normal_contact_age:
 		return stage5c_sample(id, peak_cell)
 	var active_end: int = first+arena.normal_active_length(f)-2
@@ -878,7 +901,7 @@ func stage5b_body_pose(f):
 			elif f.action=="防御恢复":
 				cell=clampi(f.guard_release_cell - int(f.animation_step / 3), 0, 3)
 			else:
-				var duration=maxi(1,int(f.move.get("frames",16)))
+				var duration := maxi(1, int(f.river_parry_duration()) if f.uses_river_parry() else int(f.move.get("frames",16)))
 				cell=mini(15,4+floori(12.0*float(f.elapsed)/duration))
 				var spent: bool = f.is_parry_spent() if f.has_method("is_parry_spent") else false
 				if spent:cell=maxi(cell,12)

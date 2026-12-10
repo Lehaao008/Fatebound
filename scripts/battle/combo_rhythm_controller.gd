@@ -4,8 +4,7 @@ extends RefCounted
 
 const NORMAL_CHAIN := ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"]
 const FORMS := ["fy", "fy2", "lg", "lg2", "lg3"]
-const BUFFER_LEAD := 5
-const BUFFER_FLOOR := 1
+const BUFFER_LEAD := 10
 const COMMIT_OFFSET_HIT := 9
 const COMMIT_FLOOR_HIT := 15
 const WHIFF_DELAY := 4
@@ -64,11 +63,10 @@ func on_normal_start(fighter_id: String, slot: String, move_data: Dictionary, hi
 	var total := int(prev.get("combo_ticks", 0)) if chained else 0
 	var floor_tick: int = maxi(COMMIT_FLOOR_HIT, hit_frame + COMMIT_OFFSET_HIT)
 	var default_beat: int = maxi(floor_tick, int(NORMAL_BEATS[index])) if (index >= 0 and index < NORMAL_BEATS.size()) else floor_tick
-	var commit: int = maxi(floor_tick, int(move_data.get("min_chain_commit_tick", default_beat)))
 	var last_spawn := last_spawn_tick(move_data)
-	if last_spawn > 0:
-		# Arena dispatches the authored emissions before advance_move. Keep the cast alive past the last one.
-		commit = maxi(last_spawn + 1, int(move_data.get("min_chain_commit_tick", default_beat)))
+	# The landed strike gets a contact frame, and every authored projectile still spawns before a cancel.
+	var hit_commit := maxi(hit_frame + 1, last_spawn + 1)
+	var whiff_commit := maxi(hit_commit, int(move_data.get("min_chain_commit_tick", default_beat))) + WHIFF_DELAY
 	_states[fighter_id] = {
 		"slot": slot,
 		"slot_index": index,
@@ -77,9 +75,9 @@ func on_normal_start(fighter_id: String, slot: String, move_data: Dictionary, hi
 		"form": str(move_data.get("profile", move_data.get("form", ""))),
 		"frames": frames,
 		"hit_frame": hit_frame,
-		"buffer_start": maxi(BUFFER_FLOOR, hit_frame - BUFFER_LEAD),
-		"min_commit_hit": mini(frames, commit),
-		"min_commit_whiff": mini(frames, commit + WHIFF_DELAY),
+		"buffer_start": maxi(0, hit_frame - BUFFER_LEAD),
+		"min_commit_hit": mini(frames, hit_commit),
+		"min_commit_whiff": mini(frames, whiff_commit),
 		"special_cancel_tick": maxi(hit_frame + SPECIAL_CANCEL_OFFSET, last_spawn + 1),
 		"queued_slot": "",
 		"queued_at": -1,
@@ -114,7 +112,7 @@ func try_consume_chain(fighter_id: String, elapsed: int, contact: bool) -> Strin
 	if contact:
 		st.contact = true
 	var queued := str(st.queued_slot)
-	if queued == "" or elapsed < commit_tick(fighter_id, contact):
+	if queued == "" or elapsed < maxi(int(st.queued_at), commit_tick(fighter_id, contact)):
 		return ""
 	st.queued_slot = ""
 	st.committed = true

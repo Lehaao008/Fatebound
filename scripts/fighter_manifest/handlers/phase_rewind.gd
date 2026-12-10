@@ -5,6 +5,7 @@ extends "res://scripts/fighter_manifest/handlers/phase_handler_base.gd"
 
 const DEFAULT_RIVER_INITIAL := 200.0
 const DEFAULT_RIVER_MAX := 500.0
+const DEFAULT_RIVER_UNSEAL := 120.0
 const DEFAULT_REVIVE_WATER_MIN := 300.0
 const DEFAULT_PHASE2_TIMER := 1620
 const DEFAULT_RIVER_FRAMES := 360
@@ -30,8 +31,7 @@ func on_tick(f) -> void:
 	if f.training_resources:
 		return
 	f.ext["fy_phase2_timer"] = maxi(0, int(f.ext.get("fy_phase2_timer", 0)) - 1)
-	if float(f.ext.get("river_water", 0.0)) >= _river_max(f):
-		f.ext["river_sealed"] = false
+	_unseal_if_replenished(f)
 
 
 func on_training_form_selected(f) -> void:
@@ -62,6 +62,7 @@ func on_revive(f) -> bool:
 	f.transformed = true
 	f.refresh_profile()
 	f.ext["river_water"] = maxf(float(f.ext.get("river_water", 0.0)), DEFAULT_REVIVE_WATER_MIN)
+	_unseal_if_replenished(f)
 	f.ext["fy_phase2_timer"] = int(tr.get("phase_timer_ticks", DEFAULT_PHASE2_TIMER))
 	var ratio: float = float(tr.get("revive_hp", 0.5))
 	var immunity: int = int(tr.get("revive_invul_ticks", 60))
@@ -78,8 +79,16 @@ func on_hit_dealt(f, _target, slot: String, _hit: Dictionary, clean_hit: bool) -
 	var gain: float = 18.0 if f.is_normal_slot(slot) or slot.begins_with("砍") else 24.0
 	var next_w: float = minf(max_w, float(f.ext.get("river_water", 0.0)) + gain)
 	f.ext["river_water"] = next_w
-	if next_w >= max_w:
+	_unseal_if_replenished(f)
+
+
+func _unseal_if_replenished(f) -> void:
+	if not bool(f.ext.get("river_sealed", false)):
+		return
+	var threshold: float = minf(_river_max(f), float(f.movement.get("river_unseal_water", DEFAULT_RIVER_UNSEAL)))
+	if float(f.ext.get("river_water", 0.0)) >= threshold:
 		f.ext["river_sealed"] = false
+		f.signal_fx.append(["log", "river_unsealed water=%.2f" % float(f.ext["river_water"])])
 
 
 func replenish_training(f) -> void:

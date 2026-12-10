@@ -21,6 +21,8 @@ func run() -> void:
 	check_launch_chase()
 	check_atlases()
 	check_banner()
+	for failure in preload("res://tools/qa-directional.gd").new().run(arena):
+		expect(false, failure)
 	var args := OS.get_cmdline_user_args()
 	if not args.is_empty():
 		await capture(args[0])

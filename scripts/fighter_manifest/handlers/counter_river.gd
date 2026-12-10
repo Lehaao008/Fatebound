@@ -26,7 +26,7 @@ func can_start_counter(f, label: String) -> bool:
 	if bool(f.ext.get("river_sealed", false)) or float(f.ext.get("river_water", 0.0)) < min_water:
 		f.signal_fx.append(["notice", "逆流封印"])
 		return false
-	if f.movement.get("stage4d", false) and f.tick < int(f.ext.get("river_parry_ready", 0)):
+	if is_repeat_locked(f, label):
 		return false
 	return true
 
@@ -35,14 +35,15 @@ func should_consume_on_fail(f, base_label: String) -> bool:
 	if base_label != "招2":
 		return false
 	var min_water: float = float(f.movement.get("river_parry_min_water", 40.0))
-	return bool(f.ext.get("river_sealed", false)) or float(f.ext.get("river_water", 0.0)) < min_water
+	return is_repeat_locked(f, base_label) or bool(f.ext.get("river_sealed", false)) or float(f.ext.get("river_water", 0.0)) < min_water
 
 
 func on_counter_start(f, label: String) -> void:
-	if label != "招2" or not f.movement.get("stage4d", false):
+	if label != "招2":
 		return
-	f.ext["river_parry_ready"] = f.tick + int(f.movement.get("river_parry_cooldown_ticks", 0))
-	var cost: float = float(f.movement.get("river_parry_water_cost", 0.0))
+	f.ext["river_parry_ready"] = f.tick + int(f.movement.get("river_parry_cooldown_ticks", 54))
+	f.signal_fx.append(["counter_cast"])
+	var cost: float = float(f.movement.get("river_parry_water_cost", 0.0)) if f.movement.get("stage4d", false) else 0.0
 	f.ext["river_water"] = maxf(0.0, float(f.ext.get("river_water", 0.0)) - cost)
 
 

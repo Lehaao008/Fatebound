@@ -24,10 +24,12 @@
       },
       "背身": {
         "name": "定仙游",
+        "body_pose": "sj",
         "move_id": "fy.sj"
       },
       "砍技2": {
         "name": "挑空",
+        "body_pose": "wj",
         "move_id": "fy.wj"
       },
       "砍技1": {
@@ -40,10 +42,12 @@
       },
       "招2": {
         "name": "逆流护身印",
+        "body_pose": "su",
         "move_id": "fy.su"
       },
       "招3": {
         "name": "万蛟起",
+        "body_pose": "wu",
         "move_id": "fy.wu"
       },
       "必杀": {
@@ -312,6 +316,7 @@
       },
       "背身": {
         "name": "回影留刃",
+        "body_pose": "sj",
         "move_id": "fy2.sj",
         "qi": 35,
         "style": "profile_action",
@@ -332,6 +337,7 @@
       },
       "砍技2": {
         "name": "逆挑悬丝",
+        "body_pose": "wj",
         "move_id": "fy2.wj",
         "style": "profile_action",
         "behavior": "lift",
@@ -387,12 +393,14 @@
       },
       "招2": {
         "name": "逆流还锋",
+        "body_pose": "su",
         "move_id": "fy2.su",
         "active": 10,
         "route_link": true
       },
       "招3": {
         "name": "千丝引空",
+        "body_pose": "wu",
         "move_id": "fy2.wu",
         "style": "profile_action",
         "behavior": "silk",
@@ -707,10 +715,12 @@
       },
       "背身": {
         "name": "龙游天下",
+        "body_pose": "sj",
         "move_id": "lg.sj"
       },
       "砍技2": {
         "name": "龙爪上挑",
+        "body_pose": "wj",
         "move_id": "lg.wj"
       },
       "砍技1": {
@@ -723,10 +733,12 @@
       },
       "招2": {
         "name": "九龙纹护身",
+        "body_pose": "su",
         "move_id": "lg.su"
       },
       "招3": {
         "name": "乱龙拳",
+        "body_pose": "wu",
         "move_id": "lg.wu"
       },
       "必杀": {
@@ -985,6 +997,7 @@
       },
       "背身": {
         "name": "龙门移爪",
+        "body_pose": "sj",
         "move_id": "lg2.sj",
         "qi": 35,
         "style": "profile_action",
@@ -1005,6 +1018,7 @@
       },
       "砍技2": {
         "name": "破脊挑爪",
+        "body_pose": "wj",
         "move_id": "lg2.wj",
         "style": "profile_action",
         "behavior": "lift",
@@ -1061,12 +1075,14 @@
       },
       "招2": {
         "name": "盘鳞架",
+        "body_pose": "su",
         "move_id": "lg2.su",
         "active": 10,
         "route_link": true
       },
       "招3": {
         "name": "盘龙夺位",
+        "body_pose": "wu",
         "move_id": "lg2.wu",
         "style": "profile_action",
         "behavior": "lift",
@@ -1480,6 +1496,7 @@
       },
       "背身": {
         "name": "收人气",
+        "body_pose": "sj",
         "move_id": "lg3.sj",
         "qi": 35,
         "style": "profile_action",
@@ -1501,6 +1518,7 @@
       },
       "砍技2": {
         "name": "引天气",
+        "body_pose": "wj",
         "move_id": "lg3.wj",
         "style": "profile_action",
         "behavior": "lift",
@@ -1558,12 +1576,14 @@
       },
       "招2": {
         "name": "归元震",
+        "body_pose": "su",
         "move_id": "lg3.su",
         "active": 10,
         "route_link": true
       },
       "招3": {
         "name": "升龙气柱",
+        "body_pose": "wu",
         "move_id": "lg3.wu",
         "style": "profile_action",
         "behavior": "sky_stairs",

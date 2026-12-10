@@ -78,6 +78,7 @@ var hit_color=Color.WHITE
 var made_contact_at=-1
 var stamina := 100.0
 var support := 100.0
+var assist_recharge_ticks := 720
 var assist := 0
 var action := ""
 var frame := 1
@@ -713,8 +714,11 @@ func try_command(button: String) -> bool:
 	if label=="normal":
 		if uses_rhythm() and is_normal_slot(action):
 			var following=next_normal_slot()
-			if rhythm.buffer_normal_input(rhythm_id,elapsed,following):queued_normal_slot=following
-			consume([button])
+			if rhythm.buffer_normal_input(rhythm_id,elapsed,following):
+				queued_normal_slot=following
+				consume([button])
+			elif following.is_empty():
+				consume([button])
 			return false
 		var first_normal := str(slots[0]) if not slots.is_empty() else "砍1"
 		var continuation=chain_follow if movement.get("stage4d",false) and not locked and tick<chain_expires and chain_follow!="" else first_normal
@@ -875,9 +879,9 @@ func act(label: String, cost: float=-1.0, route_cancel: bool=false, command_face
 	if movement.get("stage4d",false):
 		var repeat_ticks=int(move.get("repeat_lock_ticks",0))
 		if repeat_ticks>0:repeat_until[label]=tick+repeat_ticks
-		if counter_handler != null:
-			counter_handler.on_counter_start(self, label)
 		chain_follow=""
+	if counter_handler != null:
+		counter_handler.on_counter_start(self, label)
 	if segment>=0:
 		vx=0.0
 		normal_accept_step=tick+1
@@ -980,9 +984,10 @@ func can_awaken() -> bool:
 
 func update_awakening(other, down: Dictionary, pressed: Dictionary) -> bool:
 	var charge := awakening_ticks()
-	if not can_awaken() or not (down.get("attack", false) and down.get("jump", false)) or down.get("down", false):
+	var directional := bool(down.get("down", false) or down.get("up", false) or pressed.get("down", false) or pressed.get("up", false))
+	if not can_awaken() or not (down.get("attack", false) and down.get("jump", false)) or directional:
 		ext.erase("awakening_ticks")
-		if charge in range(1, 6) and can_awaken():
+		if charge in range(1, 6) and can_awaken() and not directional:
 			if down.get("jump", false):
 				pressed["jump"] = true
 			elif down.get("attack", false):
@@ -1057,8 +1062,11 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 	if turn_window>0 and dir!=0 and stun==0 and not (stage5c and action=="瞬步" and dash_remaining==1):face=dir
 	if (pending.has("assist") or pending.has("assist_alt") or pending.has("assist_sword")) and support>=100 and cooldown==0 and stun==0:
 		support=0
-		cooldown=720
-		signal_fx.append(["assist",4 if assist==2 or pending.has("assist_sword") else assist*2+int(pending.has("assist_alt"))])
+		var assist_index: int = 4 if pending.has("assist_sword") else assist * 2 + int(pending.has("assist_alt"))
+		var cooldowns: Array = movement.get("assist_cooldowns", [])
+		assist_recharge_ticks = int(cooldowns[assist_index]) if assist_index < cooldowns.size() else 720
+		cooldown = assist_recharge_ticks
+		signal_fx.append(["assist",assist_index])
 		consume(["assist","assist_alt","assist_sword"])
 	if is_exhausted():
 		for button in pending.keys():consume([button])
@@ -1553,7 +1561,7 @@ func advance(other):
 		if active_combat:
 			var qe := qi_cfg()
 			qi = minf(float(qe["max_qi"]), qi + float(qe["passive_active"]))
-	support=minf(100,support+100.0/720)
+	support = 100.0 * (1.0 - float(cooldown) / float(assist_recharge_ticks))
 	history.append(Vector2(x,y))
 	if history.size()>180:history.pop_front()
 	if pass_through_frames==0:
@@ -1875,7 +1883,8 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 		not guard or broken, non_lethal_chip)
 	clean_hit=not guard or broken
 	if clean_hit and not shatter:
-		apply_frost(int(frost.get("frost_stacks", 0)), int(frost.get("freeze_ticks", 0)), hit_pid)
+		var assist_freeze := int(h.get("assist_freeze_ticks", 0))
+		apply_frost(int(frost.get("frost_stacks", 0)), int(frost.get("freeze_ticks", 0)), hit_pid, assist_freeze)
 	if clean_hit:hurt_alternator=(hurt_alternator if stun>0 else 0)+1
 	var qe := qi_cfg()
 	var atk_qe: Dictionary = source.qi_cfg()
@@ -2011,7 +2020,23 @@ func clear_frost() -> void:
 	ext.erase("frost_stacks")
 	ext.erase("frost_mark_ticks")
 
-func apply_frost(stacks: int, force_ticks: int = 0, source_form: String = "") -> void:
+func apply_soul_pressure(duration: int) -> bool:
+	if invul > 0 or phase_frames > 0 or hp <= 0.0:
+		return false
+	if locked and not move.is_empty():
+		signal_fx.append(["interrupt",cast_serial,move.slot,unpaid_cost])
+	jump_windup = 0
+	landing_frames = 0
+	route_index = -1
+	chain_follow = ""
+	vx = 0.0
+	play("击飞" if is_airborne() else "被打")
+	stun = maxi(stun, duration)
+	space_lock = maxi(space_lock, duration)
+	return true
+
+func apply_frost(stacks: int, force_ticks: int = 0, source_form: String = "", assist_ticks: int = 0) -> void:
+	force_ticks = maxi(force_ticks, assist_ticks)
 	if hp <= 0.0 or (stacks <= 0 and force_ticks <= 0) or int(ext.get("frozen_ticks", 0)) > 0:
 		return
 	var total := mini(3, int(ext.get("frost_stacks", 0)) + stacks)
@@ -2019,7 +2044,7 @@ func apply_frost(stacks: int, force_ticks: int = 0, source_form: String = "") ->
 	ext["frost_mark_ticks"] = 220
 	if force_ticks <= 0 and total < 3:
 		return
-	ext["frozen_ticks"] = clampi(force_ticks, 28, 38) if force_ticks > 0 else 32
+	ext["frozen_ticks"] = assist_ticks if assist_ticks > 0 else (clampi(force_ticks, 28, 38) if force_ticks > 0 else 32)
 	ext.erase("awakening_ticks")
 	signal_fx.append(["frost_freeze", source_form])
 

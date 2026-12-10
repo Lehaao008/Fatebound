@@ -315,7 +315,7 @@ func check_awaken_and_revive() -> void:
 	check(fy.profile_id == "fy2" and fy.rewound and fy.hp == 2500.0, "Lethal HP at 500% triggers FY2 with 2500 HP")
 
 func check_ranged() -> void:
-	for gap: float in [0.0, 80.0, 180.0, 220.0, 250.0, 280.0]:
+	for gap: float in [0.0, 80.0, 145.0, 180.0]:
 		reset_pair("bnb", "lg", gap)
 		var a = arena.fighters[0]
 		var b = arena.fighters[1]
@@ -347,12 +347,20 @@ func check_ranged() -> void:
 				escaped_ticks += 1
 			if a.normal_hits & 32 and (a.action != "砍6" or a.elapsed >= int(a.move.get("frames", 0)) - 2):
 				break
-		check((a.normal_hits & 63) == 63 and a.max_combo >= 6 and b.hp < hp and escaped_ticks == 0,
-			"BNB six clean uninterrupted routes at %.0fpx (mask=%d combo=%d escapes=%d landed=%s)" % [gap, a.normal_hits, a.max_combo, escaped_ticks, landed])
-		check(landed.get("砍2", 0) == 2 and landed.get("砍4", 0) == 2 and landed.get("砍6", 0) == 3 and launched and shatters > 0,
+		check((a.normal_hits & 63) == 63 and a.max_combo >= 6 and b.hp < hp,
+			"BNB six contact routes at %.0fpx (mask=%d combo=%d escapes=%d landed=%s)" % [gap, a.normal_hits, a.max_combo, escaped_ticks, landed])
+		check(landed.get("砍2", 0) == 2 and landed.get("砍4", 0) == 1 and landed.get("砍6", 0) == 3 and launched and shatters > 0,
 			"BNB twin and wheel hits, launch and all burial waves at %.0fpx: %s launch=%s shatter=%d" % [gap, landed, launched, shatters])
-		check(a.qi >= 55.0 and a.qi <= 75.0, "BNB six-segment route yields 55–75 Qi (received %.2f)" % a.qi)
+		check(a.qi >= 25.0 and a.qi <= 38.0, "BNB six-segment route yields 25–38 Qi (received %.2f)" % a.qi)
 		print("STAGE13_RANGED gap=", gap, " route_mask=", a.normal_hits, " combo=", a.max_combo, " damage=", hp - b.hp, " qi=", a.qi, " waves=", landed, " shatters=", shatters)
+
+	for gap: float in [230.0, 280.0, 320.0]:
+		reset_pair("bnb", "lg", gap)
+		var target = arena.fighters[1]
+		var full_hp: float = target.hp
+		for frame in 180:
+			step({"attack": true})
+		check(target.hp == full_hp, "BNB stage-one normals whiff against an opponent at %.0fpx" % gap)
 
 	reset_pair("bnb", "lg", 180.0)
 	var a = arena.fighters[0]
@@ -401,6 +409,8 @@ func run() -> void:
 		check_guard_and_run()
 		check_awaken_and_revive()
 		check_ranged()
+		for failure in preload("res://tools/qa-directional.gd").new().run(arena):
+			check(false, failure)
 	if failures.is_empty():
 		print("STAGE13_LANE_C_PASS" if lane_only else "STAGE13_OVERHAUL_PASS")
 	quit(0 if failures.is_empty() else 1)

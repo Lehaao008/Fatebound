@@ -360,7 +360,8 @@ func _ready():
 	plugins.load_optional()
 	for group in move_data.heroes:
 		for move in group.values():normalize_frames(move)
-	for move in move_data.assist:normalize_frames(move)
+	for assist_move in move_data.assist:
+		assist_move.hit_frames = assist_move.hit_frames.map(func(hit): return int(hit))
 	plugins.apply_balance(move_data,combat_profiles,v5_rules,ids)
 	apply_stage5a_rules()
 	v5_rules.merge({"stage5b":true,"ground_velocity_world":13.5,"ground_back_velocity_world":10.5},true)
@@ -374,6 +375,7 @@ func _ready():
 			definitions["砍6"].merge({"slot": "砍6", "move_id": id + ".j6", "name": "连斩·终式", "reach": 170.0}, true)
 		plugins.merge_balance(move_data,combat_profiles,v5_rules,ids,plugins.load_json(plugins.BALANCE_CONFIG),true)
 		apply_stage5c_rules()
+	v5_rules["assist_cooldowns"] = move_data.assist.map(func(assist_move): return int(assist_move.cooldown_ticks))
 	stage3c=read_data("res://data/config/stage3c-animation.json")
 	scales=read_data("res://data/scale-table.json")
 	if OS.is_debug_build() or "--log" in user_args or "--log" in OS.get_cmdline_args():
@@ -418,6 +420,11 @@ func _ready():
 	load_stage4b_art()
 	pose.load_enhanced_atlases(not baseline_qa,not baseline_qa or "--stage5b-native-atlases" in OS.get_cmdline_user_args())
 	pose.load_manifest_atlases()
+	for move in move_data.assist:
+		for field in ["effect_atlas", "effect_alternate", "impact_atlas"]:
+			var cell: int = int(move.get("effect_cell", 512)) if field == "effect_atlas" else 512
+			pose.load_manifest_atlas("res://assets/sprites/enhanced/", str(move.get(field, "")), "", cell, false)
+		pose.load_manifest_atlas("res://assets/sprites/enhanced/", str(move.body_atlas), "", 256, false)
 	if not validate_combat_profiles():
 		get_tree().quit(3)
 		return
@@ -1203,7 +1210,7 @@ func _input(e):
 		if training and e.pressed and training_key(code):return
 		input_bindings.evaluate_event(e, held, taps)
 		if code==KEY_6 and e.pressed:taps[0]["assist_alt"]=true
-		if code==KEY_KP_7 and e.pressed:taps[1]["assist_sword"]=true
+		if code==KEY_KP_7 and e.pressed:taps[1]["assist_alt"]=true
 		if code==KEY_F2 and e.pressed:step_request=true
 	if not e.pressed:return
 	if view == "select" and ui_router != null and ui_router.select_view.handle_key(self, ui_router, code):
@@ -2060,9 +2067,13 @@ func effects(side):
 				var sample=actor_pose(a)
 				var slot=str(e[1])
 				var canon_ward: bool = slot == "招2" and plugins.vfx != null and plugins.vfx.defense_style(a.profile_id).has("guard_style")
-				if a.movement.get("stage5c",false) and slot in ["招1","招2","招3","背身","砍技1","砍技2"] and not canon_ward:
-					var sigil=str(a.get_vfx_config().get("cast_sigil", ""))
-					if not sigil.is_empty():add_stage5c_effect(sigil,Vector2(a.x,0),Vector2(230,118),a.face,int(e[2].get("startup",16)),side)
+				if a.movement.get("stage5c",false) and slot in ["招1","招2","招3","背身","砍技1","砍技2"]:
+					var sigil := str(a.get_vfx_config().get("cast_sigil", ""))
+					var life := maxi(8, int(e[2].get("startup", 16)))
+					if not sigil.is_empty() and not canon_ward:
+						add_stage5c_effect(sigil,Vector2(a.x,0),Vector2(230,118),a.face,life,side)
+					elif plugins.vfx != null and kind.is_empty() and not (slot == "招2" and a.uses_river_parry()):
+						plugins.vfx.on_cast_sigil(a.x, a.y, a.face, a.profile_id, life)
 				if kind.is_empty():
 					if normal and a.get_vfx_config().get("ambient_style", "") == "dragon" and plugins.vfx != null:
 						plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), "dragon_claw", a.face)
@@ -2119,6 +2130,13 @@ func effects(side):
 				if budget>0:
 					
 					write_log("vfx %s budget=%d"%[e[1],budget])
+			"counter_cast":
+				if pixel_atlases.has("stage3a/river-parry-fx"):
+					var veil = add_front("stage3a/river-parry-fx",0,4,a.x+a.face*14,a.y-67,Vector2(178,142),a.river_parry_duration(),a.face,0.9)
+					veil.fade = true
+				elif plugins.vfx != null:
+					plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), "river", a.face)
+				write_log("counter_cast side=%d profile=%s window=%s water=%.2f" % [side, a.profile_id, a.counter_handler.parry_window(a), a.river_water])
 			"river_parry":
 				if pixel_atlases.has("stage3a/river-parry-fx"):
 					add_front("stage3a/river-parry-fx",4,4,a.x+a.face*21,a.y-65,Vector2(126,105),20,a.face)
@@ -2133,14 +2151,16 @@ func effects(side):
 					ai_previous_jump=trace_tick
 					ai_record("跳")
 			"assist":
-				var assist_move=move_data.assist[e[1]]
-				cinematic={"move":assist_move,"side":side,"age":0}
+				var assist_move: Dictionary = move_data.assist[e[1]]
 				impact_audio.play_effect(assist_move.sfx[0])
 				if side==1 and mode==0:
 					ai_record("助攻")
-				allies.append({"side":side,"id":int(e[1]),"age":0,"x":a.x+a.face*26,"face":a.face,"blink":0})
-				bursts.append({"x":a.x,"y":0,"side":side,"budget":32,"life":50,"age":0})
-				write_log("assist "+str(move_data.assist[e[1]].name)+" budget=32")
+				var effect := str(assist_move.effect_atlas)
+				if not pixel_atlases.has("stage5c/" + effect):
+					effect = str(assist_move.get("effect_alternate", effect))
+				allies.append({"side":side,"id":int(e[1]),"age":0,"x":clampf(a.x+a.face*26, a.left_edge, a.right_edge),
+					"face":a.face,"effect":"stage5c/" + effect,"blink":0,"pull_until":0})
+				write_log("assist %s side=%d x=%.1f cooldown=%d effect=%s" % [assist_move.name, side, allies.back().x, a.cooldown, effect])
 			"cut":
 				if a.movement.get("stage5c",false) and Fighter.SUPER_QI_COST.has(e[1]):continue
 				freeze_ticks=maxi(freeze_ticks,18)
@@ -2436,6 +2456,8 @@ func spawn_ranged_normal(side: int, a, b) -> void:
 		"effect_kind": kind, "cast_face": direction, "max_hits": 1,
 		"travel_limit": reach, "cast_x": a.x,
 	}
+	if a.profile_id == "bnb" and a.is_normal_slot(slot):
+		extra["target_range"] = float(move.get("max_lock_range", reach))
 	var gap: float = (b.x - a.x) * direction
 	if point_blank:
 		# At point-blank the frost starts inside the caster's guard, before the forward emitter.
@@ -2448,7 +2470,7 @@ func spawn_ranged_normal(side: int, a, b) -> void:
 			extent = ranged_box(move.get("zone_box"), Vector2(44, 70))
 			var distance: float = float(offsets[index])
 			# Spikes retain their staggered positions and can catch a nearby opponent.
-			distance = clampf(gap, maxf(0.0, distance - 110.0), distance + 45.0)
+			distance = clampf(gap, maxf(0.0, distance - 110.0), minf(reach, distance + 45.0))
 			origin = Vector2(a.x + distance * direction, -extent.y * 0.5)
 			velocity = Vector2.ZERO
 			life = maxi(1, int(move.get("zone_active_ticks", 4)))
@@ -2570,6 +2592,8 @@ func advance_shots():
 		var extent=shot.get("extent",Vector2(10,10))
 		var swept=Rect2(Vector2(minf(old,shot.x),minf(old_y,shot.y))-extent/2,Vector2(absf(old-shot.x),absf(old_y-shot.y))+extent)
 		if not hurt.has_area() or not swept.intersects(hurt):continue
+		if shot.has("target_range") and absf(b.x - float(shot.cast_x)) > float(shot.target_range):
+			continue
 		var leg=2 if kind=="boomerang_fang" and shot.age>22 else 1
 		if kind=="boomerang_fang" and shot.hits & leg:continue
 		if kind=="sword_wave" and shot.get("wave_hits",{}).has(shot.side):continue
@@ -3047,28 +3071,75 @@ func custom_strike(side,move,index):
 		return
 	if absf(a.x-b.x)<=reach and (style in ["clone","storm","pillar"] or absf(a.y-b.y)<76):
 		if strike_hit(a,b,hit) and b.clean_hit and move.slot=="跳招":a.hp=minf(a.hp_max,a.hp+float(a.profile.combat_traits.air_skill_heal))
-func advance_allies():
+func assist_hitbox(ally: Dictionary, move: Dictionary) -> Rect2:
+	var reach := float(move.assist_reach)
+	var height := float(move.assist_height)
+	return Rect2(ally.x - reach, -height, reach * 2.0, height + 20.0)
+
+func advance_allies() -> void:
 	for ally in allies:
-		var move=move_data.assist[ally.id]
-		var a=fighters[ally.side]
-		var b=fighters[1-ally.side]
-		if ally.age>=48 and ally.age<104:
-			var box=Rect2(ally.x-15,-23,30,48)
+		var move: Dictionary = move_data.assist[ally.id]
+		var a = fighters[ally.side]
+		var b = fighters[1-ally.side]
+		var strike := assist_hitbox(ally, move)
+		if ally.age >= int(move.hit_frames[0]):
+			var body := Rect2(ally.x - 28, -102, 56, 106)
 			for key in b.row().boxes:
-				if key.ends_with("atm") and b.rect(b.row().boxes[key]).intersects(box):ally.blink=4
-		if ally.id==4 and move.hit_frames.has(ally.age):
-			spawn_sword(ally.side,ally.x+ally.face*37,-86,ally.face,move.hit_frames.find(ally.age),move)
-		elif move.hit_frames.has(ally.age) and absf(b.x-ally.x)<(320 if ally.id==0 else 160):
-			if ally.id==2:
-				b.x=move_toward(b.x,ally.x,40)
-				b.space_lock=12
-			var hit := {"power":move.damage,"hitType":move.hitType,"slot":move.name}
-			if move.has("frost_stacks"):
-				hit["frost_stacks"] = int(move.frost_stacks) if ally.age == int(move.hit_frames[0]) else 0
-			b.take_hit(a, hit)
-		ally.age+=1
-		ally.blink=maxi(0,ally.blink-1)
-	allies=allies.filter(func(a):return a.age<124)
+				if key.ends_with("atm") and b.rect(b.row().boxes[key]).intersects(body):
+					ally.blink = 4
+					break
+		var inside: bool = absf(b.x - ally.x) <= float(move.assist_reach) and strike.intersects(torso_box(b))
+		if inside and ally.age < int(ally.pull_until) and b.clean_hit and b.invul <= 4:
+			var separation: float = a.pushbox_half_width + b.pushbox_half_width
+			var direction := float(ally.face) if is_equal_approx(a.x, b.x) else signf(b.x - a.x)
+			var target_x: float = a.x + direction * maxf(absf(ally.x - a.x), separation)
+			b.x = clampf(move_toward(b.x, target_x, float(move.pull_distance) / float(move.pull_ticks)), b.left_edge, b.right_edge)
+		var segment: int = move.hit_frames.find(ally.age)
+		if segment >= 0:
+			if move.style == "five_swords":
+				spawn_assist_sword(ally, move, segment)
+			elif inside:
+				resolve_assist_strike(ally, move, segment, a, b)
+			if segment == move.hit_frames.size() - 1 and pixel_atlases.has("stage5c/" + str(move.get("impact_atlas", ""))):
+				add_stage5c_effect(str(move.impact_atlas), Vector2(ally.x, -50), Vector2(640, 280), ally.face, 20)
+		ally.age += 1
+		ally.blink = maxi(0, ally.blink - 1)
+	allies = allies.filter(func(ally): return ally.age < int(move_data.assist[ally.id].frames))
+
+func resolve_assist_strike(ally: Dictionary, move: Dictionary, segment: int, a, b) -> void:
+	if move.style == "soul_pressure":
+		if b.apply_soul_pressure(int(move.hitstun)):
+			write_log("assist hit %s id=%d segment=%d damage=0 stun=%d" % [move.name, ally.id, segment, b.stun])
+		return
+	var type := int(move.get("hit_types", [move.hitType])[segment]) if move.has("hit_types") else int(move.hitType)
+	var hit := {"power":move.damage,"hitType":type,"slot":move.slot,
+		"hitstun":int(move.hitstun),"blockstun":int(move.blockstun),"hitstop":int(move.hitstop),
+		"guard_pressure_scale":float(move.get("guard_pressure_scale",1.0)),
+		"knockback":move.get("knockback", [0,0]),"audio_cast":-1,"audio_segment":"assist:%d:%d" % [ally.id,segment],
+		"frost_stacks":int(move.get("frost_stacks",0)) if segment == 0 else 0}
+	if segment == move.hit_frames.size()-1:
+		hit["assist_freeze_ticks"] = int(move.get("freeze_ticks",0))
+		if move.has("launch"):hit["launch"] = float(move.launch)
+	var hp: float = b.hp
+	if not b.take_hit(a, hit):
+		return
+	if b.clean_hit:
+		b.space_lock = maxi(b.space_lock,int(move.get("space_lock",0)))
+		if move.has("pull_ticks"):ally.pull_until = ally.age + int(move.pull_ticks)
+	write_log("assist hit %s id=%d segment=%d damage=%.2f stun=%d" % [move.name, ally.id, segment, hp-b.hp, b.stun])
+
+func spawn_assist_sword(ally: Dictionary, move: Dictionary, index: int) -> void:
+	var breaker: bool = index == move.hit_frames.size() - 1
+	var origin := Vector2(ally.x, -85.0 + float(move.projectile_lanes[index]) * 0.32)
+	var speed := 48.0 if breaker else 40.0
+	var hit := {"power":move.damage,"hitType":6 if breaker else 2,"slot":move.slot,"isBreakDef":breaker,
+		"hitstun":int(move.hitstun),"blockstun":int(move.blockstun),"hitstop":int(move.hitstop),"hit_index":index}
+	var extra := {"cast":-1,"profile_id":"assist","move_id":"qin.assist","assist":true,
+		"frame":10 if breaker else 8+index%2,"track":breaker,"release_origin":origin}
+	cast_projectile(ally.side, origin, Vector2(ally.face*speed, 0), ranged_box(move.projectile_box, Vector2(30,84)),
+		hit, "palm", ceili(float(move.assist_reach)*2.0/speed), extra)
+	impact_audio.play_effect("sword_fly")
+
 func record_sword(shot,event):
 	var row=[shot.get("origin_side",shot.side),shot.cast,shot.sword_index+1,event,trace_tick,Vector2(shot.x,shot.y),shot.side]
 	if diagnostic_mode:sword_events.append(row)
@@ -3328,6 +3399,59 @@ func draw_phase_scene():
 func draw_cutin():
 	return fallback_vfx.draw_cutin()
 
+func draw_assist_actor(ally: Dictionary) -> void:
+	var move: Dictionary = move_data.assist[ally.id]
+	var frames: Array = pixel_atlases.get("stage5c/" + str(move.body_atlas), [])
+	var base: Vector2 = scr(ally.x, 22).round()
+	var size: Vector2 = Vector2(260,230) * zoom_factor
+	var art: Texture2D
+	var root := Vector2(0.5, 240.0/256.0)
+	if frames.is_empty():
+		frames = pixel_motion.get("stage2-assists",pixel_motion.get("assist_sheets",[]))
+		if frames.is_empty():return
+		var phase := mini(3, int(ally.age)*4/int(move.frames))
+		art = frames[int(ally.id)/2*4+phase]
+		root.y = 0.95
+	else:
+		art = frames[mini(frames.size()-1, int(ally.age)*frames.size()/int(move.frames))]
+	draw_set_transform(base,0,Vector2(ally.face,1))
+	draw_texture_rect(art,Rect2(-size*root,size),false,Color(1.6,1.6,1.6) if ally.blink>0 else Color.WHITE)
+	draw_set_transform(Vector2.ZERO)
+
+func draw_assist_effect(ally: Dictionary) -> void:
+	var move: Dictionary = move_data.assist[ally.id]
+	var age := int(ally.age)
+	var progress := float(age) / float(move.frames)
+	var size: Vector2 = ranged_box(move.effect_size, Vector2(380,300)) * zoom_factor
+	var base: Vector2 = scr(ally.x,22).round()
+	var frames: Array = pixel_atlases.get(ally.effect, [])
+	var fade := 1.0 - smoothstep(0.76, 1.0, progress)
+	if not frames.is_empty():
+		var cell := mini(frames.size()-1, age*frames.size()/int(move.frames))
+		var previous := -1
+		for index in move.hit_frames.size():
+			if age >= int(move.hit_frames[index]):previous = index
+		if previous >= 0 and age - int(move.hit_frames[previous]) < 4:
+			cell = clampi(roundi(0.63 * (frames.size()-1)) + previous,0,frames.size()-1)
+		draw_set_transform(base,0,Vector2(ally.face,1))
+		draw_texture_rect(frames[cell],Rect2(-size*Vector2(0.5,400.0/512.0),size),false,Color(1,1,1,fade))
+		draw_set_transform(Vector2.ZERO)
+		return
+	var accent := Color(str(move.effect_color))
+	var pulse := 0.0
+	for hit_tick in move.hit_frames:
+		pulse = maxf(pulse,1.0 - minf(1.0,absf(age-int(hit_tick))/7.0))
+	var radius := size.x * (0.18 + 0.24*progress + 0.08*pulse)
+	draw_set_transform(base,0,Vector2(1,0.34))
+	draw_arc(Vector2.ZERO,radius,0,TAU,36,Color(accent,fade*(0.48+pulse*0.42)),3.0)
+	draw_arc(Vector2.ZERO,radius*0.81,0,TAU,36,Color(accent,fade*0.38),2.0)
+	draw_set_transform(Vector2.ZERO)
+	for index in 10:
+		var theta := TAU*index/10.0 + progress*TAU*float(ally.face)
+		var marker := base + Vector2(cos(theta)*radius*0.83,sin(theta)*radius*0.21)
+		var rise := size.y * (0.13 + 0.19*pulse)
+		draw_line(marker,marker-Vector2(18*cos(theta),rise),Color(accent,fade*(0.33+pulse*0.56)),3.0)
+
 func battle():
 	if stage4_mask:
 		draw_rect(get_viewport_rect(),Color.BLACK)
@@ -3340,14 +3464,8 @@ func battle():
 		draw_rect(get_viewport_rect(),Color(0.01,0.02,0.026,0.22*clampf(cut/5.0,0,1)))
 	draw_battle_effects(true)
 	for ally in allies:
-		var frames=pixel_motion.get("stage2-assists",pixel_motion.get("assist_sheets",[]))
-		if frames.is_empty():continue
-		var phase=0 if ally.age<22 else (1 if ally.age<46 else (2 if ally.age<91 else 3))
-		var base=scr(ally.x,22).round()
-		var size=Vector2(145,127)*zoom_factor
-		draw_set_transform(base,0,Vector2(ally.face,1))
-		draw_texture_rect(frames[mini(2,int(ally.id)/2)*4+phase],Rect2(-size.x*0.5,-size.y*0.95,size.x,size.y),false,Color(1.6,1.6,1.6) if ally.blink>0 else Color.WHITE)
-		draw_set_transform(Vector2.ZERO)
+		if not suppress_vfx:draw_assist_effect(ally)
+		if not hide_fighters:draw_assist_actor(ally)
 	if not hide_fighters:
 		for f in fighters:draw_fighter(f)
 	draw_battle_effects(false)
@@ -3428,7 +3546,7 @@ func move_list_rows(f,side):
 func move_requirement(f,slot,move):
 	if slot=="瞬步":return "%d 耐力 · 带上下方向 %d"%[v5_rules.dash_stamina_cost,v5_rules.ghost_stamina_cost]
 	if f.uses_river_parry() and str(f.get_counter_config().get("kind", "")) == "river" and slot=="招2":
-		return "≥%d 水 · F%d–%d"%[v5_rules.river_parry_min_water,v5_rules.river_parry_first_tick,v5_rules.river_parry_last_tick]
+		return "≥%d 水 · F%d–%d" % [f.movement.river_parry_min_water, f.movement.river_parry_first_tick, f.movement.river_parry_last_tick]
 	if slot=="招2":
 		var window=f.parry_window()
 		return "受击触发 · F%d–%d"%[window.x,window.y]
