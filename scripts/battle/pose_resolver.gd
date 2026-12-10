@@ -798,7 +798,12 @@ func white_form_sword_sample(f, id: String, index: int, count: int, contact: int
 	if age == f.normal_contact_age:
 		return stage5c_sample(id, peak)
 	if age < contact:
-		var windup := float(maxi(0, age - bridge_ticks)) / maxi(1, contact - bridge_ticks)
+		var windup_tick := maxi(0, age - bridge_ticks)
+		var windup_cells: Array = f.move.get("chained_windup_cells", [])
+		if bridge_ticks > 0 and windup_cells.size() == contact - bridge_ticks:
+			# Keep the rising inbetween that uniform sampling skips.
+			return stage5c_sample(id, int(windup_cells[windup_tick]))
+		var windup := float(windup_tick) / maxi(1, contact - bridge_ticks)
 		return stage5c_sample(id, mini(peak - 1, roundi(lerpf(0, peak, windup))))
 	var end := int(f.move.frames) - 1
 	if index + 1 < count:

@@ -8,6 +8,8 @@ const APPROVED := {
 }
 const REACH := [340, 280, 320, 260, 360, 300]
 const CONTACT := [7, 7, 6, 7, 7, 9]
+const SWORD_STEP_LIMIT := Vector3(44.0, 42.0, 62.0)
+const BRIDGE_STEP_LIMIT := Vector3(28.0, 28.0, 36.0)
 const DIRECTIONALS := [
 	["sj", ["down", "attack"]],
 	["wj", ["up", "attack"]],
@@ -51,6 +53,9 @@ func run() -> void:
 		start_clip("bnb2-body" if clean else "bnb2-fx")
 		arena.suppress_vfx = clean
 		await white_form_clip()
+	# The identical input sequence also has to link at range, without hit stop.
+	video_dir = ""
+	await white_form_clip(650.0)
 	arena.suppress_vfx = false
 	verify_rejected_j()
 	print("STAGE14_ART_GATE assists=", arena.move_data.assist.size(), " directional=20 sword_segments=6 failures=", errors.size())
@@ -288,24 +293,37 @@ func directional_clip(profile: String, suffix: String, keys: Array) -> void:
 	print("DIRECTIONAL_ART ", actual, " visible_cells=", poses.size())
 
 
-func white_form_clip() -> void:
-	await lead_in(65.0, bnb, lg)
+func white_form_clip(distance := 65.0) -> void:
+	await lead_in(distance, bnb, lg)
 	var actor = arena.fighters[0]
 	var target = arena.fighters[1]
 	actor.set_form_index(1)
 	var poses := {}
 	var links := {}
 	var hits := {}
+	var previous := {}
+	var boundaries: Array[String] = []
+	var pair_count := 0
+	var max_step := Vector3.ZERO
+	var reached_last := false
 	for frame in 190:
-		button(0, "attack", frame % 4 == 0)
+		button(0, "attack", not reached_last and frame % 4 == 0)
 		var hp: float = target.hp
 		arena.core_step(1)
 		var index: int = actor.get_normal_slots().find(actor.action)
 		var still := ""
 		if index >= 0:
+			reached_last = reached_last or index == 5
+			# This is the same atlas and cell chosen by the battle renderer.
 			var sample: Dictionary = arena.actor_pose(actor)
 			var key := str(sample.get("key", ""))
 			var cell := int(sample.get("cell", -1))
+			var edge := sword_frame_landmarks(sample, index)
+			if not previous.is_empty() and not edge.is_empty():
+				var step := check_sword_step(previous, edge, frame, distance, boundaries)
+				max_step = max_step.max(step)
+				pair_count += 1
+			previous = edge
 			if not poses.has(index):
 				poses[index] = {}
 			if key == "stage5c/E-bnb2-j%d" % (index + 1):
@@ -321,14 +339,73 @@ func white_form_clip() -> void:
 				assert_state(cell == CONTACT[index] and key.ends_with("-j%d" % (index + 1)),
 					"BNB2 J%d puts the strike cell on actual contact: %s %d at %d" % [index + 1, key, cell, actor.elapsed])
 				still = "bnb2-%s-j%d" % ["body" if arena.suppress_vfx else "fx", index + 1]
+		else:
+			previous = {}
 		await record_frame(still)
+		if reached_last and index < 0:
+			break
 	button(0, "attack", false)
 	for index in 6:
 		var distinct: int = poses.get(index, {}).size()
-		assert_state(hits.has(index) and distinct >= 12 and (index == 0 or links.has(index)),
+		assert_state(hits.has(index) == (distance < 100.0) and distinct >= 12 and (index == 0 or links.has(index)),
 			"BNB2 J%d samples %d poses and contacts at %s" % [index + 1, distinct, hits.get(index, "missing")])
 		print("BNB2_SWORD j=", index + 1, " hit_tick=", hits.get(index, -1), " poses=", distinct,
 			" link=", links.has(index), " effect=", not arena.suppress_vfx)
+	var expected: Array[String] = []
+	for segment in range(1, 6):
+		expected.append("j%d->link%d%d" % [segment, segment, segment + 1])
+		expected.append("link%d%d->j%d" % [segment, segment + 1, segment + 1])
+	assert_state(boundaries == expected, "A played J1-J6 chain crosses every bridge in order: %s" % [boundaries])
+	print("BNB2_CONTINUITY gap=", distance, " effect=", not arena.suppress_vfx,
+		" checked_pairs=", pair_count, " boundaries=", boundaries.size(),
+		" max_hilt=%.2f max_hand=%.2f max_angle=%.2f" % [max_step.x, max_step.y, max_step.z])
+
+
+func sword_frame_landmarks(sample: Dictionary, index: int) -> Dictionary:
+	var name := str(sample.get("key", "")).trim_prefix("stage5c/E-bnb2-")
+	var attack := "j%d" % (index + 1)
+	var bridge := "link%d%d" % [index, index + 1]
+	var cell := int(sample.get("cell", -1))
+	var frames: Array = arena.stage5c_loaded.get("E-bnb2-" + name, [])
+	var valid: bool = sample.get("texture") is AtlasTexture and (name == attack or (index > 0 and name == bridge))
+	valid = valid and cell >= 0 and cell < frames.size()
+	assert_state(valid, "White Form segment %d renders a reviewed attack or bridge frame" % (index + 1))
+	if not valid:
+		return {}
+	var mark: Dictionary = frames[cell]
+	for point in ["hilt", "hand", "weapon_tip"]:
+		var xy: Array = mark.get(point, [])
+		if xy.size() != 2:
+			assert_state(false, "%s:%02d is missing %s" % [name, cell, point])
+			return {}
+	return {"name": name, "cell": cell, "mark": mark}
+
+
+func check_sword_step(before: Dictionary, after: Dictionary, frame: int, distance: float,
+		boundaries: Array[String]) -> Vector3:
+	var old_mark: Dictionary = before.mark
+	var new_mark: Dictionary = after.mark
+	var old_hilt := Vector2(old_mark.hilt[0], old_mark.hilt[1])
+	var new_hilt := Vector2(new_mark.hilt[0], new_mark.hilt[1])
+	var old_hand := Vector2(old_mark.hand[0], old_mark.hand[1])
+	var new_hand := Vector2(new_mark.hand[0], new_mark.hand[1])
+	var old_blade := Vector2(old_mark.weapon_tip[0], old_mark.weapon_tip[1]) - old_hilt
+	var new_blade := Vector2(new_mark.weapon_tip[0], new_mark.weapon_tip[1]) - new_hilt
+	var step := Vector3(old_hilt.distance_to(new_hilt), old_hand.distance_to(new_hand),
+		absf(rad_to_deg(old_blade.angle_to(new_blade))))
+	var label := "%s:%02d->%s:%02d" % [before.name, before.cell, after.name, after.cell]
+	var limits := SWORD_STEP_LIMIT
+	if before.name != after.name:
+		boundaries.append("%s->%s" % [before.name, after.name])
+		print("BNB2_BOUNDARY gap=", distance, " effect=", not arena.suppress_vfx,
+			" tick=", frame, " ", label, " hilt=%.2f hand=%.2f angle=%.2f" % [step.x, step.y, step.z])
+	elif str(before.name).begins_with("link"):
+		limits = BRIDGE_STEP_LIMIT
+	assert_state(old_blade.length_squared() > 0 and new_blade.length_squared() > 0
+		and step.x <= limits.x and step.y <= limits.y and step.z <= limits.z,
+		"BNB2 gap %.0f tick %d %s jumps hilt %.2fpx, hand %.2fpx, blade %.2fdeg" %
+		[distance, frame, label, step.x, step.y, step.z])
+	return step
 
 func atlas_frame_hash(key: String, cell: int) -> String:
 	var marks: Array = arena.stage5c_loaded[key.trim_prefix("stage5c/")]
