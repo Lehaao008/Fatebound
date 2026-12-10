@@ -7,7 +7,7 @@ const APPROVED := {
 	"暗漩": 58589, "五指拳心剑": 83362, "魂压": 73375,
 }
 const REACH := [340, 280, 320, 260, 360, 300]
-const CONTACT := [6, 9, 6, 9, 6, 9]
+const CONTACT := [7, 7, 6, 7, 7, 9]
 const DIRECTIONALS := [
 	["sj", ["down", "attack"]],
 	["wj", ["up", "attack"]],
@@ -42,8 +42,9 @@ func run() -> void:
 	for id in arena.move_data.assist.size():
 		await assist_clip(id)
 	await giant_range_and_camera()
+	check_giant_range_edges()
 	start_clip("directionals")
-	for profile in ["fy", "lg"]:
+	for profile in ["fy", "lg", "bnb", "bnb2", "lg2"]:
 		for entry in DIRECTIONALS:
 			await directional_clip(profile, entry[0], entry[1])
 	for clean in [true, false]:
@@ -52,7 +53,7 @@ func run() -> void:
 		await white_form_clip()
 	arena.suppress_vfx = false
 	verify_rejected_j()
-	print("STAGE14_ART_GATE assists=", arena.move_data.assist.size(), " directional=8 sword_segments=6 failures=", errors.size())
+	print("STAGE14_ART_GATE assists=", arena.move_data.assist.size(), " directional=20 sword_segments=6 failures=", errors.size())
 	quit(int(not errors.is_empty()))
 
 
@@ -115,6 +116,8 @@ func assist_clip(id: int) -> void:
 	var contacts := {}
 	var sword_segments := {}
 	var hit := false
+	var hits_on_hp := 0
+	var last_hp: float = hp
 	var impact := false
 	var data_frames := int(move.frames)
 	for tick in data_frames + 55:
@@ -154,6 +157,9 @@ func assist_clip(id: int) -> void:
 					impact = is_instance_valid(ally.impact) and ally.impact.is_inside_tree() and overlay.texture is AtlasTexture and int(overlay.cell) == int(move.impact_hit_cell)
 				print("ASSIST_CONTACT ", name, " tick=", age, " cell=", effect.get("cell"), " hitbox=", rect, " art=", drawn)
 				still = "assist-%d-contact-%d" % [id, segment]
+		if target.hp < last_hp:
+			hits_on_hp += 1
+		last_hp = target.hp
 		if move.style == "soul_pressure":
 			hit = hit or (target.stun >= 23 and target.space_lock > 0 and target.hp == hp)
 		else:
@@ -166,6 +172,10 @@ func assist_clip(id: int) -> void:
 	assert_state(move.style != "five_swords" or sword_segments.size() == 5, "Qin releases five swept sword boxes")
 	assert_state(actor.cooldown > 0 and actor.assist_recharge_ticks == int(move.cooldown_ticks), name + " has the configured recharge")
 	assert_state(not move.has("impact_atlas") or impact, name + " draws the axe impact on the final strike")
+	if move.style == "giant":
+		assert_state(hits_on_hp == 2 and not impact and not move.has("impact_atlas"),
+			"The giant's fist and heel each connect from the main atlas")
+		print("ASSIST_GIANT_CONTACTS clean_hits=", hits_on_hp, " single_atlas=", not move.has("impact_atlas"))
 	print("ASSIST ", name, " body_cells=", poses.size(), " effect_cells=", art_frames.size(), " hit=", hit,
 		" hp_delta=", hp - target.hp, " cooldown=", actor.assist_recharge_ticks, " impact=", impact)
 
@@ -219,10 +229,42 @@ func giant_range_and_camera() -> void:
 		print("ASSIST_CAMERA separation=920 facing=", face, " verified")
 
 
+func check_giant_range_edges() -> void:
+	var move: Dictionary = arena.move_data.assist[2]
+	for face in [-1, 1]:
+		for segment in [0, 1]:
+			for offset in [319.0, 321.0]:
+				setup(0, lg, 0, 600.0)
+				var a = arena.fighters[0]
+				var b = arena.fighters[1]
+				a.x = 2200.0
+				b.x = a.x + face * 600.0
+				a.assist = 1
+				button(0, "assist", true)
+				arena.core_step(1)
+				button(0, "assist", false)
+				for tick in range(1, int(move.hit_frames[segment])):
+					arena.core_step(1)
+				assert_state(not arena.allies.is_empty(), "Giant remains active for range probe")
+				if arena.allies.is_empty():
+					continue
+				var ally: Dictionary = arena.allies[0]
+				assert_state(int(ally.age) == int(move.hit_frames[segment]), "Range probe reaches the actual contact tick")
+				b.x = float(ally.x) + face * offset
+				var hp: float = b.hp
+				arena.core_step(1)
+				assert_state(bool(b.hp < hp) == bool(offset == 319.0),
+					"Giant %d face %d at %dpx must obey the expected range" % [segment, face, offset])
+				print("ASSIST_GIANT_RANGE segment=", segment, " face=", face, " distance=", offset, " hit=", b.hp < hp)
+
+
 func directional_clip(profile: String, suffix: String, keys: Array) -> void:
-	var id: int = arena.ids.find(profile)
+	var base := profile.trim_suffix("2")
+	var id: int = arena.ids.find(base)
 	await lead_in(105.0, id, bnb)
 	var actor = arena.fighters[0]
+	if profile.ends_with("2"):
+		actor.set_form_index(1)
 	var poses := {}
 	var atlas := "stage5c/E-%s-%s" % [profile, suffix]
 	buttons(0, keys, true)
@@ -266,8 +308,12 @@ func white_form_clip() -> void:
 			var cell := int(sample.get("cell", -1))
 			if not poses.has(index):
 				poses[index] = {}
-			if key.begins_with("stage5c/E-bnb2-"):
-				poses[index][atlas_frame_hash(key, cell)] = true
+			if key == "stage5c/E-bnb2-j%d" % (index + 1):
+				var marks: Array = arena.stage5c_loaded[key.trim_prefix("stage5c/")]
+				var digest := str(marks[cell].get("body_mask_sha256", ""))
+				assert_state(not digest.is_empty(), "White Form strike has a reviewed body mask")
+				if not digest.is_empty():
+					poses[index][digest] = true
 			if key.contains("-link"):
 				links[index] = true
 			if target.hp < hp and not hits.has(index):
@@ -279,7 +325,7 @@ func white_form_clip() -> void:
 	button(0, "attack", false)
 	for index in 6:
 		var distinct: int = poses.get(index, {}).size()
-		assert_state(hits.has(index) and distinct >= 10 and (index == 0 or links.has(index)),
+		assert_state(hits.has(index) and distinct >= 12 and (index == 0 or links.has(index)),
 			"BNB2 J%d samples %d poses and contacts at %s" % [index + 1, distinct, hits.get(index, "missing")])
 		print("BNB2_SWORD j=", index + 1, " hit_tick=", hits.get(index, -1), " poses=", distinct,
 			" link=", links.has(index), " effect=", not arena.suppress_vfx)

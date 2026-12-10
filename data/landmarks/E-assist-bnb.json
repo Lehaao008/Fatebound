@@ -1,35 +1,28 @@
 {
   "atlas": "E-assist-bnb.png",
   "cell": 256,
-  "frames": 12,
   "columns": 4,
   "rows": 3,
-  "sha256": "886a3afd47d997591d697cdb3034d7bea47befc89057985e62859ec7df2ebea0",
-  "rgba_colors": 126,
-  "alpha_histogram": {
-    "0": 633662,
-    "255": 152770
-  },
+  "frames": 12,
+  "rgba_colors": 112,
   "faint_alpha_count": 0,
   "source": [
-    "assets/sprites/enhanced/E-bnb-j3.png"
+    "exec-4d449baa-9933-40e7-9f26-a0bccb711ee8.png"
   ],
+  "contact_peak_cell": 8,
+  "distinct_body_masks": 12,
   "landmarks": [
     {
       "index": 0,
       "bbox": [
-        54,
-        63,
-        171,
+        53,
+        62,
+        174,
         241
       ],
-      "sha256": "c1569d7b9fd2057e70a6956c9d2b20fca76ffbf43d103f674893d123ae8ea19c",
+      "sha256": "b46dfe193b2a338288d13f8d81cd4d318d6dc59a8ef88e7de14c9f76d8e4347e",
       "alpha_border_pixels": 0,
       "root": [
-        128,
-        240
-      ],
-      "foot": [
         128,
         240
       ],
@@ -37,45 +30,34 @@
         128,
         240
       ],
-      "feet": [
-        [
-          115,
-          240
-        ],
-        [
-          155,
-          240
-        ]
-      ],
-      "head_top": [
-        90,
-        63
+      "foot": [
+        128,
+        240
       ],
       "body_bbox": [
-        54,
-        63,
-        171,
+        53,
+        62,
+        174,
         241
       ],
-      "weapon_axis_rgb": null,
-      "weapon_span_cyan_px": null,
+      "head_top": [
+        124,
+        62
+      ],
+      "body_mask_sha256": "35e1480acf0c4b90a9ba0318ce6b987e968abf580f499094da6bcf33af0f4277",
       "contact": false
     },
     {
       "index": 1,
       "bbox": [
-        53,
-        64,
-        171,
+        41,
+        68,
+        178,
         241
       ],
-      "sha256": "d132bbb77a182085d69d533e85c6bf460934812a26b42574962fdaa3a00c43d2",
+      "sha256": "002ce0e51b064ec07c9708aa08b97634e37b3ae338f1c0116e334433685f7696",
       "alpha_border_pixels": 0,
       "root": [
-        128,
-        240
-      ],
-      "foot": [
         128,
         240
       ],
@@ -83,45 +65,35 @@
         128,
         240
       ],
-      "feet": [
-        [
-          115,
-          240
-        ],
-        [
-          154,
-          238
-        ]
-      ],
-      "head_top": [
-        88,
-        64
+      "foot": [
+        128,
+        240
       ],
       "body_bbox": [
-        53,
-        64,
-        171,
+        41,
+        68,
+        178,
         241
       ],
-      "weapon_axis_rgb": null,
-      "weapon_span_cyan_px": null,
+      "head_top": [
+        86,
+        68
+      ],
+      "body_mask_sha256": "e6bc3157ca79ad21c20da5f6e8c0178980166d307ed31b6aea385aa55af439ec",
+      "motion_delta": 0.2849,
       "contact": false
     },
     {
       "index": 2,
       "bbox": [
-        51,
-        66,
-        174,
+        37,
+        74,
+        180,
         241
       ],
-      "sha256": "6a0c2ddfdef381afd039192b326ed7c5672571390f7bfbf9e5ccc786b9e53092",
+      "sha256": "f73b7237fbcae5a4a9dade28cbef7b3aab504ebc881a1dcc70936539a3fc8338",
       "alpha_border_pixels": 0,
       "root": [
-        128,
-        240
-      ],
-      "foot": [
         128,
         240
       ],
@@ -129,41 +101,35 @@
         128,
         240
       ],
-      "feet": [
-        [
-          115,
-          240
-        ]
-      ],
-      "head_top": [
-        86,
-        66
+      "foot": [
+        128,
+        240
       ],
       "body_bbox": [
-        51,
-        66,
-        174,
+        37,
+        74,
+        180,
         241
       ],
-      "weapon_axis_rgb": null,
-      "weapon_span_cyan_px": null,
+      "head_top": [
+        78,
+        74
+      ],
+      "body_mask_sha256": "615ec848a8ca8f1cb4439fc30c5d088339f59da7aba1b74b57bd1c37c44dc80e",
+      "motion_delta": 0.308,
       "contact": false
     },
     {
       "index": 3,
       "bbox": [
-        51,
-        68,
-        176,
+        31,
+        81,
+        188,
         241
       ],
-      "sha256": "53dba5c507190b072e71c51bc15349e8e253d65a6a31bd1ede79b3b713a9d9b2",
+      "sha256": "720f37432eeee19a6ce4d1d338c3ec5054ad6e60cfbf4ffb99ad71ac5b5bbdf1",
       "alpha_border_pixels": 0,
       "root": [
-        128,
-        240
-      ],
-      "foot": [
         128,
         240
       ],
@@ -171,41 +137,35 @@
         128,
         240
       ],
-      "feet": [
-        [
-          114,
-          240
-        ]
-      ],
-      "head_top": [
-        86,
-        68
+      "foot": [
+        128,
+        240
       ],
       "body_bbox": [
-        51,
-        68,
-        176,
+        31,
+        81,
+        188,
         241
       ],
-      "weapon_axis_rgb": null,
-      "weapon_span_cyan_px": null,
+      "head_top": [
+        80,
+        81
+      ],
+      "body_mask_sha256": "fc51d18e5284fdb479fe691b3a5fb3b2d78075bea1edcfce228ec3935c57c517",
+      "motion_delta": 0.2767,
       "contact": false
     },
     {
       "index": 4,
       "bbox": [
-        54,
-        70,
-        179,
+        40,
+        80,
+        193,
         241
       ],
-      "sha256": "e5abb50d0a2afc8b1cdb8156e2bc389cf0061ef7d7b643b3e626e29866916c89",
+      "sha256": "8def931407712cafdbcc1fef0fae6625d5b950b2ff44f78aa93d00867a14f62f",
       "alpha_border_pixels": 0,
       "root": [
-        128,
-        240
-      ],
-      "foot": [
         128,
         240
       ],
@@ -213,45 +173,35 @@
         128,
         240
       ],
-      "feet": [
-        [
-          111,
-          240
-        ],
-        [
-          156,
-          235
-        ]
-      ],
-      "head_top": [
-        90,
-        70
+      "foot": [
+        128,
+        240
       ],
       "body_bbox": [
-        54,
-        70,
-        179,
+        40,
+        80,
+        193,
         241
       ],
-      "weapon_axis_rgb": null,
-      "weapon_span_cyan_px": null,
+      "head_top": [
+        83,
+        80
+      ],
+      "body_mask_sha256": "97767f43e27239c0b74672f4a6c3e0c5815c8ef4cc89a170b105eb30f951230b",
+      "motion_delta": 0.2395,
       "contact": false
     },
     {
       "index": 5,
       "bbox": [
-        56,
-        73,
-        200,
+        34,
+        81,
+        196,
         241
       ],
-      "sha256": "148d1eba4faac1f69ae8c00c0471ff2226b57f960251cce8e2d2831d64bd5ae9",
+      "sha256": "a4fa8de2d566128ca1ac22677e4917730db477fa9c6982c24fd67f08c12a2426",
       "alpha_border_pixels": 0,
       "root": [
-        128,
-        240
-      ],
-      "foot": [
         128,
         240
       ],
@@ -259,45 +209,35 @@
         128,
         240
       ],
-      "feet": [
-        [
-          108,
-          240
-        ],
-        [
-          168,
-          239
-        ]
-      ],
-      "head_top": [
-        94,
-        73
+      "foot": [
+        128,
+        240
       ],
       "body_bbox": [
-        56,
-        73,
-        200,
+        34,
+        81,
+        196,
         241
       ],
-      "weapon_axis_rgb": null,
-      "weapon_span_cyan_px": null,
+      "head_top": [
+        120,
+        81
+      ],
+      "body_mask_sha256": "7278fd1a177c1a6df547842d9595c506027be290afa85d1bdf67dd6ec751120e",
+      "motion_delta": 0.2612,
       "contact": false
     },
     {
       "index": 6,
       "bbox": [
-        58,
-        75,
-        214,
+        28,
+        76,
+        200,
         241
       ],
-      "sha256": "6933eb0a0781dc4a4f22fa507cd998fdeea215ae2e88b727fbdd32b3f5ee6520",
+      "sha256": "29bff6d3233bd5a17a596c13dbe7db2dbec40c579ac48868f6da4b1e3d70e1ae",
       "alpha_border_pixels": 0,
       "root": [
-        128,
-        240
-      ],
-      "foot": [
         128,
         240
       ],
@@ -305,41 +245,35 @@
         128,
         240
       ],
-      "feet": [
-        [
-          107,
-          240
-        ]
-      ],
-      "head_top": [
-        96,
-        75
+      "foot": [
+        128,
+        240
       ],
       "body_bbox": [
-        58,
-        75,
-        214,
+        28,
+        76,
+        200,
         241
       ],
-      "weapon_axis_rgb": null,
-      "weapon_span_cyan_px": null,
+      "head_top": [
+        123,
+        76
+      ],
+      "body_mask_sha256": "2eb0081976fba018ff09231af421a939932a1e9b687307e89271239b0456a0ed",
+      "motion_delta": 0.2638,
       "contact": false
     },
     {
       "index": 7,
       "bbox": [
-        58,
-        77,
-        212,
+        26,
+        75,
+        209,
         241
       ],
-      "sha256": "4aa8c2938b491c140884d75f8793ab577db05da446fc160dc12527523f199767",
+      "sha256": "072be0884f5650c4de13a21c38f39af3ccae1627e313cd1295540c5713e0d5ab",
       "alpha_border_pixels": 0,
       "root": [
-        128,
-        240
-      ],
-      "foot": [
         128,
         240
       ],
@@ -347,41 +281,35 @@
         128,
         240
       ],
-      "feet": [
-        [
-          107,
-          240
-        ]
+      "foot": [
+        128,
+        240
+      ],
+      "body_bbox": [
+        26,
+        75,
+        209,
+        241
       ],
       "head_top": [
         131,
-        77
+        75
       ],
-      "body_bbox": [
-        58,
-        77,
-        212,
-        241
-      ],
-      "weapon_axis_rgb": null,
-      "weapon_span_cyan_px": null,
-      "contact": true
+      "body_mask_sha256": "89a42106474717a088b3a87f562cd97913c790d70e5228492c133963d4486f4e",
+      "motion_delta": 0.2316,
+      "contact": false
     },
     {
       "index": 8,
       "bbox": [
-        58,
-        77,
-        209,
+        39,
+        66,
+        202,
         241
       ],
-      "sha256": "9c07d05324226abe20528a8c9082c0ae3f5a0d0149f2f5f948192c217624a818",
+      "sha256": "0d66a13f6aa76285d759d66b5bc279af301eaf380d61487ec2f476a8a02c5713",
       "alpha_border_pixels": 0,
       "root": [
-        128,
-        240
-      ],
-      "foot": [
         128,
         240
       ],
@@ -389,41 +317,35 @@
         128,
         240
       ],
-      "feet": [
-        [
-          107,
-          240
-        ]
-      ],
-      "head_top": [
-        140,
-        77
+      "foot": [
+        128,
+        240
       ],
       "body_bbox": [
-        58,
-        77,
-        209,
+        39,
+        66,
+        202,
         241
       ],
-      "weapon_axis_rgb": null,
-      "weapon_span_cyan_px": null,
+      "head_top": [
+        132,
+        66
+      ],
+      "body_mask_sha256": "2f4f35785f985f629c10065a283a670311e74ff38e3e017e4aca26f50cf1d9a1",
+      "motion_delta": 0.2738,
       "contact": false
     },
     {
       "index": 9,
       "bbox": [
-        57,
-        75,
-        202,
+        41,
+        66,
+        192,
         241
       ],
-      "sha256": "e87c9a39778de5396c9cfc760b13445f6678df3b5780a0cf4d433c65541b1679",
+      "sha256": "dec65adb1f63af79bf809e30c40c256a7341bb955ff48aee10179e485208bbe7",
       "alpha_border_pixels": 0,
       "root": [
-        128,
-        240
-      ],
-      "foot": [
         128,
         240
       ],
@@ -431,45 +353,35 @@
         128,
         240
       ],
-      "feet": [
-        [
-          109,
-          240
-        ],
-        [
-          168,
-          240
-        ]
-      ],
-      "head_top": [
-        142,
-        75
+      "foot": [
+        128,
+        240
       ],
       "body_bbox": [
-        57,
-        75,
-        202,
+        41,
+        66,
+        192,
         241
       ],
-      "weapon_axis_rgb": null,
-      "weapon_span_cyan_px": null,
+      "head_top": [
+        128,
+        66
+      ],
+      "body_mask_sha256": "d6cf015eb34cbb6056d656861629f729b1ade167a96a28bbeeba9d8f01417cae",
+      "motion_delta": 0.2305,
       "contact": false
     },
     {
       "index": 10,
       "bbox": [
-        55,
-        72,
-        185,
+        42,
+        65,
+        180,
         241
       ],
-      "sha256": "9597f865db43721ddc6a402f797a6f36bc0f20b51324056c5c594a20dda6a431",
+      "sha256": "fc0ac3b6bf8bd0dfc956317e4ff934f8e25e5e35b303e7512de10cc36a2391f1",
       "alpha_border_pixels": 0,
       "root": [
-        128,
-        240
-      ],
-      "foot": [
         128,
         240
       ],
@@ -477,45 +389,35 @@
         128,
         240
       ],
-      "feet": [
-        [
-          112,
-          240
-        ],
-        [
-          161,
-          240
-        ]
-      ],
-      "head_top": [
-        138,
-        72
+      "foot": [
+        128,
+        240
       ],
       "body_bbox": [
-        55,
-        72,
-        185,
+        42,
+        65,
+        180,
         241
       ],
-      "weapon_axis_rgb": null,
-      "weapon_span_cyan_px": null,
+      "head_top": [
+        128,
+        65
+      ],
+      "body_mask_sha256": "282103ce0fe07b14e67829ca9fe040f1a85799cdf82b1c136d1e29f0fa88959f",
+      "motion_delta": 0.2411,
       "contact": false
     },
     {
       "index": 11,
       "bbox": [
-        54,
-        68,
-        171,
+        42,
+        63,
+        177,
         241
       ],
-      "sha256": "201d0339ee9f11a0df3546fd56dbb689d5d8d641e058d82f29ad9e952e7bdee9",
+      "sha256": "d7c3152629a2cf6dc0d6fbc2054b3d0ae2a467bbbda27f5507e4e0f10ba5412f",
       "alpha_border_pixels": 0,
       "root": [
-        128,
-        240
-      ],
-      "foot": [
         128,
         240
       ],
@@ -523,44 +425,24 @@
         128,
         240
       ],
-      "feet": [
-        [
-          115,
-          240
-        ],
-        [
-          155,
-          240
-        ]
-      ],
-      "head_top": [
-        111,
-        68
+      "foot": [
+        128,
+        240
       ],
       "body_bbox": [
-        54,
-        68,
-        171,
+        42,
+        63,
+        177,
         241
       ],
-      "weapon_axis_rgb": null,
-      "weapon_span_cyan_px": null,
+      "head_top": [
+        127,
+        63
+      ],
+      "body_mask_sha256": "ca2cfa48f5d7106aece1b3cfe1dcd866cc651f971c4f6b57dc0edc02792d66d9",
+      "motion_delta": 0.1469,
       "contact": false
     }
   ],
-  "contact_peak_cell": 7,
-  "source_cells": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    10,
-    12,
-    15
-  ]
+  "sha256": "e4b49b984eee5b5f86817be090d431f434d6f0bbe74da8395c37d12a83981929"
 }

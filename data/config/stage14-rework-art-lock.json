@@ -1,0 +1,31 @@
+{
+  "edition": "stage14-rework-1",
+  "atlases": {
+    "E-bnb2-j1.png": "add2aa5d42db8e5359f4e66b99e4b8c15f5d77b785e5eed88d4321a2828cd30a",
+    "E-bnb2-j2.png": "9dd77c1420753c1991fde89e9efd85bfd8aa53de8b1ddcf36c3e4d9c3ca89629",
+    "E-bnb2-j3.png": "f501d3c342fdd5fbf8bfe232372a2e08b096efdd41df546e03d65b62c24c4c9d",
+    "E-bnb2-j4.png": "98ada9e1b64366de5e02bbcd3473055bd0cf91e88441131f5ca21870f7efbbfd",
+    "E-bnb2-j5.png": "433c9ae11a88639f90cda7369569a582fe2a875e69b506b027b6f3677511d094",
+    "E-bnb2-j6.png": "cd5827e95a1683861dab559bb59544d0f628aa9da02dad41f9cd2dd3a7f166d7",
+    "E-bnb2-link12.png": "7cb4aa919ec37ffe5abfc44ec4413b054419a7989f1db369a594191f18ca8bcd",
+    "E-bnb2-link23.png": "e0d9e578c459e47cd62bb6743f9739f2c7b38536ec913f5c1eb9738132e2562d",
+    "E-bnb2-link34.png": "92d5013d055a33347fd1524d4276493b0cd80a5f3a32379984d58f348017e705",
+    "E-bnb2-link45.png": "a62bb3bc61a1d8398b12bdddf0177570fe3695261ba797cd4490160784acb806",
+    "E-bnb2-link56.png": "d467a39d3e68d3abe02a35d87b64fbdbe0feaad10701fd1ab547626246a7faad",
+    "E-bnb-sj.png": "fe83f6eefb43af6a337019370ef2750cde3c073c3329236eca41df499895d759",
+    "E-bnb-wj.png": "2e69f577581d8e4c003aac7b660d232ab67423838fd376a5fb4f1998afff2382",
+    "E-bnb-su.png": "9dd4209a85dff6df0408cc62a6260f8de9a2b44a41d94ecfaf1b4aa534b41498",
+    "E-bnb-wu.png": "039947750fe831b1c65a5d1dba7f534ed0842bac1a047a00fb5a4f96d5329e86",
+    "E-bnb2-sj.png": "a75656a24a21a87539ab035a990898c2ea82264351b06dcb205bb3481d8c1bd2",
+    "E-bnb2-wj.png": "5323b29fcf642d737a9af012f7c5e1d73f1698d8869ca0d2e1dfae45a11c80d9",
+    "E-bnb2-su.png": "3ceedcffd92b5c3449ac53f4b1081311652395e403f3e3218583090974be1706",
+    "E-bnb2-wu.png": "13d487ad150fcbd4ee447c9342bb9f17eb1e484562dc7059bef74fa202d5bad8",
+    "E-lg2-sj.png": "4ebe1b0b711d05f0569c4419aaf0f4907b736df1d3280198bd486675b257df77",
+    "E-lg2-wj.png": "a0ea46d2699ec16cde79568876fedbcb0e61e8982c59133afd51c66baba3a68c",
+    "E-lg2-su.png": "91e54de7fc828c4781da4db473152467299ff26fc0c7d682118d29e444fa7b27",
+    "E-lg2-wu.png": "cf3eecdca4e0f272d9ef8cfb6113401c18f63642d45795ead0344f56bd61d7fd",
+    "E-assist-bnb.png": "e4b49b984eee5b5f86817be090d431f434d6f0bbe74da8395c37d12a83981929",
+    "E-vfx-assist-hll-great-strength.png": "22af7104938e81149859130d5bb33c1cc978a3334b9e51d13279525783d43b45",
+    "E-vfx-assist-qin-five-swords.png": "a644cea4f88c6d1ff18af414a1ed8b0889bd8e7c05180f42e035bc4b42b5c239"
+  }
+}

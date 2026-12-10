@@ -247,6 +247,11 @@ def gate_13(root, sprites):
             if failures:
                 result.errors.append(f"{name}: " + "，".join(failures))
     gate_13_extra_pose(result, root, sprites, reviewed)
+    if (root / "data/config/stage14-rework-art-lock.json").is_file():
+        rework = load_tool("stage14_rework_audit", "audit-stage14-rework-art.py")
+        errors, details = rework.audit(root, sprites)
+        result.errors.extend(errors)
+        result.details.extend(details)
     result.details.append(f"测量 {checked}/640 格，最大头宽比 {worst:.3f}，阈值 {HEAD_RATIO_MAX:.2f}")
     if reviewed_count:
         result.details.append(f"{reviewed_count} 格使用与 PNG 哈希绑定的目检头骨区域，龙公在鬃毛根部单独取色")
@@ -609,6 +614,10 @@ def bnb2_bridge_height_contract(root, sprites, form):
     lock = json.loads(legacy.read_text(root / "data/config/stage14-art-lock.json"))
     if lock["pack"] != "s14_art_pack_v2":
         raise ValueError("白相衔接表需要哈希锁定的 Stage 14 R2 包")
+    rework_path = root / "data/config/stage14-rework-art-lock.json"
+    if rework_path.is_file():
+        revised = json.loads(legacy.read_text(rework_path))["atlases"]
+        lock["atlases"].update(revised)
 
     def read_locked(sheet_id):
         png = sprites / f"{sheet_id}.png"

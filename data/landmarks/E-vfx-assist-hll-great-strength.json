@@ -1,296 +1,269 @@
 {
   "atlas": "E-vfx-assist-hll-great-strength.png",
   "cell": 512,
-  "frames": 12,
   "columns": 4,
   "rows": 3,
-  "sha256": "854cbc5a811648296edd3742baeee81434c9b49ef752dd780732a3f46c3c0e6a",
+  "frames": 12,
   "rgba_colors": 96,
-  "alpha_histogram": {
-    "0": 1980712,
-    "255": 1165016
-  },
   "faint_alpha_count": 0,
   "source": [
-    "exec-90312425-e065-43bc-861a-f4d6ef47e833.png"
+    "exec-43ff11bc-3455-42a9-877a-d02ecf133e08.png"
   ],
+  "contact_peak_cell": 8,
+  "distinct_body_masks": 0,
   "landmarks": [
     {
       "index": 0,
       "bbox": [
-        65,
-        136,
-        450,
-        440
+        114,
+        34,
+        397,
+        419
       ],
-      "sha256": "9cfc3632ac4c634aabb02951817a1e7bae07013c29b1ebe409bea91a03607a93",
+      "sha256": "cbee95bdc2babfbdb6f16d68d2961c5dac1cd7c1b7f1d0b31aca85124a208eb4",
       "alpha_border_pixels": 0,
-      "phase": "gather",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 275.21
+      "root": [
+        256,
+        400
+      ],
+      "phase": "transition",
+      "contact": false
     },
     {
       "index": 1,
       "bbox": [
-        60,
-        28,
-        446,
-        440
+        75,
+        45,
+        437,
+        419
       ],
-      "sha256": "1549b3216a25d45dc15dc894f5ac48c5e0927c45c2a7c2c094008bff61a91079",
+      "sha256": "79b7d6da916533dca9d02ca0b2beb1cdc3bb54c340037da1a986bd35b2f4f6f2",
       "alpha_border_pixels": 0,
-      "phase": "gather",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 275.93
+      "root": [
+        256,
+        400
+      ],
+      "phase": "transition",
+      "contact": false
     },
     {
       "index": 2,
       "bbox": [
-        62,
-        7,
-        450,
-        439
+        67,
+        60,
+        445,
+        419
       ],
-      "sha256": "93dc5517c8b33c1984fe5501f7ab074baa875f33202cb3c261cd0e242dc84d45",
+      "sha256": "272a6437b3a28ee2946ff4fee8265d0b52392b4d28fa0f311f93aca66f04595b",
       "alpha_border_pixels": 0,
-      "phase": "gather",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 277.36
+      "root": [
+        256,
+        400
+      ],
+      "phase": "transition",
+      "contact": false
     },
     {
       "index": 3,
       "bbox": [
-        62,
-        7,
-        456,
-        439
+        59,
+        61,
+        452,
+        419
       ],
-      "sha256": "779d4f07021a7234d400b2743c155f05e2098749363e2e1b1f02d31ab85773c4",
+      "sha256": "25bfe539a749835e2fb0da3e5b26711e24439224dfaf6e804d9087f2d972e164",
       "alpha_border_pixels": 0,
-      "phase": "approach",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 281.65
+      "root": [
+        256,
+        400
+      ],
+      "phase": "transition",
+      "contact": false
     },
     {
       "index": 4,
       "bbox": [
-        62,
-        6,
-        451,
-        439
+        64,
+        52,
+        448,
+        419
       ],
-      "sha256": "057a1bc9d2c24790fe6fc4df73bbb5dc23271ebd2f47ded069475b512dbac4cb",
+      "sha256": "1934cbb117407a7352891ae5d7c334e95146f5970ed2ef36a9f92aae8cbcbac8",
       "alpha_border_pixels": 0,
-      "phase": "approach",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 278.07
+      "root": [
+        256,
+        400
+      ],
+      "phase": "transition",
+      "contact": false
     },
     {
       "index": 5,
       "bbox": [
-        59,
-        7,
-        450,
-        439
+        55,
+        41,
+        456,
+        419
       ],
-      "sha256": "04bab7a33fe236351fa3961f1333f5f124dcf258a07127fe96f367622f774363",
+      "sha256": "fbb394add1b3b8aa4bd70c9f6511aa343869cb430cf1306e7ff17e33c7c92667",
       "alpha_border_pixels": 0,
-      "phase": "approach",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 279.5
+      "root": [
+        256,
+        400
+      ],
+      "phase": "fist_sweep",
+      "contact": true
     },
     {
       "index": 6,
       "bbox": [
-        35,
-        6,
-        468,
-        439
+        56,
+        46,
+        455,
+        419
       ],
-      "sha256": "e7809ee091c25a34f1e7e52ff0a2ef56b77ae905f6927b3a9393cfd6a62b93bf",
+      "sha256": "d3ced6aeab121088ddea2256204e4d88eec2a2fdc25efb4405a83b2cacb743f7",
       "alpha_border_pixels": 0,
-      "phase": "attack",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 309.53
+      "root": [
+        256,
+        400
+      ],
+      "phase": "transition",
+      "contact": false
     },
     {
       "index": 7,
       "bbox": [
-        32,
-        7,
-        479,
-        439
+        69,
+        24,
+        442,
+        419
       ],
-      "sha256": "df68ffd37aa525dcdbd4922a69a3caaba481484c85208e38ccf58525cb2d9ccd",
+      "sha256": "66faadb4ccb054ef6962ee76eb854ea6d095a28f6b006519fa828e37e7b31d91",
       "alpha_border_pixels": 0,
-      "phase": "impact",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 319.54
+      "root": [
+        256,
+        400
+      ],
+      "phase": "transition",
+      "contact": false
     },
     {
       "index": 8,
       "bbox": [
-        32,
-        7,
-        478,
-        439
+        62,
+        9,
+        450,
+        419
       ],
-      "sha256": "962af70f31876fddef302956a03450098f0b4ca7644e43a6b3258e73ab5a0de8",
+      "sha256": "313e7a22c6a0d2b847cf5c06334defb91a3258904bd919772e7f82c570d678c4",
       "alpha_border_pixels": 0,
-      "phase": "impact",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 318.82
+      "root": [
+        256,
+        400
+      ],
+      "phase": "transition",
+      "contact": false
     },
     {
       "index": 9,
       "bbox": [
-        34,
-        7,
-        478,
-        439
+        45,
+        8,
+        466,
+        419
       ],
-      "sha256": "732fb637d81c3c0e85a999c14d8653bc5342b771e4e42ec899539bb122c560b4",
+      "sha256": "1bc43a2999a09335d9929fef5bd28d62736a4573b8746169e59443e0ff31736d",
       "alpha_border_pixels": 0,
-      "phase": "release",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 317.39
+      "root": [
+        256,
+        400
+      ],
+      "phase": "heel_chop",
+      "contact": true
     },
     {
       "index": 10,
       "bbox": [
-        34,
-        7,
-        479,
-        439
+        51,
+        15,
+        461,
+        419
       ],
-      "sha256": "8c058bc800d589612a1124c738fd20550ca8cbc8eba06e4e20d7c59ffd59c994",
+      "sha256": "fb3960e15c3dea7b25d0fe4dc85c0966807b4237ab7ba75c2ab37c95f6dcc70c",
       "alpha_border_pixels": 0,
-      "phase": "release",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 318.11
+      "root": [
+        256,
+        400
+      ],
+      "phase": "transition",
+      "contact": false
     },
     {
       "index": 11,
       "bbox": [
-        34,
-        19,
-        479,
-        440
+        61,
+        26,
+        450,
+        419
       ],
-      "sha256": "13e9db5f660c8b42777b4ce5e14fb35a3335e45786a9a508d120f77c2ba9a83b",
+      "sha256": "1ce07ccfac5a5922e2c39007326965b28cf6ca5d381b0438aa5c057a37d46d55",
       "alpha_border_pixels": 0,
-      "phase": "dissipate",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 318.11
+      "root": [
+        256,
+        400
+      ],
+      "phase": "transition",
+      "contact": false
     }
   ],
-  "contact_peak_cell": 7,
-  "world_draw_size": [
-    366,
-    366
-  ],
-  "timing_60hz": [
-    0,
-    4,
-    8,
-    12,
-    15,
-    18,
-    21,
-    24,
-    32,
-    40,
-    48,
-    57
-  ],
-  "contact_cells": [
-    7,
-    8,
-    9
-  ],
-  "suggested_forward_anchor_offset_px": 146
+  "sha256": "22af7104938e81149859130d5bb33c1cc978a3334b9e51d13279525783d43b45"
 }

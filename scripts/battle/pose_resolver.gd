@@ -768,6 +768,8 @@ func stage5c_pose(f) -> Dictionary:
 			bridge_ticks=mini(LINK_BRIDGE_TICKS,first-1)
 			if f.elapsed<bridge_ticks:return stage5c_sample(link, 2 + f.elapsed)
 	var peak_cell: int = int(f.move.get("contact_cell", f.get_peak_cell(segment)))
+	if f.profile_id == "bnb2":
+		return white_form_sword_sample(f, id, seg_idx, normal_slots.size(), first, peak_cell, bridge_ticks)
 	if arena.freeze_ticks > 0 and f.normal_contact_age >= 0 and f.elapsed == f.normal_contact_age:
 		return stage5c_sample(id, peak_cell)
 	var active_end: int = first+arena.normal_active_length(f)-2
@@ -788,6 +790,21 @@ func stage5c_pose(f) -> Dictionary:
 		if f.uses_rhythm() and f.rhythm.has_queued(f.rhythm_id):
 			cell = mini(cell, 12)
 	return stage5c_sample(id,cell)
+
+func white_form_sword_sample(f, id: String, index: int, count: int, contact: int, peak: int, bridge_ticks: int) -> Dictionary:
+	# Animate through the authored beat even when a continuation is queued.
+	# The simulation owns contact and cancel timing.
+	var age: int = f.elapsed
+	if age == f.normal_contact_age:
+		return stage5c_sample(id, peak)
+	if age < contact:
+		var windup := float(maxi(0, age - bridge_ticks)) / maxi(1, contact - bridge_ticks)
+		return stage5c_sample(id, mini(peak - 1, roundi(lerpf(0, peak, windup))))
+	var end := int(f.move.frames) - 1
+	if index + 1 < count:
+		end = mini(end, int(f.move.get("min_chain_commit_tick", end)) - 1)
+	var release := clampf(float(age - contact) / maxi(1, end - contact), 0.0, 1.0)
+	return stage5c_sample(id, roundi(lerpf(peak, 15, release)))
 
 func register_stage4b_scale(key: String, item: Dictionary, cell_height: float) -> void:
 	var profile_id: String = item.profile

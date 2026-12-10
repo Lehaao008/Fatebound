@@ -1,19 +1,16 @@
 {
   "atlas": "E-vfx-assist-qin-five-swords.png",
   "cell": 512,
-  "frames": 12,
   "columns": 4,
   "rows": 3,
-  "sha256": "6b6d35322f0985958ae913490254e45d1491026fd29d726b082bdb7b9e6d0a89",
+  "frames": 12,
   "rgba_colors": 96,
-  "alpha_histogram": {
-    "0": 2314135,
-    "255": 831593
-  },
   "faint_alpha_count": 0,
   "source": [
-    "exec-4eee7b11-0d99-45a5-811f-9a026b142c45.png"
+    "exec-3c9a07d3-b598-49f5-a75b-f75f0a2d98c4.png"
   ],
+  "contact_peak_cell": 8,
+  "distinct_body_masks": 0,
   "landmarks": [
     {
       "index": 0,
@@ -25,16 +22,15 @@
       ],
       "sha256": "fbfe8f6be2c9b01bd0190ff5dc4b16dbd5ac150d232f8454eddeceff62f51b37",
       "alpha_border_pixels": 0,
-      "phase": "gather",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 259.5
+      "root": [
+        256,
+        400
+      ],
+      "contact": false
     },
     {
       "index": 1,
@@ -46,16 +42,15 @@
       ],
       "sha256": "49d8583beb85d01f0bf8031861400a49060a8aea730b1d8b56c33cdd7bc339d7",
       "alpha_border_pixels": 0,
-      "phase": "gather",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 262.2
+      "root": [
+        256,
+        400
+      ],
+      "contact": false
     },
     {
       "index": 2,
@@ -67,16 +62,15 @@
       ],
       "sha256": "bd4c3bb493a10240cfdafbe829fbcd40990eca67ed2af1a604d71900f40b2ce0",
       "alpha_border_pixels": 0,
-      "phase": "gather",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 287.88
+      "root": [
+        256,
+        400
+      ],
+      "contact": false
     },
     {
       "index": 3,
@@ -88,16 +82,15 @@
       ],
       "sha256": "adea6ccaf018edbcd58309ea4132359ee2e74f6d02cf72ef957aaadb3ee22411",
       "alpha_border_pixels": 0,
-      "phase": "approach",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 298.7
+      "root": [
+        256,
+        400
+      ],
+      "contact": false
     },
     {
       "index": 4,
@@ -109,16 +102,15 @@
       ],
       "sha256": "e8949008b1a524af4c38165c801bf51850f30328e3ac4229089ad82b24abf560",
       "alpha_border_pixels": 0,
-      "phase": "approach",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 308.83
+      "root": [
+        256,
+        400
+      ],
+      "contact": false
     },
     {
       "index": 5,
@@ -130,16 +122,15 @@
       ],
       "sha256": "2d7094a29351f140ae423ee69c3a5cfaf6e603353e3ea3206fd5f5e25d36a1b7",
       "alpha_border_pixels": 0,
-      "phase": "approach",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 310.86
+      "root": [
+        256,
+        400
+      ],
+      "contact": false
     },
     {
       "index": 6,
@@ -151,58 +142,55 @@
       ],
       "sha256": "f5a0fedcbeb023303063162e3057972387dced8a61b9321f1789c3e1b470cdba",
       "alpha_border_pixels": 0,
-      "phase": "attack",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 311.54
+      "root": [
+        256,
+        400
+      ],
+      "contact": false
     },
     {
       "index": 7,
       "bbox": [
-        15,
-        3,
-        493,
-        442
+        23,
+        50,
+        489,
+        446
       ],
-      "sha256": "13b29ab2c785f69ba057ca2b7d2ae81d68e467c441c4e7aed7d9d6b8dd06aee0",
+      "sha256": "a786a6cdf1f88576047392f705b144016bb9dbdd6713ca3180cd6cf2169df75b",
       "alpha_border_pixels": 0,
-      "phase": "impact",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 323.02
+      "root": [
+        256,
+        400
+      ],
+      "contact": false
     },
     {
       "index": 8,
       "bbox": [
-        18,
-        3,
-        486,
-        438
+        23,
+        46,
+        489,
+        446
       ],
-      "sha256": "4327c6448904d07b206091afe6df2f07d075de37bbfcfe27aa3559423c531802",
+      "sha256": "df7276b7b13af6d2cf241e2346936c056cd7d05ec850e5973745bf10d338abb9",
       "alpha_border_pixels": 0,
-      "phase": "impact",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 316.27
+      "root": [
+        256,
+        400
+      ],
+      "contact": false
     },
     {
       "index": 9,
@@ -214,16 +202,15 @@
       ],
       "sha256": "abff2739549257ba0be9f1ec87288b37358cd4322476fdf74f17044299ebfc83",
       "alpha_border_pixels": 0,
-      "phase": "release",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 310.86
+      "root": [
+        256,
+        400
+      ],
+      "contact": false
     },
     {
       "index": 10,
@@ -235,16 +222,15 @@
       ],
       "sha256": "a76110d50d9da5d3ed2e8509e600eb242c16b52ba60382761d217a33aab9c8b9",
       "alpha_border_pixels": 0,
-      "phase": "release",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 300.72
+      "root": [
+        256,
+        400
+      ],
+      "contact": false
     },
     {
       "index": 11,
@@ -256,36 +242,16 @@
       ],
       "sha256": "80f9e02f89f490a457236e27c159075ff4216b3d768a4c5badfd30008fd7bf55",
       "alpha_border_pixels": 0,
-      "phase": "dissipate",
-      "root": [
-        256,
-        400
-      ],
       "effect_anchor": [
         256,
         400
       ],
-      "world_span_x": 274.37
+      "root": [
+        256,
+        400
+      ],
+      "contact": false
     }
   ],
-  "contact_peak_cell": 7,
-  "world_draw_size": [
-    346,
-    346
-  ],
-  "timing_60hz": [
-    0,
-    7,
-    13,
-    19,
-    22,
-    24,
-    28,
-    32,
-    36,
-    42,
-    50,
-    60
-  ],
-  "touchup": "Painted fifth blade from source cell 3, composited in a separate distant lane in cells 2–9."
+  "sha256": "a644cea4f88c6d1ff18af414a1ed8b0889bd8e7c05180f42e035bc4b42b5c239"
 }

@@ -3139,11 +3139,9 @@ func assist_camera_span(left: float, right: float) -> Vector2:
 	var span := Vector2(left, right)
 	for ally in allies:
 		var move: Dictionary = move_data.assist[ally.id]
-		if not move.has("impact_atlas"):
+		if move.style != "giant":
 			continue
-		var main_size := ranged_box(move.effect_size, Vector2.ZERO)
-		var impact_size := ranged_box(move.impact_size, Vector2.ZERO)
-		var half_width := maxf(main_size.x, impact_size.x) * 0.5
+		var half_width := ranged_box(move.effect_size, Vector2.ZERO).x * 0.5
 		span.x = minf(span.x, float(ally.x) - half_width)
 		span.y = maxf(span.y, float(ally.x) + half_width)
 	return span

@@ -2244,8 +2244,8 @@
       "body_atlas": "E-assist-hll",
       "effect_atlas": "E-vfx-assist-hll-great-strength",
       "effect_size": [
-        744,
-        470
+        832,
+        610
       ],
       "vfx_budget": 96,
       "sfx": [
@@ -2253,7 +2253,6 @@
         "hit_mid",
         "land"
       ],
-      "impact_atlas": "E-vfx-hei-axe-shock",
       "hit_types": [
         2,
         5
@@ -2262,14 +2261,9 @@
       "space_lock": 20,
       "guard_pressure_scale": 1.5,
       "effect_hit_cells": [
-        7,
+        5,
         9
-      ],
-      "impact_size": [
-        744,
-        265
-      ],
-      "impact_hit_cell": 7
+      ]
     },
     {
       "slot": "助攻3",
