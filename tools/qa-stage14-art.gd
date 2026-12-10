@@ -143,7 +143,7 @@ func assist_clip(id: int) -> void:
 			if segment >= 0 and not contacts.has(segment):
 				contacts[segment] = true
 				var rect: Rect2 = arena.assist_hitbox(ally, move, segment)
-				var drawn: Rect2 = arena.assist_effect_bounds(ally, str(move.effect_atlas), int(move.effect_hit_cells[segment]), Vector2(move.effect_size[0], move.effect_size[1]))
+				var drawn := visible_effect_bounds(ally, effect)
 				assert_state(rect.size.x >= float(REACH[id]) * 1.94 and rect.has_area() and drawn.encloses(rect.grow(-0.01)),
 					"%s contact %d spans %.2fx%.2f and fits its drawn frame" % [name, segment, rect.size.x, rect.size.y])
 				assert_state(is_instance_valid(ally.visual) and ally.visual.is_inside_tree()
@@ -170,6 +170,24 @@ func assist_clip(id: int) -> void:
 		" hp_delta=", hp - target.hp, " cooldown=", actor.assist_recharge_ticks, " impact=", impact)
 
 
+func visible_effect_bounds(ally: Dictionary, sample: Dictionary) -> Rect2:
+	var texture := sample.get("texture") as AtlasTexture
+	if texture == null:
+		return Rect2()
+	var pixels := texture.get_image()
+	if pixels == null:
+		return Rect2()
+	if pixels.is_compressed():
+		pixels.decompress()
+	var used := pixels.get_used_rect()
+	var scale: Vector2 = sample.size / Vector2(pixels.get_size())
+	var top_left := (Vector2(used.position) - Vector2(sample.anchor)) * scale
+	var size := Vector2(used.size) * scale
+	if int(ally.face) < 0:
+		top_left.x = -top_left.x - size.x
+	return Rect2(Vector2(ally.x, 22.0) + top_left, size)
+
+
 func giant_range_and_camera() -> void:
 	var move: Dictionary = arena.move_data.assist[2]
 	for face in [1, -1]:
@@ -189,9 +207,9 @@ func giant_range_and_camera() -> void:
 					var sample: Dictionary = arena.assist_effect_sample(ally, impact)
 					if sample.is_empty():
 						continue
-					var bounds: Rect2 = arena.assist_effect_bounds(ally, sample.atlas, sample.cell, sample.size)
-					var first: Vector2 = arena.scr(bounds.position.x, bounds.position.y + 22.0)
-					var last: Vector2 = arena.scr(bounds.end.x, bounds.end.y + 22.0)
+					var bounds := visible_effect_bounds(ally, sample)
+					var first: Vector2 = arena.scr(bounds.position.x, bounds.position.y)
+					var last: Vector2 = arena.scr(bounds.end.x, bounds.end.y)
 					assert_state(first.x >= 0.0 and last.x <= root.get_visible_rect().size.x and first.y >= 0 and last.y <= root.get_visible_rect().size.y,
 						"Giant VFX stays within the viewport at maximum separation facing %d" % face)
 				assert_state(b.hp == b.hp_max, "Maximum separation visually fits and remains outside the damage range")

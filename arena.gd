@@ -45,6 +45,7 @@ var stage5c_effects: Array[Dictionary] = []
 const STAGE_NAMES=["王庭福地 · 真阳楼","天庭 · 宿命战场","真阳楼 · 飞阁仙台","随机战场"]
 const ASSIST_NAMES=["白凝冰","黑楼兰","秦百胜"]
 const ASSIST_IDS=["bai","hei","qin"]
+const ASSIST_FLOOR_Y := 22.0
 const GOLD=Color("#dcc697")
 const JADE=Color("#97d6bf")
 const RED=Color("#e6a78c")
@@ -3104,8 +3105,8 @@ func assist_effect_bounds(ally: Dictionary, atlas: String, cell: int, size: Vect
 	var scale := size / 512.0
 	var left := (float(bbox[0]) - anchor.x) * scale.x
 	var right := (float(bbox[2]) - anchor.x) * scale.x
-	var top := (float(bbox[1]) - anchor.y) * scale.y
-	var bottom := (float(bbox[3]) - anchor.y) * scale.y
+	var top := ASSIST_FLOOR_Y + (float(bbox[1]) - anchor.y) * scale.y
+	var bottom := ASSIST_FLOOR_Y + (float(bbox[3]) - anchor.y) * scale.y
 	if int(ally.face) < 0:
 		var reflected := -left
 		left = -right
@@ -3535,7 +3536,7 @@ func draw_assist_effect(ally: Dictionary) -> void:
 		draw_assist_texture(ally, impact.texture, impact.size, impact.anchor / 512.0, Color.WHITE)
 
 func draw_assist_texture(ally: Dictionary, texture: Texture2D, size: Vector2, anchor: Vector2, tint: Color) -> void:
-	var base: Vector2 = scr(ally.x, 22).round()
+	var base: Vector2 = scr(ally.x, ASSIST_FLOOR_Y).round()
 	var scaled: Vector2 = size * projection_scale()
 	draw_set_transform(base, 0, Vector2(ally.face, 1))
 	draw_texture_rect(texture, Rect2(-scaled * anchor, scaled), false, tint)
