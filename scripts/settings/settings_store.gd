@@ -6,6 +6,7 @@ extends RefCounted
 
 const InputBindingsScript = preload("res://scripts/settings/input_bindings.gd")
 
+const ROUND_HP_TIERS := [100, 200, 300, 500]
 const SCHEMA_VERSION := 8
 const SETTINGS_FILE := "settings.cfg"
 const KEYS_FILE := "keys.cfg"
@@ -16,7 +17,7 @@ const FIELD_SPECS: Dictionary = {
 		"schema_version": {"type": "int", "min": 1, "max": 999, "default": SCHEMA_VERSION},
 	},
 	"round": {
-		"hp": {"type": "int", "min": 50, "max": 200, "default": 100},
+		"hp": {"type": "int", "min": 100, "max": 500, "default": 100, "choices": ROUND_HP_TIERS},
 		"time": {"type": "int", "min": 30, "max": 180, "default": 99},
 		"boxes": {"type": "bool", "default": false},
 		"step": {"type": "bool", "default": false},
@@ -150,13 +151,17 @@ static func sanitize_field(section: String, key: String, value):
 		"int":
 			if value is bool:
 				return int(fallback)
-			if value is int:
-				return clampi(value, int(spec["min"]), int(spec["max"]))
-			if value is float:
-				if is_nan(value) or is_inf(value):
-					return int(fallback)
-				return clampi(int(round(value)), int(spec["min"]), int(spec["max"]))
-			return int(fallback)
+			if not (value is int or value is float) or not is_finite(float(value)):
+				return int(fallback)
+			var bounded := clampf(float(value), float(spec["min"]), float(spec["max"]))
+			var choices: Array = spec.get("choices", [])
+			if choices.is_empty():
+				return roundi(bounded)
+			var closest: int = choices[0]
+			for choice: int in choices:
+				if absf(bounded - choice) < absf(bounded - closest):
+					closest = choice
+			return closest
 		"float":
 			if value is bool:
 				return float(fallback)

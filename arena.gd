@@ -190,6 +190,7 @@ var release_log: FileAccess
 const SETTINGS_CHANNELS=["bgm","sfx","voice"]
 var profile_events=[]
 var projectile_serial=0
+var ranged_rain_locks: Array[Dictionary] = [{}, {}]
 const STAGE3C_COMMANDS={"砍1":"J1","砍2":"J2","砍3":"J3","砍4":"J4","砍5":"J5","背身":"SJ",
 	"砍技2":"WJ","砍技1":"S前J","招1":"U","招2":"SU","招3":"WU","必杀":"I",
 	"上必杀":"WI","超必杀":"SI","跳砍":"KJ","跳招":"KU","空中必杀":"KI","摔1":"LJ","派生3":"派生甲","派生4":"派生乙"}
@@ -551,9 +552,12 @@ func save_round_config():
 		"training": training_settings.to_dict(),
 	})
 
-func change_round_config(index):
+func change_round_config(index, direction: int = 1):
 	match index:
-		0:round_config.hp=50 if round_config.hp>=200 else round_config.hp+10
+		0:
+			var tiers: Array = SettingsStoreScript.ROUND_HP_TIERS
+			var current: int = SettingsStoreScript.sanitize_field("round", "hp", round_config.hp)
+			round_config.hp = tiers[posmod(tiers.find(current) + direction, tiers.size())]
 		1:difficulty=(difficulty+1)%6
 		2:round_config.time=30 if round_config.time>=180 else mini(180,round_config.time+15 if round_config.time!=99 else 105)
 		4:round_config.boxes=not round_config.boxes
@@ -1215,6 +1219,9 @@ func _input(e):
 			_:dispatch("back")
 	elif view!="fight" and not menu.is_empty():
 		if code in [KEY_ENTER,KEY_SPACE,KEY_KP_ENTER]:dispatch(menu[selected][2])
+		elif view in ["settings", "pause"] and code in [KEY_LEFT, KEY_RIGHT] and menu[selected][2] == "rule0":
+			change_round_config(0, -1 if code == KEY_LEFT else 1)
+			build_menu()
 		elif code in [KEY_DOWN,KEY_RIGHT,KEY_UP,KEY_LEFT]:
 			selected=posmod(selected+(1 if code in [KEY_DOWN,KEY_RIGHT] else -1),menu.size())
 	queue_redraw()
@@ -1293,6 +1300,7 @@ func settle_round():
 
 func new_round(carry=[]):
 	sword_events.clear()
+	ranged_rain_locks = [{}, {}]
 	if not arcade_match:
 		profile_events.clear()
 		projectile_serial=0
@@ -1306,7 +1314,7 @@ func new_round(carry=[]):
 	stage5c_effects.clear()
 	plugins.reset()
 	var qe: Dictionary = Fighter.resolve_qi_economy(v5_rules)
-	var start_qi: float = float(qe.get("start_qi", 50.0))
+	var start_qi: float = float(qe.get("start_qi", 0.0))
 	var carry_ratio: float = float(qe.get("round_carry_ratio", 0.65))
 	var max_qi: float = float(qe.get("max_qi", 300.0))
 	for s in 2:
@@ -1320,7 +1328,7 @@ func new_round(carry=[]):
 		if v5_rules.get("stage5a",false):
 			f.qi=clampf(maxf(start_qi,float(carry[s])*carry_ratio) if not carry.is_empty() else start_qi,0.0,max_qi)
 		else:
-			f.qi=float(carry[s])*0.5 if not carry.is_empty() else (float(match_config[3]) if arcade_match else 80.0)
+			f.qi=float(carry[s])*0.5 if not carry.is_empty() else (float(match_config[3]) if arcade_match else 0.0)
 		f.world_top=f.movement.world_top
 		f.pushbox_half_width=f.movement.pushbox_half_width
 		if f.movement.get("stage5c", false):
@@ -1689,7 +1697,7 @@ func advance_theater():
 func melee_clash_box(f) -> Rect2:
 	if f.stun>0 or f.contact or f.impact_hold>0 or f.move.is_empty():return Rect2()
 	var slot=str(f.move.get("slot",""))
-	if slot not in MELEE_SLOTS:return Rect2()
+	if slot not in MELEE_SLOTS or is_ranged_normal(f.move):return Rect2()
 	var hits: Array=f.move.get("hit_frames",[])
 	var near=hits.any(func(frame):return absi(int(frame)-f.elapsed-1)<=theater.CLASH_WINDOW)
 	if not near:return Rect2()
@@ -1782,7 +1790,7 @@ func update_camera():
 
 func normal_box(f):
 	var slot=str(f.move.get("slot",""))
-	if slot not in Fighter.NORMAL_SLOTS:return Rect2()
+	if slot not in Fighter.NORMAL_SLOTS or is_ranged_normal(f.move):return Rect2()
 	if f.move.get("hit_frames",[]).is_empty():return Rect2()
 	var step=int(f.move.hit_frames[0])
 	if f.elapsed+1<step or f.elapsed+1>=step+normal_active_length(f):return Rect2()
@@ -1870,8 +1878,16 @@ func stage3b_event(name,fields):
 	if diagnostic_mode:stage3b_events.append(event)
 	write_log("stage3b "+JSON.stringify(event))
 
+func is_ranged_normal(move: Dictionary) -> bool:
+	return str(move.get("ranged_mode", "")) in [
+		"projectile", "twin_projectile", "ground_chain", "pierce_wheel", "target_pillar", "sword_rain", "air_fan",
+	]
+
 func resolve_strike(a,b):
 	if a.stun>0:return
+	if is_ranged_normal(a.move):
+		spawn_ranged_normal(fighters.find(a), a, b)
+		return
 	var slot=str(a.move.get("slot",""))
 	if slot in Fighter.NORMAL_SLOTS:
 		var strike=normal_box(a)
@@ -1946,7 +1962,9 @@ func effects(side):
 	for e in a.signal_fx:
 		match e[0]:
 			"log":write_log(e[1])
-			"strike":custom_strike(side,e[1],e[2])
+			"strike":
+				if not is_ranged_normal(e[1]):
+					custom_strike(side,e[1],e[2])
 			"frost_freeze", "frost_shatter":
 				var shattered: bool = e[0] == "frost_shatter"
 				if plugins.vfx != null:
@@ -2036,7 +2054,7 @@ func effects(side):
 					impact_audio.play_effect(cue, "%d:%d:cast" % [side, a.cast_serial])
 				var kind: String = str(e[2].get("effect_kind", ""))
 				var normal: bool = a.is_normal_slot(str(e[1]))
-				var baked_normal: bool = normal and a.get_art_config().get("normal_fx_baked", false)
+				var baked_normal: bool = normal and a.profile_id not in ["bnb", "bnb2"] and not is_ranged_normal(e[2]) and a.get_art_config().get("normal_fx_baked", false)
 				if not kind.is_empty() and kind != "blue_coffin" and not baked_normal and plugins.vfx != null:
 					plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), kind, a.face, str(e[2].get("effect_atlas", "")))
 				var sample=actor_pose(a)
@@ -2284,9 +2302,12 @@ func effects(side):
 					var counter_sound := str(plugins.vfx.defense_style(a.profile_id).get("parry_sfx", ""))
 					if not counter_sound.is_empty():
 						impact_audio.play_effect(counter_sound,identity+":counter" if identity!="" else "")
-				var palette: Dictionary=fighters[1-side].profile.vfx_palette
-				if e[1]=="" and tier[0] in palette.get("hit_sfx_tiers",[]):
-					impact_audio.play_effect(palette.hit_sfx,identity+":layer" if identity!="" else "")
+				var palette: Dictionary = fighters[1-side].profile.vfx_palette
+				var layer_cue: String = str(palette.get("hit_sfx", ""))
+				var layer_tiers: Array = palette.get("hit_sfx_tiers", [])
+				var tier_cue: String = "S1_light" if tier[0] < 5 else ("S2_mid" if tier[0] < 8 else "S3_heavy")
+				if e[1] in ["", "破防"] and not layer_cue.is_empty() and (tier[0] in layer_tiers or tier_cue in layer_tiers):
+					impact_audio.play_effect(layer_cue, identity + ":layer" if identity != "" else "")
 				duck_frames=6
 	a.signal_fx.clear()
 func cast_payload(side,slot,move):
@@ -2369,6 +2390,106 @@ func cast_projectile(side,origin,velocity,extent,hit,kind,life,extra={}):
 	if spawn_pooled(shots,shot_pool,96,fields):
 		release_events+=1
 
+func ranged_box(raw: Variant, fallback: Vector2) -> Vector2:
+	if raw is Array and raw.size() >= 2:
+		return Vector2(maxf(1.0, float(raw[0])), maxf(1.0, float(raw[1])))
+	return fallback
+
+func spawn_ranged_normal(side: int, a, b) -> void:
+	var move: Dictionary = a.move
+	var mode_id: String = str(move.ranged_mode)
+	var ticks: Array = move.get("spawn_ticks", move.get("hit_frames", []))
+	# A wheel is one body; later authored ticks open subsequent contacts.
+	var index := -1
+	for i in ticks.size():
+		if int(ticks[i]) == a.elapsed + 1:
+			index = i
+			break
+	if index < 0 or (mode_id == "pierce_wheel" and index > 0):
+		return
+	var direction: int = a.face
+	var reach: float = float(move.get("projectile_range", move.get("reach", 240.0)))
+	var speed: float = maxf(1.0, absf(float(move.get("projectile_speed", 52.0))))
+	var extent := ranged_box(move.get("projectile_box", move.get("projectile_extent")), Vector2(46, 30))
+	var origin := Vector2(a.x + 24.0 * direction, a.y - 58.0)
+	var velocity := Vector2(speed * direction, 0.0)
+	# Legacy shots integrate at half scale. Authored ranged speeds are world units per tick.
+	var life := maxi(1, ceili(maxf(0.0, reach - 24.0) / speed))
+	var slot: String = str(move.slot)
+	var hit := {
+		"slot": slot, "move_id": move.get("move_id", slot),
+		"power": float(move.damage), "hitType": int(move.hitType),
+		"hitstun": int(move.get("hitstun", 15)), "blockstun": int(move.get("blockstun", 5)),
+		"hitstop": int(move.get("hitstop", 4)), "knockback": move.get("knockback", [1.5, 0.0]),
+		"hit_index": a.get_normal_slots().find(slot), "frost_stacks": int(move.get("frost_stacks", 0)),
+		"freeze_ticks": int(move.get("freeze_ticks", 0)),
+	}
+	var kind: String = str(move.get("effect_kind", ""))
+	var atlas: String = str(move.get("effect_atlas", ""))
+	var extra := {
+		"cast": a.cast_serial, "ranged_normal": true, "effect_atlas": atlas,
+		"effect_kind": kind, "cast_face": direction, "max_hits": 1,
+		"travel_limit": reach, "cast_x": a.x,
+	}
+	var gap: float = (b.x - a.x) * direction
+	match mode_id:
+		"ground_chain":
+			var offsets: Array = move.get("chain_offsets", [180, 260, 340])
+			if index >= offsets.size():
+				return
+			extent = ranged_box(move.get("zone_box"), Vector2(44, 70))
+			var distance: float = float(offsets[index])
+			# Spikes retain their staggered positions and can catch a nearby opponent.
+			distance = clampf(gap, maxf(20.0, distance - 100.0), distance + 45.0)
+			origin = Vector2(a.x + distance * direction, -extent.y * 0.5)
+			velocity = Vector2.ZERO
+			life = maxi(1, int(move.get("zone_active_ticks", 4)))
+		"target_pillar", "sword_rain":
+			var min_range := float(move.get("min_lock_range", 0.0))
+			var max_range := float(move.get("max_lock_range", reach))
+			var target_x: float = b.x
+			if mode_id == "sword_rain":
+				if index == 0:
+					ranged_rain_locks[side] = {"cast": a.cast_serial, "x": b.x} if gap >= min_range and gap <= max_range else {}
+				var lock: Dictionary = ranged_rain_locks[side]
+				if lock.get("cast", -1) != a.cast_serial:
+					return
+				target_x = float(lock.x)
+			elif gap < min_range or gap > max_range:
+				return
+			extent = ranged_box(move.get("zone_box"), Vector2(50, 110) if mode_id == "target_pillar" else Vector2(90, 60))
+			origin = Vector2(target_x, b.y - extent.y * 0.5)
+			velocity = Vector2.ZERO
+			life = maxi(1, int(move.get("zone_active_ticks", 4)))
+			if mode_id == "target_pillar":
+				var launch := float(move.get("launch_vy", -13.0))
+				hit["launch"] = launch
+				hit["knockback"] = [1.5, launch]
+			elif index < ticks.size() - 1:
+				# Reserve the heavy hit type's native shatter for the last wave.
+				hit.hitType = mini(2, int(hit.hitType))
+			else:
+				hit["ranged_shatter_finisher"] = bool(move.get("shatter_finisher", false))
+				hit["combo_peak"] = true
+		"pierce_wheel":
+			extra["max_hits"] = maxi(1, int(move.get("max_hits", 2)))
+			extra["rehit_delay"] = maxi(4, int(move.get("rehit_delay", int(ticks[1]) - int(ticks[0]) if ticks.size() > 1 else 5)))
+			# Leave enough lifetime for the second edge of the wheel after contact.
+			life += int(extra.rehit_delay)
+		"air_fan":
+			velocity.y = float(move.get("projectile_vy", 16.0))
+			for offset: float in [-5.0, 0.0, 5.0]:
+				var ray := Vector2(velocity.x, velocity.y + offset)
+				cast_projectile(side, origin, ray * 2.0, extent, hit, "ice_shard", life, extra)
+			return
+	if velocity.is_zero_approx():
+		extra.erase("travel_limit")
+		if plugins.vfx != null:
+			var zone_fx := "ice_rain" if mode_id == "sword_rain" else "frost_columns"
+			plugins.vfx.on_stage12_burst(Vector2(origin.x, origin.y + extent.y * 0.5), zone_fx, direction, atlas)
+	cast_projectile(side, origin, velocity * 2.0, extent, hit, "ice_shard", life, extra)
+
+
 func advance_shots():
 	for helper in summons:
 		var owner=fighters[helper.side]
@@ -2400,6 +2521,9 @@ func advance_shots():
 					break
 			if shot.life==0:continue
 		var kind=shot.get("kind","")
+		var ranged: bool = shot.get("ranged_normal", false)
+		if ranged and shot.age < int(shot.get("next_hit_age", 0)):
+			continue
 		if kind=="boomerang_fang":
 			if shot.age<=22:
 				shot.vy=move_toward(shot.vy,clampf((b.y-84-shot.y)*0.16,-8,8),1.0)
@@ -2421,6 +2545,9 @@ func advance_shots():
 		if shot.age>1 or not shot.has("release_origin"):
 			shot.x+=shot.v*0.5
 			shot.y+=shot.vy*0.5
+		if ranged and shot.has("travel_limit") and absf(float(shot.x) - float(shot.cast_x)) > float(shot.travel_limit) and shot.hits == 0:
+			shot.x = float(shot.cast_x) + float(shot.cast_face) * float(shot.travel_limit)
+			shot.life = 0
 		if kind=="ground_wave" and (shot.x<a.left_edge-18 or shot.x>a.right_edge+18):
 			shot.life=0
 			stage3b_event("hammer_wave_edge",{"side":shot.side,"x":shot.x})
@@ -2429,7 +2556,8 @@ func advance_shots():
 			if shot.trail.size()>=8:shot.trail.pop_front()
 			shot.trail.append(Vector2(old,old_y))
 		if shot.ax!=0:shot.v=clampf(shot.v+signf(shot.v)*shot.ax*0.5,-30,30)
-		shot.vy=clampf(shot.vy+shot.ay*0.5,-30,30)
+		if not ranged or shot.ay != 0:
+			shot.vy=clampf(shot.vy+shot.ay*0.5,-30,30)
 		var hurt=torso_box(b)
 		var extent=shot.get("extent",Vector2(10,10))
 		var swept=Rect2(Vector2(minf(old,shot.x),minf(old_y,shot.y))-extent/2,Vector2(absf(old-shot.x),absf(old_y-shot.y))+extent)
@@ -2456,7 +2584,35 @@ func advance_shots():
 				hit.contact_atlas="stage3b/lg-fang-claw-fx"
 				hit.contact_cell=6
 			if shot.has("sword_index"):hit.combo_peak=shot.sword_index==4
-		if not b.take_hit(a,hit,true):continue
+		var same_cast: bool = not ranged or (a.cast_serial == hit.get("cast", -1) and a.move.get("slot", "") == hit.slot and a.profile_id == hit.profile_id)
+		var original_contact: Array = [a.contact, a.made_contact_at, a.air_attack_hit] if not same_cast else []
+		var shatter_mark: bool = ranged and hit.get("ranged_shatter_finisher", false) and int(b.ext.get("frost_stacks", 0)) > 0 and int(b.ext.get("frozen_ticks", 0)) <= 0
+		if ranged:
+			hit.contact_point = point
+			if hit.get("ranged_shatter_finisher", false):
+				hit.shatter = true
+			# The finisher converts a frost mark into the engine's existing shatter.
+			# take_hit consumes it only on clean contact and preserves base-power Qi accounting.
+			if shatter_mark:
+				b.ext["frozen_ticks"] = 1
+		var landed: bool = b.take_hit(a,hit,true)
+		if shatter_mark and int(b.ext.get("frozen_ticks", 0)) == 1:
+			b.ext.erase("frozen_ticks")
+		if not same_cast:
+			a.contact = original_contact[0]
+			a.made_contact_at = original_contact[1]
+			a.air_attack_hit = original_contact[2]
+		if not landed:continue
+		if ranged:
+			if same_cast:
+				stage4b_normal_contact(a, "hit" if b.clean_hit else "guard")
+				if b.clean_hit and int(hit.hit_index) >= 0:
+					a.normal_hits |= 1 << int(hit.hit_index)
+			if plugins.vfx != null:
+				if not b.clean_hit:
+					plugins.vfx.on_stage12_burst(Vector2(point.x, b.y), "shatter", int(shot.cast_face), "E-vfx-bnb-hit-shatter")
+				plugins.vfx.on_stage12_burst(Vector2(point.x, 0.0), "frost_columns", int(shot.cast_face))
+			write_log("ranged normal serial=%d slot=%s result=%s" % [shot.serial, hit.slot, "hit" if b.clean_hit else "guard"])
 		if b.reflected_projectile:
 			if shot.has("sword_index"):record_sword(shot,"reflect")
 			write_log("reflection original=%d reflector=%d cast=%d sword=%d"%[shot.side,1-shot.side,shot.get("cast",-1),shot.get("sword_index",-1)])
@@ -2530,6 +2686,19 @@ func advance_shots():
 			if plugins.vfx != null and plugins.vfx.has_method("on_guard_impact"):
 				plugins.vfx.on_guard_impact(point, b.face, b.profile_id, b.guard_meter / maxf(1.0, b.guard_meter_max), true)
 			shot.life = 0
+			continue
+		if ranged:
+			shot.hits += 1
+			if shot.hits >= int(shot.max_hits):
+				shot.life = 0
+			else:
+				shot.next_hit_age = shot.age + int(shot.rehit_delay)
+				# Anchor the second cutting edge to the first contact, without following the target.
+				shot.x = point.x
+				shot.y = point.y
+				shot.v = 0.0
+				shot.vy = 0.0
+				shot.life = maxi(int(shot.life), int(shot.rehit_delay) + 1)
 			continue
 		if kind=="boomerang_fang":
 			shot.hits|=leg
