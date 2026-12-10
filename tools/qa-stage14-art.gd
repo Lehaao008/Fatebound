@@ -113,11 +113,18 @@ func assist_clip(id: int) -> void:
 	var poses := {}
 	var art_frames := {}
 	var contacts := {}
+	var sword_segments := {}
 	var hit := false
 	var impact := false
 	var data_frames := int(move.frames)
 	for tick in data_frames + 55:
 		var still := ""
+		for shot in arena.shots:
+			if shot.get("move_id", "") == "qin.assist":
+				var index := int(shot.def.hit_index)
+				sword_segments[index] = true
+				assert_state(shot.extent == Vector2(30, 84) and bool(shot.def.isBreakDef) == (index == 4),
+					"Qin sword %d uses the swept blade box and correct breaker flag" % index)
 		if not arena.allies.is_empty():
 			var ally: Dictionary = arena.allies[0]
 			if int(ally.id) != id:
@@ -126,7 +133,8 @@ func assist_clip(id: int) -> void:
 			var body: Dictionary = arena.assist_actor_sample(ally)
 			var effect: Dictionary = arena.assist_effect_sample(ally)
 			if not body.is_empty():
-				poses[body.cell] = true
+				var mark: Dictionary = arena.stage5c_loaded[move.body_atlas][body.cell]
+				poses[mark.sha256] = true
 				assert_state(body.texture.get_size() == Vector2(256, 256), name + " uses a native 256px frame")
 			if not effect.is_empty():
 				art_frames[effect.cell] = true
@@ -155,6 +163,7 @@ func assist_clip(id: int) -> void:
 	button(1, "down", false)
 	assert_state(poses.size() == 12 and art_frames.size() >= 9, "%s shows %d actor and %d effect frames" % [name, poses.size(), art_frames.size()])
 	assert_state(contacts.size() == move.hit_frames.size() and hit, name + " resolves against the opponent")
+	assert_state(move.style != "five_swords" or sword_segments.size() == 5, "Qin releases five swept sword boxes")
 	assert_state(actor.cooldown > 0 and actor.assist_recharge_ticks == int(move.cooldown_ticks), name + " has the configured recharge")
 	assert_state(not move.has("impact_atlas") or impact, name + " draws the axe impact on the final strike")
 	print("ASSIST ", name, " body_cells=", poses.size(), " effect_cells=", art_frames.size(), " hit=", hit,
@@ -176,14 +185,16 @@ func giant_range_and_camera() -> void:
 		for tick in 64:
 			if not arena.allies.is_empty():
 				var ally: Dictionary = arena.allies[0]
-				var sample: Dictionary = arena.assist_effect_sample(ally)
-				if not sample.is_empty():
+				for impact in [false, true]:
+					var sample: Dictionary = arena.assist_effect_sample(ally, impact)
+					if sample.is_empty():
+						continue
 					var bounds: Rect2 = arena.assist_effect_bounds(ally, sample.atlas, sample.cell, sample.size)
 					var first: Vector2 = arena.scr(bounds.position.x, bounds.position.y + 22.0)
 					var last: Vector2 = arena.scr(bounds.end.x, bounds.end.y + 22.0)
 					assert_state(first.x >= 0.0 and last.x <= root.get_visible_rect().size.x and first.y >= 0 and last.y <= root.get_visible_rect().size.y,
 						"Giant VFX stays within the viewport at maximum separation facing %d" % face)
-					assert_state(b.hp == b.hp_max, "Maximum separation visually fits and remains outside the damage range")
+				assert_state(b.hp == b.hp_max, "Maximum separation visually fits and remains outside the damage range")
 				var at_peak: bool = int(ally.age) - 1 in move.hit_frames
 				await record_frame("giant-920-%s-t%d" % ["right" if face > 0 else "left", ally.age] if at_peak else "")
 			arena.core_step(1)
@@ -206,7 +217,7 @@ func directional_clip(profile: String, suffix: String, keys: Array) -> void:
 		var still := ""
 		if sample.get("key", "") == atlas:
 			var cell := int(sample.cell)
-			poses[cell] = true
+			poses[atlas_frame_hash(atlas, cell)] = true
 			if cell >= 7 and not still_written:
 				still = "%s-%s" % [profile, suffix]
 				still_written = true
@@ -238,7 +249,7 @@ func white_form_clip() -> void:
 			if not poses.has(index):
 				poses[index] = {}
 			if key.begins_with("stage5c/E-bnb2-"):
-				poses[index][[key, cell]] = true
+				poses[index][atlas_frame_hash(key, cell)] = true
 			if key.contains("-link"):
 				links[index] = true
 			if target.hp < hp and not hits.has(index):
@@ -254,6 +265,11 @@ func white_form_clip() -> void:
 			"BNB2 J%d samples %d poses and contacts at %s" % [index + 1, distinct, hits.get(index, "missing")])
 		print("BNB2_SWORD j=", index + 1, " hit_tick=", hits.get(index, -1), " poses=", distinct,
 			" link=", links.has(index), " effect=", not arena.suppress_vfx)
+
+func atlas_frame_hash(key: String, cell: int) -> String:
+	var marks: Array = arena.stage5c_loaded[key.trim_prefix("stage5c/")]
+	return str(marks[cell].sha256)
+
 
 func verify_rejected_j() -> void:
 	setup(bnb, lg, 0, 100.0)
