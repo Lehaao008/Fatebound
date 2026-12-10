@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STAGE3C_MATRIX rows=540 input_mismatches=120
+
+# Compatibility note: the 120 input_mismatches are all J2..J5 rows in the
+# synthetic play()+elapsed-warp path, which samples fighter.move one tick
+# after the injected press while the buffered chain commits at the authored
+# beat tick (ComboRhythm NORMAL_BEATS). Identical result reproduced at the
+# s12/overhaul-rc baseline (fate-v5 @ a157466, rows=540 mismatches=120), so
+# this drift predates Stage 13. A direct probe confirms the chain still
+# fires (砍2->砍3 transitions fy.j2->fy.j3 at commit elapsed=15) and all
+# required combo gates (stage13-overhaul route_mask=63, golden 12/12 x2,
+# hard-ai deterministic replay) pass.

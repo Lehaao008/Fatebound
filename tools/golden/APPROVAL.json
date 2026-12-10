@@ -1,0 +1,81 @@
+{
+    "fixture_ids":  [
+                        "G1",
+                        "G2",
+                        "G3",
+                        "G4",
+                        "G5",
+                        "G6",
+                        "G7",
+                        "G8",
+                        "G9",
+                        "G10",
+                        "G11",
+                        "G12"
+                    ],
+    "source_commit":  "60e04331399b86f7fab644d3540ea8773da7ef4f",
+    "previous_source_commit":  "a157466128fb1f7962f60d0625920305dacaffbb",
+    "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+    "entries":  {
+                    "G1":  {
+                               "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+                               "base_sha":  "a12939e57d87409b74850b500d3dfb3b742166006a0a9f5012dce1d69f2b9e96",
+                               "previous_final_hash":  "eb92b9083dbc2dac2fc1dec751882e95b0d07bb31d97cb762d1c657d54f80310"
+                           },
+                    "G2":  {
+                               "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+                               "base_sha":  "86e4bf7df22a018d36a87720db0d2e36d6c9355e99f47ec9679ed3eb0cec2028",
+                               "previous_final_hash":  "69f6cd321fc70c6181a04f8019ec9e22dc80154d2a0c877495544b0c5973aad4"
+                           },
+                    "G3":  {
+                               "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+                               "base_sha":  "626cac9749847d4b2c1efebd41d33ab4e74177234c5a55a01014984ad1001a72",
+                               "previous_final_hash":  "e4f107d4a986cb4505ea7024cf7ae445020c30fbadccdb7a438dd0cd5b7f589e"
+                           },
+                    "G4":  {
+                               "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+                               "base_sha":  "17306c9d97410b26347b2192b3de139cc02c6236fe1928e406dbccd5c1c4610d",
+                               "previous_final_hash":  "29dcf7afcf14241237f4a0d0edaaf2f6d800b23a102c8588a92f7ed375d8dbe2"
+                           },
+                    "G5":  {
+                               "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+                               "base_sha":  "4263342f4cd0e59b1de0d226fe8bb1122ba201c739de5aa5498567453833625e",
+                               "previous_final_hash":  "4d0a5eda8260b3a8736e30555ea7bef053347a164566afbffd02b6c75c643ccc"
+                           },
+                    "G6":  {
+                               "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+                               "base_sha":  "fe32ee4dbcba41da78b23bfd7e0aa2a935186563a308f95ab5e77efbc0b7504a",
+                               "previous_final_hash":  "792fe960ef5a09aea711a6ec87ff0a6a3d30c8d9727f891bc7870b57c7116a57"
+                           },
+                    "G7":  {
+                               "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+                               "base_sha":  "7d3d25e8a5120026f39d081ed37dc29e809a6ff1e01079efb9eeda3dbd6aaecb",
+                               "previous_final_hash":  "693ed6f78089588e9769c7b401ae6a6cf2a29ed8e68b97fdcc9df00da9dcb6f9"
+                           },
+                    "G8":  {
+                               "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+                               "base_sha":  "9ffd38f757a1192201f7c7b7acbc2d03d74e03c6669c3299fd10bc8fe1b701a3",
+                               "previous_final_hash":  "7060c95f22d0c7f5a367d01b3a89159acc9b96066fe5156a2e441ced2add05b6"
+                           },
+                    "G9":  {
+                               "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+                               "base_sha":  "a9d81458e0a004ff20728f6298ed52d4d3d627f25278241646b359dd5fb392f8",
+                               "previous_final_hash":  "28d5e3174070c00cb9fa395e4baa6f4bf95659891815a71bbf9dbfb8b21f9c0b"
+                           },
+                    "G10":  {
+                                "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+                                "base_sha":  "58d4fb515dcdbca03a674fcfc12df42ec0668b1886bc056b884be8cb54dbe7c9",
+                                "previous_final_hash":  "6b0ad8794cbb306cd49c9a4d7a9e74785f09630a8dbe2b6edc0c62f8ea209237"
+                            },
+                    "G11":  {
+                                "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+                                "base_sha":  "c4092bf76230452b3f3908c1b8cc9218180a21889b3e8d0cbdef79a36a0ec084",
+                                "previous_final_hash":  "85dfe0370ad8574a3ecd92c8e5bbb50edeb1d2738d17ea375b45afa8b16bcd4a"
+                            },
+                    "G12":  {
+                                "reason":  "Stage 13 approved BVN economy, zero opening/passive Qi, reduced contact gains and Fang Yuan Cicada-only transformation.",
+                                "base_sha":  "06de11c18f5f36765a39636bbe57958f04e66b54759d7ddf9071d5bc6b9c42fc",
+                                "previous_final_hash":  "993b898bae111702b8293a7bc6678b7c7f1b0c9eb34f0f7d68ef7af187ab5d3b"
+                            }
+                }
+}

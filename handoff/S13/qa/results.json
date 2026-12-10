@@ -1,0 +1,140 @@
+{
+  "stage": "S13",
+  "branch": "s13/overhaul-rc",
+  "source_commit": "60e04331399b86f7fab644d3540ea8773da7ef4f",
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "renderer": "gl_compatibility",
+  "appdata_isolation": "sandboxed TEMP dirs, host %APPDATA%\\FateCourtDuel untouched",
+  "passing": {
+    "stage13-overhaul": {
+      "exit": 0,
+      "notes": "final+release: HP tiers [1000,2000,3000,5000], qi passive=0 opening=0 six-hit=64.6, 12 ice PCM tracks clean, ranged route_mask=63 at all gaps"
+    },
+    "stage12-bainingbing": {
+      "exit": 0
+    },
+    "stage11-fullscreen-esc-platform": {
+      "exit": 0
+    },
+    "stage11-resolutions": {
+      "exit": 0,
+      "notes": "32/32"
+    },
+    "stage10-bvn-canon": {
+      "exit": 0
+    },
+    "stage9-overhaul-strict-all": {
+      "exit": 0
+    },
+    "stage8-settings": {
+      "exit": 0,
+      "notes": "STAGE8_SETTINGS_PASS; 3 intentional corrupt-config diagnostics"
+    },
+    "stage8-manifest-extensibility": {
+      "exit": 0
+    },
+    "stage5c": {
+      "exit": 0
+    },
+    "stage5c-scale": {
+      "exit": 0,
+      "notes": "SCALE 63/63, EXTENDED 49/49, REALHEIGHT 7/7, CAMERA_EDGE_PASS"
+    },
+    "stage5d": {
+      "exit": 0
+    },
+    "locomotion": {
+      "exit": 0
+    },
+    "stage4": {
+      "exit": 0,
+      "notes": "1P attack locked KEY_J(74), sandbox isolation verified"
+    },
+    "stage4-restart": {
+      "exit": 0
+    },
+    "run-cycle": {
+      "exit": 0,
+      "notes": "14/14 PASS incl. E-bnb-run / E-bnb2-run consecutive-frame stride"
+    },
+    "golden-1": {
+      "exit": 0,
+      "notes": "12/12 MATCH"
+    },
+    "golden-2": {
+      "exit": 0,
+      "notes": "12/12 MATCH"
+    },
+    "audit-stage8-golden": {
+      "exit": 0,
+      "notes": "12/12 MATCH"
+    },
+    "camera-isolation": {
+      "exit": 0,
+      "notes": "CAMERA_ISOLATION 27000/27000 MATCH PASS"
+    },
+    "hard-ai-180s": {
+      "exit": 0,
+      "notes": "10815t AI stress + 2 deterministic replays verified, 0 crashes"
+    },
+    "anti-slop": {
+      "exit": 0,
+      "notes": "15/15 PASS, 0 WARN (--require-pck with packed stage5c/scale logs + godot binary)"
+    },
+    "windows-export": {
+      "exit": 0
+    },
+    "windows-standalone-openGL": {
+      "exit": 0,
+      "stderr_bytes": 0,
+      "gl": true,
+      "host_appdata_unchanged": true
+    },
+    "pck-stage5c": {
+      "exit": 0,
+      "notes": "packed exe --main-pack FateCourtDuel.pck --script"
+    },
+    "pck-stage5c-scale": {
+      "exit": 0,
+      "notes": "packed SCALE 63/63 EXTENDED 49/49 REALHEIGHT 7/7"
+    },
+    "pck-stage12-bainingbing": {
+      "exit": 0
+    },
+    "pck-stage13-overhaul": {
+      "exit": 0
+    },
+    "mp4-decode": {
+      "exit": 0,
+      "fps": 60.0,
+      "width": 1280,
+      "height": 720,
+      "duration_seconds": 25.2,
+      "audio": "AAC non-silent, mean -21.2dB / max -1.0dB"
+    }
+  },
+  "compatibility_probes": {
+    "stage5a": {
+      "exit": 1,
+      "reason": "旧脚本的回气、拉拽、演出与 520px 镜头曲线断言失败（Stage 5A 时代固件断言，S12 已记录同类）"
+    },
+    "stage4d-art": {
+      "exit": 5,
+      "reason": "旧路径 stage4b/E-fx-fy-u 缺少远程图集（资产路径已被 Stage 12 重绘取代）"
+    },
+    "stage5b": {
+      "exit": 1,
+      "reason": "旧刹车/滑步帧断言与 Stage 13 walk_distance 位移耦合步态不兼容；原生图集核验 48/48 + ENGINE_PASS"
+    },
+    "stage3c-mobility": {
+      "exit": 1,
+      "reason": "6 项漂移断言：run 位移约 0.4% 短（walk_distance 步幅耦合）、lg3 observed=configured+1 tick、SI 伤害 248 vs 157（Stage 12 lg3 强化有意提升）"
+    },
+    "stage3c-matrix": {
+      "exit": 0,
+      "rows": 540,
+      "input_mismatches": 120,
+      "reason": "J2..J5 合成 play()+elapsed-warp 路径在注入按键后一拍采样 move_id，而缓冲链按 authored beat tick 提交；s12/overhaul-rc 基线同样 120，属既有固件工件（直连探针确认链按时提交且全部门禁真连段通过）"
+    }
+  }
+}

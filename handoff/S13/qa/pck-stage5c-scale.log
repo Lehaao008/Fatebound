@@ -1,0 +1,139 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STAGE5C_HEIGHT fy 站立 frames=8 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage4b/E-fy-idle/0 landmark_frames=0
+STAGE5C_HEIGHT fy 跳 frames=6 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy-air/2 landmark_frames=6
+STAGE5C_HEIGHT fy 被打 frames=6 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy-hit/0 landmark_frames=6
+STAGE5C_HEIGHT fy 砍1 frames=12 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy-j1/0 landmark_frames=12
+STAGE5C_HEIGHT fy 砍2 frames=12 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy-j2/0 landmark_frames=12
+STAGE5C_HEIGHT fy 砍3 frames=13 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy-j3/0 landmark_frames=13
+STAGE5C_HEIGHT fy 砍4 frames=14 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy-j4/0 landmark_frames=14
+STAGE5C_HEIGHT fy 砍5 frames=15 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy-j5/0 landmark_frames=15
+STAGE5C_HEIGHT fy 砍6 frames=16 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy-j6/0 landmark_frames=16
+STAGE5C_HEIGHT_EXTENDED fy 击飞 frames=7 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy-hit/6 landmark_frames=7
+STAGE5C_HEIGHT_EXTENDED fy 瞬步 frames=2 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy-air/12 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED fy 防御 frames=4 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage4b/E-fy-guard-body/0 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED fy 跳砍 frames=2 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy-air/14 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED fy 砍技1 frames=4 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage3b/fy-directionals/0 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED fy 砍技2 frames=5 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage3b/fy-directionals/0 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED fy 背身 frames=3 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=fy-combat/0 landmark_frames=0
+STAGE5C_HEIGHT fy2 站立 frames=8 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage4b/E-fy2-idle/0 landmark_frames=0
+STAGE5C_HEIGHT fy2 跳 frames=6 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy2-air/2 landmark_frames=6
+STAGE5C_HEIGHT fy2 被打 frames=6 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy2-hit/0 landmark_frames=6
+STAGE5C_HEIGHT fy2 砍1 frames=12 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy2-j1/0 landmark_frames=12
+STAGE5C_HEIGHT fy2 砍2 frames=12 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy2-j2/0 landmark_frames=12
+STAGE5C_HEIGHT fy2 砍3 frames=13 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy2-j3/0 landmark_frames=13
+STAGE5C_HEIGHT fy2 砍4 frames=14 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy2-j4/0 landmark_frames=14
+STAGE5C_HEIGHT fy2 砍5 frames=15 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy2-j5/0 landmark_frames=15
+STAGE5C_HEIGHT fy2 砍6 frames=16 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy2-j6/0 landmark_frames=16
+STAGE5C_HEIGHT_EXTENDED fy2 击飞 frames=7 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy2-hit/6 landmark_frames=7
+STAGE5C_HEIGHT_EXTENDED fy2 瞬步 frames=2 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy2-air/12 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED fy2 防御 frames=4 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage4b/E-fy2-guard-body/0 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED fy2 跳砍 frames=2 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage5c/E-fy2-air/14 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED fy2 砍技1 frames=4 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage3c/C-fy2-s2/0 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED fy2 砍技2 frames=4 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage3c/C-fy2-s1/4 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED fy2 背身 frames=4 idle=120.0 low=120.0 high=120.0 drift=0.0 atlas=stage3c/C-fy2-s1/0 landmark_frames=0
+STAGE5C_HEIGHT lg 站立 frames=8 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage4b/E-lg-idle/0 landmark_frames=0
+STAGE5C_HEIGHT lg 跳 frames=6 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg-air/2 landmark_frames=6
+STAGE5C_HEIGHT lg 被打 frames=6 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg-hit/0 landmark_frames=6
+STAGE5C_HEIGHT lg 砍1 frames=12 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg-j1/0 landmark_frames=12
+STAGE5C_HEIGHT lg 砍2 frames=12 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg-j2/0 landmark_frames=12
+STAGE5C_HEIGHT lg 砍3 frames=13 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg-j3/0 landmark_frames=13
+STAGE5C_HEIGHT lg 砍4 frames=14 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg-j4/0 landmark_frames=14
+STAGE5C_HEIGHT lg 砍5 frames=15 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg-j5/0 landmark_frames=15
+STAGE5C_HEIGHT lg 砍6 frames=16 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg-j6/0 landmark_frames=16
+STAGE5C_HEIGHT_EXTENDED lg 击飞 frames=7 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg-hit/6 landmark_frames=7
+STAGE5C_HEIGHT_EXTENDED lg 瞬步 frames=2 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg-air/12 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED lg 防御 frames=4 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage4b/E-lg-guard-body/0 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED lg 跳砍 frames=2 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg-air/14 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED lg 砍技1 frames=4 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3b/lg-directionals/0 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED lg 砍技2 frames=5 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3b/lg-directionals/0 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED lg 背身 frames=3 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=lg-combat/0 landmark_frames=0
+STAGE5C_HEIGHT lg2 站立 frames=8 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage4b/E-lg2-idle/0 landmark_frames=0
+STAGE5C_HEIGHT lg2 跳 frames=6 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg2-air/2 landmark_frames=6
+STAGE5C_HEIGHT lg2 被打 frames=6 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg2-hit/0 landmark_frames=6
+STAGE5C_HEIGHT lg2 砍1 frames=14 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg2-j1/0 landmark_frames=14
+STAGE5C_HEIGHT lg2 砍2 frames=14 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg2-j2/0 landmark_frames=14
+STAGE5C_HEIGHT lg2 砍3 frames=15 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg2-j3/0 landmark_frames=15
+STAGE5C_HEIGHT lg2 砍4 frames=16 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg2-j4/0 landmark_frames=16
+STAGE5C_HEIGHT lg2 砍5 frames=16 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg2-j5/0 landmark_frames=16
+STAGE5C_HEIGHT lg2 砍6 frames=16 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg2-j6/0 landmark_frames=16
+STAGE5C_HEIGHT_EXTENDED lg2 击飞 frames=7 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg2-hit/6 landmark_frames=7
+STAGE5C_HEIGHT_EXTENDED lg2 瞬步 frames=2 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg2-air/12 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED lg2 防御 frames=1 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3c/C-lg2-states/0 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED lg2 跳砍 frames=2 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg2-air/14 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED lg2 砍技1 frames=4 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3c/C-lg2-s2/0 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED lg2 砍技2 frames=4 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3c/C-lg2-s1/4 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED lg2 背身 frames=4 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3c/C-lg2-s1/0 landmark_frames=0
+STAGE5C_HEIGHT lg3 站立 frames=8 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage4b/E-lg3-idle/0 landmark_frames=0
+STAGE5C_HEIGHT lg3 跳 frames=6 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg3-air/2 landmark_frames=6
+STAGE5C_HEIGHT lg3 被打 frames=6 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg3-hit/0 landmark_frames=6
+STAGE5C_HEIGHT lg3 砍1 frames=12 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg3-j1/0 landmark_frames=12
+STAGE5C_HEIGHT lg3 砍2 frames=12 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg3-j2/0 landmark_frames=12
+STAGE5C_HEIGHT lg3 砍3 frames=13 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg3-j3/0 landmark_frames=13
+STAGE5C_HEIGHT lg3 砍4 frames=14 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg3-j4/0 landmark_frames=14
+STAGE5C_HEIGHT lg3 砍5 frames=15 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg3-j5/0 landmark_frames=15
+STAGE5C_HEIGHT lg3 砍6 frames=16 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg3-j6/0 landmark_frames=16
+STAGE5C_HEIGHT_EXTENDED lg3 击飞 frames=7 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg3-hit/6 landmark_frames=7
+STAGE5C_HEIGHT_EXTENDED lg3 瞬步 frames=2 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg3-air/12 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED lg3 防御 frames=1 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3c/C-lg3-states/0 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED lg3 跳砍 frames=2 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage5c/E-lg3-air/14 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED lg3 砍技1 frames=4 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3c/C-lg3-s2/0 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED lg3 砍技2 frames=4 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3c/C-lg3-s1/4 landmark_frames=0
+STAGE5C_HEIGHT_EXTENDED lg3 背身 frames=4 idle=122.0 low=122.0 high=122.0 drift=0.0 atlas=stage3c/C-lg3-s1/0 landmark_frames=0
+STAGE5C_HEIGHT bnb 站立 frames=14 idle=116.043956043956 low=116.043956043956 high=116.043956043956 drift=0.0 atlas=stage5c/E-bnb-idle/0 landmark_frames=14
+STAGE5C_HEIGHT bnb 跳 frames=6 idle=116.043956043956 low=117.362637362637 high=117.362637362637 drift=0.01136363636364 atlas=stage5c/E-bnb-air/2 landmark_frames=6
+STAGE5C_HEIGHT bnb 被打 frames=6 idle=116.043956043956 low=117.362637362637 high=117.362637362637 drift=0.01136363636364 atlas=stage5c/E-bnb-hit/0 landmark_frames=6
+STAGE5C_HEIGHT bnb 砍1 frames=16 idle=116.043956043956 low=116.703296703297 high=116.703296703297 drift=0.00568181818182 atlas=stage5c/E-bnb-j1/0 landmark_frames=16
+STAGE5C_HEIGHT bnb 砍2 frames=15 idle=116.043956043956 low=116.703296703297 high=116.703296703297 drift=0.00568181818182 atlas=stage5c/E-bnb-j2/0 landmark_frames=15
+STAGE5C_HEIGHT bnb 砍3 frames=15 idle=116.043956043956 low=116.703296703297 high=116.703296703297 drift=0.00568181818182 atlas=stage5c/E-bnb-j3/0 landmark_frames=15
+STAGE5C_HEIGHT bnb 砍4 frames=16 idle=116.043956043956 low=116.703296703297 high=116.703296703297 drift=0.00568181818182 atlas=stage5c/E-bnb-j4/0 landmark_frames=16
+STAGE5C_HEIGHT bnb 砍5 frames=16 idle=116.043956043956 low=116.703296703297 high=116.703296703297 drift=0.00568181818182 atlas=stage5c/E-bnb-j5/0 landmark_frames=16
+STAGE5C_HEIGHT bnb 砍6 frames=16 idle=116.043956043956 low=116.703296703297 high=116.703296703297 drift=0.00568181818182 atlas=stage5c/E-bnb-j6/0 landmark_frames=16
+STAGE5C_HEIGHT_EXTENDED bnb 击飞 frames=7 idle=116.043956043956 low=117.362637362637 high=117.362637362637 drift=0.01136363636364 atlas=stage5c/E-bnb-hit/6 landmark_frames=7
+STAGE5C_HEIGHT_EXTENDED bnb 瞬步 frames=2 idle=116.043956043956 low=117.362637362637 high=117.362637362637 drift=0.01136363636364 atlas=stage5c/E-bnb-air/12 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED bnb 防御 frames=4 idle=116.043956043956 low=117.362637362637 high=117.362637362637 drift=0.01136363636364 atlas=stage5c/E-bnb-guard-body/0 landmark_frames=4
+STAGE5C_HEIGHT_EXTENDED bnb 跳砍 frames=16 idle=116.043956043956 low=116.703296703297 high=116.703296703297 drift=0.00568181818182 atlas=stage5c/E-bnb-kj/0 landmark_frames=16
+STAGE5C_HEIGHT_EXTENDED bnb 砍技1 frames=16 idle=116.043956043956 low=116.703296703297 high=116.703296703297 drift=0.00568181818182 atlas=stage5c/E-bnb-kj/0 landmark_frames=16
+STAGE5C_HEIGHT_EXTENDED bnb 砍技2 frames=16 idle=116.043956043956 low=116.043956043956 high=116.043956043956 drift=0.0 atlas=stage5c/E-bnb-jk-body/0 landmark_frames=16
+STAGE5C_HEIGHT_EXTENDED bnb 背身 frames=9 idle=116.043956043956 low=117.362637362637 high=117.362637362637 drift=0.01136363636364 atlas=stage5c/E-bnb-guard-body/0 landmark_frames=9
+STAGE5C_HEIGHT bnb2 站立 frames=14 idle=122.327868852459 low=122.327868852459 high=122.327868852459 drift=0.0 atlas=stage5c/E-bnb2-idle/0 landmark_frames=14
+STAGE5C_HEIGHT bnb2 跳 frames=6 idle=122.327868852459 low=122.327868852459 high=122.327868852459 drift=0.0 atlas=stage5c/E-bnb2-air/2 landmark_frames=6
+STAGE5C_HEIGHT bnb2 被打 frames=6 idle=122.327868852459 low=122.327868852459 high=122.327868852459 drift=0.0 atlas=stage5c/E-bnb2-hit/0 landmark_frames=6
+STAGE5C_HEIGHT bnb2 砍1 frames=16 idle=122.327868852459 low=123.0 high=123.0 drift=0.00549450549451 atlas=stage5c/E-bnb2-j1/0 landmark_frames=16
+STAGE5C_HEIGHT bnb2 砍2 frames=16 idle=122.327868852459 low=123.0 high=123.0 drift=0.00549450549451 atlas=stage5c/E-bnb2-j2/0 landmark_frames=16
+STAGE5C_HEIGHT bnb2 砍3 frames=16 idle=122.327868852459 low=123.0 high=123.0 drift=0.00549450549451 atlas=stage5c/E-bnb2-j3/0 landmark_frames=16
+STAGE5C_HEIGHT bnb2 砍4 frames=16 idle=122.327868852459 low=123.0 high=123.0 drift=0.00549450549451 atlas=stage5c/E-bnb2-j4/0 landmark_frames=16
+STAGE5C_HEIGHT bnb2 砍5 frames=16 idle=122.327868852459 low=123.0 high=123.0 drift=0.00549450549451 atlas=stage5c/E-bnb2-j5/0 landmark_frames=16
+STAGE5C_HEIGHT bnb2 砍6 frames=16 idle=122.327868852459 low=123.0 high=123.0 drift=0.00549450549451 atlas=stage5c/E-bnb2-j6/0 landmark_frames=16
+STAGE5C_HEIGHT_EXTENDED bnb2 击飞 frames=7 idle=122.327868852459 low=122.327868852459 high=122.327868852459 drift=0.0 atlas=stage5c/E-bnb2-hit/6 landmark_frames=7
+STAGE5C_HEIGHT_EXTENDED bnb2 瞬步 frames=2 idle=122.327868852459 low=122.327868852459 high=122.327868852459 drift=0.0 atlas=stage5c/E-bnb2-air/12 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED bnb2 防御 frames=4 idle=122.327868852459 low=122.327868852459 high=122.327868852459 drift=0.0 atlas=stage5c/E-bnb2-guard-body/0 landmark_frames=4
+STAGE5C_HEIGHT_EXTENDED bnb2 跳砍 frames=2 idle=122.327868852459 low=122.327868852459 high=122.327868852459 drift=0.0 atlas=stage5c/E-bnb2-air/14 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED bnb2 砍技1 frames=2 idle=122.327868852459 low=122.327868852459 high=122.327868852459 drift=0.0 atlas=stage5c/E-bnb2-air/14 landmark_frames=2
+STAGE5C_HEIGHT_EXTENDED bnb2 砍技2 frames=16 idle=122.327868852459 low=123.0 high=123.0 drift=0.00549450549451 atlas=stage5c/E-bnb2-j4/0 landmark_frames=16
+STAGE5C_HEIGHT_EXTENDED bnb2 背身 frames=12 idle=122.327868852459 low=122.327868852459 high=122.327868852459 drift=0.0 atlas=stage5c/E-bnb2-guard-body/0 landmark_frames=12
+STAGE5C_REALHEIGHT fy chain_frames=159 standing_atlas=stage4b/E-fy-idle/5 standing_px=89 baseline=120.0 startup_max=1.0227 at=砍5/tick1/cell3/stage5c/E-fy-j5 chain_max=1.1818 at=砍5/tick9/cell9/stage5c/E-fy-j5
+STAGE5C_REALHEIGHT fy2 chain_frames=159 standing_atlas=stage4b/E-fy2-idle/5 standing_px=88 baseline=120.0 startup_max=1.0511 at=砍5/tick0/cell2/stage5c/E-fy2-j5 chain_max=1.2159 at=砍5/tick10/cell10/stage5c/E-fy2-j5
+STAGE5C_REALHEIGHT lg chain_frames=159 standing_atlas=stage4b/E-lg-idle/5 standing_px=101 baseline=122.0 startup_max=1.2486 at=砍5/tick1/cell3/stage5c/E-lg-j5 chain_max=1.326 at=砍2/tick7/cell10/stage5c/E-lg-j2
+STAGE5C_REALHEIGHT lg2 chain_frames=159 standing_atlas=stage4b/E-lg2-idle/5 standing_px=102 baseline=122.0 startup_max=1.006 at=砍2/tick0/cell2/stage5c/E-lg2-j2 chain_max=1.006 at=砍1/tick0/cell0/stage5c/E-lg2-j1
+STAGE5C_REALHEIGHT lg3 chain_frames=159 standing_atlas=stage4b/E-lg3-idle/5 standing_px=102 baseline=122.0 startup_max=1.0183 at=砍4/tick0/cell2/stage5c/E-lg3-j4 chain_max=1.0732 at=砍4/tick11/cell12/stage5c/E-lg3-j4
+STAGE5C_REALHEIGHT bnb chain_frames=138 standing_atlas=stage5c/E-bnb-idle/13 standing_px=192 baseline=120.66 startup_max=0.9563 at=砍2/tick0/cell2/stage5c/E-bnb-j2 chain_max=1.0656 at=砍6/tick12/cell6/stage5c/E-bnb-j6
+STAGE5C_REALHEIGHT bnb2 chain_frames=180 standing_atlas=stage5c/E-bnb2-idle/13 standing_px=183 baseline=123.0 startup_max=1.1257 at=砍5/tick0/cell2/stage5c/E-bnb2-j5 chain_max=1.2623 at=砍2/tick8/cell7/stage5c/E-bnb2-j2
+STAGE5C_REALHEIGHT_PASS 7/7
+STAGE5C_CAMERA_EDGE_PASS sep900_scr=41.5/716.5 sep1202_dev=0.0 zoom=0.75
+STAGE5C_REALHEIGHT_EXTENDED fy/击飞 max_ratio=0.9545 at=tick0/cell6/stage5c/E-fy-hit
+STAGE5C_REALHEIGHT_EXTENDED fy/砍技2 max_ratio=1.0471 at=tick9/cell6/stage3b/fy-directionals
+STAGE5C_REALHEIGHT_EXTENDED fy2/击飞 max_ratio=0.7784 at=tick5/cell9/stage5c/E-fy2-hit
+STAGE5C_REALHEIGHT_EXTENDED fy2/砍技2 max_ratio=1.1798 at=tick17/cell6/stage3c/C-fy2-s1
+STAGE5C_REALHEIGHT_EXTENDED lg/击飞 max_ratio=0.9448 at=tick0/cell6/stage5c/E-lg-hit
+STAGE5C_REALHEIGHT_EXTENDED lg/砍技2 max_ratio=1.0247 at=tick9/cell6/stage3b/lg-directionals
+STAGE5C_REALHEIGHT_EXTENDED lg2/击飞 max_ratio=0.8785 at=tick5/cell9/stage5c/E-lg2-hit
+STAGE5C_REALHEIGHT_EXTENDED lg2/砍技2 max_ratio=1.0198 at=tick17/cell6/stage3c/C-lg2-s1
+STAGE5C_REALHEIGHT_EXTENDED lg3/击飞 max_ratio=0.8444 at=tick5/cell9/stage5c/E-lg3-hit
+STAGE5C_REALHEIGHT_EXTENDED lg3/砍技2 max_ratio=1.0189 at=tick17/cell6/stage3c/C-lg3-s1
+STAGE5C_REALHEIGHT_EXTENDED bnb/击飞 max_ratio=0.8977 at=tick2/cell7/stage5c/E-bnb-hit
+STAGE5C_REALHEIGHT_EXTENDED bnb/砍技2 max_ratio=1.267 at=tick24/cell12/stage5c/E-bnb-jk-body
+STAGE5C_REALHEIGHT_EXTENDED bnb2/击飞 max_ratio=0.978 at=tick0/cell6/stage5c/E-bnb2-hit
+STAGE5C_REALHEIGHT_EXTENDED bnb2/砍技2 max_ratio=1.2198 at=tick18/cell7/stage5c/E-bnb2-j4
+STAGE5C_SCALE_PASS 63/63
+STAGE5C_SCALE_EXTENDED_PASS 49/49

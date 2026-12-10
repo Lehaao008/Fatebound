@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+STAGE13_HP [1000, 2000, 3000, 5000] both modes; stored 500%
+STAGE13_QI clean=(8.5, 4.0) blocked=(3.0, 4.0) passive=0.0 super_caster=0.0
+STAGE13_QI six-hit FY=64.6
+STAGE13_PCM ice_slash low_min=63.51% peak=0.7600 tonal_max=0ms
+STAGE13_PCM ice_heavy low_min=88.11% peak=0.7600 tonal_max=0ms
+STAGE13_PCM ice_bolt low_min=73.13% peak=0.7600 tonal_max=0ms
+STAGE13_PCM ice_beam low_min=72.32% peak=0.7600 tonal_max=0ms
+STAGE13_PCM ice_mist low_min=35.66% peak=0.7600 tonal_max=0ms
+STAGE13_PCM ice_vortex low_min=71.04% peak=0.7600 tonal_max=0ms
+STAGE13_PCM ice_swordwave low_min=82.82% peak=0.7600 tonal_max=0ms
+STAGE13_PCM ice_columns low_min=94.85% peak=0.7600 tonal_max=0ms
+STAGE13_PCM ice_freeze low_min=71.18% peak=0.7600 tonal_max=0ms
+STAGE13_PCM ice_shatter low_min=84.56% peak=0.7600 tonal_max=0ms
+STAGE13_PCM ice_awaken low_min=79.30% peak=0.7600 tonal_max=0ms
+STAGE13_PCM ice_burial low_min=91.52% peak=0.7600 tonal_max=0ms
+STAGE13_RANGED gap=0.0 route_mask=63 combo=11 damage=190.62 qi=56.916 waves={ "砍1": 1, "砍2": 2, "砍3": 2, "砍4": 2, "砍5": 1, "砍6": 3 } shatters=1
+STAGE13_RANGED gap=80.0 route_mask=63 combo=11 damage=190.62 qi=56.916 waves={ "砍1": 1, "砍2": 2, "砍3": 2, "砍4": 2, "砍5": 1, "砍6": 3 } shatters=1
+STAGE13_RANGED gap=180.0 route_mask=63 combo=12 damage=191.373 qi=60.3585 waves={ "砍1": 1, "砍2": 2, "砍3": 3, "砍4": 2, "砍5": 1, "砍6": 3 } shatters=1
+STAGE13_RANGED gap=220.0 route_mask=63 combo=11 damage=186.36 qi=56.916 waves={ "砍1": 1, "砍2": 2, "砍3": 2, "砍4": 2, "砍5": 1, "砍6": 3 } shatters=1
+STAGE13_RANGED gap=250.0 route_mask=63 combo=11 damage=186.36 qi=56.916 waves={ "砍1": 1, "砍2": 2, "砍3": 2, "砍4": 2, "砍5": 1, "砍6": 3 } shatters=1
+STAGE13_RANGED gap=280.0 route_mask=63 combo=11 damage=186.36 qi=56.916 waves={ "砍1": 1, "砍2": 2, "砍3": 2, "砍4": 2, "砍5": 1, "砍6": 3 } shatters=1
+STAGE13_OVERHAUL_PASS

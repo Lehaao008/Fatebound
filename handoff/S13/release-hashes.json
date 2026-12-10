@@ -1,0 +1,18 @@
+{
+  "branch": "s13/overhaul-rc",
+  "source_commit": "60e04331399b86f7fab644d3540ea8773da7ef4f",
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "renderer": "gl_compatibility",
+  "artifacts": {
+    "FateCourtDuel.exe": {
+      "path": "build/Stage13-Windows/FateCourtDuel.exe",
+      "sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
+      "bytes": 109268480
+    },
+    "FateCourtDuel.pck": {
+      "path": "build/Stage13-Windows/FateCourtDuel.pck",
+      "sha256": "5c404a104c8a2d02e7da900e563723f806499c17a2c5a83bb85a155191075a88",
+      "bytes": 189320400
+    }
+  }
+}

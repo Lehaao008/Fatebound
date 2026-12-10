@@ -1,0 +1,55 @@
+[01/15] PASS 全部 48 张 Stage 5B PNG + 54 张 Stage 5C PNG（共 102 张）存在且为原生 256x256 / 512x512，0 缺失
+  + 48/48 张 Stage 5B 和 54/54 张 Stage 5C 原生 PNG、网格与 Stage 5C 逐格锚点全部齐备
+[02/15] PASS 七形态跑步/起停转身：紧凑步幅 54~92px、下盘宽 ≥ 36px、前倾 14°~28°、接地/骨盆/换步
+  + 14 张图集共 224 格通过。S1 紧凑步幅 54~92px、下盘宽度 ≥ 36px、前倾 14°~28°、接地/骨盆/换步全绿
+[03/15] PASS 五形态 60Hz / 4Hz 六段普攻节拍与 BVN 117t 帧表
+  + fy 60Hz / 4Hz 各段均为 [15, 15, 16, 17, 18, 36]，合计 117t
+  + fy2 60Hz / 4Hz 各段均为 [15, 15, 16, 17, 18, 36]，合计 117t
+  + lg 60Hz / 4Hz 各段均为 [15, 15, 16, 17, 18, 36]，合计 117t
+  + lg2 60Hz / 4Hz 各段均为 [15, 15, 16, 17, 18, 36]，合计 117t
+  + lg3 60Hz / 4Hz 各段均为 [15, 15, 16, 17, 18, 36]，合计 117t
+[04/15] PASS Readable Skill & VFX Duration: 100气定帧 >= 28t、300气定帧 >= 46t、SI >= 90t、U bolt_speed <= 22.0
+  + scripts\battle\combat_theater.gd: 检出 100 气/300 气分级定帧 (>=28t / >=46t)
+  + fy.si: 总演出时长 98t >= 90t
+  + fy2.si: 总演出时长 110t >= 90t
+  + lg.si: 总演出时长 100t >= 90t
+  + lg2.si: 总演出时长 104t >= 90t
+  + lg3.si: 总演出时长 120t >= 90t
+  + U 飞行道具 bolt_speed 全部 <= 22.0（可读弹道通过）
+[05/15] PASS Teleport L Distance: 地面 dash >= 460px、空中 air_dash >= 420px、S+L 绕背落点距对手 >= 110px
+  + 瞬步配置校验通过: dash=480px, air_dash=440px, S+L 绕背落点间距=135px >= 110px
+[06/15] PASS Horizontal Mobility: A/D 双方向均立即转向 face 并以 >= 11.0 实际世界 px/tick 疾奔
+  + 双向疾奔移速通过: ground_velocity_world=24.0 -> 12.00 实际世界 px/tick >= 11.0
+[07/15] PASS 4400px Stage & Seamless Camera: stages.json right == 4400, pan_limit >= 1600, 零 520 缩放断崖, ground_parallax == 1.0
+  + stages.json.wangting: right=4400, pan_limit=1800（Stage5C 兼容下限 right >= 3000 / pan_limit >= 1000 已同时满足）
+  + stages.json.tianting: right=4400, pan_limit=1800（Stage5C 兼容下限 right >= 3000 / pan_limit >= 1000 已同时满足）
+  + scripts\battle\camera_rig.gd: ground_parallax=1.0 且零 width=520 缩放断崖
+  + camera_rig.gd:_clamp_camera_x 已改为对称夹取，无 a→b 覆盖式 clampf
+[08/15] PASS Clash (拼刀): 双方攻击判定框 ±3t 内碰撞触发（+12 气、10t 拼刀定帧、互推与冲击波）
+  + check_clash 接口、arena 接线与 ±3t/+12气/10t定帧仿真校验全部通过
+[09/15] PASS Guard-Crush & Wall-Bounce: 破防 42t 硬直与单连段一次墙角反弹（x=120 / 4280，4400 舞台内缩 120）确定性验证
+  + Guard-Crush (42t stun) 与 Wall-Bounce (x=120/4280, 单连段 1 次, vy=-15, 右墙内缩 120px) 校验通过
+[10/15] PASS Cast Sigil & HQ Cut-In: 施法法阵与高清切入特写正确渲染于 BlackBackView 且素材非空
+  + 4 张施法法阵/HQ Cut-In 像素非空且已全部挂接至 scripts/battle & BlackBackView
+[11/15] PASS Zero Size Drift: idle/jump/attack/hit 人物显示高度偏差 <= 5%（疾奔压低姿态豁免）
+  + 63/63 组运行时姿态通过，最大逐帧高度差 1.14%
+  + 连续六连斩真实像素高度 7/7、镜头极端间距回归均实测通过
+[12/15] PASS 180s Hard AI vs AI Stress Test + Deterministic Replay Match + Windows .pck <= 2048 MiB
+  + reports\stage6-hard-stress-180s.json: 180s (10815t) AI 压测 + 确定性回放 100% 一致
+  + build\Stage13-Windows\FateCourtDuel.pck: 180.55 MiB <= 2048.00 MiB
+[13/15] PASS 逐格头身比例与龙公紫鬃
+  + 兼容核验 10 张 E-*-air / E-*-hit 新图集（94 个横置格按实际不透明主轴放行），其中 10 张有哈希绑定目检 → 断言头宽比 ≤ 0.34，其余 0 张以「主轴连续 + 紫鬃取色」核验
+  + 测量 640/640 格，最大头宽比 0.308，阈值 0.34
+  + 480 格使用与 PNG 哈希绑定的目检头骨区域，龙公在鬃毛根部单独取色
+  + 42/42 张普攻图集的连段起手使用压身攻击格
+[14/15] PASS 无人物特效与图腾透明边缘
+  + 24 格无人物逐格目检与 PNG 哈希一致，12 格图腾外圈完全透明
+[15/15] PASS 特写层级与长招名字形边界
+  + STAGE5D_SHUNPO three real sprites / 10 ticks / 480 px, both directions
+  + STAGE5D_TACTICAL_SHUNPO cross-up, point blank, air chase, substitution and arrival cancels
+  + STAGE5D_LAUNCH_CHASE combo=2
+  + STAGE5D_ATLASES dedicated links loaded=8/8, FY2 loaded=true
+  + STAGE5D_CUTIN_PASS z=90/91/92, 480/800/1280 px, centered glyph bounds with outline
+  + STAGE5D_ENGINE_PASS
+  + 1P 默认普攻键严格锁死 KEY_J(74) [W/S/A/D/J/K/L/U/I/O]，qa-stage4 沙盒隔离生效，扫描 1 个本机存档目录零污染
+Stage 5D 门禁 15/15
