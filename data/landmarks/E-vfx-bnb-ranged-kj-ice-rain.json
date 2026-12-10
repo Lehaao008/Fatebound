@@ -1,0 +1,271 @@
+{
+  "cell": 512,
+  "frames": 12,
+  "sha256": "0d8e0256c47f2b518c332881ad9f16aac61b7f3f6e115fb65457d9df8bdc2923",
+  "landmarks": [
+    {
+      "index": 0,
+      "phase": "flight",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        189,
+        237
+      ],
+      "bbox": [
+        28,
+        20,
+        291,
+        265
+      ],
+      "sha256": "9b5aa2b1853c79d598ad950f6391532236492b1b4d6132e28970d20b9c9a8541"
+    },
+    {
+      "index": 1,
+      "phase": "flight",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        201,
+        252
+      ],
+      "bbox": [
+        40,
+        27,
+        310,
+        282
+      ],
+      "sha256": "d21ea480c0131dd223b756347609db7084b4a669bd16653675bc68f34befed40"
+    },
+    {
+      "index": 2,
+      "phase": "flight",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        212,
+        267
+      ],
+      "bbox": [
+        51,
+        33,
+        328,
+        298
+      ],
+      "sha256": "1b78a177cf70c7d9c722076f10e6e630aecfba882748ef6ba2059e94a5224135"
+    },
+    {
+      "index": 3,
+      "phase": "flight",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        223,
+        282
+      ],
+      "bbox": [
+        62,
+        39,
+        347,
+        315
+      ],
+      "sha256": "822675b3fcdc3cbf208a20fee4be466ae03a68e248596a43cfd99989ba0511fb"
+    },
+    {
+      "index": 4,
+      "phase": "flight",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        235,
+        298
+      ],
+      "bbox": [
+        74,
+        46,
+        366,
+        331
+      ],
+      "sha256": "9d1888dbecff5a23489efe67b8d88d261fd2a873b2a5dfd346e2d2ee8b3f650e"
+    },
+    {
+      "index": 5,
+      "phase": "flight",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        246,
+        313
+      ],
+      "bbox": [
+        85,
+        52,
+        385,
+        348
+      ],
+      "sha256": "92661ded5731c4f69425e16a68e9009d80bbebddd624c808f8b9a42041b52f6b"
+    },
+    {
+      "index": 6,
+      "phase": "flight",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        258,
+        328
+      ],
+      "bbox": [
+        96,
+        58,
+        404,
+        364
+      ],
+      "sha256": "e0291ecb6b87f18879cd2b1b6e63292a96d97619f73c3f3b884eb7f0a201c51d"
+    },
+    {
+      "index": 7,
+      "phase": "flight",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        269,
+        343
+      ],
+      "bbox": [
+        108,
+        65,
+        422,
+        381
+      ],
+      "sha256": "bb03d698b5c44d332c538f8878e04eb07f8c6e6c643cd53ed4d48e4bc09cdc9a"
+    },
+    {
+      "index": 8,
+      "phase": "flight",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        280,
+        358
+      ],
+      "bbox": [
+        119,
+        71,
+        441,
+        398
+      ],
+      "sha256": "b2477c65d379d05662fec3490018b8717ea5932f942927e54b6da0f4062b7b03"
+    },
+    {
+      "index": 9,
+      "phase": "flight",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        292,
+        374
+      ],
+      "bbox": [
+        131,
+        77,
+        460,
+        415
+      ],
+      "sha256": "1302ca385c89359e0659ff3cabc45b0e584f62d418e2b32b8072efcc6c4c9f76"
+    },
+    {
+      "index": 10,
+      "phase": "flight",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        303,
+        389
+      ],
+      "bbox": [
+        142,
+        84,
+        479,
+        432
+      ],
+      "sha256": "5d7fc87f88e594228174b5290a64a0859242b30ee9683a54935bdcce0c77c88c"
+    },
+    {
+      "index": 11,
+      "phase": "flight",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        314,
+        404
+      ],
+      "bbox": [
+        153,
+        90,
+        498,
+        448
+      ],
+      "sha256": "adb7f4f27e79b4bd364b0cd4d50dfc309292a3a08dd408473d85a3a2ef5ebafe"
+    }
+  ]
+}

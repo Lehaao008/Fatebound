@@ -76,12 +76,12 @@
   },
   "vfx": {
     "cast_sigil": "E-vfx-fy-cast-sigil",
-    "guard_style": "river_water_veil",
-    "parry_style": "reverse_flow_water_veil",
-    "defense_palette": { "shadow": "#162F31", "body": "#296665", "edge": "#51A995", "light": "#C5F3D1" },
+    "guard_style": "blood_ink_veil",
+    "parry_style": "reversal_ward",
+    "defense_palette": { "shadow": "#1A1216", "body": "#7E2A33", "edge": "#B0403F", "light": "#E8E2D6", "accent": "#C8A24B" },
     "atlas": "vfx_fy",
     "ultimate": "vfx_fy_ult",
-    "tint": "#97d6bf",
+    "tint": "#D8C9A8",
     "swing": "#9a3444",
     "cast": "#ccd8bc",
     "cinematic": "#d4e2d8",
@@ -115,10 +115,9 @@
       "transform": {
         "tracker": "rewind",
         "phase": 1,
-        "awakening_form": 1,
+        "awakening_form": -1,
         "awakening_style": "river",
-        "special_transform_chord": "super",
-        "manual": "river",
+        "manual": "never",
         "manual_river_frames": 360,
         "cpu_hp_threshold": 0.0,
         "revive_hp_threshold": 0.0,
@@ -159,7 +158,7 @@
         "awakened_atlas": ""
       },
       "vfx": {
-        "tint": "#97d6bf",
+        "tint": "#D8C9A8",
         "swing": "#9a3444"
       },
       "ai": {

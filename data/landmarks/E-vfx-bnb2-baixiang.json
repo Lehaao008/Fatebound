@@ -1,0 +1,271 @@
+{
+  "cell": 512,
+  "frames": 12,
+  "sha256": "f16ec15b0e74744f00e936886f5d9caa65e8876bb87ce369fc5db33761ba769c",
+  "landmarks": [
+    {
+      "index": 0,
+      "phase": "effect",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        256,
+        256
+      ],
+      "bbox": [
+        5,
+        15,
+        499,
+        483
+      ],
+      "sha256": "cfb3de510a653f5919aab319dcfe820adaf441fc34b1000c8e1e6d8e3133836a"
+    },
+    {
+      "index": 1,
+      "phase": "effect",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        256,
+        256
+      ],
+      "bbox": [
+        5,
+        15,
+        499,
+        484
+      ],
+      "sha256": "6532ead32b32ae051661cf552c64433960a388482b829d7f933b6e4bea497136"
+    },
+    {
+      "index": 2,
+      "phase": "effect",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        256,
+        256
+      ],
+      "bbox": [
+        4,
+        15,
+        499,
+        486
+      ],
+      "sha256": "f9e4aa289f83b043b8a864d6662ebcc64bc6717a44d4d3818c2174d3bb02148c"
+    },
+    {
+      "index": 3,
+      "phase": "effect",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        256,
+        256
+      ],
+      "bbox": [
+        4,
+        15,
+        499,
+        487
+      ],
+      "sha256": "e4be1c0721302cc678afccc000c39e979021825f19ddd98db9620f6e64070e1e"
+    },
+    {
+      "index": 4,
+      "phase": "effect",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        256,
+        256
+      ],
+      "bbox": [
+        0,
+        17,
+        503,
+        489
+      ],
+      "sha256": "08cfd2fb61b00ebe92f532a86a90e4a9d4b17c99e227628b46064bc7bf6de2cb"
+    },
+    {
+      "index": 5,
+      "phase": "effect",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        256,
+        256
+      ],
+      "bbox": [
+        0,
+        17,
+        503,
+        489
+      ],
+      "sha256": "b2120878f9dcdb8e5c0a310e8171847d3af39033ad3fe4f43b3a527e0f2c8a25"
+    },
+    {
+      "index": 6,
+      "phase": "effect",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        256,
+        256
+      ],
+      "bbox": [
+        0,
+        33,
+        503,
+        490
+      ],
+      "sha256": "6f1766726acabf2f7db2b46e700dfc2c319b324fd63c22514a4fb2f5e7039c3a"
+    },
+    {
+      "index": 7,
+      "phase": "effect",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        256,
+        256
+      ],
+      "bbox": [
+        0,
+        33,
+        503,
+        491
+      ],
+      "sha256": "25ad365bd70c8a9228b80ccbdb60452b370a11745a33a86f7db49540e6b7aeeb"
+    },
+    {
+      "index": 8,
+      "phase": "effect",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        256,
+        256
+      ],
+      "bbox": [
+        0,
+        41,
+        503,
+        494
+      ],
+      "sha256": "2e0e1c977744184d8cff5276bda0cae7cdd3d3291af5f4e7aceced0808efbf40"
+    },
+    {
+      "index": 9,
+      "phase": "effect",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        256,
+        256
+      ],
+      "bbox": [
+        0,
+        41,
+        503,
+        492
+      ],
+      "sha256": "997dda8ca86aba18cc21d520a80cf00356049dda15a7257f5d98b68b8776053a"
+    },
+    {
+      "index": 10,
+      "phase": "effect",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        256,
+        256
+      ],
+      "bbox": [
+        0,
+        40,
+        503,
+        512
+      ],
+      "sha256": "71b895a0113dfe8ea67b2554240cfce25b4f8a7f4ecc722a2f4e425b8a290af5"
+    },
+    {
+      "index": 11,
+      "phase": "effect",
+      "root": [
+        256,
+        256
+      ],
+      "head": null,
+      "torso": null,
+      "foot": null,
+      "weapon_tip": [
+        253,
+        256
+      ],
+      "bbox": [
+        0,
+        40,
+        512,
+        510
+      ],
+      "sha256": "14987c9e5338d8582a9011ca2a7cb8af27470315ecb9b3f3831b5bb130e1bdc1"
+    }
+  ]
+}

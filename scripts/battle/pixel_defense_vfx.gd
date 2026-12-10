@@ -2,12 +2,14 @@ extends RefCounted
 ## Screen-space pixel silhouettes for defensive qi and reflected force.
 const HEAD := preload("res://assets/sprites/enhanced/S10-dragon-qi-head.png")
 const PALETTE_DRAGON := [Color("#271936"), Color("#624275"), Color("#BA814B"), Color("#FFE09A")]
-const PALETTE_RIVER := [Color("#162F31"), Color("#296665"), Color("#51A995"), Color("#C5F3D1")]
+const BLOOD_INK := preload("res://assets/sprites/enhanced/E-vfx-fy-blood-ink-guard.png")
+const PALETTE_BLOOD := [Color("#1A1216"), Color("#7E2A33"), Color("#B0403F"), Color("#E8E2D6")]
+const BLOOD_ACCENT := Color("#C8A24B")
 static var _stamps: Dictionary = {}
 const PALETTE_INK := [Color("#292529"), Color("#5A4842"), Color("#A87952"), Color("#E9C993")]
 
 static func colors(config: Dictionary, dragon: bool) -> Array[Color]:
-	var fallback: Array = PALETTE_DRAGON if dragon else (PALETTE_RIVER if config.has("guard_style") else PALETTE_INK)
+	var fallback: Array = PALETTE_DRAGON if dragon else (PALETTE_BLOOD if config.get("guard_style") == "blood_ink_veil" else PALETTE_INK)
 	var palette: Dictionary = config.get("defense_palette", {})
 	var out: Array[Color] = []
 	for i in 4:
@@ -18,7 +20,7 @@ static func guard(canvas: CanvasItem, center: Vector2, scale: float, face: int, 
 	var unit := maxf(1.0, 2.0 * scale)
 	var dragon := style == "dragon_qi_barrier"
 	if style in ["frost", "baixiang"]:
-		_ice_wall(canvas, center, unit, face, tick, front, cols, strength, meter, style == "baixiang")
+		_ice_wall(canvas, center, unit, face, front, cols, strength, meter, style == "baixiang")
 		return
 	if not front:
 		var back := Vector2(-30, 22) * Vector2(face, 1)
@@ -32,13 +34,20 @@ static func guard(canvas: CanvasItem, center: Vector2, scale: float, face: int, 
 				if meter < 0.35 and (row + band * 3) % 5 == 0:
 					continue
 				var scale_pos := Vector2(x + float(band * 5 - 8), y + (float(band % 2) - 0.5) * 4.0)
-				_scale(canvas, center, unit, face, scale_pos, cols, strength * (0.92 - band * 0.12), posmod(row - tick / 5, 9) == 0)
+				_scale(canvas, center, unit, face, scale_pos, cols, strength * (0.92 - band * 0.12), row in [0, 4, 8] and band == 2)
 		var spine: Array[Vector2] = [Vector2(-18, 24), Vector2(-8, 26), Vector2(8, 22), Vector2(21, 13), Vector2(25, 1), Vector2(22, -11), Vector2(14, -20), Vector2(13, -25), Vector2(20, -33)]
 		_stroke(canvas, center, unit, face, spine, cols[0], 4.0, strength)
 		_stroke(canvas, center, unit, face, spine, cols[2], 1.5, strength)
 		_head(canvas, center + Vector2(20.0 * face, -32.0) * unit, unit * 0.62, face, strength * 0.92)
+	elif style == "blood_ink_veil":
+		_draw_blood_atlas(canvas, center, unit, face, 3, strength)
+		for i in 7:
+			var u := fposmod(float(i) / 7.0 + float(tick) / 112.0, 1.0)
+			var p := center + Vector2(face * (18 + i % 4 * 6), 31.0 - u * 66.0) * unit
+			var tint := BLOOD_ACCENT if i == 0 else cols[2]
+			canvas.draw_rect(Rect2(p.round(), Vector2(2, 1) * unit), Color(tint, sin(u * PI) * strength * 0.48))
 	else:
-		_water(canvas, center, unit, face, fmod(float(tick), 30.0) / 30.0, cols, strength, false)
+		_ink_edge(canvas, center, unit, face, cols, strength)
 
 static func parry(canvas: CanvasItem, center: Vector2, scale: float, face: int, t: float, config: Dictionary) -> void:
 	var dragon := str(config.get("parry_style", "")) == "dragon_scale_qi_wall"
@@ -47,20 +56,26 @@ static func parry(canvas: CanvasItem, center: Vector2, scale: float, face: int, 
 	var opacity := 1.0 - smoothstep(0.38, 1.0, t)
 	var unit := maxf(1.0, 2.0 * scale)
 	if config.get("parry_style", "") == "frost_mirror":
-		_ice_wall(canvas, center + Vector2(24.0 * e * face, 0.0) * unit, unit * (1.0 + e * 0.44), face, roundi(t * 24.0), true, cols, opacity, 1.0 - t, str(config.get("guard_style")) == "baixiang")
+		_ice_wall(canvas, center + Vector2(24.0 * e * face, 0.0) * unit, unit * (1.0 + e * 0.44), face, true, cols, opacity, 1.0 - t, str(config.get("guard_style")) == "baixiang")
 	elif dragon:
 		var p := center + Vector2((3.0 + 45.0 * e) * face, -9.0 - 7.0 * e) * unit
 		for n in 8:
 			var offset := Vector2(-7.0 * n, sin(n * 0.67 + e * 3.0) * (5.0 + n * 1.6))
 			_scale(canvas, p, unit * 1.4, face, offset, cols, opacity * (1.0 - n * 0.09), n % 2 == 0)
 		_head(canvas, p, unit * (1.12 + 0.25 * e), face, opacity)
+	elif config.get("parry_style", "") == "reversal_ward":
+		var point := center + Vector2((8.0 + 17.0 * e) * face, 0) * unit
+		_draw_blood_atlas(canvas, point, unit * (1.0 + e * 0.46), face, 6 + mini(5, int(t * 6.0)), opacity)
+		var cross := [Vector2(9, 6), Vector2(28, 0), Vector2(45, 3) + e * Vector2(15, 0)]
+		_stroke(canvas, point, unit, face, cross, cols[2], 5.0, opacity)
+		_stroke(canvas, point, unit, face, cross, cols[3], 1.0, opacity)
 	else:
-		_water(canvas, center + Vector2(35.0 * e * face, 0.0) * unit, unit * (1.02 + e * 0.55), face, t, cols, opacity, true)
+		_ink_edge(canvas, center, unit * (1.0 + e * 0.55), face, cols, opacity)
 	splinters(canvas, center, scale, face, t, cols, true)
 
 static func crack(canvas: CanvasItem, center: Vector2, scale: float, face: int, t: float, config: Dictionary) -> void:
 	var unit := maxf(1.0, scale * 2.0)
-	var cols := colors(config, true)
+	var cols := colors(config, config.get("guard_style") == "dragon_qi_barrier")
 	var opacity := 1.0 - smoothstep(0.25, 0.92, t)
 	var fissure := [Vector2(-15, 3), Vector2(-5, 1), Vector2(2, 2), Vector2(10, -4), Vector2(18, -3), Vector2(28, -7)]
 	_stroke(canvas, center, unit, face, fissure, cols[0], 3.0, opacity)
@@ -76,7 +91,7 @@ static func splinters(canvas: CanvasItem, center: Vector2, scale: float, face: i
 		var len := maxf(3.0, (5.0 + float(i % 3) * 2.0) * opacity)
 		_poly(canvas, center, unit, face, [p, p + Vector2(len, -2), p + Vector2(len * 0.6, 1), p + Vector2(0, 2)], cols[2 + i % 2], opacity)
 
-static func _ice_wall(canvas: CanvasItem, center: Vector2, unit: float, face: int, tick: int, front: bool, cols: Array[Color], opacity: float, meter: float, serpent: bool) -> void:
+static func _ice_wall(canvas: CanvasItem, center: Vector2, unit: float, face: int, front: bool, cols: Array[Color], opacity: float, meter: float, serpent: bool) -> void:
 	var side := 1.0 if front else -1.0
 	for i in 11:
 		if meter < 0.32 and i % 4 == 0:
@@ -89,27 +104,26 @@ static func _ice_wall(canvas: CanvasItem, center: Vector2, unit: float, face: in
 		var inner := Vector2(x - side * 7.0, y + 3.0)
 		_poly(canvas, center, unit, face, [crest, edge, foot, inner], cols[0], opacity * 0.9)
 		_poly(canvas, center, unit, face, [crest, edge, foot, Vector2(x + side * 2.0, y)], cols[2], opacity * 0.78)
-		_stroke(canvas, center, unit, face, [crest, Vector2(x, y + 1.0), foot], cols[3], 1.0, opacity * (1.0 if (tick / 4 + i) % 6 == 0 else 0.56))
+		_stroke(canvas, center, unit, face, [crest, Vector2(x, y + 1.0), foot], cols[3], 1.0, opacity * (0.94 if i % 4 == 0 else 0.62))
 	if serpent and front:
 		var trail: Array = []
 		for i in 16:
 			var u := float(i) / 15.0
-			trail.append(Vector2(16.0 + sin(u * TAU * 1.4 - tick * 0.11) * (10.0 + 6.0 * u), 32.0 - u * 66.0))
+			trail.append(Vector2(16.0 + sin(u * TAU * 1.4) * (10.0 + 6.0 * u), 32.0 - u * 66.0))
 		_stroke(canvas, center, unit, face, trail, cols[3], 2.0, opacity)
 		_stroke(canvas, center, unit, face, trail.slice(11), Color("#db525c"), 1.0, opacity)
 
-static func _water(canvas: CanvasItem, center: Vector2, unit: float, face: int, phase: float, cols: Array[Color], strength: float, reflected: bool) -> void:
-	for n in 3:
-		var x := 14.0 + n * 5.0
-		var shift := sin(phase * TAU + n) * 3.0
-		var path: Array[Vector2] = [Vector2(x - 16, 32), Vector2(x - 7, 30), Vector2(x + 3, 20), Vector2(x + 8, 7), Vector2(x + 6, -5), Vector2(x + shift, -17), Vector2(x + 4, -28), Vector2(x + 13, -31), Vector2(x + 18, -25), Vector2(x + 14, -18)]
-		_stroke(canvas, center, unit, face, path, cols[0], 4.0, strength * 0.72)
-		_stroke(canvas, center, unit, face, path, cols[1 + n % 2], 2.0, strength)
-		_stroke(canvas, center, unit, face, path.slice(6), cols[3], 1.0, strength)
-	if reflected:
-		for n in 4:
-			var p := Vector2(10.0 + n * 5.0, -18.0 + n * 11.0)
-			_poly(canvas, center, unit, face, [p, p + Vector2(25, -4), p + Vector2(47 + 4 * n, -2), p + Vector2(18, 3)], cols[2 + n % 2], strength)
+static func _draw_blood_atlas(canvas: CanvasItem, center: Vector2, unit: float, face: int, cell: int, opacity: float) -> void:
+	var crop := Rect2(Vector2(cell % 4, floori(cell / 4.0)) * 512.0, Vector2(512, 512))
+	var size := Vector2(126, 126) * unit
+	canvas.draw_set_transform(center.round(), 0.0, Vector2(face, 1))
+	canvas.draw_texture_rect_region(BLOOD_INK, Rect2(-size * 0.5, size), crop, Color(1, 1, 1, opacity))
+	canvas.draw_set_transform(Vector2.ZERO)
+
+static func _ink_edge(canvas: CanvasItem, center: Vector2, unit: float, face: int, cols: Array[Color], opacity: float) -> void:
+	var edge := [Vector2(9, 32), Vector2(25, 17), Vector2(30, -12), Vector2(15, -33)]
+	_stroke(canvas, center, unit, face, edge, cols[0], 5.0, opacity)
+	_stroke(canvas, center, unit, face, edge, cols[2], 2.0, opacity)
 
 static func _scale(canvas: CanvasItem, center: Vector2, unit: float, face: int, at: Vector2, cols: Array[Color], opacity: float, glint: bool) -> void:
 	_poly(canvas, center, unit, face, [at + Vector2(-5, -3), at + Vector2(3, -5), at + Vector2(7, -1), at + Vector2(3, 2), at + Vector2(-4, 3), at + Vector2(-6, 1)], cols[0], opacity)
