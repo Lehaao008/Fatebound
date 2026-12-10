@@ -1805,7 +1805,7 @@ func normal_reach_box(f,slot):
 	var range_idx: int = clampi(int(slot.right(1)) - 1, 0, f.movement.normal_ranges.size() - 1)
 	var base_reach: float = float(f.move.get("reach", f.movement.normal_ranges[range_idx]))
 	var reach: float = base_reach * reach_scale
-	if f.movement.get("stage5c", false):
+	if f.movement.get("stage5c", false) and f.profile_id != "bnb2":
 		var contact_range: float = (Fighter.NORMAL_FIRST_CONTACT_RANGE if slot == "砍1" else Fighter.NORMAL_FOLLOW_CONTACT_RANGE) * reach_scale
 		# The strike stops at the leading side of the target's torso, scaled by form normal_reach_scale.
 		reach = minf(reach, contact_range - 24.0)
@@ -1902,7 +1902,7 @@ func resolve_strike(a,b):
 		var last_active: int = int(a.move.hit_frames[0])+normal_active_length(a)-1
 		var reach_scale: float = a.get_normal_reach_scale()
 		var contact_range: float = (Fighter.NORMAL_FIRST_CONTACT_RANGE if slot == "砍1" else Fighter.NORMAL_FOLLOW_CONTACT_RANGE) * reach_scale
-		var out_of_range: bool = a.movement.get("stage5c", false) and absf(b.x - a.x) > contact_range
+		var out_of_range: bool = a.movement.get("stage5c", false) and a.profile_id != "bnb2" and absf(b.x - a.x) > contact_range
 		if out_of_range or not strike.intersects(torso_box(b)):
 			if a.elapsed+1==last_active:stage4b_normal_contact(a,"whiff")
 			return
@@ -2408,6 +2408,9 @@ func spawn_ranged_normal(side: int, a, b) -> void:
 	if index < 0 or (mode_id == "pierce_wheel" and index > 0):
 		return
 	var direction: int = a.face
+	var point_blank: bool = mode_id != "air_fan" and absf(b.x - a.x) <= float(move.get("reach", 0.0))
+	if point_blank and (b.x - a.x) * direction < 0.0:
+		direction = -direction
 	var reach: float = float(move.get("projectile_range", move.get("reach", 240.0)))
 	var speed: float = maxf(1.0, absf(float(move.get("projectile_speed", 52.0))))
 	var extent := ranged_box(move.get("projectile_box", move.get("projectile_extent")), Vector2(46, 30))
@@ -2424,6 +2427,8 @@ func spawn_ranged_normal(side: int, a, b) -> void:
 		"hit_index": a.get_normal_slots().find(slot), "frost_stacks": int(move.get("frost_stacks", 0)),
 		"freeze_ticks": int(move.get("freeze_ticks", 0)),
 	}
+	if slot in Fighter.NORMAL_SLOTS and move.has("attack_qi_scale"):
+		hit["attack_qi_scale"] = float(move.attack_qi_scale)
 	var kind: String = str(move.get("effect_kind", ""))
 	var atlas: String = str(move.get("effect_atlas", ""))
 	var extra := {
@@ -2432,6 +2437,9 @@ func spawn_ranged_normal(side: int, a, b) -> void:
 		"travel_limit": reach, "cast_x": a.x,
 	}
 	var gap: float = (b.x - a.x) * direction
+	if point_blank:
+		# At point-blank the frost starts inside the caster's guard, before the forward emitter.
+		origin.x = a.x
 	match mode_id:
 		"ground_chain":
 			var offsets: Array = move.get("chain_offsets", [180, 260, 340])
@@ -2440,7 +2448,7 @@ func spawn_ranged_normal(side: int, a, b) -> void:
 			extent = ranged_box(move.get("zone_box"), Vector2(44, 70))
 			var distance: float = float(offsets[index])
 			# Spikes retain their staggered positions and can catch a nearby opponent.
-			distance = clampf(gap, maxf(20.0, distance - 100.0), distance + 45.0)
+			distance = clampf(gap, maxf(0.0, distance - 110.0), distance + 45.0)
 			origin = Vector2(a.x + distance * direction, -extent.y * 0.5)
 			velocity = Vector2.ZERO
 			life = maxi(1, int(move.get("zone_active_ticks", 4)))
@@ -2450,12 +2458,12 @@ func spawn_ranged_normal(side: int, a, b) -> void:
 			var target_x: float = b.x
 			if mode_id == "sword_rain":
 				if index == 0:
-					ranged_rain_locks[side] = {"cast": a.cast_serial, "x": b.x} if gap >= min_range and gap <= max_range else {}
+					ranged_rain_locks[side] = {"cast": a.cast_serial, "x": b.x} if point_blank or (gap >= min_range and gap <= max_range) else {}
 				var lock: Dictionary = ranged_rain_locks[side]
 				if lock.get("cast", -1) != a.cast_serial:
 					return
 				target_x = float(lock.x)
-			elif gap < min_range or gap > max_range:
+			elif not point_blank and (gap < min_range or gap > max_range):
 				return
 			extent = ranged_box(move.get("zone_box"), Vector2(50, 110) if mode_id == "target_pillar" else Vector2(90, 60))
 			origin = Vector2(target_x, b.y - extent.y * 0.5)
@@ -2473,7 +2481,7 @@ func spawn_ranged_normal(side: int, a, b) -> void:
 				hit["combo_peak"] = true
 		"pierce_wheel":
 			extra["max_hits"] = maxi(1, int(move.get("max_hits", 2)))
-			extra["rehit_delay"] = maxi(4, int(move.get("rehit_delay", int(ticks[1]) - int(ticks[0]) if ticks.size() > 1 else 5)))
+			extra["rehit_delay"] = maxi(1, int(move.get("hit_interval", 5)))
 			# Leave enough lifetime for the second edge of the wheel after contact.
 			life += int(extra.rehit_delay)
 		"air_fan":

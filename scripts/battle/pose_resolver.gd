@@ -578,7 +578,9 @@ func native_manifest_pose(f, victory: bool) -> Dictionary:
 			cell = f.locomotion.run_cell(f, atlas.size(), f.get_walk_distance())
 		"guard":
 			if f.action == "防御恢复":
-				cell = clampi(f.guard_release_cell - int(f.animation_step / 3), 0, atlas.size() - 1)
+				cell = clampi(f.guard_release_cell - int(f.animation_step / 3), 0, mini(3, atlas.size() - 1))
+			elif f.action == "防御":
+				cell = mini(int(f.animation_step / 4), mini(3, atlas.size() - 1))
 			else:
 				cell = mini(int(f.animation_step / 4), atlas.size() - 1)
 		"intro":

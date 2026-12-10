@@ -1883,7 +1883,8 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	if clean_hit:
 		gain_hurt_qi(damage)
 		if allow_atk_qi:
-			var atk_gain := minf(float(atk_qe["hit_cap"]), float(atk_qe["hit_base"]) + qi_power * float(atk_qe["hit_per_power"]))
+			var qi_scale := float(h.get("attack_qi_scale", 1.0))
+			var atk_gain := minf(float(atk_qe["hit_cap"]), float(atk_qe["hit_base"]) + qi_power * float(atk_qe["hit_per_power"]) * qi_scale)
 			source.qi = minf(float(atk_qe["max_qi"]), source.qi + atk_gain)
 	else:
 		var def_gain := minf(float(qe["block_def_cap"]), float(qe["block_def_base"]) + qi_power * float(qe["block_def_per_power"]))

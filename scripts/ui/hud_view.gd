@@ -110,11 +110,11 @@ func draw_foreground(canvas: CanvasItem, arena, router) -> void:
 		var char_name := str(f.profile.hud_theme.title)
 		P.draw_calligraphy_text(canvas, titlefont, Vector2(title_x, 20.0), char_name, align, 270.0, 18, T.TEXT_PRIMARY, 2)
 
-		# 气血百分比等宽像素读数（靠内侧，绝不与名字重叠）
-		var hp_pct := "%d%%" % clampi(roundi(float(f.hp) * 100.0 / maxf(1.0, float(f.hp_max))), 0, 100)
-		var pct_x := 462.0 if mirror else 290.0
+		# 气血以当前值和本局上限显示，百分比由血条表达。
+		var hp_readout := "%d/%d" % [maxi(0, ceili(f.hp)), roundi(f.hp_max)]
+		var pct_x := 462.0 if mirror else 260.0
 		var pct_align := HORIZONTAL_ALIGNMENT_LEFT if mirror else HORIZONTAL_ALIGNMENT_RIGHT
-		P.draw_pixel_text(canvas, mono, Vector2(pct_x, 19.0), hp_pct, pct_align, 48.0, T.FONT_SMALL, T.TEXT_SECONDARY)
+		P.draw_pixel_text(canvas, mono, Vector2(pct_x, 19.0), hp_readout, pct_align, 78.0, T.FONT_SMALL, T.TEXT_SECONDARY)
 
 		# === 7px 高清像素晶格「护体格挡槽（Guard Gauge）」 ===
 		var guard_raw = f.get("guard_meter")

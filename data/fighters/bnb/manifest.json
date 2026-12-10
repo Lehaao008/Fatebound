@@ -10,6 +10,7 @@
         "砍1": {
           "slot": "砍1",
           "move_id": "bnb.j1",
+          "attack_qi_scale": 1.35,
           "name": "挥袖寒冰飞梭",
           "style": "configured_strike",
           "effect_kind": "bnb_ranged_j1",
@@ -62,7 +63,7 @@
           ],
           "hitstop": 4,
           "projectile_speed": 26.0,
-          "projectile_range": 260.0,
+          "projectile_range": 280.0,
           "projectile_box": [
             48,
             32
@@ -71,6 +72,7 @@
         "砍2": {
           "slot": "砍2",
           "move_id": "bnb.j2",
+          "attack_qi_scale": 1.35,
           "name": "剑指双连破空冰棱",
           "style": "configured_strike",
           "effect_kind": "bnb_ranged_j2",
@@ -133,6 +135,7 @@
         "砍3": {
           "slot": "砍3",
           "move_id": "bnb.j3",
+          "attack_qi_scale": 1.35,
           "name": "踏地三连北冥冰棘",
           "style": "configured_strike",
           "effect_kind": "bnb_ranged_j3",
@@ -199,6 +202,7 @@
         "砍4": {
           "slot": "砍4",
           "move_id": "bnb.j4",
+          "attack_qi_scale": 1.35,
           "name": "凝霜锯齿寒冰飞轮",
           "style": "configured_strike",
           "effect_kind": "bnb_ranged_j4",
@@ -250,8 +254,8 @@
             9
           ],
           "hitstop": 5,
-          "projectile_speed": 15.0,
-          "projectile_range": 240.0,
+          "projectile_speed": 28.0,
+          "projectile_range": 280.0,
           "projectile_box": [
             66,
             58
@@ -262,6 +266,7 @@
         "砍5": {
           "slot": "砍5",
           "move_id": "bnb.j5",
+          "attack_qi_scale": 1.35,
           "name": "北冥擎天冰柱挑空",
           "style": "configured_strike",
           "effect_kind": "bnb_ranged_j5",
@@ -324,6 +329,7 @@
         "砍6": {
           "slot": "砍6",
           "move_id": "bnb.j6",
+          "attack_qi_scale": 1.35,
           "name": "万剑冰葬齐射碎冰",
           "style": "configured_strike",
           "effect_kind": "bnb_ranged_j6",

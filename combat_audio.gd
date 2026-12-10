@@ -148,6 +148,9 @@ func clear_events():
 	recent.clear()
 	recent_order.clear()
 
+## Supplies the exact selected source and playback parameters to offline QA capture.
+signal combat_sample_started(cue: String, stream: AudioStream, pitch: float, volume_db: float)
+
 func _acquire_voice() -> AudioStreamPlayer:
 	var voice=voices[0]
 	for candidate in voices:
@@ -188,6 +191,7 @@ func play_effect(id, identity: String=""):
 	var base_db := -4.2 if synth_bank.has(cue_id) else -4.8
 	voice.volume_db=base_db+rng.randf_range(-0.8,0.8)
 	voice.play()
+	combat_sample_started.emit(cue_id, voice.stream, voice.pitch_scale, voice.volume_db)
 	if external_ids.has(cue_id) and PUNCH_ACCENT_LAYERS.has(cue_id):
 		var accent: Array = PUNCH_ACCENT_LAYERS[cue_id]
 		var accent_id := str(accent[0])
@@ -198,6 +202,7 @@ func play_effect(id, identity: String=""):
 				layer_voice.pitch_scale=rng.randf_range(0.97,1.03)
 				layer_voice.volume_db=float(accent[1])
 				layer_voice.play()
+				combat_sample_started.emit(accent_id, layer_voice.stream, layer_voice.pitch_scale, layer_voice.volume_db)
 	log_audio("SFX",cue_id,identity)
 
 func play_bgm(cue: String, restart: bool=false):
@@ -222,6 +227,7 @@ func play_voice(id: String, duck_frames_count: int=180):
 			break
 	active.stream=voice_streams[id]
 	active.play()
+	combat_sample_started.emit(id, active.stream, active.pitch_scale, active.volume_db)
 	log_audio("Voice",id,"")
 
 func stop_voice():

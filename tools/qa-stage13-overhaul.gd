@@ -94,6 +94,9 @@ func check_economy() -> void:
 	for frame in 180:
 		step()
 	check(a.qi == 0.0 and b.qi == 0.0, "180 active ticks grant zero passive Qi")
+	for frame in 30:
+		step({}, {"left": true})
+	check(a.qi == 0.0 and b.qi == 0.0, "Movement grants zero passive Qi")
 
 	check(b.take_hit(a, {"slot": "砍1", "power": 50.0, "hitType": 1}), "Economy clean hit lands")
 	check(is_equal_approx(a.qi, 8.5) and is_equal_approx(b.qi, 4.0), "50-power clean hit grants 8.5/4.0 Qi")
@@ -110,6 +113,16 @@ func check_economy() -> void:
 	check(b.action == "防御" and b.take_hit(a, {"slot": "砍1", "power": 50.0, "hitType": 1}, true), "50-power projectile is guarded")
 	check(is_equal_approx(a.qi, 3.0) and is_equal_approx(b.qi, 4.0) and b.hp == guard_hp, "50-power guard grants 3.0/4.0 Qi with zero chip")
 	print("STAGE13_QI clean=", clean, " blocked=", Vector2(a.qi, b.qi), " passive=0.0 super_caster=0.0")
+
+	reset_pair("fy", "lg", 66.0)
+	a = arena.fighters[0]
+	for frame in 220:
+		step({"attack": true})
+		if a.normal_hits & 32:
+			break
+	check((a.normal_hits & 63) == 63 and a.qi >= 55.0 and a.qi <= 75.0,
+		"FY clean six-hit chain yields 55–75 Qi (received %.2f)" % a.qi)
+	print("STAGE13_QI six-hit FY=", a.qi)
 
 	arena.training = true
 	arena.new_round()
@@ -234,16 +247,19 @@ func check_audio() -> void:
 		print("STAGE13_PCM %s low_min=%.2f%% peak=%.4f tonal_max=%.0fms" % [cue, minimum_low * 100.0, max_peak, longest_ms])
 
 func check_guard_and_run() -> void:
-	var held_cells := {}
-	reset_pair("fy", "bnb")
-	for frame in 200:
-		step({}, {"down": true})
-		var fy = arena.fighters[0]
-		check(fy.action == "防御", "Holding S maintains guard on tick %d" % frame)
-		if frame >= 60:
-			var pose: Dictionary = arena.actor_pose(fy)
-			held_cells[pose.get("cell", -1)] = true
-	check(held_cells.size() == 1 and not held_cells.has(-1), "Held guard settles on one authored atlas cell")
+	for profile: String in ["fy", "lg", "bnb", "bnb2"]:
+		reset_pair("bnb" if profile == "bnb2" else profile, "lg")
+		var actor = arena.fighters[0]
+		if profile == "bnb2":
+			actor.set_form_index(1)
+		var held_cells := {}
+		for frame in 192:
+			step({}, {"down": true})
+			check(actor.action == "防御", "%s holds S guard on tick %d" % [profile, frame])
+			if frame >= 16:
+				var pose: Dictionary = arena.actor_pose(actor)
+				held_cells[pose.get("cell", -1)] = true
+		check(held_cells.size() == 1 and not held_cells.has(-1), "%s guard is fixed by tick 16" % profile)
 	var defense: Dictionary = arena.plugins.vfx.defense_style("fy")
 	var palette: Dictionary = defense.get("defense_palette", {})
 	check(defense.get("guard_style") == "blood_ink_veil" and defense.get("parry_style") == "reversal_ward" and not palette.is_empty(), "FY uses blood-ink guard and reversal")
@@ -292,15 +308,20 @@ func check_awaken_and_revive() -> void:
 	for frame in 40:
 		step()
 	check(fy.profile_id == "fy" and not fy.can_manual_transform(), "FY has no manual transformation path")
+	check(arena.move_list_rows(fy, 0).all(func(row): return row[2] != "主动觉醒" and row[1] != "专属觉醒"), "FY pause movelist contains no active awakening")
+	fy.hp_max = 5000.0
 	fy.hp = 0.0
 	step()
-	check(fy.profile_id == "fy2" and fy.rewound and fy.hp > 0.0, "Lethal HP triggers FY2 Spring Autumn Cicada")
+	check(fy.profile_id == "fy2" and fy.rewound and fy.hp == 2500.0, "Lethal HP at 500% triggers FY2 with 2500 HP")
 
 func check_ranged() -> void:
-	for gap: float in [80.0, 220.0, 240.0]:
+	for gap: float in [0.0, 80.0, 180.0, 220.0, 250.0, 280.0]:
 		reset_pair("bnb", "lg", gap)
 		var a = arena.fighters[0]
 		var b = arena.fighters[1]
+		if gap == 0.0:
+			a.x = a.left_edge
+			b.x = a.x
 		var hp: float = b.hp
 		var landed := {}
 		var escaped_ticks := 0
@@ -330,7 +351,8 @@ func check_ranged() -> void:
 			"BNB six clean uninterrupted routes at %.0fpx (mask=%d combo=%d escapes=%d landed=%s)" % [gap, a.normal_hits, a.max_combo, escaped_ticks, landed])
 		check(landed.get("砍2", 0) == 2 and landed.get("砍4", 0) == 2 and landed.get("砍6", 0) == 3 and launched and shatters > 0,
 			"BNB twin and wheel hits, launch and all burial waves at %.0fpx: %s launch=%s shatter=%d" % [gap, landed, launched, shatters])
-		print("STAGE13_RANGED gap=", gap, " route_mask=", a.normal_hits, " combo=", a.max_combo, " damage=", hp - b.hp, " waves=", landed, " shatters=", shatters)
+		check(a.qi >= 55.0 and a.qi <= 75.0, "BNB six-segment route yields 55–75 Qi (received %.2f)" % a.qi)
+		print("STAGE13_RANGED gap=", gap, " route_mask=", a.normal_hits, " combo=", a.max_combo, " damage=", hp - b.hp, " qi=", a.qi, " waves=", landed, " shatters=", shatters)
 
 	reset_pair("bnb", "lg", 180.0)
 	var a = arena.fighters[0]
@@ -354,7 +376,7 @@ func check_ranged() -> void:
 		step()
 	check(arena.release_events - before_fan == 3 and b.hp < hp, "Air KJ emits three real downward shots and reaches the ground target")
 
-	reset_pair("bnb", "lg", 66.0)
+	reset_pair("bnb", "lg", 124.0)
 	a = arena.fighters[0]
 	b = arena.fighters[1]
 	a.set_form_index(1)

@@ -235,7 +235,7 @@ func test_store_type_and_range_clamping() -> void:
 	expect(int(loaded["training"]["dummy_behavior"]) == 5, "dummy_behavior clamped to 5")
 	expect(int(loaded["training"]["qi_start"]) == 300, "qi_start clamped to 300")
 	expect(int(loaded["training"]["air_jumps"]) == 1, "air_jumps clamped to 1")
-	expect(int(loaded["round"]["hp"]) == 50, "round.hp clamped to 50")
+	expect(int(loaded["round"]["hp"]) == 100, "round.hp snaps to the minimum supported 100% tier")
 	expect(int(loaded["round"]["time"]) == 180, "round.time clamped to 180")
 	expect(loaded["keys"]["0"] == InputBindingsScript.DEFAULT_KEYBOARD_BINDINGS[0], "truncated 1P keys fall back to defaults")
 	expect(loaded["keys"]["1"] == InputBindingsScript.DEFAULT_KEYBOARD_BINDINGS[1], "reserved key in 2P keys falls back to defaults")
@@ -629,7 +629,7 @@ func test_end_to_end_subsystem_roundtrip() -> void:
 	ts.set_show_frame_advantage(false)
 	ts.set_distance_tier(TrainingSettingsScript.DistanceTier.FAR)
 
-	var save_res: Dictionary = store.save_from_subsystems(dc, audio, ib, ts, {"hp": 150, "time": 60, "wins": 3, "difficulty": 4})
+	var save_res: Dictionary = store.save_from_subsystems(dc, audio, ib, ts, {"hp": 500, "time": 60, "wins": 3, "difficulty": 4})
 	expect(bool(save_res["ok"]), "save_from_subsystems succeeds")
 
 	var dc2 := DisplayControllerScript.new()
@@ -646,7 +646,7 @@ func test_end_to_end_subsystem_roundtrip() -> void:
 	expect(ts2.hp_regen_mode == TrainingSettingsScript.HpRegenMode.GRADUAL and ts2.qi_start == 100, "roundtrip training hp/qi")
 	expect(ts2.dummy_behavior == TrainingSettingsScript.DummyBehavior.CPU_SPAR and ts2.show_hitboxes and not ts2.show_frame_advantage, "roundtrip training dummy/boxes/fa")
 	expect(ts2.distance_tier == TrainingSettingsScript.DistanceTier.FAR, "roundtrip training distance tier")
-	expect(int(loaded["round"]["hp"]) == 150 and int(loaded["round"]["wins"]) == 3, "roundtrip round config")
+	expect(int(loaded["round"]["hp"]) == 500 and int(loaded["round"]["wins"]) == 3, "roundtrip round config")
 
 	_cleanup_dir(sub)
 

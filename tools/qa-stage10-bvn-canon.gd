@@ -235,8 +235,8 @@ func defense_check(profile: String) -> void:
 	var defender = pair[0]
 	var attacker = pair[1]
 	var fx = arena.plugins.vfx
-	var parry := "dragon_scale_qi_wall" if profile == "lg" else "reverse_flow_water_veil"
-	var guard := "dragon_qi_barrier" if profile == "lg" else "river_water_veil"
+	var parry := "dragon_scale_qi_wall" if profile == "lg" else "reversal_ward"
+	var guard := "dragon_qi_barrier" if profile == "lg" else "blood_ink_veil"
 	expect(fx.defense_style(profile).get("parry_style") == parry and fx.defense_style(profile).get("guard_style") == guard, profile + " manifest defense paths")
 	defender.play("防御")
 	expect(defender.action == "防御", profile + " actual guard state")
