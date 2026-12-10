@@ -65,8 +65,11 @@ func on_normal_start(fighter_id: String, slot: String, move_data: Dictionary, hi
 	var default_beat: int = maxi(floor_tick, int(NORMAL_BEATS[index])) if (index >= 0 and index < NORMAL_BEATS.size()) else floor_tick
 	var last_spawn := last_spawn_tick(move_data)
 	# The landed strike gets a contact frame, and every authored projectile still spawns before a cancel.
-	var hit_commit := maxi(hit_frame + 1, last_spawn + 1)
-	var whiff_commit := maxi(hit_commit, int(move_data.get("min_chain_commit_tick", default_beat))) + WHIFF_DELAY
+	# Keep the authored BVN 117t beat as a hard floor: contact may commit early, but never faster than
+	# min_chain_commit_tick, so 60Hz and 4Hz mashing stay on the same authored beat.
+	var min_commit := int(move_data.get("min_chain_commit_tick", default_beat))
+	var hit_commit := maxi(maxi(hit_frame + 1, last_spawn + 1), min_commit)
+	var whiff_commit := maxi(hit_commit, min_commit) + WHIFF_DELAY
 	_states[fighter_id] = {
 		"slot": slot,
 		"slot_index": index,
