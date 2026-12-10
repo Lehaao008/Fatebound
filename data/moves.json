@@ -2157,21 +2157,24 @@
       "hitstop": 4,
       "cooldown_ticks": 720,
       "body_atlas": "E-assist-bnb",
-      "effect_atlas": "E-vfx-bai-frost-prison",
+      "effect_atlas": "E-vfx-assist-bnb-ice-storm",
       "effect_size": [
-        560,
-        380
+        810,
+        390
       ],
-      "effect_color": "#78ddef",
       "vfx_budget": 96,
       "sfx": [
         "ult_charge",
         "hit_mid",
         "land"
       ],
-      "effect_alternate": "E-vfx-assist-bnb-ice-storm",
       "frost_stacks": 2,
-      "freeze_ticks": 18
+      "freeze_ticks": 18,
+      "effect_hit_cells": [
+        6,
+        7,
+        9
+      ]
     },
     {
       "slot": "助攻1",
@@ -2198,10 +2201,9 @@
       "body_atlas": "E-assist-bnb",
       "effect_atlas": "E-vfx-assist-bnb-glacier",
       "effect_size": [
-        448,
-        300
+        784,
+        260
       ],
-      "effect_color": "#a1eeff",
       "vfx_budget": 96,
       "sfx": [
         "ult_charge",
@@ -2211,6 +2213,11 @@
       "knockback": [
         6,
         -11
+      ],
+      "effect_hit_cells": [
+        6,
+        7,
+        8
       ]
     },
     {
@@ -2235,19 +2242,17 @@
       "hitstop": 4,
       "cooldown_ticks": 720,
       "body_atlas": "E-assist-hll",
-      "effect_atlas": "E-vfx-hei-giant-phantom",
+      "effect_atlas": "E-vfx-assist-hll-great-strength",
       "effect_size": [
-        560,
-        538
+        744,
+        470
       ],
-      "effect_color": "#e9a052",
       "vfx_budget": 96,
       "sfx": [
         "ult_charge",
         "hit_mid",
         "land"
       ],
-      "effect_alternate": "E-vfx-assist-hll-great-strength",
       "impact_atlas": "E-vfx-hei-axe-shock",
       "hit_types": [
         2,
@@ -2255,7 +2260,16 @@
       ],
       "launch": -25,
       "space_lock": 20,
-      "guard_pressure_scale": 1.5
+      "guard_pressure_scale": 1.5,
+      "effect_hit_cells": [
+        7,
+        9
+      ],
+      "impact_size": [
+        744,
+        265
+      ],
+      "impact_hit_cell": 7
     },
     {
       "slot": "助攻3",
@@ -2278,22 +2292,22 @@
       "hitstop": 4,
       "cooldown_ticks": 720,
       "body_atlas": "E-assist-hll",
-      "effect_atlas": "E-vfx-hei-dark-vortex",
-      "effect_cell": 384,
+      "effect_atlas": "E-vfx-assist-hll-vortex",
       "effect_size": [
-        456,
-        414
+        620,
+        350
       ],
-      "effect_color": "#b28cce",
       "vfx_budget": 96,
       "sfx": [
         "ult_charge",
         "hit_mid",
         "land"
       ],
-      "effect_alternate": "E-vfx-assist-hll-vortex",
       "pull_distance": 72,
-      "pull_ticks": 40
+      "pull_ticks": 40,
+      "effect_hit_cells": [
+        7
+      ]
     },
     {
       "slot": "助攻4",
@@ -2322,10 +2336,9 @@
       "body_atlas": "E-assist-qin",
       "effect_atlas": "E-vfx-assist-qin-five-swords",
       "effect_size": [
-        512,
+        810,
         328
       ],
-      "effect_color": "#fff0b6",
       "vfx_budget": 96,
       "sfx": [
         "ult_charge",
@@ -2343,6 +2356,13 @@
         0,
         60,
         120
+      ],
+      "effect_hit_cells": [
+        4,
+        5,
+        6,
+        7,
+        9
       ]
     },
     {
@@ -2367,17 +2387,18 @@
       "cooldown_ticks": 840,
       "body_atlas": "E-assist-qin",
       "effect_atlas": "E-vfx-qin-soul-pressure",
-      "effect_cell": 384,
       "effect_size": [
-        600,
-        390
+        736,
+        550
       ],
-      "effect_color": "#bd91ff",
       "vfx_budget": 96,
       "sfx": [
         "ult_charge",
         "hit_mid",
         "land"
+      ],
+      "effect_hit_cells": [
+        7
       ]
     }
   ]

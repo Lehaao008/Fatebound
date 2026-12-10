@@ -1,0 +1,662 @@
+{
+  "atlas": "E-assist-fy.png",
+  "cell": 256,
+  "frames": 12,
+  "columns": 4,
+  "rows": 3,
+  "sha256": "56ad2f5344c881503f55a9b68b4839e2b0c15a96c2335aadbf37efe16bb3dd4e",
+  "rgba_colors": 24753,
+  "alpha_histogram": {
+    "0": 597525,
+    "255": 188907
+  },
+  "faint_alpha_count": 0,
+  "source": [
+    "assets/sprites/enhanced/E-fy-j2.png"
+  ],
+  "landmarks": [
+    {
+      "index": 0,
+      "bbox": [
+        72,
+        60,
+        184,
+        241
+      ],
+      "sha256": "dd256e2cd4a186055b5aea5ea686eade1871737c4043f82fafb54d364f602e4e",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          98,
+          240
+        ],
+        [
+          130,
+          234
+        ],
+        [
+          166,
+          240
+        ]
+      ],
+      "head_top": [
+        136,
+        60
+      ],
+      "body_bbox": [
+        72,
+        60,
+        184,
+        241
+      ],
+      "weapon_axis_rgb": null,
+      "weapon_span_cyan_px": null,
+      "contact": false
+    },
+    {
+      "index": 1,
+      "bbox": [
+        56,
+        60,
+        201,
+        241
+      ],
+      "sha256": "9f5e6de7f00de3240a1f8f1b6cb7fe851000b0e7c909b89779facf9160d0e432",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          88,
+          240
+        ],
+        [
+          128,
+          234
+        ],
+        [
+          148,
+          234
+        ],
+        [
+          182,
+          240
+        ]
+      ],
+      "head_top": [
+        146,
+        60
+      ],
+      "body_bbox": [
+        56,
+        60,
+        201,
+        241
+      ],
+      "weapon_axis_rgb": null,
+      "weapon_span_cyan_px": null,
+      "contact": false
+    },
+    {
+      "index": 2,
+      "bbox": [
+        50,
+        76,
+        217,
+        241
+      ],
+      "sha256": "4c38a54d858fa16c602f8ce51e1a2dad268c97d8476d54e6a4f4ebffcf0cd911",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          76,
+          240
+        ],
+        [
+          131,
+          236
+        ],
+        [
+          196,
+          240
+        ]
+      ],
+      "head_top": [
+        142,
+        76
+      ],
+      "body_bbox": [
+        50,
+        76,
+        217,
+        241
+      ],
+      "weapon_axis_rgb": null,
+      "weapon_span_cyan_px": null,
+      "contact": false
+    },
+    {
+      "index": 3,
+      "bbox": [
+        26,
+        84,
+        241,
+        241
+      ],
+      "sha256": "13a77a4c9d6f7a58ca2902009b192ba784b5040d7fbd6c6400a7aba2f2acc8a3",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          60,
+          237
+        ],
+        [
+          94,
+          233
+        ],
+        [
+          130,
+          233
+        ],
+        [
+          161,
+          237
+        ],
+        [
+          207,
+          240
+        ]
+      ],
+      "head_top": [
+        70,
+        84
+      ],
+      "body_bbox": [
+        26,
+        84,
+        241,
+        241
+      ],
+      "weapon_axis_rgb": null,
+      "weapon_span_cyan_px": null,
+      "contact": false
+    },
+    {
+      "index": 4,
+      "bbox": [
+        24,
+        77,
+        240,
+        241
+      ],
+      "sha256": "8ba3540921061eac730babf40ddd5d7b9c08c420785248d9f522411dfa3b5497",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          52,
+          237
+        ],
+        [
+          90,
+          235
+        ],
+        [
+          176,
+          240
+        ],
+        [
+          220,
+          237
+        ]
+      ],
+      "head_top": [
+        84,
+        77
+      ],
+      "body_bbox": [
+        24,
+        77,
+        240,
+        241
+      ],
+      "weapon_axis_rgb": null,
+      "weapon_span_cyan_px": null,
+      "contact": false
+    },
+    {
+      "index": 5,
+      "bbox": [
+        42,
+        87,
+        235,
+        241
+      ],
+      "sha256": "bf0f57da6572f3510481a88d15c59de1012fc95fc301e4543d5b64ab1cd8bd37",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          60,
+          240
+        ],
+        [
+          91,
+          235
+        ],
+        [
+          114,
+          233
+        ],
+        [
+          132,
+          235
+        ],
+        [
+          215,
+          240
+        ]
+      ],
+      "head_top": [
+        154,
+        87
+      ],
+      "body_bbox": [
+        42,
+        87,
+        235,
+        241
+      ],
+      "weapon_axis_rgb": null,
+      "weapon_span_cyan_px": null,
+      "contact": false
+    },
+    {
+      "index": 6,
+      "bbox": [
+        42,
+        87,
+        233,
+        241
+      ],
+      "sha256": "5e7affeb7bb63cf22cf7e574cb0d616f21480a19d0f7e3e85a82123f0fcdf1c7",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          54,
+          240
+        ],
+        [
+          128,
+          233
+        ],
+        [
+          213,
+          240
+        ]
+      ],
+      "head_top": [
+        146,
+        87
+      ],
+      "body_bbox": [
+        42,
+        87,
+        233,
+        241
+      ],
+      "weapon_axis_rgb": null,
+      "weapon_span_cyan_px": null,
+      "contact": false
+    },
+    {
+      "index": 7,
+      "bbox": [
+        45,
+        81,
+        230,
+        241
+      ],
+      "sha256": "fe29996039e29676151a22884d2e7b2a345f3f7d63d8cc6d3da0748adcd5134c",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          61,
+          240
+        ],
+        [
+          100,
+          240
+        ],
+        [
+          212,
+          240
+        ]
+      ],
+      "head_top": [
+        197,
+        81
+      ],
+      "body_bbox": [
+        45,
+        81,
+        230,
+        241
+      ],
+      "weapon_axis_rgb": null,
+      "weapon_span_cyan_px": null,
+      "contact": true
+    },
+    {
+      "index": 8,
+      "bbox": [
+        38,
+        57,
+        236,
+        241
+      ],
+      "sha256": "acf7c6c620d1b489328267cfb02ffc04dfc376e5d0b543890c889b66a59691d5",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          60,
+          240
+        ],
+        [
+          91,
+          237
+        ],
+        [
+          206,
+          240
+        ]
+      ],
+      "head_top": [
+        166,
+        57
+      ],
+      "body_bbox": [
+        38,
+        57,
+        236,
+        241
+      ],
+      "weapon_axis_rgb": null,
+      "weapon_span_cyan_px": null,
+      "contact": false
+    },
+    {
+      "index": 9,
+      "bbox": [
+        30,
+        80,
+        187,
+        241
+      ],
+      "sha256": "2d311995d9bcdabc2de1f767df9ec5f2ed57d86e11681117cc45e81876d40c7b",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          44,
+          240
+        ],
+        [
+          107,
+          237
+        ],
+        [
+          128,
+          233
+        ],
+        [
+          172,
+          240
+        ]
+      ],
+      "head_top": [
+        147,
+        80
+      ],
+      "body_bbox": [
+        30,
+        80,
+        187,
+        241
+      ],
+      "weapon_axis_rgb": null,
+      "weapon_span_cyan_px": null,
+      "contact": false
+    },
+    {
+      "index": 10,
+      "bbox": [
+        30,
+        89,
+        191,
+        241
+      ],
+      "sha256": "51c9f79a6ff82d81a2a2c918cfa0428d3e3ad147cbf8dcbcf893892266ce250a",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          45,
+          240
+        ],
+        [
+          98,
+          237
+        ],
+        [
+          121,
+          233
+        ],
+        [
+          172,
+          238
+        ]
+      ],
+      "head_top": [
+        94,
+        89
+      ],
+      "body_bbox": [
+        30,
+        89,
+        191,
+        241
+      ],
+      "weapon_axis_rgb": null,
+      "weapon_span_cyan_px": null,
+      "contact": false
+    },
+    {
+      "index": 11,
+      "bbox": [
+        70,
+        62,
+        186,
+        241
+      ],
+      "sha256": "219d98a66ec23e285b8ee82b000ef18cccf69ac9fe0eb50c8e3971a4843650fd",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          96,
+          240
+        ],
+        [
+          168,
+          240
+        ]
+      ],
+      "head_top": [
+        130,
+        62
+      ],
+      "body_bbox": [
+        70,
+        62,
+        186,
+        241
+      ],
+      "weapon_axis_rgb": null,
+      "weapon_span_cyan_px": null,
+      "contact": false
+    }
+  ],
+  "contact_peak_cell": 7,
+  "source_cells": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    12,
+    15
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "pack": "s14_art_pack_v2",
+  "atlases": {
+    "E-assist-bnb.png": "886a3afd47d997591d697cdb3034d7bea47befc89057985e62859ec7df2ebea0",
+    "E-assist-fy.png": "56ad2f5344c881503f55a9b68b4839e2b0c15a96c2335aadbf37efe16bb3dd4e",
+    "E-assist-hll.png": "3c80698b023a4fbc1b0f88b5835263b75ee8157aff67fc198498824748d7eb72",
+    "E-assist-lg.png": "7a0c028052d3d6779217adb1d46e8cb00c515e74be0a8481e3a2e5d7d43b3378",
+    "E-assist-qin.png": "36bcb714420bc10520e285fb2ec084205684b617071f05f4080d1c49dfa2ab86",
+    "E-bnb2-j1.png": "5a7ec99028cce206e2bd9e0ed1609ba8f1a9642441c674b82a65daa2fc5b5f3e",
+    "E-bnb2-j2.png": "4fc4ae75d94d46ba058d0039d6904d6d224eb3a238f8882aeefe9454193db01b",
+    "E-bnb2-j3.png": "8731505f8578fce3e4a4c7f138c5e489743f24511ad1f4486b1aa875e9cc404c",
+    "E-bnb2-j4.png": "cb8f1a7d3bc0e69a8079848d1af59ff0d31c21233993888ed2ae2f72ff548ae0",
+    "E-bnb2-j5.png": "bffb4b9c335f8e3182cc12dd8f5d2053d35d86cfcbfceb1aaa4988fdf9cf7583",
+    "E-bnb2-j6.png": "1edd8a6e7aa20b4817dee8aa3d7309aa436a25444b7e81d92eaff0d80603238c",
+    "E-bnb2-link12.png": "7cbd75b7d2b5b75f098c5f8ea5b5c353883b192c122a4d7ef37e45b040cee073",
+    "E-bnb2-link23.png": "d34585e7b1b0a3668e707ccea54e3a9ded8e2b216c60f03528950449feeb5674",
+    "E-bnb2-link34.png": "332d7eb2e85d1d51bb9c5ac604987e0627bfdd664a544140fc98fe51a518014d",
+    "E-bnb2-link45.png": "512dd4dcb18518b914c0f7ab3db5ebc8b8dac133d08a7338a48be8f0c717e01c",
+    "E-bnb2-link56.png": "28721c3b1ac99e1c259901cd3339da161d524d111d662bb89504509459c9e8cc",
+    "E-vfx-assist-bnb-glacier.png": "f4c87b562790a7e32064a4fa6764bd7907f680038b3ab560d0239ef155e6aafd",
+    "E-vfx-assist-bnb-ice-storm.png": "fa026a2a30ac3ba4877b598deaa7ad9052e2b686d0cbe8ef3a98a7f4faa92571",
+    "E-vfx-assist-fy-myriad-self.png": "295e751eb2e26e2db0a6192d3226e70012e4f44b99983d02126faa96d122bdf2",
+    "E-vfx-assist-hll-great-strength.png": "854cbc5a811648296edd3742baeee81434c9b49ef752dd780732a3f46c3c0e6a",
+    "E-vfx-assist-hll-vortex.png": "fa94e60345c2b0b2f72e7604ed9406408dadb4e9e3d7c49f9ea6ee54cda152c8",
+    "E-vfx-assist-lg-three-qi.png": "3ca95f1c331287559c6bec0921d291753ddc7405d3bb8a19bbc0f7b043b1a5be",
+    "E-vfx-assist-qin-five-swords.png": "6b6d35322f0985958ae913490254e45d1491026fd29d726b082bdb7b9e6d0a89"
+  }
+}

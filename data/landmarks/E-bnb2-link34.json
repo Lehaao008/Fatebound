@@ -1,1 +1,931 @@
-{"cell":256,"frames":16,"sha256":"4367a656ac4d3aab05370eab53025283eccad46d80d73cd350b932bc27aad6b4","landmarks":[{"index":0,"phase":"link34","root":[128,240],"bbox":[35,60,222,241],"head_top":[117,99],"head":[117,99],"skull":[104,99,123,124],"neck":[105,131],"torso":[91,174],"pelvis":[91,174],"foot_anchor":[73,240],"foot":[73,240],"contact_foot":null,"contact":null,"palm":[149,142],"hand":[149,142],"weapon_tip":[106,209],"sha256":"9b45d5277922aebd48ae56cf6b6e4ec12e2fc338d3bbcce01a4310b237869a9b"},{"index":1,"phase":"link34","root":[128,240],"bbox":[32,82,224,241],"head_top":[118,107],"head":[118,107],"skull":[110,106,130,132],"neck":[111,139],"torso":[97,182],"pelvis":[97,182],"foot_anchor":[65,240],"foot":[65,240],"contact_foot":null,"contact":null,"palm":[160,167],"hand":[160,167],"weapon_tip":[84,215],"sha256":"a501507520f337f77fa2299f224051ed2add8fca8d93ceff9c7aaefe1333d83d"},{"index":2,"phase":"link34","root":[128,240],"bbox":[35,91,221,241],"head_top":[125,116],"head":[125,116],"skull":[115,113,135,140],"neck":[116,147],"torso":[102,190],"pelvis":[102,190],"foot_anchor":[61,240],"foot":[61,240],"contact_foot":null,"contact":null,"palm":[151,171],"hand":[151,171],"weapon_tip":[219,206],"sha256":"c63971d004c8b4aa07e780c38cf3cd8c8af850172e5ca9f3232e556cd3a19747"},{"index":3,"phase":"link34","root":[128,240],"bbox":[39,87,218,241],"head_top":[127,110],"head":[127,110],"skull":[119,107,138,135],"neck":[120,142],"torso":[106,185],"pelvis":[106,185],"foot_anchor":[66,240],"foot":[66,240],"contact_foot":null,"contact":null,"palm":[152,172],"hand":[152,172],"weapon_tip":[213,210],"sha256":"44b44c01d31705714c9f484ea8888b80d0bae02fd8d8f94c5a33440508f11d35"},{"index":4,"phase":"link34","root":[128,240],"bbox":[44,75,214,241],"head_top":[134,96],"head":[134,96],"skull":[120,95,146,135],"neck":[124,142],"torso":[110,185],"pelvis":[110,185],"foot_anchor":[79,240],"foot":[79,240],"contact_foot":null,"contact":null,"palm":[154,162],"hand":[154,162],"weapon_tip":[211,212],"sha256":"036f9759bb7368a6abf15762454a467003359c878436e4804272d640d8235006"},{"index":5,"phase":"link34","root":[128,240],"bbox":[41,65,216,241],"head_top":[136,88],"head":[136,88],"skull":[123,87,148,125],"neck":[127,132],"torso":[113,175],"pelvis":[113,175],"foot_anchor":[115,240],"foot":[115,240],"contact_foot":null,"contact":null,"palm":[141,151],"hand":[141,151],"weapon_tip":[213,212],"sha256":"46776a1c9785a3c96ae938a72659dd42f7b53df6ee290d6b4051871f83b81fed"},{"index":6,"phase":"link34","root":[128,240],"bbox":[21,68,236,241],"head_top":[129,95],"head":[129,95],"skull":[111,95,143,128],"neck":[118,135],"torso":[104,178],"pelvis":[104,178],"foot_anchor":[38,240],"foot":[38,240],"contact_foot":null,"contact":null,"palm":[160,136],"hand":[160,136],"weapon_tip":[234,128],"sha256":"a23be9315cbfd9396071884710f1417422dc3bdb9febfce5cb0f38b0a6761bb3"},{"index":7,"phase":"link34","root":[128,240],"bbox":[40,68,216,241],"head_top":[135,94],"head":[135,94],"skull":[121,92,146,128],"neck":[125,135],"torso":[111,178],"pelvis":[111,178],"foot_anchor":[92,240],"foot":[92,240],"contact_foot":null,"contact":null,"palm":[154,144],"hand":[154,144],"weapon_tip":[41,137],"sha256":"ef339098de4f977fad0015d64b39f700aa9ba8d0b39d886df1aa713597d5d18d"},{"index":8,"phase":"link34","root":[128,240],"bbox":[28,68,228,241],"head_top":[132,91],"head":[132,91],"skull":[123,90,142,116],"neck":[124,123],"torso":[110,166],"pelvis":[110,166],"foot_anchor":[136,240],"foot":[136,240],"contact_foot":null,"contact":null,"palm":[147,152],"hand":[147,152],"weapon_tip":[36,154],"sha256":"3465263ee7cf8293a60573819cab7830da6ca196869b2574c660b9b872333e98"},{"index":9,"phase":"link34","root":[128,240],"bbox":[40,68,216,241],"head_top":[137,96],"head":[137,96],"skull":[127,95,148,122],"neck":[129,129],"torso":[115,172],"pelvis":[115,172],"foot_anchor":[109,240],"foot":[109,240],"contact_foot":null,"contact":null,"palm":[150,148],"hand":[150,148],"weapon_tip":[93,187],"sha256":"8c496c595624b18c87256355000e5af9b597485fd54211c1bd8b614e8c00c22b"},{"index":10,"phase":"link34","root":[128,240],"bbox":[43,58,213,241],"head_top":[131,78],"head":[131,78],"skull":[118,78,143,118],"neck":[122,125],"torso":[108,168],"pelvis":[108,168],"foot_anchor":[153,240],"foot":[153,240],"contact_foot":null,"contact":null,"palm":[156,152],"hand":[156,152],"weapon_tip":[211,204],"sha256":"fa72e3f471eda903f093bb74224553e1a169e072eee77bbb7f20e50690b21dc8"},{"index":11,"phase":"link34","root":[128,240],"bbox":[45,65,212,241],"head_top":[135,87],"head":[135,87],"skull":[126,86,148,125],"neck":[128,132],"torso":[114,175],"pelvis":[114,175],"foot_anchor":[82,240],"foot":[82,240],"contact_foot":null,"contact":null,"palm":[138,134],"hand":[138,134],"weapon_tip":[210,178],"sha256":"eac5b73c001cde663ccec055c501f200d7acc2b0cc00cd09032032ce8c81bbc5"},{"index":12,"phase":"link34","root":[128,240],"bbox":[36,58,220,241],"head_top":[133,103],"head":[133,103],"skull":[124,100,139,121],"neck":[123,128],"torso":[109,171],"pelvis":[109,171],"foot_anchor":[51,240],"foot":[51,240],"contact_foot":null,"contact":null,"palm":[136,147],"hand":[136,147],"weapon_tip":[218,233],"sha256":"211f7937e8ebadbfdf6dec621188fea1eca83a3f8b1481a3585bd09cf1f7a54c"},{"index":13,"phase":"link34","root":[128,240],"bbox":[31,50,225,241],"head_top":[127,100],"head":[127,100],"skull":[120,97,133,117],"neck":[118,124],"torso":[104,167],"pelvis":[104,167],"foot_anchor":[155,240],"foot":[155,240],"contact_foot":null,"contact":null,"palm":[135,138],"hand":[135,138],"weapon_tip":[222,237],"sha256":"62fdd166508ad05598a7440cd43dbac481b94400be4d1fa4af95ad60628c1ee4"},{"index":14,"phase":"link34","root":[128,240],"bbox":[31,48,226,241],"head_top":[119,97],"head":[119,97],"skull":[114,95,126,113],"neck":[111,120],"torso":[97,163],"pelvis":[97,163],"foot_anchor":[142,240],"foot":[142,240],"contact_foot":null,"contact":null,"palm":[133,136],"hand":[133,136],"weapon_tip":[223,238],"sha256":"93e244c83653700b72c9a730fb83be400e90f3462e1a3f78632b1a459749fea4"},{"index":15,"phase":"link34","root":[128,240],"bbox":[32,49,224,241],"head_top":[118,106],"head":[118,106],"skull":[110,103,125,125],"neck":[109,132],"torso":[95,175],"pelvis":[95,175],"foot_anchor":[47,240],"foot":[47,240],"contact_foot":null,"contact":null,"palm":[125,146],"hand":[125,146],"weapon_tip":[221,237],"sha256":"df9d70e366974544d51319c7623f7aa7966b9637e3273197028df9abab5abfec"}]}
+{
+  "atlas": "E-bnb2-link34.png",
+  "cell": 256,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "sha256": "332d7eb2e85d1d51bb9c5ac604987e0627bfdd664a544140fc98fe51a518014d",
+  "rgba_colors": 112,
+  "alpha_histogram": {
+    "0": 848588,
+    "255": 199988
+  },
+  "faint_alpha_count": 0,
+  "source": [
+    "E-bnb2-j3",
+    "E-bnb2-j4",
+    "smoothstep optical flow"
+  ],
+  "landmarks": [
+    {
+      "index": 0,
+      "bbox": [
+        45,
+        58,
+        212,
+        241
+      ],
+      "sha256": "de3840c0cdd707f4514c3ec74fb604fd708a2887589df21c75f7c9b4a7be9d54",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          88,
+          240
+        ],
+        [
+          148,
+          240
+        ]
+      ],
+      "head_top": [
+        148,
+        58
+      ],
+      "body_bbox": [
+        45,
+        58,
+        167,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          154.77217114183674,
+          156.97048654151652
+        ],
+        [
+          208.4834655237708,
+          200.6353785396368
+        ]
+      ],
+      "weapon_span_cyan_px": 69.22,
+      "contact": false
+    },
+    {
+      "index": 1,
+      "bbox": [
+        23,
+        82,
+        250,
+        241
+      ],
+      "sha256": "5ac2b806c95584a31be34f60c3edd92d9b5b7731a658ca1f92c3d881c8eef031",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          34,
+          240
+        ],
+        [
+          86,
+          238
+        ],
+        [
+          184,
+          238
+        ]
+      ],
+      "head_top": [
+        163,
+        82
+      ],
+      "body_bbox": [
+        23,
+        82,
+        200,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          180.89599082031745,
+          143.55784172216758
+        ],
+        [
+          249.0048956897082,
+          142.2561612191587
+        ]
+      ],
+      "weapon_span_cyan_px": 68.12,
+      "contact": false
+    },
+    {
+      "index": 2,
+      "bbox": [
+        31,
+        77,
+        225,
+        241
+      ],
+      "sha256": "40bbb6f812513635e0145e4333df9b9c4c25d4a426e94012315aa6c2dd1ab940",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          44,
+          240
+        ],
+        [
+          98,
+          234
+        ],
+        [
+          170,
+          237
+        ]
+      ],
+      "head_top": [
+        155,
+        77
+      ],
+      "body_bbox": [
+        31,
+        77,
+        186,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          160.98042465507015,
+          146.9661909067236
+        ],
+        [
+          223.9986317630711,
+          147.27722059995094
+        ]
+      ],
+      "weapon_span_cyan_px": 63.02,
+      "contact": false
+    },
+    {
+      "index": 3,
+      "bbox": [
+        47,
+        61,
+        187,
+        241
+      ],
+      "sha256": "e0c46d26fec7d036a9041efd03c90c8c07a6658eada1cb86e17299182cb63cc9",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          88,
+          240
+        ],
+        [
+          162,
+          237
+        ]
+      ],
+      "head_top": [
+        148,
+        61
+      ],
+      "body_bbox": [
+        47,
+        61,
+        178,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          140.06155483234255,
+          124.71738592391009
+        ],
+        [
+          186.25826917582438,
+          97.43735982122506
+        ]
+      ],
+      "weapon_span_cyan_px": 53.65,
+      "contact": false
+    },
+    {
+      "index": 4,
+      "bbox": [
+        49,
+        61,
+        187,
+        241
+      ],
+      "sha256": "db1c0dde6cffc43afa34c2ee1cb0df3fa03bf25fa5e885f8074af3870f84dec1",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          90,
+          240
+        ],
+        [
+          160,
+          238
+        ]
+      ],
+      "head_top": [
+        147,
+        61
+      ],
+      "body_bbox": [
+        49,
+        61,
+        178,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          140.56653873097355,
+          124.55060848694559
+        ],
+        [
+          186.41915003188748,
+          97.71621225699315
+        ]
+      ],
+      "weapon_span_cyan_px": 53.13,
+      "contact": false
+    },
+    {
+      "index": 5,
+      "bbox": [
+        51,
+        59,
+        187,
+        241
+      ],
+      "sha256": "f96bbda175b85f60ba9710bd47f4f3b84662d57bd7e9df48fc10126fe5b9060c",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          92,
+          240
+        ],
+        [
+          160,
+          239
+        ]
+      ],
+      "head_top": [
+        146,
+        59
+      ],
+      "body_bbox": [
+        51,
+        59,
+        178,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          141.15726008352357,
+          123.9097357402461
+        ],
+        [
+          186.07468763967728,
+          97.12525074291622
+        ]
+      ],
+      "weapon_span_cyan_px": 52.3,
+      "contact": false
+    },
+    {
+      "index": 6,
+      "bbox": [
+        52,
+        59,
+        187,
+        241
+      ],
+      "sha256": "bb2dacb3005175206770828dd94d196710e883ba33bf7870e66db9e6944e516c",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          93,
+          240
+        ],
+        [
+          159,
+          240
+        ]
+      ],
+      "head_top": [
+        145,
+        59
+      ],
+      "body_bbox": [
+        52,
+        59,
+        178,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          141.58571706370782,
+          124.25609641788493
+        ],
+        [
+          186.1211316181355,
+          97.19938293066753
+        ]
+      ],
+      "weapon_span_cyan_px": 52.11,
+      "contact": false
+    },
+    {
+      "index": 7,
+      "bbox": [
+        53,
+        58,
+        187,
+        241
+      ],
+      "sha256": "0ee2ba732ebec7d67c948997d2ec30c4ab601f51fb0393c5e42cd35cc0ecabcd",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          94,
+          240
+        ],
+        [
+          158,
+          240
+        ]
+      ],
+      "head_top": [
+        145,
+        58
+      ],
+      "body_bbox": [
+        53,
+        58,
+        178,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          141.74327403665592,
+          123.58539014796509
+        ],
+        [
+          186.0476623671442,
+          97.07966777865116
+        ]
+      ],
+      "weapon_span_cyan_px": 51.63,
+      "contact": false
+    },
+    {
+      "index": 8,
+      "bbox": [
+        53,
+        58,
+        187,
+        241
+      ],
+      "sha256": "c75f61277a83d8e7e402b3d75ffbcb63969d8701e01c63c7b80c274d378cba8e",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          94,
+          240
+        ],
+        [
+          158,
+          240
+        ]
+      ],
+      "head_top": [
+        145,
+        58
+      ],
+      "body_bbox": [
+        53,
+        58,
+        178,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          141.59499685525773,
+          123.66717940884745
+        ],
+        [
+          186.04959646866166,
+          97.08293601302718
+        ]
+      ],
+      "weapon_span_cyan_px": 51.8,
+      "contact": false
+    },
+    {
+      "index": 9,
+      "bbox": [
+        53,
+        58,
+        187,
+        241
+      ],
+      "sha256": "c097b716a465e55c7c667b92facc2b23075b8f099ff19e53cc0b04fc1974aad0",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          94,
+          240
+        ],
+        [
+          158,
+          240
+        ]
+      ],
+      "head_top": [
+        145,
+        58
+      ],
+      "body_bbox": [
+        53,
+        58,
+        178,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          141.54024323521054,
+          123.53505776517942
+        ],
+        [
+          186.09017237692083,
+          97.15226488799206
+        ]
+      ],
+      "weapon_span_cyan_px": 51.78,
+      "contact": false
+    },
+    {
+      "index": 10,
+      "bbox": [
+        52,
+        58,
+        187,
+        241
+      ],
+      "sha256": "eca8125425c641484cd3cf3a410c7f32296ddf75d2a75b12683720dd1c7d7a7d",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          94,
+          240
+        ],
+        [
+          158,
+          240
+        ]
+      ],
+      "head_top": [
+        146,
+        58
+      ],
+      "body_bbox": [
+        53,
+        58,
+        178,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          141.5531446534773,
+          123.60981338707937
+        ],
+        [
+          186.0697566559278,
+          97.11721500252447
+        ]
+      ],
+      "weapon_span_cyan_px": 51.8,
+      "contact": false
+    },
+    {
+      "index": 11,
+      "bbox": [
+        52,
+        58,
+        187,
+        241
+      ],
+      "sha256": "e5995c2763fe1f75764cb14376ff963ac649eba79759f5301a80e6949f57f0d7",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          94,
+          240
+        ],
+        [
+          158,
+          240
+        ]
+      ],
+      "head_top": [
+        146,
+        58
+      ],
+      "body_bbox": [
+        52,
+        58,
+        178,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          141.2242949990915,
+          123.13844565728618
+        ],
+        [
+          186.2171552602078,
+          97.37929969777935
+        ]
+      ],
+      "weapon_span_cyan_px": 51.84,
+      "contact": false
+    },
+    {
+      "index": 12,
+      "bbox": [
+        59,
+        60,
+        181,
+        241
+      ],
+      "sha256": "2b1255dac1f9982dde0d758a0e6db24028bd4b80e8901f8db65f79021cd2e995",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          94,
+          240
+        ],
+        [
+          160,
+          240
+        ]
+      ],
+      "head_top": [
+        147,
+        60
+      ],
+      "body_bbox": [
+        59,
+        60,
+        178,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          137.87793530714498,
+          114.09829582613321
+        ],
+        [
+          179.16376235618728,
+          125.40186462945164
+        ]
+      ],
+      "weapon_span_cyan_px": 42.81,
+      "contact": false
+    },
+    {
+      "index": 13,
+      "bbox": [
+        58,
+        60,
+        181,
+        241
+      ],
+      "sha256": "d5927227f02f82d2096cb4c55ad1349599ffa2c41489d435723a4da50c06bd54",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          94,
+          240
+        ],
+        [
+          160,
+          240
+        ]
+      ],
+      "head_top": [
+        148,
+        60
+      ],
+      "body_bbox": [
+        58,
+        60,
+        178,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          137.75252297873936,
+          114.40601700542257
+        ],
+        [
+          178.9778697459541,
+          126.07816278296009
+        ]
+      ],
+      "weapon_span_cyan_px": 42.85,
+      "contact": false
+    },
+    {
+      "index": 14,
+      "bbox": [
+        58,
+        61,
+        181,
+        241
+      ],
+      "sha256": "56554cae716f2e0f9b751d36cc45d6a4048f9f3fb3499cbda1eb6d58ab0f0872",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          94,
+          240
+        ],
+        [
+          160,
+          240
+        ]
+      ],
+      "head_top": [
+        148,
+        61
+      ],
+      "body_bbox": [
+        58,
+        61,
+        177,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          137.36083709783526,
+          114.6854711015077
+        ],
+        [
+          178.9705457477585,
+          126.10730178794589
+        ]
+      ],
+      "weapon_span_cyan_px": 43.15,
+      "contact": false
+    },
+    {
+      "index": 15,
+      "bbox": [
+        57,
+        61,
+        181,
+        241
+      ],
+      "sha256": "00ba2a2befdc149fc6c1e73eb7e4fb681dd2cc68c6bb79c9562a1af54f579357",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "feet": [
+        [
+          94,
+          240
+        ],
+        [
+          160,
+          240
+        ]
+      ],
+      "head_top": [
+        148,
+        61
+      ],
+      "body_bbox": [
+        57,
+        61,
+        177,
+        241
+      ],
+      "weapon_axis_rgb": [
+        [
+          136.7527191200229,
+          114.59074096086164
+        ],
+        [
+          178.98251358028497,
+          126.06436050173886
+        ]
+      ],
+      "weapon_span_cyan_px": 43.76,
+      "contact": false
+    }
+  ],
+  "body_motion": {
+    "unique_alpha_masks": 15,
+    "silhouette_jaccard_distance": [
+      0.4138,
+      0.2279,
+      0.3762,
+      0.073,
+      0.0725,
+      0.0659,
+      0.0439,
+      0.0,
+      0.0004,
+      0.0266,
+      0.0387,
+      0.1056,
+      0.0431,
+      0.0441,
+      0.0171
+    ],
+    "frames_with_transition_above_5pct": 7,
+    "method": "physical sword selected by cyan connected axis; robe occlusions locally reconstructed"
+  }
+}

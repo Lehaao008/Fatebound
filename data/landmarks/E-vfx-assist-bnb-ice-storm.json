@@ -1,0 +1,290 @@
+{
+  "atlas": "E-vfx-assist-bnb-ice-storm.png",
+  "cell": 512,
+  "frames": 12,
+  "columns": 4,
+  "rows": 3,
+  "sha256": "fa026a2a30ac3ba4877b598deaa7ad9052e2b686d0cbe8ef3a98a7f4faa92571",
+  "rgba_colors": 96,
+  "alpha_histogram": {
+    "0": 2105096,
+    "255": 1040632
+  },
+  "faint_alpha_count": 0,
+  "source": [
+    "exec-43591623-19a2-469c-8441-1dbb79b6a80c.png"
+  ],
+  "landmarks": [
+    {
+      "index": 0,
+      "bbox": [
+        112,
+        55,
+        437,
+        413
+      ],
+      "sha256": "c42f01f620d4ec722311b6a48c19975bddec3fd1c717dd2f7504a497842caf65",
+      "alpha_border_pixels": 0,
+      "phase": "gather",
+      "root": [
+        256,
+        400
+      ],
+      "effect_anchor": [
+        256,
+        400
+      ],
+      "world_span_x": 219.63
+    },
+    {
+      "index": 1,
+      "bbox": [
+        93,
+        52,
+        437,
+        413
+      ],
+      "sha256": "8c4acb64cfa3d06568e16f11bf424eff379b98a56798b55135e597450093120f",
+      "alpha_border_pixels": 0,
+      "phase": "gather",
+      "root": [
+        256,
+        400
+      ],
+      "effect_anchor": [
+        256,
+        400
+      ],
+      "world_span_x": 232.47
+    },
+    {
+      "index": 2,
+      "bbox": [
+        56,
+        42,
+        458,
+        414
+      ],
+      "sha256": "7133a2761480762c1c823dee636ad7602870839e763c75e7f3a132ba9200d074",
+      "alpha_border_pixels": 0,
+      "phase": "gather",
+      "root": [
+        256,
+        400
+      ],
+      "effect_anchor": [
+        256,
+        400
+      ],
+      "world_span_x": 271.66
+    },
+    {
+      "index": 3,
+      "bbox": [
+        44,
+        48,
+        462,
+        413
+      ],
+      "sha256": "2289067be0b24d3ce7c29cda881cd3ae09805bb56d3c3469ead45c50cdc6cd12",
+      "alpha_border_pixels": 0,
+      "phase": "approach",
+      "root": [
+        256,
+        400
+      ],
+      "effect_anchor": [
+        256,
+        400
+      ],
+      "world_span_x": 282.48
+    },
+    {
+      "index": 4,
+      "bbox": [
+        35,
+        31,
+        471,
+        413
+      ],
+      "sha256": "78a9cf8e9ebf9cf66610736f03ee9ce8c58a9140cf8741fa8695ebdddde64cee",
+      "alpha_border_pixels": 0,
+      "phase": "approach",
+      "root": [
+        256,
+        400
+      ],
+      "effect_anchor": [
+        256,
+        400
+      ],
+      "world_span_x": 294.64
+    },
+    {
+      "index": 5,
+      "bbox": [
+        32,
+        34,
+        473,
+        414
+      ],
+      "sha256": "4cf59fedf07d3d9fc80abd71a7d1fcde570c9f948ee7f9c25ad2dd94077d3ead",
+      "alpha_border_pixels": 0,
+      "phase": "approach",
+      "root": [
+        256,
+        400
+      ],
+      "effect_anchor": [
+        256,
+        400
+      ],
+      "world_span_x": 298.02
+    },
+    {
+      "index": 6,
+      "bbox": [
+        31,
+        26,
+        474,
+        413
+      ],
+      "sha256": "2f9bb9f34d4456a3bc9c191b903774b08a39565052546c4e8a511ef0bf8d0b80",
+      "alpha_border_pixels": 0,
+      "phase": "attack",
+      "root": [
+        256,
+        400
+      ],
+      "effect_anchor": [
+        256,
+        400
+      ],
+      "world_span_x": 299.37
+    },
+    {
+      "index": 7,
+      "bbox": [
+        28,
+        6,
+        481,
+        413
+      ],
+      "sha256": "95ad255bef74f289d59af63e5890f39c5264f780ba5640a72ac2221e9e33cc31",
+      "alpha_border_pixels": 0,
+      "phase": "impact",
+      "root": [
+        256,
+        400
+      ],
+      "effect_anchor": [
+        256,
+        400
+      ],
+      "world_span_x": 306.13
+    },
+    {
+      "index": 8,
+      "bbox": [
+        37,
+        13,
+        474,
+        414
+      ],
+      "sha256": "78451ff32a76b32a96a3a45976305ebfab99df2108d5f29ae81cfe2c1a0eef3c",
+      "alpha_border_pixels": 0,
+      "phase": "impact",
+      "root": [
+        256,
+        400
+      ],
+      "effect_anchor": [
+        256,
+        400
+      ],
+      "world_span_x": 295.32
+    },
+    {
+      "index": 9,
+      "bbox": [
+        36,
+        15,
+        472,
+        413
+      ],
+      "sha256": "63c8d01d7c941c9d7afa5627a69d60e9ac837e54dde01c9a735e27ce80ce42c5",
+      "alpha_border_pixels": 0,
+      "phase": "release",
+      "root": [
+        256,
+        400
+      ],
+      "effect_anchor": [
+        256,
+        400
+      ],
+      "world_span_x": 294.64
+    },
+    {
+      "index": 10,
+      "bbox": [
+        37,
+        23,
+        456,
+        413
+      ],
+      "sha256": "796b6ded8a9eccdc1fcee5ba219ac317875fd7e05d09fd6a4659a78b4bcfa4ff",
+      "alpha_border_pixels": 0,
+      "phase": "release",
+      "root": [
+        256,
+        400
+      ],
+      "effect_anchor": [
+        256,
+        400
+      ],
+      "world_span_x": 283.15
+    },
+    {
+      "index": 11,
+      "bbox": [
+        36,
+        31,
+        458,
+        413
+      ],
+      "sha256": "c855ef0ef2cbbe4cb3113b4afa8b42d21986df89965266e9f572e99a64c2f7b1",
+      "alpha_border_pixels": 0,
+      "phase": "dissipate",
+      "root": [
+        256,
+        400
+      ],
+      "effect_anchor": [
+        256,
+        400
+      ],
+      "world_span_x": 285.18
+    }
+  ],
+  "contact_peak_cell": 7,
+  "world_draw_size": [
+    346,
+    346
+  ],
+  "timing_60hz": [
+    0,
+    7,
+    13,
+    19,
+    22,
+    24,
+    28,
+    32,
+    36,
+    42,
+    50,
+    60
+  ]
+}

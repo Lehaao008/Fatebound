@@ -126,6 +126,12 @@ func draw_shot(shot):
 		var angle=Vector2(shot.v,shot.vy).angle() if direction>0 else Vector2(-shot.v,-shot.vy).angle()
 		draw_pixel_frame(ranged_atlas,(age/3)%arena.pixel_atlases[ranged_atlas].size(),pos,size,direction,angle)
 		return
+	if shot.get("assist", false) and shot.get("move_id", "") == "qin.assist" and arena.pixel_atlases.has("assist/qin-flight"):
+		var tangent := Vector2(absf(shot.v), float(shot.vy) * direction)
+		var scale: float = arena.projection_scale()
+		var span := Vector2(146, 91) if shot.get("track", false) else Vector2(122, 86)
+		draw_pixel_frame("assist/qin-flight", 0, pos, span * scale, direction, tangent.angle())
+		return
 	var art_id=stage4b_shot_art(shot)
 	if kind!="palm_press" and art_id!="" and stage4b_effect_ready(art_id):
 		draw_stage4b_projectile(shot,art_id,pos,direction)

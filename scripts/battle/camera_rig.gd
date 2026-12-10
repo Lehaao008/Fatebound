@@ -132,12 +132,24 @@ func update_camera():
 	var goal: float=target_zoom_for_separation(absf(a.x-b.x))
 	if arena.training and arena.training_camera>0:
 		goal=TRAINING_ZOOMS[arena.training_camera]
+	var fighters_span := Vector2(minf(a.x, b.x), maxf(a.x, b.x))
+	var framed_span: Vector2 = arena.assist_camera_span(fighters_span.x, fighters_span.y) if not arena.suppress_vfx else fighters_span
+	var assist_zoom := INF
+	if framed_span != fighters_span:
+		var width: float = arena.get_viewport_rect().size.x
+		assist_zoom = (width - 2.0 * screen_edge_pad) / (framed_span.y - framed_span.x)
+		goal = minf(goal, assist_zoom)
 	var zoom: Vector2=_spring(_base,_v_z,goal,omega_z)
 	_base=zoom.x
 	_v_z=zoom.y
 	theater_zoom_boost=lerpf(theater_zoom_boost,_boost_goal,theater_boost_damp)
 	_write_zoom()
+	arena.zoom_factor = minf(arena.zoom_factor, assist_zoom)
 	_update_camera_x(a,b)
+	if framed_span != fighters_span:
+		var half: float = (arena.get_viewport_rect().size.x * 0.5 - screen_edge_pad) / arena.zoom_factor
+		var center := (framed_span.x + framed_span.y) * 0.5
+		arena.camera = clampf(arena.camera, minf(center, framed_span.y - half), maxf(center, framed_span.x + half))
 	_update_camera_y(a,b)
 	_store_projection()
 	return arena.zoom_factor

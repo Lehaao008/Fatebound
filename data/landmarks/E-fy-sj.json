@@ -1,0 +1,501 @@
+{
+  "atlas": "E-fy-sj.png",
+  "cell": 256,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
+  "sha256": "bfda6e0639bff91f5e381b49ee4277bf1c18ea365e5b06bba6ae710415431578",
+  "rgba_colors": 98,
+  "alpha_histogram": {
+    "0": 798700,
+    "255": 249876
+  },
+  "faint_alpha_count": 0,
+  "source": [
+    "exec-394b8b06-e258-438b-ac96-45f8b43687b4.png"
+  ],
+  "contact_peak_cell": 8,
+  "distinct_alpha_masks": 16,
+  "landmarks": [
+    {
+      "index": 0,
+      "bbox": [
+        71,
+        60,
+        187,
+        241
+      ],
+      "sha256": "f413c096530579a8d8582f78a1fa0d571391183a1b2fba1d8d9d44fa0a40074e",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        131,
+        60
+      ],
+      "body_bbox": [
+        71,
+        60,
+        187,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 1,
+      "bbox": [
+        66,
+        62,
+        200,
+        241
+      ],
+      "sha256": "e6d4ec0cf59719525870791f640ce01e66a84a40838520bf8f269b9088be3be9",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        141,
+        62
+      ],
+      "body_bbox": [
+        66,
+        62,
+        200,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 2,
+      "bbox": [
+        62,
+        67,
+        199,
+        241
+      ],
+      "sha256": "060c2bd5387bc4b74bcee9ffb3c4fb3f703e62695f9fd3a0ae1c94240b036ff4",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        137,
+        67
+      ],
+      "body_bbox": [
+        62,
+        67,
+        199,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 3,
+      "bbox": [
+        54,
+        69,
+        209,
+        241
+      ],
+      "sha256": "48ff9095fd3310619c30918c81375efab8987a056d4979204c160858c7f5fe72",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        133,
+        69
+      ],
+      "body_bbox": [
+        54,
+        69,
+        209,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 4,
+      "bbox": [
+        49,
+        68,
+        213,
+        241
+      ],
+      "sha256": "2eb4f2476d35569de67ad09f9ea94bbba0ec252a362598f8380d2cfc47c1571b",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        134,
+        68
+      ],
+      "body_bbox": [
+        49,
+        68,
+        213,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 5,
+      "bbox": [
+        56,
+        68,
+        203,
+        241
+      ],
+      "sha256": "fc0af17d3d686b2093f5a5a43ebea2168119559196a4ce4f0a87863e3a6e8e18",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        137,
+        68
+      ],
+      "body_bbox": [
+        56,
+        68,
+        203,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 6,
+      "bbox": [
+        54,
+        61,
+        200,
+        241
+      ],
+      "sha256": "b553c28c836b3ad5136ce1b6133e4744fdae3d890c4d3248c3bafb65541381ba",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        141,
+        61
+      ],
+      "body_bbox": [
+        54,
+        61,
+        200,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 7,
+      "bbox": [
+        52,
+        61,
+        225,
+        241
+      ],
+      "sha256": "9829abbe58b85c467f55e4ee7b008aa1e3c3853d900fd7f38b6c8cc7560ea1b2",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        147,
+        61
+      ],
+      "body_bbox": [
+        52,
+        61,
+        225,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 8,
+      "bbox": [
+        52,
+        63,
+        225,
+        241
+      ],
+      "sha256": "5687544db918c6bffff8d0289ac19c5b28917fc5fb963d53f8af4844b34ad840",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        147,
+        63
+      ],
+      "body_bbox": [
+        52,
+        63,
+        225,
+        241
+      ],
+      "contact": true
+    },
+    {
+      "index": 9,
+      "bbox": [
+        53,
+        68,
+        221,
+        241
+      ],
+      "sha256": "b726383f3ac41e58e0a217d23b3295dad3d6f9766390d6199ef9c013c83e4259",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        147,
+        68
+      ],
+      "body_bbox": [
+        53,
+        68,
+        221,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 10,
+      "bbox": [
+        54,
+        79,
+        221,
+        241
+      ],
+      "sha256": "dc517a2a4af5a0ce8d4e2b67019ebd9533f09a3e95cc37cd7f30806ddf1be09f",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        151,
+        79
+      ],
+      "body_bbox": [
+        54,
+        79,
+        221,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 11,
+      "bbox": [
+        53,
+        92,
+        222,
+        241
+      ],
+      "sha256": "5ce3dc36a0c572deb0b181d17308da5e58a2dc037a78d70960b549439b60d6da",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        151,
+        92
+      ],
+      "body_bbox": [
+        53,
+        92,
+        222,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 12,
+      "bbox": [
+        56,
+        74,
+        221,
+        241
+      ],
+      "sha256": "9493bdda40ec028220a9d4dae533f48ac32e792200bc236054a53f71afec0e72",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        152,
+        74
+      ],
+      "body_bbox": [
+        56,
+        74,
+        221,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 13,
+      "bbox": [
+        61,
+        65,
+        211,
+        241
+      ],
+      "sha256": "f4849492b599217796a04bf6315934992ed70e325e64b5785d819eef2958dace",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        145,
+        65
+      ],
+      "body_bbox": [
+        61,
+        65,
+        211,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 14,
+      "bbox": [
+        67,
+        60,
+        192,
+        241
+      ],
+      "sha256": "97bfa544731351067aa03c10233ad6edf6692b0dd233ed2bc284d0766300bb70",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        134,
+        60
+      ],
+      "body_bbox": [
+        67,
+        60,
+        192,
+        241
+      ],
+      "contact": false
+    },
+    {
+      "index": 15,
+      "bbox": [
+        71,
+        62,
+        189,
+        241
+      ],
+      "sha256": "3e66a01f7ed89c6c3cde22c5eadc3d485721f092474a93d1a8aa2dc1cdf85d13",
+      "alpha_border_pixels": 0,
+      "root": [
+        128,
+        240
+      ],
+      "foot_anchor": [
+        128,
+        240
+      ],
+      "head_top": [
+        132,
+        62
+      ],
+      "body_bbox": [
+        71,
+        62,
+        189,
+        241
+      ],
+      "contact": false
+    }
+  ]
+}

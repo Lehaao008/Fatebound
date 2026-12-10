@@ -77,6 +77,19 @@ var databases=[]
 var ids=[]
 var move_data={}
 var scales={}
+# An active visual owns its authored atlas and anchor data. Arena submits its
+# texture between the stage and fighter layers using the shared camera projection.
+class AssistVisual extends Node2D:
+	var atlas: String
+	var frames: Array
+	var marks: Array
+	var draw_size: Vector2
+
+	func sample(cell: int) -> Dictionary:
+		var anchor: Array = marks[cell].effect_anchor
+		return {"atlas": atlas, "cell": cell, "texture": frames[cell], "size": draw_size,
+			"anchor": Vector2(anchor[0], anchor[1])}
+
 var allies=[]
 var bursts=[]
 var specials=[]
@@ -421,10 +434,18 @@ func _ready():
 	pose.load_enhanced_atlases(not baseline_qa,not baseline_qa or "--stage5b-native-atlases" in OS.get_cmdline_user_args())
 	pose.load_manifest_atlases()
 	for move in move_data.assist:
-		for field in ["effect_atlas", "effect_alternate", "impact_atlas"]:
-			var cell: int = int(move.get("effect_cell", 512)) if field == "effect_atlas" else 512
-			pose.load_manifest_atlas("res://assets/sprites/enhanced/", str(move.get(field, "")), "", cell, false)
+		for field in ["effect_atlas", "impact_atlas"]:
+			pose.load_manifest_atlas("res://assets/sprites/enhanced/", str(move.get(field, "")), "", 512, false)
 		pose.load_manifest_atlas("res://assets/sprites/enhanced/", str(move.body_atlas), "", 256, false)
+	var sword_cast_frames: Array = pixel_atlases.get("stage5c/E-vfx-assist-qin-five-swords", [])
+	if sword_cast_frames.size() >= 3:
+		# The second floating blade in R2 cell 2 has clear space on every side.
+		var source: AtlasTexture = sword_cast_frames[2]
+		var blade := AtlasTexture.new()
+		blade.atlas = source.atlas
+		blade.region = Rect2(source.region.position + Vector2(224, 44), Vector2(157, 70))
+		blade.filter_clip = true
+		pixel_atlases["assist/qin-flight"] = [blade]
 	if not validate_combat_profiles():
 		get_tree().quit(3)
 		return
@@ -1375,6 +1396,8 @@ func new_round(carry=[]):
 	impact_audio.play_bgm("fight",true)
 	shots.clear()
 	summons.clear()
+	for ally in allies:
+		free_assist_visuals(ally)
 	allies.clear()
 	bursts.clear()
 	specials.clear()
@@ -2156,10 +2179,10 @@ func effects(side):
 				if side==1 and mode==0:
 					ai_record("助攻")
 				var effect := str(assist_move.effect_atlas)
-				if not pixel_atlases.has("stage5c/" + effect):
-					effect = str(assist_move.get("effect_alternate", effect))
 				allies.append({"side":side,"id":int(e[1]),"age":0,"x":clampf(a.x+a.face*26, a.left_edge, a.right_edge),
-					"face":a.face,"effect":"stage5c/" + effect,"blink":0,"pull_until":0})
+					"face":a.face,"effect":"stage5c/" + effect,"blink":0,"pull_until":0,
+					"visual": make_assist_visual(effect, assist_move.effect_size),
+					"impact": make_assist_visual(str(assist_move.get("impact_atlas", "")), assist_move.get("impact_size", []))})
 				write_log("assist %s side=%d x=%.1f cooldown=%d effect=%s" % [assist_move.name, side, allies.back().x, a.cooldown, effect])
 			"cut":
 				if a.movement.get("stage5c",false) and Fighter.SUPER_QI_COST.has(e[1]):continue
@@ -3071,40 +3094,90 @@ func custom_strike(side,move,index):
 		return
 	if absf(a.x-b.x)<=reach and (style in ["clone","storm","pillar"] or absf(a.y-b.y)<76):
 		if strike_hit(a,b,hit) and b.clean_hit and move.slot=="跳招":a.hp=minf(a.hp_max,a.hp+float(a.profile.combat_traits.air_skill_heal))
-func assist_hitbox(ally: Dictionary, move: Dictionary) -> Rect2:
+func assist_effect_bounds(ally: Dictionary, atlas: String, cell: int, size: Vector2) -> Rect2:
+	var frames: Array = stage5c_loaded.get(atlas, [])
+	if cell < 0 or cell >= frames.size():
+		return Rect2()
+	var mark: Dictionary = frames[cell]
+	var bbox: Array = mark.bbox
+	var anchor := Vector2(mark.effect_anchor[0], mark.effect_anchor[1])
+	var scale := size / 512.0
+	var left := (float(bbox[0]) - anchor.x) * scale.x
+	var right := (float(bbox[2]) - anchor.x) * scale.x
+	var top := (float(bbox[1]) - anchor.y) * scale.y
+	var bottom := (float(bbox[3]) - anchor.y) * scale.y
+	if int(ally.face) < 0:
+		var reflected := -left
+		left = -right
+		right = reflected
+	return Rect2(float(ally.x) + left, top, right - left, bottom - top)
+
+func assist_hitbox(ally: Dictionary, move: Dictionary, segment: int = 0) -> Rect2:
 	var reach := float(move.assist_reach)
 	var height := float(move.assist_height)
-	return Rect2(ally.x - reach, -height, reach * 2.0, height + 20.0)
+	var contact := Rect2(float(ally.x) - reach, -height, reach * 2.0, height + 20.0)
+	var size := ranged_box(move.effect_size, Vector2.ZERO)
+	var drawn := assist_effect_bounds(ally, str(move.effect_atlas), int(move.effect_hit_cells[segment]), size)
+	# The swords have their own swept boxes and are released inside this staging area.
+	return contact.intersection(drawn)
+
+func assist_effect_cell(move: Dictionary, age: int, count: int) -> int:
+	var tick_start := 0
+	var cell_start := 0
+	for segment in move.hit_frames.size():
+		var tick_end := int(move.hit_frames[segment])
+		var cell_end := int(move.effect_hit_cells[segment])
+		if age <= tick_end:
+			return roundi(lerpf(cell_start, cell_end, float(age - tick_start) / maxi(1, tick_end - tick_start)))
+		tick_start = tick_end
+		cell_start = cell_end
+	var tail := float(age - tick_start) / maxi(1, int(move.frames) - 1 - tick_start)
+	return clampi(roundi(lerpf(cell_start, count - 1, tail)), 0, count - 1)
+
+func assist_camera_span(left: float, right: float) -> Vector2:
+	var span := Vector2(left, right)
+	for ally in allies:
+		var move: Dictionary = move_data.assist[ally.id]
+		if not move.has("impact_atlas"):
+			continue
+		var main_size := ranged_box(move.effect_size, Vector2.ZERO)
+		var impact_size := ranged_box(move.impact_size, Vector2.ZERO)
+		var half_width := maxf(main_size.x, impact_size.x) * 0.5
+		span.x = minf(span.x, float(ally.x) - half_width)
+		span.y = maxf(span.y, float(ally.x) + half_width)
+	return span
 
 func advance_allies() -> void:
 	for ally in allies:
 		var move: Dictionary = move_data.assist[ally.id]
 		var a = fighters[ally.side]
 		var b = fighters[1-ally.side]
-		var strike := assist_hitbox(ally, move)
+		var segment: int = move.hit_frames.find(ally.age)
+		var strike := assist_hitbox(ally, move, maxi(0, segment))
 		if ally.age >= int(move.hit_frames[0]):
 			var body := Rect2(ally.x - 28, -102, 56, 106)
 			for key in b.row().boxes:
 				if key.ends_with("atm") and b.rect(b.row().boxes[key]).intersects(body):
 					ally.blink = 4
 					break
-		var inside: bool = absf(b.x - ally.x) <= float(move.assist_reach) and strike.intersects(torso_box(b))
+		var inside: bool = strike.has_area() and b.x >= strike.position.x and b.x <= strike.end.x and strike.intersects(torso_box(b))
 		if inside and ally.age < int(ally.pull_until) and b.clean_hit and b.invul <= 4:
 			var separation: float = a.pushbox_half_width + b.pushbox_half_width
 			var direction := float(ally.face) if is_equal_approx(a.x, b.x) else signf(b.x - a.x)
 			var target_x: float = a.x + direction * maxf(absf(ally.x - a.x), separation)
 			b.x = clampf(move_toward(b.x, target_x, float(move.pull_distance) / float(move.pull_ticks)), b.left_edge, b.right_edge)
-		var segment: int = move.hit_frames.find(ally.age)
 		if segment >= 0:
 			if move.style == "five_swords":
 				spawn_assist_sword(ally, move, segment)
 			elif inside:
 				resolve_assist_strike(ally, move, segment, a, b)
-			if segment == move.hit_frames.size() - 1 and pixel_atlases.has("stage5c/" + str(move.get("impact_atlas", ""))):
-				add_stage5c_effect(str(move.impact_atlas), Vector2(ally.x, -50), Vector2(640, 280), ally.face, 20)
 		ally.age += 1
 		ally.blink = maxi(0, ally.blink - 1)
-	allies = allies.filter(func(ally): return ally.age < int(move_data.assist[ally.id].frames))
+	for index in range(allies.size() - 1, -1, -1):
+		var ally: Dictionary = allies[index]
+		if int(ally.age) >= int(move_data.assist[ally.id].frames):
+			free_assist_visuals(ally)
+			allies.remove_at(index)
 
 func resolve_assist_strike(ally: Dictionary, move: Dictionary, segment: int, a, b) -> void:
 	if move.style == "soul_pressure":
@@ -3399,58 +3472,74 @@ func draw_phase_scene():
 func draw_cutin():
 	return fallback_vfx.draw_cutin()
 
-func draw_assist_actor(ally: Dictionary) -> void:
+func assist_actor_sample(ally: Dictionary) -> Dictionary:
 	var move: Dictionary = move_data.assist[ally.id]
 	var frames: Array = pixel_atlases.get("stage5c/" + str(move.body_atlas), [])
-	var base: Vector2 = scr(ally.x, 22).round()
-	var size: Vector2 = Vector2(260,230) * zoom_factor
-	var art: Texture2D
-	var root := Vector2(0.5, 240.0/256.0)
 	if frames.is_empty():
-		frames = pixel_motion.get("stage2-assists",pixel_motion.get("assist_sheets",[]))
-		if frames.is_empty():return
-		var phase := mini(3, int(ally.age)*4/int(move.frames))
-		art = frames[int(ally.id)/2*4+phase]
-		root.y = 0.95
-	else:
-		art = frames[mini(frames.size()-1, int(ally.age)*frames.size()/int(move.frames))]
-	draw_set_transform(base,0,Vector2(ally.face,1))
-	draw_texture_rect(art,Rect2(-size*root,size),false,Color(1.6,1.6,1.6) if ally.blink>0 else Color.WHITE)
-	draw_set_transform(Vector2.ZERO)
+		return {}
+	var age := maxi(0, int(ally.age) - 1)
+	var cell := mini(frames.size() - 1, age * frames.size() / int(move.frames))
+	var mark: Dictionary = stage5c_loaded[move.body_atlas][cell]
+	var anchor: Array = mark.root
+	return {"cell": cell, "texture": frames[cell], "anchor": Vector2(anchor[0], anchor[1])}
+
+func make_assist_visual(atlas: String, size: Array) -> AssistVisual:
+	var frames: Array = pixel_atlases.get("stage5c/" + atlas, [])
+	var marks: Array = stage5c_loaded.get(atlas, [])
+	if frames.is_empty() or marks.size() != frames.size():
+		return null
+	var visual := AssistVisual.new()
+	visual.name = atlas
+	visual.atlas = atlas
+	visual.frames = frames
+	visual.marks = marks
+	visual.draw_size = ranged_box(size, Vector2.ZERO)
+	add_child(visual, true)
+	return visual
+
+func free_assist_visuals(ally: Dictionary) -> void:
+	for key in ["visual", "impact"]:
+		var visual: AssistVisual = ally.get(key)
+		if is_instance_valid(visual):
+			visual.queue_free()
+
+func assist_effect_sample(ally: Dictionary, impact: bool = false) -> Dictionary:
+	var visual: AssistVisual = ally.impact if impact else ally.visual
+	if not is_instance_valid(visual):
+		return {}
+	var move: Dictionary = move_data.assist[ally.id]
+	var age := maxi(0, int(ally.age) - 1)
+	if not impact:
+		return visual.sample(assist_effect_cell(move, age, visual.frames.size()))
+	var elapsed := age - int(move.hit_frames.back())
+	var cell := int(move.impact_hit_cell) + elapsed / 3
+	return visual.sample(cell) if elapsed >= 0 and cell < visual.frames.size() else {}
+
+func draw_assist_actor(ally: Dictionary) -> void:
+	var sample := assist_actor_sample(ally)
+	if sample.is_empty():
+		return
+	var tint := Color(1.6, 1.6, 1.6) if ally.blink > 0 else Color.WHITE
+	draw_assist_texture(ally, sample.texture, Vector2(256, 256), sample.anchor / 256.0, tint)
 
 func draw_assist_effect(ally: Dictionary) -> void:
-	var move: Dictionary = move_data.assist[ally.id]
-	var age := int(ally.age)
-	var progress := float(age) / float(move.frames)
-	var size: Vector2 = ranged_box(move.effect_size, Vector2(380,300)) * zoom_factor
-	var base: Vector2 = scr(ally.x,22).round()
-	var frames: Array = pixel_atlases.get(ally.effect, [])
-	var fade := 1.0 - smoothstep(0.76, 1.0, progress)
-	if not frames.is_empty():
-		var cell := mini(frames.size()-1, age*frames.size()/int(move.frames))
-		var previous := -1
-		for index in move.hit_frames.size():
-			if age >= int(move.hit_frames[index]):previous = index
-		if previous >= 0 and age - int(move.hit_frames[previous]) < 4:
-			cell = clampi(roundi(0.63 * (frames.size()-1)) + previous,0,frames.size()-1)
-		draw_set_transform(base,0,Vector2(ally.face,1))
-		draw_texture_rect(frames[cell],Rect2(-size*Vector2(0.5,400.0/512.0),size),false,Color(1,1,1,fade))
-		draw_set_transform(Vector2.ZERO)
+	var sample := assist_effect_sample(ally)
+	if sample.is_empty():
 		return
-	var accent := Color(str(move.effect_color))
-	var pulse := 0.0
-	for hit_tick in move.hit_frames:
-		pulse = maxf(pulse,1.0 - minf(1.0,absf(age-int(hit_tick))/7.0))
-	var radius := size.x * (0.18 + 0.24*progress + 0.08*pulse)
-	draw_set_transform(base,0,Vector2(1,0.34))
-	draw_arc(Vector2.ZERO,radius,0,TAU,36,Color(accent,fade*(0.48+pulse*0.42)),3.0)
-	draw_arc(Vector2.ZERO,radius*0.81,0,TAU,36,Color(accent,fade*0.38),2.0)
+	var move: Dictionary = move_data.assist[ally.id]
+	var tail := float(int(ally.age) - 1 - int(move.hit_frames.back())) / maxf(1, float(move.frames - move.hit_frames.back()))
+	var fade := 1.0 - smoothstep(0.30, 1.0, tail)
+	draw_assist_texture(ally, sample.texture, sample.size, sample.anchor / 512.0, Color(1, 1, 1, fade))
+	var impact := assist_effect_sample(ally, true)
+	if not impact.is_empty():
+		draw_assist_texture(ally, impact.texture, impact.size, impact.anchor / 512.0, Color.WHITE)
+
+func draw_assist_texture(ally: Dictionary, texture: Texture2D, size: Vector2, anchor: Vector2, tint: Color) -> void:
+	var base: Vector2 = scr(ally.x, 22).round()
+	var scaled: Vector2 = size * projection_scale()
+	draw_set_transform(base, 0, Vector2(ally.face, 1))
+	draw_texture_rect(texture, Rect2(-scaled * anchor, scaled), false, tint)
 	draw_set_transform(Vector2.ZERO)
-	for index in 10:
-		var theta := TAU*index/10.0 + progress*TAU*float(ally.face)
-		var marker := base + Vector2(cos(theta)*radius*0.83,sin(theta)*radius*0.21)
-		var rise := size.y * (0.13 + 0.19*pulse)
-		draw_line(marker,marker-Vector2(18*cos(theta),rise),Color(accent,fade*(0.33+pulse*0.56)),3.0)
 
 func battle():
 	if stage4_mask:
