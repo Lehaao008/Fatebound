@@ -43,6 +43,12 @@ func reset(fighter_id: String = "") -> void:
 	else:
 		_states.erase(fighter_id)
 
+static func last_spawn_tick(move_data: Dictionary) -> int:
+	var last := 0
+	for tick in move_data.get("spawn_ticks", []):
+		last = maxi(last, int(tick))
+	return last
+
 func on_normal_start(fighter_id: String, slot: String, move_data: Dictionary, hit_frame: int, chain_override: Array = []) -> void:
 	var frames := int(move_data.get("frames", DEFAULT_FRAMES))
 	var prev: Dictionary = _states.get(fighter_id, {})
@@ -59,6 +65,10 @@ func on_normal_start(fighter_id: String, slot: String, move_data: Dictionary, hi
 	var floor_tick: int = maxi(COMMIT_FLOOR_HIT, hit_frame + COMMIT_OFFSET_HIT)
 	var default_beat: int = maxi(floor_tick, int(NORMAL_BEATS[index])) if (index >= 0 and index < NORMAL_BEATS.size()) else floor_tick
 	var commit: int = maxi(floor_tick, int(move_data.get("min_chain_commit_tick", default_beat)))
+	var last_spawn := last_spawn_tick(move_data)
+	if last_spawn > 0:
+		# Arena dispatches the authored emissions before advance_move. Keep the cast alive past the last one.
+		commit = maxi(last_spawn + 1, int(move_data.get("min_chain_commit_tick", default_beat)))
 	_states[fighter_id] = {
 		"slot": slot,
 		"slot_index": index,
@@ -70,7 +80,7 @@ func on_normal_start(fighter_id: String, slot: String, move_data: Dictionary, hi
 		"buffer_start": maxi(BUFFER_FLOOR, hit_frame - BUFFER_LEAD),
 		"min_commit_hit": mini(frames, commit),
 		"min_commit_whiff": mini(frames, commit + WHIFF_DELAY),
-		"special_cancel_tick": hit_frame + SPECIAL_CANCEL_OFFSET,
+		"special_cancel_tick": maxi(hit_frame + SPECIAL_CANCEL_OFFSET, last_spawn + 1),
 		"queued_slot": "",
 		"queued_at": -1,
 		"buffered_presses": 0,

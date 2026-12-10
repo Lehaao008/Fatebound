@@ -1,6 +1,6 @@
 extends RefCounted
 # The movement phase selects speed. Turning overrides the displayed atlas for TURN_TICKS ticks.
-# 跑步动画推进按固定节拍（每格 RUN_CELL_TICKS tick）走，与像素脚跨彻底解耦。
+# Grounded run cells follow world travel. Start, stop and turn clips play once.
 
 const FighterRegistryScript = preload("res://scripts/fighter_manifest/fighter_registry.gd")
 
@@ -42,7 +42,6 @@ var age: int = 0
 var direction: int = 0
 
 var _states: Dictionary = {}
-## arena.gd 仍然写入各形态步幅；跑步动画已按固定节拍推进，这里不再参与计算。
 var run_strides: Dictionary = {}
 var velocity := 0.0
 var braking := false
@@ -59,12 +58,6 @@ func reset(f = null) -> void:
 	_states[_fighter_key(f)] = blank
 	_sync_to_fighter(f, blank)
 	_apply_snapshot(blank)
-
-func rest(f) -> void:
-	var fighter_key := _fighter_key(f)
-	var lead: float = float(_states.get(fighter_key, {}).get("next_lead_phase", 0.0))
-	reset(f)
-	_states[fighter_key]["next_lead_phase"] = lead
 
 func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ticks: int = 2) -> Dictionary:
 	var fid := _fighter_key(f)
@@ -121,22 +114,19 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 	var gv := float(_movement_of(f).get("ground_velocity_world", DEFAULT_GROUND_VELOCITY))
 	var velocity_world: float = float(next_face) * gv * spd
 	var kind: String = "move-trans" if turn_tick >= 0 else _compute_atlas_kind(next_phase)
-	var run_phase: float = float(prev.run_phase)
-	var next_lead_phase: float = float(prev.get("next_lead_phase", 0.0))
 	var last_move_face: int = next_face if next_phase in [PHASE_START, PHASE_RUN] \
 		else int(prev.get("last_move_face", original_face))
 	var next_cell: int = _transition_cell(next_phase, next_tick)
+	var clips: Dictionary = _art_of(f).get("move_transition_cells", {})
 	if turn_tick >= 0:
-		next_cell = TURN_CELLS[clampi(turn_tick / RUN_CELL_TICKS, 0, TURN_CELLS.size() - 1)]
-		run_phase = 0.0
-		next_lead_phase = 0.5
+		next_cell = _clip_cell(clips.get("turn", []), turn_tick, TURN_TICKS,
+			TURN_CELLS[clampi(turn_tick / RUN_CELL_TICKS, 0, TURN_CELLS.size() - 1)])
 	elif next_phase == PHASE_RUN:
-		if prev_phase != PHASE_RUN:
-			run_phase = next_lead_phase
-			next_lead_phase = 0.5 if run_phase < 0.25 else 0.0
-		elif int(prev.turn_tick) < 0:
-			run_phase = fposmod(run_phase + 1.0 / float(RUN_FRAMES * RUN_CELL_TICKS), 1.0)
-		next_cell = floori(run_phase * RUN_FRAMES)
+		next_cell = run_cell(f, RUN_FRAMES, _num_field(f, "walk_distance", 0.0))
+	elif next_phase == PHASE_START:
+		next_cell = _clip_cell(clips.get("start", []), next_tick, START_TICKS, next_cell)
+	elif next_phase == PHASE_STOP:
+		next_cell = _clip_cell(clips.get("stop", []), next_tick, STOP_TICKS, next_cell)
 	var aid := "E-%s-%s" % [pid, kind]
 	var fallback_aid := "E-%s-%s" % [family, kind]
 	var snap := {
@@ -148,8 +138,6 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 		"turn_face": next_face,
 		"turned": turned,
 		"turn_tick": turn_tick,
-		"run_phase": run_phase,
-		"next_lead_phase": next_lead_phase,
 		"last_move_face": last_move_face,
 		"profile": pid,
 		"atlas_kind": kind,
@@ -164,7 +152,6 @@ func step(f, dir: int = 0, grounded: bool = true, locked: bool = false, accel_ti
 		"world_vx": velocity_world,
 		"age": next_age,
 		"dash_dust": _dust_due(next_phase, next_tick),
-		"run_frac": fposmod(run_phase, 1.0),
 		"lean_rad": 0.045 if next_phase == PHASE_RUN else (0.025 if next_phase == PHASE_START else (-0.030 if next_phase == PHASE_STOP else 0.0)),
 	}
 	_states[fid] = snap
@@ -245,9 +232,25 @@ func step_legacy(input_direction: int, face: int, rules: Dictionary) -> float:
 
 func atlas_frame_legacy(face: int) -> Array:
 	if braking:return ["move-trans",4+clampi(age,0,TRANSITION_TICKS-1)]
-	if direction!=face:return ["move-trans",8+(age/2)%8]
+	if direction!=face:return ["move-trans",clampi(8 + age / 2, 8, 15)]
 	if age<TRANSITION_TICKS:return ["move-trans",age]
-	return ["run",((age-TRANSITION_TICKS)/2)%16]
+	return ["run",0]
+
+func run_cell(f, count: int, distance: float) -> int:
+	if count <= 1:
+		return 0
+	var profile_id := _profile_of(f)
+	var cycle_stride := float(run_strides.get(profile_id, run_strides.get(_family_of(f, profile_id), 0.0)))
+	var default_stride := cycle_stride / count if cycle_stride > 0.0 else float(_movement_of(f).get("ground_velocity_world", DEFAULT_GROUND_VELOCITY))
+	var stride_px := maxf(0.1, float(_art_of(f).get("run_stride_px", default_stride)))
+	return posmod(floori(distance / stride_px), count)
+
+func _clip_cell(cells: Array, tick: int, duration: int, fallback: int) -> int:
+	if cells.size() != 2:
+		return fallback
+	var first := int(cells[0])
+	var last := int(cells[1])
+	return clampi(roundi(lerpf(first, last, float(tick) / maxi(1, duration - 1))), first, last)
 
 
 # ───────────────────────────── Internal Helpers ─────────────────────────────
@@ -303,8 +306,6 @@ func _blank_state(pid: String, face: int, family: String = "") -> Dictionary:
 		"fallback_atlas_key": "stage4b/" + fallback_aid,
 		"cell": 0,
 		"turn_tick": -1,
-		"run_phase": 0.0,
-		"next_lead_phase": 0.0,
 		"last_move_face": face,
 		"cancelable": true,
 		"cancel_into": CANCEL_INTO,
@@ -312,7 +313,6 @@ func _blank_state(pid: String, face: int, family: String = "") -> Dictionary:
 		"world_vx": 0.0,
 		"age": 0,
 		"dash_dust": false,
-		"run_frac": 0.0,
 		"lean_rad": 0.0,
 	}
 
@@ -381,6 +381,13 @@ func _profile_of(f) -> String:
 	if p == "":
 		p = _str_field(f, "id", "default")
 	return p
+
+func _art_of(f) -> Dictionary:
+	if f is Dictionary:
+		return f.get("art", {})
+	if f is Object and f.has_method("get_art_config"):
+		return f.get_art_config()
+	return {}
 
 func _family_of(f, pid: String) -> String:
 	if f is Object and (f as Object).has_method("get_locomotion_family"):

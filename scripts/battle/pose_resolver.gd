@@ -143,7 +143,7 @@ func stage3b_pose(f):
 	if slot=="受击":
 		cell=int(definition.reaction_offset)
 		if f.action.begins_with("击飞"):cell+=2 if f.y<0 and f.vy<0 else 3
-		elif f.action=="被打" and f.y>=0 and f.movement.get("stage5c",false):cell+=f.hurt_alternator%2
+		elif f.action=="被打" and f.y>=0 and f.movement.get("stage5c",false):cell+=clampi(f.hurt_alternator, 0, 1)
 		elif f.impact_type>=2 or f.hurt_elapsed>=5:cell+=1
 	elif definition.timeline is String:
 		cell=five_swords_cell(maxi(0,f.elapsed-1))
@@ -304,7 +304,7 @@ func stage3a_pose(f):
 		"走":
 			if is_zero_approx(f.vx):return {}
 			key=id+"-run"
-			cell=(f.locomotion.age/3)%8 if f.movement.get("stage5b",false) else posmod(floori(f.walk_distance/12.0),8)
+			cell=f.locomotion.run_cell(f, 8, f.get_walk_distance())
 		"瞬步":
 			key=id+"-air"
 			cell=mini(3,f.animation_step/3)
@@ -366,12 +366,13 @@ func fallback_pixel_pose(f,victory=false):
 		if victory:return awakened[0]
 		if f.stun>0 or f.action.begins_with("击飞"):return awakened[11]
 		if f.y<0 and slot not in ["跳砍","跳招","空中必杀"]:return awakened[1 if f.vy<0 else 0]
-		if slot in ["走","瞬步"]:return awakened[2+(f.animation_step/3)%2]
+		if slot=="走":return awakened[2 + f.locomotion.run_cell(f, 2, f.get_walk_distance())]
+		if slot=="瞬步":return awakened[2 + clampi(f.animation_step / 3, 0, 1)]
 		if slot=="招2":return awakened[9]
 		if slot.begins_with("防御"):return awakened[10]
 		if slot.begins_with("砍") or slot.begins_with("派生"):return awakened[pose_index([4,5,6,7],progress)]
 		if f.locked:return awakened[8]
-		return awakened[(arena.tick/12)%2]
+		return awakened[int(f.animation_step / 12) % 2] if slot == "站立" else awakened[0]
 	var air=arena.pixel_motion.get("stage2-air-throw",[])
 	if not air.is_empty() and f.hero >= 0:
 		var air_slots={"起跳":0,"跳":1,"跳中":1,"落":1,"跳砍":2,"跳招":2,"摔1":3,"起身":4}
@@ -397,8 +398,10 @@ func fallback_pixel_pose(f,victory=false):
 			return combat[11]
 		if attack_poses.has(slot):return combat[pose_index(attack_poses[slot],progress)]
 	match slot:
-		"站立","防御恢复":return motion[(arena.tick/6)%4]
-		"走","瞬步":return motion[4+(f.animation_step/3)%4]
+		"站立":return motion[int(f.animation_step / 6) % 4]
+		"防御恢复":return motion[3 - clampi(f.animation_step / 3, 0, 3)]
+		"走":return motion[4 + f.locomotion.run_cell(f, 4, f.get_walk_distance())]
+		"瞬步":return motion[4 + clampi(f.animation_step / 3, 0, 3)]
 		"起跳","跳","跳中","落","落地":return motion[8 if f.vy<7 else 9]
 		"防御":return motion[8]
 		"被打","击飞","击飞_落","击飞_弹":return motion[10]
@@ -566,11 +569,42 @@ func native_manifest_pose(f, victory: bool) -> Dictionary:
 	var atlas: Array = arena.pixel_motion.get("stage5c/" + id, [])
 	if atlas.is_empty():
 		return {}
-	var cell := int(f.animation_step / 6) % atlas.size()
-	if arena.round_intro_ticks > 0 and suffix == "intro":
-		cell = clampi(int((75 - arena.round_intro_ticks) * atlas.size() / 75.0), 0, atlas.size() - 1)
-	elif suffix not in ["idle", "win", "guard", "intro", "run"]:
-		cell = clampi(int(float(f.elapsed) * atlas.size() / maxf(1.0, float(f.move.get("frames", 1)))), 0, atlas.size() - 1)
+	# Only idle, ground travel and explicitly authored looping skills can wrap.
+	var cell := 0
+	match suffix:
+		"idle":
+			cell = int(f.animation_step / 6) % atlas.size()
+		"run":
+			cell = f.locomotion.run_cell(f, atlas.size(), f.get_walk_distance())
+		"guard":
+			if f.action == "防御恢复":
+				cell = clampi(f.guard_release_cell - int(f.animation_step / 3), 0, atlas.size() - 1)
+			else:
+				cell = mini(int(f.animation_step / 4), atlas.size() - 1)
+		"intro":
+			cell = clampi(int((75 - arena.round_intro_ticks) * atlas.size() / 75.0), 0, atlas.size() - 1)
+		"win":
+			var age: int = 19 - arena.round_over_ticks if arena.round_over_ticks > 0 else 19
+			cell = clampi(floori(float(age) * (atlas.size() - 1) / 18.0), 0, atlas.size() - 1)
+		_:
+			var last := atlas.size() - 1
+			var hits: Array = f.move.get("hit_frames", [])
+			var peak := int(f.move.get("contact_cell", -1))
+			if f.move.get("body_loop", false):
+				cell = posmod(int(f.animation_step / 6), atlas.size())
+			elif peak >= 0 and not hits.is_empty():
+				peak = mini(last, peak)
+				var contact := int(hits[0])
+				var duration := int(f.move.frames)
+				if arena.freeze_ticks > 0 and f.elapsed == f.normal_contact_age:
+					cell = peak
+				elif f.elapsed <= contact:
+					cell = clampi(floori(float(f.elapsed) * peak / maxi(1, contact)), 0, peak)
+				else:
+					cell = clampi(peak + ceili(float(f.elapsed - contact) * (last - peak) / maxi(1, duration - 1 - contact)), peak, last)
+			else:
+				var duration := maxi(1, int(f.move.get("frames", 1)) - 1)
+				cell = clampi(floori(float(f.elapsed) * last / duration), 0, last)
 	return stage5c_sample(id, cell)
 
 func load_enhanced_atlases(enable_stage5c: bool, enable_stage5b: bool):
@@ -650,11 +684,7 @@ func stage5c_pose(f) -> Dictionary:
 	if arena.stage5c_loaded.has(hit_id):
 		match f.action:
 			"被打":
-				var hcell := mini(5, f.hurt_elapsed / 2)
-				if f.hurt_elapsed >= 12:
-					var tremor := [4, 5, 3, 5]
-					hcell = int(tremor[(f.hurt_elapsed / 2) % 4])
-				return stage5c_sample(hit_id, hcell)
+				return stage5c_sample(hit_id, clampi(f.hurt_elapsed / 2, 0, 5))
 			"击飞_倒", "倒地":
 				return stage5c_sample(hit_id, 13 + int(f.animation_step >= 3))
 			"击飞_起", "起身":
@@ -688,7 +718,13 @@ func stage5c_pose(f) -> Dictionary:
 				return stage5c_sample(air_id, 14 + int(striking))
 	if f.stun>0:return {}
 	if f.action=="走" and not f.sprint_pose.is_empty():
-		return stage5c_sample(f.sprint_pose.atlas_id, int(f.sprint_pose.cell))
+		var id: String = f.sprint_pose.atlas_id
+		var frames: Array = arena.pixel_motion.get("stage5c/" + id, [])
+		if not frames.is_empty():
+			var cell: int = int(f.sprint_pose.cell)
+			if f.sprint_pose.atlas_kind == "run":
+				cell = f.locomotion.run_cell(f, frames.size(), f.get_walk_distance())
+			return stage5c_sample(id, cell)
 	var normal_slots := _fighter_normal_slots(f)
 	if f.action not in normal_slots or f.move.get("hit_frames",[]).is_empty():return {}
 	var seg_idx: int = normal_slots.find(f.action)
@@ -715,7 +751,7 @@ func stage5c_pose(f) -> Dictionary:
 	if f.elapsed<first-1:
 		var start_cell := 2 if chained else 0
 		var progress: float = float(f.elapsed-bridge_ticks)/maxi(1,first-2-bridge_ticks)
-		cell=roundi(lerpf(start_cell,peak_cell-1,progress))
+		cell=roundi(lerpf(start_cell,peak_cell-1,clampf(progress, 0.0, 1.0)))
 	elif f.elapsed == first - 1 and f.elapsed != f.normal_contact_age:
 		cell = maxi(2 if chained else 0, peak_cell - 1)
 	elif f.elapsed > first and f.elapsed <= active_end and f.elapsed != f.normal_contact_age:
@@ -794,7 +830,7 @@ func stage4d_pose(f):
 		if f.action=="击飞_倒":cell=count-2
 		elif f.action=="起身":cell=count-1
 		elif f.y<0:cell=mini(fall_end,ground_end+1+f.hurt_elapsed/(5 if count==8 else 2))
-		elif f.action=="被打" and f.movement.get("stage5c",false):cell=mini(ground_end,f.hurt_alternator%2)
+		elif f.action=="被打" and f.movement.get("stage5c",false):cell=clampi(f.hurt_alternator, 0, mini(ground_end, 1))
 		else:cell=mini(ground_end,f.hurt_elapsed/(4 if count==8 else 2))
 	elif suffix=="air":
 		if f.y>=0:cell=0 if f.jump_windup>0 else count-2+int(f.animation_step>1)
@@ -832,10 +868,13 @@ func stage5b_body_pose(f):
 			"超必杀":suffix="si-body"
 			"上必杀":suffix="wi-body"
 			"必杀":suffix="i-body"
-			"防御","招2":suffix="guard-body"
+			"防御","防御恢复","招2":suffix="guard-body"
 		if suffix=="guard-body":
 			if f.action=="防御":
-				cell=mini(2,int(f.animation_step)) if f.animation_step<2 else (2+((int(f.animation_step)/6)%2))
+				# Guard body cells above three belong to the parry cast.
+				cell=clampi(f.animation_step / 4, 0, 3)
+			elif f.action=="防御恢复":
+				cell=clampi(f.guard_release_cell - int(f.animation_step / 3), 0, 3)
 			else:
 				var duration=maxi(1,int(f.move.get("frames",16)))
 				cell=mini(15,4+floori(12.0*float(f.elapsed)/duration))
@@ -858,6 +897,8 @@ func stage5b_body_pose(f):
 	if suffix=="":return {}
 	var id="E-%s-%s"%[f.profile_id,suffix]
 	if not arena.pixel_motion.has("stage4b/"+id):return {}
+	if suffix == "run":
+		cell = f.locomotion.run_cell(f, arena.pixel_motion["stage4b/" + id].size(), f.get_walk_distance())
 	return stage4b_sample({"id":id,"source_root":[128,216]},cell)
 
 func stage4b_pose(f,include_stage5b=true):
@@ -941,13 +982,13 @@ func stage3c_pose(f,victory=false,profile=""):
 	elif f.stun>0 or state.begins_with("击飞"):
 		code="受击"
 		desired=3 if state.begins_with("击飞") else (2 if f.impact_type>=2 else 1)
-		if state=="被打" and f.y>=0 and f.movement.get("stage5c",false):desired=1+f.hurt_alternator%2
+		if state=="被打" and f.y>=0 and f.movement.get("stage5c",false):desired=1+clampi(f.hurt_alternator, 0, 1)
 	elif state.begins_with("防御"):
 		code="防守"
 		desired=0
 	elif state=="走":
 		code="走"
-		desired=(f.locomotion.age/3)%8 if f.movement.get("stage5b",false) else posmod(floori(f.walk_distance/12.0),8)
+		desired=f.locomotion.run_cell(f, 8, f.get_walk_distance())
 	elif state=="瞬步":
 		code="L"
 		desired=8+mini(3,f.animation_step/3)
