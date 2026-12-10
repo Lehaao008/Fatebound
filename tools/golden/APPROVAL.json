@@ -7,39 +7,39 @@
     "G10",
     "G12"
   ],
-  "source_commit": "380b7e16311a9322d7561d3c1d8ef05215111b3e",
-  "previous_source_commit": "60e04331399b86f7fab644d3540ea8773da7ef4f",
-  "reason": "Stage 14 contact timing and assist balance. Canonical replay and camera checks still require exact hashes.",
+  "source_commit": "0eb822c916b34621f5b984b5c735eee333fa0dc2",
+  "previous_source_commit": "380b7e16311a9322d7561d3c1d8ef05215111b3e",
+  "reason": "Restore the approved 117-tick cadence in deterministic fixtures. Lane A+C base and Lane B binding show identical initial drift. Preserve all scenario coverage and strict canonical tick hashes.",
   "entries": {
     "G2": {
-      "reason": "Contact commits on the first safe follow-up tick; six hits and the 56px pushbox remain required.",
-      "base_sha": "34ce95f72279bfcbf398e84b85f294434d5abf5cff82fe8ea8d024a14bcdaf21",
-      "previous_final_hash": "86e4bf7df22a018d36a87720db0d2e36d6c9355e99f47ec9679ed3eb0cec2028"
+      "reason": "0eb822c restores the approved 117-tick chain [15,15,16,17,18,36]; six-hit and 56px pushbox assertions remain mandatory.",
+      "base_sha": "86e4bf7df22a018d36a87720db0d2e36d6c9355e99f47ec9679ed3eb0cec2028",
+      "previous_final_hash": "34ce95f72279bfcbf398e84b85f294434d5abf5cff82fe8ea8d024a14bcdaf21"
     },
     "G6": {
-      "reason": "The six canon assist variants replace the legacy precision and damage tables. New hurt geometry and first actual hit at tick 26 are intentional.",
-      "base_sha": "4fd6f94ac032edd57fb3c5bedb78b0ecb70c07d0e9d4dc411e1cd21bde592169",
-      "previous_final_hash": "fe32ee4dbcba41da78b23bfd7e0aa2a935186563a308f95ab5e77efbc0b7504a"
+      "reason": "0eb822c restores the hard commit floor for both fighters; the first divergent canonical tick follows a normal-chain transition.",
+      "base_sha": "6c9faa8bea5f1019ca95ecb95c9367bf6dfb38d780bfc5ffc1c9911df12d439e",
+      "previous_final_hash": "4fd6f94ac032edd57fb3c5bedb78b0ecb70c07d0e9d4dc411e1cd21bde592169"
     },
     "G8": {
-      "reason": "On-hit normals commit earlier after guard crush; guard depletion and corner wall bounce remain covered.",
-      "base_sha": "47d9dfc2b11674006a61c35d7344ef396a4a3121acfcc12c9112390ff4ee0ee4",
-      "previous_final_hash": "9ffd38f757a1192201f7c7b7acbc2d03d74e03c6669c3299fd10bc8fe1b701a3"
+      "reason": "0eb822c restores the hard commit floor after guard crush; guard depletion and wall bounce coverage still pass.",
+      "base_sha": "9ffd38f757a1192201f7c7b7acbc2d03d74e03c6669c3299fd10bc8fe1b701a3",
+      "previous_final_hash": "47d9dfc2b11674006a61c35d7344ef396a4a3121acfcc12c9112390ff4ee0ee4"
     },
     "G9": {
-      "reason": "Shorten the first Dragon Duke attack sequence to leave time for both Cicada revival and the subsequent Dragon third phase.",
-      "base_sha": "116883b83210de9c7777b1fcfae9da4caca02b9a0ff3b17e74e59d6907e65cb8",
-      "previous_final_hash": "a9d81458e0a004ff20728f6298ed52d4d3d627f25278241646b359dd5fb392f8"
+      "reason": "0eb822c restores the Dragon Duke normal-chain floor before the transformation sequence; existing coverage requires Cicada revival and both Dragon transformations.",
+      "base_sha": "7017ccca5c4986dbe14d959beef7e10da63a6c9ecd9cd405e5da85791e411278",
+      "previous_final_hash": "116883b83210de9c7777b1fcfae9da4caca02b9a0ff3b17e74e59d6907e65cb8"
     },
     "G10": {
-      "reason": "On-hit normals commit earlier; both substitution escapes are still required.",
-      "base_sha": "2ceb6281a5cb0221c23c4a0e0b3b0e6a64f48a1db5b9815d0b8f1edd996f0f38",
-      "previous_final_hash": "58d4fb515dcdbca03a674fcfc12df42ec0668b1886bc056b884be8cb54dbe7c9"
+      "reason": "0eb822c restores the normal-chain floor before substitutions; both substitution scenarios still pass coverage.",
+      "base_sha": "58d4fb515dcdbca03a674fcfc12df42ec0668b1886bc056b884be8cb54dbe7c9",
+      "previous_final_hash": "2ceb6281a5cb0221c23c4a0e0b3b0e6a64f48a1db5b9815d0b8f1edd996f0f38"
     },
     "G12": {
-      "reason": "On-hit normals commit earlier; the paused run must still match the unpaused run tick for tick.",
-      "base_sha": "3c9961c458e76cc2afcdc12224109e4ec0f58f0d7dfeb8a903e2299e37d409c4",
-      "previous_final_hash": "06de11c18f5f36765a39636bbe57958f04e66b54759d7ddf9071d5bc6b9c42fc"
+      "reason": "0eb822c restores normal-chain cadence; pause/unpause determinism is verified for every logical tick.",
+      "base_sha": "06de11c18f5f36765a39636bbe57958f04e66b54759d7ddf9071d5bc6b9c42fc",
+      "previous_final_hash": "3c9961c458e76cc2afcdc12224109e4ec0f58f0d7dfeb8a903e2299e37d409c4"
     }
   }
 }

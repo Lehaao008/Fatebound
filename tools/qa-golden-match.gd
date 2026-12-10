@@ -9,7 +9,7 @@ const IDS := ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11"
 const HARD := 4
 const TITLES := {
 	"G1": "跑停转身",
-	"G2": "118t 六连斩 + 56px 推箱",
+	"G2": "117t 六连斩 + 56px 推箱",
 	"G3": "瞬步 / 绕背 / 空追",
 	"G4": "跳跃空连",
 	"G5": "必杀 / 超必杀",
@@ -403,7 +403,7 @@ func scenario(id: String) -> Dictionary:
 					hold(inputs, start + side * 10, 50, side, [outward])
 					hold(inputs, start + 83 + side * 10, 58, side, [inward])
 		"G2":
-			# 118t 六连斩 + 56px 推箱
+			# 117t 六连斩 + 56px 推箱
 			data.positions = [900, 996]
 			for tick: int in range(8, 120, 2):
 				hold(inputs, tick, 1, 0, ["attack"])
@@ -914,8 +914,8 @@ func validate_coverage(id: String, cov: Dictionary) -> Array[String]:
 					errs.append("P1 missing normal slot " + slot)
 			if int(cov["max_normal_hits"][0]) != 63:
 				errs.append("P1 normal_hits bitmask expected 63, got %d" % int(cov["max_normal_hits"][0]))
-			if int(cov["normal_chain_ticks"][0]) != 118:
-				errs.append("P1 6-hit chain duration expected 118t, got %dt" % int(cov["normal_chain_ticks"][0]))
+			if int(cov["normal_chain_ticks"][0]) != 117:
+				errs.append("P1 6-hit chain duration expected 117t, got %dt" % int(cov["normal_chain_ticks"][0]))
 			if int(cov["max_combo"][0]) < 6:
 				errs.append("P1 max_combo < 6: %d" % int(cov["max_combo"][0]))
 			var min_sp: float = float(cov["minimum_spacing"])
