@@ -96,6 +96,8 @@ var air_chain := false
 var movement={}
 var world_top=-365.0
 var walk_distance := 0.0
+var walk_sample_x := 0.0
+var guard_release_cell := 0
 var locomotion=preload("res://scripts/battle/locomotion_controller.gd").new()
 var animation_step=0
 const FALL_ACCEL=2.5
@@ -155,6 +157,7 @@ var normal_hits=0
 const LEGACY_NORMAL_SLOTS=["砍1","砍2","砍3","砍4","砍5"]
 const NORMAL_SLOTS=LEGACY_NORMAL_SLOTS+["砍6"]
 const RHYTHM_SCRIPT="res://scripts/battle/combo_rhythm_controller.gd"
+const ComboRhythm = preload(RHYTHM_SCRIPT)
 var rhythm
 var rhythm_id: String
 var queued_normal_slot := ""
@@ -213,7 +216,7 @@ var contact := false
 var locked := false
 const FREE = ["站立","走","防御","防御恢复","跳","跳中","落","落地","起身"]
 const SUPER_QI_COST = {"必杀":100, "上必杀":100, "超必杀":300, "空中必杀":100}
-const PASSIVE_QI_PER_TICK = 0.0
+const GUARD_RELEASE_TICKS := 12
 const CANCEL = {"setZhao1":"招1","setZhao2":"招2","setZhao3":"招3","setSkill1":"砍技1","setSkill2":"砍技2","setBisha":"必杀","setBishaUP":"上必杀","setBishaSUPER":"超必杀","setDash":"瞬步"}
 func _init(index: int, packs: Array, start_x: float, rules: Dictionary, combat_profiles: Dictionary, base_id: String, manifest_override = null):
 	registry = FighterRegistryScript.shared()
@@ -482,11 +485,11 @@ static func resolve_qi_economy(rules: Dictionary) -> Dictionary:
 		"block_def_per_power": ["block_def_per_power", "guard_qi_gain_per_power", "block_defender_per_power"],
 		"block_def_cap": ["block_def_cap", "guard_qi_gain_cap", "block_defender_cap"],
 		"hurt_base": ["hurt_base", "hurt_qi_gain_base"],
-		"hurt_per_dmg": ["hurt_per_dmg", "hurt_qi_gain_per_damage", "hurt_qi_gain_per_dmg"],
+		"hurt_per_dmg": ["hurt_per_dmg", "hurt_per_damage", "hurt_qi_gain_per_damage", "hurt_qi_gain_per_dmg"],
 		"hurt_cap": ["hurt_cap", "hurt_qi_gain_cap"],
-		"passive_active": ["passive_active", "passive_qi_per_tick"],
-		"clash_qi": ["clash_qi", "clash_qi_gain"],
-		"parry_qi": ["parry_qi", "parry_qi_gain"],
+		"passive_active": ["passive_active", "passive_active_per_tick", "passive_qi_per_tick"],
+		"clash_qi": ["clash_qi", "clash_bonus", "clash_qi_gain"],
+		"parry_qi": ["parry_qi", "parry_bonus", "parry_qi_gain"],
 	}
 	for canonical in aliases:
 		for k in aliases[canonical]:
@@ -495,7 +498,7 @@ static func resolve_qi_economy(rules: Dictionary) -> Dictionary:
 				break
 	if raw.has("super_gives_qi"):
 		out["super_gives_qi"] = bool(raw["super_gives_qi"])
-	if not raw.has("clash_qi") and not raw.has("clash_qi_gain") and rules.has("clash_qi_gain"):
+	if not raw.has("clash_qi") and not raw.has("clash_bonus") and not raw.has("clash_qi_gain") and rules.has("clash_qi_gain"):
 		var cg := float(rules["clash_qi_gain"])
 		if cg > 12.0:
 			out["clash_qi"] = cg
@@ -777,16 +780,16 @@ func queue_commands(other, down: Dictionary, pressed: Dictionary):
 func play(label: String):
 	var backing=backing_label(label)
 	if backing=="":return
-	var stopped_running: bool = action == "走" and label == "站立" and movement.get("stage5c", false)
+	if label == "防御恢复":
+		guard_release_cell = clampi(animation_step / 4, 0, 3) if action == "防御" else 0
 	if movement.get("stage5c", false) and action == "瞬步" and dash_remaining == 1:
 		x = dash_destination
 	action=label
 	if label!="走":
-		if stopped_running:
-			locomotion.rest(self)
-		else:
-			locomotion.reset()
+		locomotion.reset()
 		sprint_pose.clear()
+	walk_distance = 0.0
+	walk_sample_x = x
 	queued_normal_slot=""
 	if rhythm!=null:rhythm.reset(rhythm_id)
 	dash_remaining=0
@@ -854,7 +857,7 @@ func act(label: String, cost: float=-1.0, route_cancel: bool=false, command_face
 		return false
 	if label=="背身" and (backstep_cooldown>0 or space_lock>0):return false
 	if label=="背身" and moves.get(label,{}).get("style","")=="profile_action":backstep_cooldown=100
-	if label=="万解" and space_lock>0:return false
+	if label=="万解" and (space_lock>0 or not can_manual_transform()):return false
 	var old_backstep=label=="背身" and moves.get(label,{}).get("style","")!="profile_action"
 	var delayed=cost>0 and moves.get(label,{}).has("startup") and not (movement.get("stage5c",false) and SUPER_QI_COST.has(label))
 	if not delayed and not old_backstep:qi=maxf(0,qi-cost)
@@ -912,6 +915,8 @@ func normal_follow_preview_count() -> int:
 	return clampi(elapsed-recovery,0,2)
 
 func normal_cancel_window() -> bool:
+	if elapsed < ComboRhythm.last_spawn_tick(move):
+		return false
 	var window=move.get("hit_cancel_window",move.get("cancel_window",[])) if move_clean_contact else move.get("cancel_window",[])
 	if window.size()!=2:return false
 	var first=int(window[0])-1
@@ -922,12 +927,12 @@ func normal_cancel_window() -> bool:
 func update_move_cancels():
 	if uses_rhythm() and is_normal_slot(action):
 		next.clear()
-		var hit_frame=int(move.hit_frames[0])
-		var cancel_open=elapsed>=hit_frame+2 if move_clean_contact else normal_cancel_window()
+		var hit_cancel: bool = rhythm.special_cancel_open(rhythm_id, elapsed, move_clean_contact)
+		var cancel_open: bool = hit_cancel if move_clean_contact else normal_cancel_window()
 		if cancel_open:
 			for label in move.get("cancel_into",[]):
 				if not is_normal_slot(label) and backing_label(label)!="":next[label]=true
-		if move_clean_contact and elapsed>=hit_frame+2:
+		if hit_cancel:
 			next["瞬步"]=true
 			next["跳"]=true
 		return
@@ -957,8 +962,16 @@ func consume(keys: Array):
 func awakening_ticks() -> int:
 	return int(ext.get("awakening_ticks", 0))
 
+func manual_transform_disabled(config: Dictionary) -> bool:
+	# Older Fang Yuan manifests also follow the revival-only rule.
+	return base_profile_id == "fy" or str(config.get("manual", "")) == "never" \
+		or (config.has("awakening_form") and int(config["awakening_form"]) < 0)
+
 func can_awaken() -> bool:
-	var target := int(get_transform_config().get("awakening_form", -1))
+	var config := get_transform_config()
+	if manual_transform_disabled(config):
+		return false
+	var target := int(config.get("awakening_form", -1))
 	if target <= form_index or target >= get_form_count() or ext.get("active_awakened", false):
 		return false
 	if qi < AWAKENING_COST or hp <= 0.0 or stun > 0 or impact_hold > 0 or jump_windup > 0 or is_airborne() or is_exhausted():
@@ -1156,17 +1169,33 @@ func update_input(other, down: Dictionary, pressed: Dictionary):
 		if stage5c:step_sprint(0)
 		else:vx=locomotion.step_legacy(0,face,movement)
 	elif not locked:
-		if action!="站立":play("站立")
+		if action == "防御":
+			play("防御恢复")
+		elif action != "防御恢复" and action != "站立":
+			play("站立")
 		vx=0
 	for key in pending.keys():
 		if key!="jump" or landing_frames==0:pending[key]-=1
 		if pending[key]<=0:consume([key])
 func step_sprint(dir: int) -> void:
 	var phase: String = locomotion.move_phase
+	if sprint_pose.get("atlas_kind", "") == "run" and dir == int(sprint_pose.run_dir):
+		walk_distance = get_walk_distance()
+	else:
+		walk_distance = 0.0
+	walk_sample_x = x
 	sprint_pose=locomotion.step(self,dir,true,locked,int(movement.run_accel_ticks))
+	if sprint_pose.atlas_kind != "run":
+		walk_distance = 0.0
 	vx=sprint_pose.world_vx * get_move_speed_scale()
 	if phase!=sprint_pose.move_phase and sprint_pose.move_phase in ["start","stop"]:
 		signal_fx.append(["motion","sprint_start" if dir!=0 else "sprint_stop"])
+
+func get_walk_distance() -> float:
+	if sprint_pose.get("atlas_kind", "") == "run":
+		# The render sample includes the final arena pushbox and wall corrections.
+		return walk_distance + clampf((x - walk_sample_x) * float(sprint_pose.run_dir), 0.0, absf(vx) * 0.5)
+	return walk_distance
 
 func start_air_jump(dir):
 	var modern=movement.get("stage4d",false)
@@ -1465,14 +1494,17 @@ func replenish_training_resources() -> void:
 
 func can_manual_transform() -> bool:
 	var tr: Dictionary = get_transform_config()
+	if manual_transform_disabled(tr):
+		return false
 	var manual_mode := str(tr.get("manual", "none"))
 	if manual_mode == "advance":
 		return form_index + 1 < get_form_count()
 	return not transformed
 
 func transform_now():
-	if phase_handler != null:
-		phase_handler.on_manual_transform(self)
+	if phase_handler != null and can_manual_transform() and phase_handler.on_manual_transform(self):
+		return
+	play("落" if is_airborne() else "站立")
 
 func advance_phase():
 	if phase_handler != null:
@@ -1512,21 +1544,15 @@ func advance(other):
 	space_lock=maxi(0,space_lock-1)
 	weakened=maxi(0,weakened-1)
 	if not training_resources:
-		var qe: Dictionary = qi_cfg()
-		var max_qi: float = float(qe.get("max_qi", 300.0))
-		var passive_qi_per_tick=PASSIVE_QI_PER_TICK
-		if not movement.get("stage5a",false):
-			passive_qi_per_tick=0.5*(1.0 if action=="防御" else (0.5 if locked and stun==0 else 0.35))
-		else:
-			var active_combat: bool = stun == 0 and not is_exhausted() and (
-				action == "走"
-				or (is_airborne() and action != "瞬步")
-				or (locked and action != "瞬步" and not SUPER_QI_COST.has(action) and not action.begins_with("击飞") and action != "被打")
-				or (action == "防御" and absf(other.x - x) <= 360.0)
-			)
-			if active_combat:
-				passive_qi_per_tick = float(qe.get("passive_active", 0.04))
-		qi=minf(max_qi,qi+passive_qi_per_tick)
+		var active_combat: bool = stun == 0 and not is_exhausted() and (
+			action == "走"
+			or (is_airborne() and action != "瞬步")
+			or (locked and action != "瞬步" and not SUPER_QI_COST.has(action) and not action.begins_with("击飞") and action != "被打")
+			or (action == "防御" and absf(other.x - x) <= 360.0)
+		)
+		if active_combat:
+			var qe := qi_cfg()
+			qi = minf(float(qe["max_qi"]), qi + float(qe["passive_active"]))
 	support=minf(100,support+100.0/720)
 	history.append(Vector2(x,y))
 	if history.size()>180:history.pop_front()
@@ -1576,7 +1602,8 @@ func advance(other):
 		if not jump_steering and not (movement.get("stage5b",false) and action=="走"):
 			vx=move_toward(vx,0,0.065 if is_airborne() else 0.6)
 	_detach_unsupported_platform()
-	if action=="走":walk_distance+=(x-prior_x)*face
+	if action == "走" and not movement.get("stage5c", false):
+		walk_distance += absf(x - prior_x)
 	if jump_windup>0:
 		jump_windup-=1
 		if jump_windup==0:
@@ -1660,9 +1687,13 @@ func advance(other):
 			elif action.begins_with("击飞"):
 				play("起身")
 				invul=40
-			elif action in ["防御","防御恢复"] and held.get("down",false):
-				if action!="防御":play("防御")
+			elif action in ["防御","防御恢复"]:
+				if not held.get("down", false):play("防御恢复")
+				elif action!="防御":play("防御")
 			else:play("站立")
+		return
+	if action == "防御恢复":
+		if animation_step >= GUARD_RELEASE_TICKS:play("站立")
 		return
 	if movement.get("stage5b",false) and action=="走":return
 	if action=="瞬步" and move.is_empty():
@@ -1684,8 +1715,6 @@ func advance(other):
 			"setAttack":
 				next["attack"]=arg
 				next[arg]=true
-			"addQi":
-				if not movement.get("stage5a",false) and float(arg)>0:qi=clampf(qi+float(arg),0,300)
 			"movePercent":
 				vx=float(ps[0])*6*face
 				if ps.size()>1 and float(ps[1])!=0:vy=float(ps[1])*6
@@ -1730,7 +1759,7 @@ func advance(other):
 			var landing=touch_branch
 			play("超必杀2")
 			touch_branch=landing
-		elif action=="防御" and held.get("down",false):frame=int(data.labels[action])
+		elif action=="防御" and held.get("down",false):frame=last
 		else:play("落" if is_airborne() else "站立")
 	else:frame+=1
 func rect(raw: Array) -> Rect2:
@@ -1762,11 +1791,9 @@ func nine_dragon_counter(source):
 		source.vx=10.0*(-1 if source.x<x else 1)
 
 func gain_hurt_qi(damage: float):
-	if movement.get("stage5a",false):
-		var qe: Dictionary = qi_cfg()
-		var max_qi: float = float(qe.get("max_qi", 300.0))
-		var gain: float = minf(float(qe.get("hurt_cap", 22.0)), float(qe.get("hurt_base", 5.0)) + damage * float(qe.get("hurt_per_dmg", 0.14)))
-		qi=minf(max_qi,qi+gain)
+	var qe := qi_cfg()
+	var gain := minf(float(qe["hurt_cap"]), float(qe["hurt_base"]) + damage * float(qe["hurt_per_dmg"]))
+	qi = minf(float(qe["max_qi"]), qi + gain)
 
 func take_hit(source, h: Dictionary, projectile: bool=false):
 	reflected_projectile=false
@@ -1783,14 +1810,21 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	impact_type=type
 	var failed=counter_handler != null and counter_handler.is_counter_fail_state(self)
 	var slot=str(h.get("slot",source.action))
+	var same_cast: bool = slot == str(source.move.get("slot", "")) and (not projectile or h.get("cast", -1) == source.cast_serial)
+	if same_cast and not h.has("hitstop") and source.move.has("hitstop"):
+		h = h.duplicate()
+		h["hitstop"] = int(source.move.hitstop)
 	var stage5c=movement.get("stage5c",false)
-	var guard_stance: bool = action in ["防御","防御恢复"] or (landing_frames > 0 and not is_airborne() and held.get("down", false))
+	var guard_stance: bool = action == "防御" or (landing_frames > 0 and not is_airborne() and held.get("down", false))
 	var guard=guard_stance and type!=11
 	var broken=guard and bool(h.get("isBreakDef",false))
 	var gcfg: Dictionary = guard_cfg()
 	if stage5c and guard:
 		sync_guard_config(false)
-		var drain: float = compute_guard_drain(source, slot, power, type, projectile) * float(get_combat_config().get("guard_drain_scale", 1.0))
+		var pressure := float(h.get("guard_pressure_scale", 1.0))
+		if not projectile and slot == str(source.move.get("slot", "")):
+			pressure = float(source.move.get("guard_pressure_scale", pressure))
+		var drain: float = compute_guard_drain(source, slot, power, type, projectile) * pressure * float(get_combat_config().get("guard_drain_scale", 1.0))
 		guard_meter=maxf(0.0,guard_meter-drain)
 		guard_recovery_delay=int(gcfg.get("recovery_delay",45))
 		broken=broken or guard_meter<=0.0
@@ -1843,26 +1877,25 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	if clean_hit and not shatter:
 		apply_frost(int(frost.get("frost_stacks", 0)), int(frost.get("freeze_ticks", 0)), hit_pid)
 	if clean_hit:hurt_alternator=(hurt_alternator if stun>0 else 0)+1
-	if movement.get("stage5a",false):
-		var qe: Dictionary = qi_cfg()
-		var max_qi: float = float(qe.get("max_qi", 300.0))
-		var allow_atk_qi: bool = (not SUPER_QI_COST.has(slot)) or bool(qe.get("super_gives_qi", false))
-		if clean_hit:
-			gain_hurt_qi(damage)
-			if allow_atk_qi:
-				var atk_gain: float = minf(float(qe.get("hit_cap", 22.0)), float(qe.get("hit_base", 7.0)) + qi_power * float(qe.get("hit_per_power", 0.20)))
-				source.qi=minf(max_qi,source.qi+atk_gain)
-		else:
-			var def_gain: float = minf(float(qe.get("block_def_cap", 14.0)), float(qe.get("block_def_base", 5.0)) + qi_power * float(qe.get("block_def_per_power", 0.12)))
-			qi=minf(max_qi,qi+def_gain)
-			if allow_atk_qi:
-				var blk_atk_gain: float = minf(float(qe.get("block_atk_cap", 12.0)), float(qe.get("block_atk_base", 4.0)) + qi_power * float(qe.get("block_atk_per_power", 0.10)))
-				source.qi=minf(max_qi,source.qi+blk_atk_gain)
-	else:
-		qi=minf(300,qi+4+0.08*damage)
-		source.qi=minf(300,source.qi+6+0.12*damage)
+	var qe := qi_cfg()
+	var atk_qe: Dictionary = source.qi_cfg()
+	var allow_atk_qi: bool = not SUPER_QI_COST.has(slot) or bool(atk_qe["super_gives_qi"])
 	if clean_hit:
-		if str(h.get("slot",""))==source.move.get("slot","") and (not projectile or h.get("cast",-1)==source.cast_serial):
+		gain_hurt_qi(damage)
+		if allow_atk_qi:
+			var atk_gain := minf(float(atk_qe["hit_cap"]), float(atk_qe["hit_base"]) + qi_power * float(atk_qe["hit_per_power"]))
+			source.qi = minf(float(atk_qe["max_qi"]), source.qi + atk_gain)
+	else:
+		var def_gain := minf(float(qe["block_def_cap"]), float(qe["block_def_base"]) + qi_power * float(qe["block_def_per_power"]))
+		qi = minf(float(qe["max_qi"]), qi + def_gain)
+		if allow_atk_qi:
+			var atk_gain := minf(float(atk_qe["block_atk_cap"]), float(atk_qe["block_atk_base"]) + qi_power * float(atk_qe["block_atk_per_power"]))
+			source.qi = minf(float(atk_qe["max_qi"]), source.qi + atk_gain)
+	if same_cast and projectile and not str(source.move.get("ranged_mode", "")).is_empty():
+		source.normal_contact_age = source.elapsed
+		source.normal_contact_kind = "hit" if clean_hit else "guard"
+	if clean_hit:
+		if same_cast and h.has("slot"):
 			source.move_clean_contact=true
 			if not guard:source.register_route_contact(slot)
 		source.combo+=1
