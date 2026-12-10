@@ -9,20 +9,11 @@ const PEAK_TARGET := 0.76 # ~ -2.4 dBFS punchy martial headroom with soft-clip p
 
 const STAGE12_CUES := {
 	"awakening_charge": [0.28, 140.0, 620.0, 0.12],
-	"ice_slash": [0.16, 1400.0, 520.0, 0.33],
-	"ice_heavy": [0.22, 880.0, 190.0, 0.48],
-	"ice_bolt": [0.22, 1560.0, 500.0, 0.30],
-	"ice_beam": [0.37, 2350.0, 950.0, 0.12],
-	"ice_mist": [0.44, 720.0, 320.0, 0.64],
-	"ice_vortex": [0.59, 575.0, 225.0, 0.7],
-	"ice_swordwave": [0.37, 1180.0, 360.0, 0.42],
-	"ice_columns": [0.5, 178.0, 80.0, 0.65],
-	"ice_freeze": [0.46, 1060.0, 1680.0, 0.26],
-	"ice_shatter": [0.42, 2660.0, 480.0, 0.75],
-	"ice_awaken": [0.83, 90.0, 52.0, 0.46],
-	"ice_burial": [0.92, 160.0, 75.0, 0.61],
+
 	"dragon_awaken": [0.95, 105.0, 41.0, 0.58],
 }
+
+const ICE_CUES := ["ice_slash","ice_heavy","ice_bolt","ice_beam","ice_mist","ice_vortex","ice_swordwave","ice_columns","ice_freeze","ice_shatter","ice_awaken","ice_burial"]
 
 const CORE_CUES := [
 	"blade_swing",
@@ -76,7 +67,7 @@ func synthesize_bank(force_rebuild: bool = false) -> Dictionary:
 		return _BANK_CACHE.duplicate()
 
 	var bank: Dictionary = {}
-	for cue in CORE_CUES + STAGE12_CUES.keys():
+	for cue in CORE_CUES + STAGE12_CUES.keys() + ICE_CUES:
 		bank[cue] = synthesize_cue(cue, 0)
 	bank["wall_bounce"] = synthesize_cue("wall_bounce", 0)
 	bank["cast_sigil"] = synthesize_cue("cast_sigil", 0)
@@ -96,7 +87,7 @@ func synthesize_variant_bank(variants_per_cue: int = 3, force_rebuild: bool = fa
 	var base_bank := synthesize_bank(force_rebuild)
 	var out: Dictionary = {}
 
-	for cue in CORE_CUES + ["wall_bounce", "cast_sigil"] + STAGE12_CUES.keys():
+	for cue in CORE_CUES + ["wall_bounce", "cast_sigil"] + STAGE12_CUES.keys() + ICE_CUES:
 		var arr: Array = []
 		for v in count:
 			arr.append(base_bank[cue] if v == 0 else synthesize_cue(str(cue), v))
@@ -124,9 +115,33 @@ func synthesize_cue(cue_id: String, variant_idx: int = 0) -> AudioStreamWAV:
 	var seed_base := _seed_for(canonical, variant_idx)
 	var samples := PackedFloat32Array()
 	if STAGE12_CUES.has(canonical):
-		return _pack_wav_16bit(_stage12_pcm(STAGE12_CUES[canonical], detune, seed_base), MIX_RATE)
+		return _pack_wav_16bit(_awakening_pcm(STAGE12_CUES[canonical], detune, seed_base), MIX_RATE)
 
 	match canonical:
+		"ice_slash":
+			samples = _gen_ice_slash(detune, seed_base)
+		"ice_heavy":
+			samples = _gen_ice_heavy(detune, seed_base)
+		"ice_bolt":
+			samples = _gen_ice_bolt(detune, seed_base)
+		"ice_beam":
+			samples = _gen_ice_beam(detune, seed_base)
+		"ice_mist":
+			samples = _gen_ice_mist(detune, seed_base)
+		"ice_vortex":
+			samples = _gen_ice_vortex(detune, seed_base)
+		"ice_swordwave":
+			samples = _gen_ice_swordwave(detune, seed_base)
+		"ice_columns":
+			samples = _gen_ice_columns(detune, seed_base)
+		"ice_freeze":
+			samples = _gen_ice_freeze(detune, seed_base)
+		"ice_shatter":
+			samples = _gen_ice_shatter(detune, seed_base)
+		"ice_awaken":
+			samples = _gen_ice_awaken(detune, seed_base)
+		"ice_burial":
+			samples = _gen_ice_burial(detune, seed_base)
 		"blade_swing":
 			samples = _gen_blade_swing(detune, seed_base)
 		"light_hit", "hit_light":
@@ -156,7 +171,7 @@ func synthesize_cue(cue_id: String, variant_idx: int = 0) -> AudioStreamWAV:
 
 	return _pack_wav_16bit(samples, MIX_RATE)
 
-func _stage12_pcm(spec: Array, detune: float, seed: int) -> PackedFloat32Array:
+func _awakening_pcm(spec: Array, detune: float, seed: int) -> PackedFloat32Array:
 	var duration: float = spec[0]
 	var first: float = spec[1] * detune
 	var last: float = spec[2] * detune
@@ -181,6 +196,96 @@ func _stage12_pcm(spec: Array, detune: float, seed: int) -> PackedFloat32Array:
 		samples[i] = envelope * (resonance + filtered * crackle + rumble)
 	return samples
 
+func _gen_ice_slash(detune: float, seed: int) -> PackedFloat32Array:
+	return _ice_layers(0.17, 900.0, 280.0, 2660.0, 93.0, 0.080, 0.36, 0.30, 6, [0.015], detune, seed)
+
+func _gen_ice_heavy(detune: float, seed: int) -> PackedFloat32Array:
+	return _ice_layers(0.26, 870.0, 280.0, 2100.0, 72.0, 0.110, 0.40, 0.92, 9, [0.026], detune, seed)
+
+func _gen_ice_bolt(detune: float, seed: int) -> PackedFloat32Array:
+	return _ice_layers(0.23, 980.0, 330.0, 2900.0, 111.0, 0.067, 0.45, 0.41, 7, [0.008, 0.078], detune, seed)
+
+func _gen_ice_beam(detune: float, seed: int) -> PackedFloat32Array:
+	return _ice_layers(0.39, 950.0, 270.0, 2280.0, 79.0, 0.14, 0.52, 0.72, 10, [0.022, 0.104], detune, seed)
+
+func _gen_ice_mist(detune: float, seed: int) -> PackedFloat32Array:
+	return _ice_layers(0.47, 790.0, 280.0, 1930.0, 91.0, 0.13, 0.60, 0.30, 8, [0.038, 0.176, 0.292], detune, seed)
+
+func _gen_ice_vortex(detune: float, seed: int) -> PackedFloat32Array:
+	return _ice_layers(0.62, 920.0, 280.0, 1830.0, 66.0, 0.14, 0.57, 0.65, 12, [0.019, 0.158, 0.292, 0.414], detune, seed)
+
+func _gen_ice_swordwave(detune: float, seed: int) -> PackedFloat32Array:
+	return _ice_layers(0.39, 940.0, 300.0, 2120.0, 85.0, 0.11, 0.45, 0.75, 9, [0.019, 0.130], detune, seed)
+
+func _gen_ice_columns(detune: float, seed: int) -> PackedFloat32Array:
+	return _ice_layers(0.51, 830.0, 260.0, 2020.0, 62.0, 0.092, 0.37, 1.15, 11, [0.016, 0.116, 0.23], detune, seed)
+
+func _gen_ice_freeze(detune: float, seed: int) -> PackedFloat32Array:
+	return _ice_layers(0.48, 850.0, 310.0, 3040.0, 99.0, 0.10, 0.46, 0.54, 14, [0.046, 0.188], detune, seed)
+
+func _gen_ice_shatter(detune: float, seed: int) -> PackedFloat32Array:
+	return _ice_layers(0.43, 950.0, 290.0, 2470.0, 72.0, 0.074, 0.52, 0.81, 14, [0.009, 0.103], detune, seed)
+
+func _gen_ice_awaken(detune: float, seed: int) -> PackedFloat32Array:
+	return _ice_layers(0.84, 880.0, 280.0, 2200.0, 61.0, 0.14, 0.55, 0.81, 12, [0.119, 0.287, 0.416, 0.605], detune, seed)
+
+func _gen_ice_burial(detune: float, seed: int) -> PackedFloat32Array:
+	return _ice_layers(0.94, 900.0, 280.0, 1890.0, 60.0, 0.13, 0.47, 1.20, 14, [0.036, 0.164, 0.279, 0.445, 0.691], detune, seed)
+
+func _ice_layers(duration: float, wind_start: float, wind_end: float, blade_hz: float,
+		hammer_hz: float, wind_time: float, wind_gain: float, hammer_gain: float,
+		crack_count: int, accents: Array, detune: float, seed: int) -> PackedFloat32Array:
+	var samples := PackedFloat32Array()
+	samples.resize(roundi(duration * MIX_RATE))
+	var state := seed
+	var high_mix := 0.0
+	var low_mix := 0.0
+	var crack_filter := 0.0
+	var crack_starts := PackedFloat32Array()
+	var crack_lengths := PackedFloat32Array()
+	for pulse in crack_count:
+		state = _xorshift(state)
+		crack_starts.append(0.014 + duration * 0.71 * (float(pulse) + 0.8 * float(state & 65535) / 65535.0) / crack_count)
+		state = _xorshift(state)
+		crack_lengths.append(lerpf(0.003, 0.008, float(state & 65535) / 65535.0))
+	var crack_index := 0
+	var accent_index := 0
+	for i in samples.size():
+		var time := float(i) / MIX_RATE
+		while accent_index + 1 < accents.size() and time >= float(accents[accent_index + 1]):
+			accent_index += 1
+		var age := time - float(accents[accent_index])
+		var phrasing := pow(0.8, accent_index)
+		state = _xorshift(state)
+		var noise := float(state & 65535) / 32767.5 - 1.0
+
+		# A swept band of air, using the difference of two low-pass filters.
+		var wind_age := time if accent_index == 0 else age
+		var sweep := clampf(wind_age / wind_time, 0.0, 1.0)
+		var center := lerpf(wind_start, wind_end, sweep)
+		high_mix += (noise - high_mix) * (1.0 - exp(-TAU * center * 1.62 / MIX_RATE))
+		low_mix += (noise - low_mix) * (1.0 - exp(-TAU * center * 0.62 / MIX_RATE))
+		var wind := (high_mix - low_mix) * wind_gain * sin(PI * sweep) * 2.4
+
+		var steel := 0.0
+		var hammer := 0.0
+		if age >= 0.0 and age < 0.13:
+			if age < 0.032:
+				var phase := TAU * blade_hz * detune * age
+				var metal := sin(phase * 0.85) + 0.63 * sin(phase * 1.15 + 0.45) + 0.37 * sin(phase * 1.44)
+				steel = metal * exp(-age * 136.0) * smoothstep(0.0, 0.001, age) * (0.075 + 0.045 * noise)
+			var body := sin(TAU * hammer_hz * detune * age)
+			hammer = hammer_gain * body * smoothstep(0.0, 0.007, age) * exp(-age * 34.0) * (1.0 - smoothstep(0.09, 0.13, age))
+			hammer += 0.10 * hammer_gain * noise * sin(PI * clampf(age / 0.008, 0.0, 1.0))
+
+		while crack_index + 1 < crack_count and time >= crack_starts[crack_index + 1]:
+			crack_index += 1
+		crack_filter += (noise - crack_filter) * (1.0 - exp(-TAU * 4100.0 / MIX_RATE))
+		var crack_age := clampf((time - crack_starts[crack_index]) / crack_lengths[crack_index], 0.0, 1.0)
+		var crystal := (noise - crack_filter) * sin(PI * crack_age) * (0.10 + 0.009 * crack_count)
+		samples[i] = wind * phrasing + (steel + hammer) * phrasing + crystal
+	return samples
+
 func integrate_combat_audio(audio_node: Object) -> Dictionary:
 	var bank := synthesize_bank()
 	if audio_node == null:
@@ -189,7 +294,7 @@ func integrate_combat_audio(audio_node: Object) -> Dictionary:
 	if "variants" in audio_node and audio_node.get("variants") is Dictionary:
 		var variants: Dictionary = audio_node.get("variants")
 		for k in vbank.keys():
-			if k in CORE_CUES or ALIAS_CUES.has(k) or k in ["wall_bounce", "cast_sigil"] or not variants.has(k):
+			if k in CORE_CUES or k in ICE_CUES or ALIAS_CUES.has(k) or k in ["wall_bounce", "cast_sigil"] or not variants.has(k):
 				variants[k] = vbank[k]
 	return bank
 

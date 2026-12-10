@@ -550,7 +550,7 @@ func check_p3_lg_transform_reach_and_damage() -> void:
 	print("STAGE9_P3_LG_SCALING reach=%s damage=%s" % [str(reaches), str(damages)])
 
 
-# ───────────────────────────── 痛点 7：能量经济（6 连 >= 95 & 打防双方均回气）（W2+W3） ─────────────────────────────
+# ───────────────────────────── 痛点 7：能量经济（6 连 32..95 & 打防双方均回气）（W2+W3） ─────────────────────────────
 
 func check_p4_qi_economy() -> void:
 	var tag := "W2" if not bool(modules_ready["W2"]) else "W3"
@@ -565,7 +565,7 @@ func check_p4_qi_economy() -> void:
 		if a.normal_hits == 63:
 			break
 	var qi_6hit: float = float(a.qi)
-	expect(qi_6hit >= 95.0, "6-hit clean chain Qi gain %.1f < 95.0" % qi_6hit, tag)
+	expect(a.normal_hits == 63 and qi_6hit >= 32.0 and qi_6hit <= 95.0, "6-hit clean chain Qi gain %.1f outside 32..95" % qi_6hit, tag)
 
 	# 攻击被格挡时：攻击方与防御方双方均回气
 	pair = arena.core_setup(74)

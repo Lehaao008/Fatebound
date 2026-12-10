@@ -41,7 +41,7 @@ func reset_pair(left: int, right: int, distance: float = 330.0, stage: int = 0) 
 	arena.go("fight")
 
 func check_awakening(lg: int, bnb: int) -> void:
-	for selection in [[lg, bnb], [bnb, lg], [0, bnb]]:
+	for selection in [[lg, bnb], [bnb, lg]]:
 		for side in 2:
 			reset_pair(selection[0], selection[1], 150.0)
 			var f = arena.fighters[side]
@@ -85,7 +85,20 @@ func check_awakening(lg: int, bnb: int) -> void:
 				expect(arena.plugins.vfx.stage12_bursts.back().get("atlas") == "E-vfx-lg2-dragon-pillar",
 					"LG2 awakening queues the authored 12-frame dragon pillar")
 			expect(f.replay_snapshot().ext.get("active_awakened", false), original + " activation snapshots")
-	print("STAGE12_AWAKENING checked default keyboard on both sides for FY/LG/BNB, cancellation, KJ and burst")
+	var fy: int = arena.ids.find("fy")
+	for side in 2:
+		reset_pair(fy if side == 0 else bnb, fy if side == 1 else bnb, 150.0)
+		var f = arena.fighters[side]
+		f.qi = 300.0
+		buttons(side, CHORD, true)
+		arena.core_step(32)
+		buttons(side, CHORD, false)
+		expect(not f.can_awaken() and f.awakening_ticks() == 0 and f.profile_id == "fy" and f.qi == 300.0,
+			"FY rejects manual awakening at 300 Qi on side %d" % side)
+		f.hp = 0.0
+		arena.core_step(1)
+		expect(f.rewound and f.profile_id == "fy2" and f.hp > 0.0, "FY Spring Autumn Cicada revives on side %d" % side)
+	print("STAGE12_AWAKENING LG/BNB keyboard awakening and FY revival checked on both sides")
 
 func check_input_devices(bnb: int) -> void:
 	reset_pair(bnb, 0)
@@ -120,14 +133,14 @@ func check_input_devices(bnb: int) -> void:
 	buttons(0, ["attack", "super"], true)
 	arena.core_step(1)
 	buttons(0, ["attack", "super"], false)
-	expect(f.action == "万解", "Fang Yuan legacy seal has its own chord")
+	expect(f.action != "万解" and not f.can_manual_transform(), "Fang Yuan J+I cannot trigger the legacy seal")
 	arena.core_step(80)
-	expect(f.profile_id == "fy" and f.river_frames > 0 and not f.ext.has("active_awakened"), "Fang Yuan seal independent of phase-II awakening")
+	expect(f.profile_id == "fy" and f.river_frames == 0 and not f.ext.has("active_awakened"), "Fang Yuan J+I leaves the revival state untouched")
 	arena.apply_training_profile(f, "bnb2")
 	expect(f.profile_id == "bnb2" and f.guard_meter_max == 215, "training switches across character manifests into BNB2")
 	arena.apply_training_profile(f, "fy")
 	expect(f.profile_id == "fy", "training can switch back to a legacy character")
-	print("STAGE12_INPUT_DEVICES remapped keyboard, joypad, separate Fang Yuan seal and training profile switch")
+	print("STAGE12_INPUT_DEVICES remapped keyboard, joypad, Fang Yuan manual seal rejection and training profile switch")
 
 func check_dragon(lg: int) -> void:
 	reset_pair(lg, 0)

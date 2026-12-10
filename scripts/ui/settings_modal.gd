@@ -142,7 +142,7 @@ func build_menu(arena) -> Array:
 			out.append(["返回", Rect2(28.0, 534.0, 118.0, 44.0), "back"])
 		3:
 			var rules := [
-				["血量倍率  %d%%" % arena.round_config.hp, "rule0"],
+				["血量倍率  %d%%  ←/→" % arena.round_config.hp, "rule0"],
 				["AI 难度  " + DIFFICULTY_NAMES[clampi(arena.difficulty, 0, 5)], "rule1"],
 				["每局时长  %d 秒" % arena.round_config.time, "rule2"],
 				["局制  " + ("三局两胜" if arena.round_config.get("wins", 2) == 2 else "一局定胜"), "rule6"],
