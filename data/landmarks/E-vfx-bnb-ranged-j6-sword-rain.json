@@ -1,7 +1,7 @@
 {
   "cell": 512,
   "frames": 12,
-  "sha256": "bd229556c319ed2a0d4d0e682ca902e90c36c25953461e3bd6a01bbe2b854a43",
+  "sha256": "188b35a918a68d38a86114451aab6c423af9d060c1fcb70bee193d333bc7cfc7",
   "landmarks": [
     {
       "index": 0,
@@ -14,16 +14,16 @@
       "torso": null,
       "foot": null,
       "weapon_tip": [
-        492,
-        233
+        380,
+        247
       ],
       "bbox": [
-        53,
-        33,
-        493,
-        322
+        124,
+        155,
+        381,
+        340
       ],
-      "sha256": "bc7956eeb2ad5850fe1af5772f5aa4d26382b794418fbbbd5deaf9aebf0ede22"
+      "sha256": "2e80a1f739e21c6269c2ec203cc7e2b87415e8869c733651fca6175224c118c3"
     },
     {
       "index": 1,
@@ -36,16 +36,16 @@
       "torso": null,
       "foot": null,
       "weapon_tip": [
-        495,
-        235
+        393,
+        243
       ],
       "bbox": [
-        53,
-        33,
-        496,
-        322
+        100,
+        137,
+        394,
+        350
       ],
-      "sha256": "3a15c093057fb29dc49bf936bbbb88a0ad417877a5b4fbea81142cbf4033685d"
+      "sha256": "be6b04c3dcbe175bce47e70061515c6297fec590f42877c1fda2b250023a6967"
     },
     {
       "index": 2,
@@ -58,16 +58,16 @@
       "torso": null,
       "foot": null,
       "weapon_tip": [
-        500,
-        237
+        406,
+        248
       ],
       "bbox": [
-        53,
-        33,
-        501,
-        322
+        67,
+        129,
+        407,
+        368
       ],
-      "sha256": "4cf75764aaea2948405a58c21a2d0bd41661c426a6ebf3feea7304b9d85a90b7"
+      "sha256": "80d55c5889c94affa2da61defd68636df621a04bd50a8417dab3b9f682866689"
     },
     {
       "index": 3,
@@ -80,16 +80,16 @@
       "torso": null,
       "foot": null,
       "weapon_tip": [
-        503,
-        240
+        424,
+        246
       ],
       "bbox": [
-        53,
-        33,
-        504,
-        322
+        54,
+        109,
+        425,
+        384
       ],
-      "sha256": "1312355b2035769b30a63652a0f64a96bb2bd45f254f9c277e8e7f4db3aa2d6d"
+      "sha256": "00f832a754de59e06a0e52d3fc7da01e11fe4136fc7727d532592ec99a8c0cae"
     },
     {
       "index": 4,
@@ -102,16 +102,16 @@
       "torso": null,
       "foot": null,
       "weapon_tip": [
-        505,
-        251
+        430,
+        243
       ],
       "bbox": [
-        55,
-        50,
-        506,
-        330
+        47,
+        97,
+        431,
+        389
       ],
-      "sha256": "a61c99d9473c1ae68fce5f9020121032eb3941ee521fdca3cfdb6b2c6bf186c1"
+      "sha256": "6203a31c991691b923664bbf87ff74d0c023265c9be03f7f81ad808a354538a7"
     },
     {
       "index": 5,
@@ -124,16 +124,16 @@
       "torso": null,
       "foot": null,
       "weapon_tip": [
-        505,
-        278
+        442,
+        253
       ],
       "bbox": [
-        28,
-        74,
-        508,
-        347
+        44,
+        100,
+        443,
+        407
       ],
-      "sha256": "dba1ae5bed9504a0e00ca58ee0e291632e5b03de311a54cec1bec6b450cda3ac"
+      "sha256": "3f89c102a1f4ac7f2306e4ca26886332a6e6abebbd836c05a8ff412d4a766973"
     },
     {
       "index": 6,
@@ -146,16 +146,16 @@
       "torso": null,
       "foot": null,
       "weapon_tip": [
-        504,
-        310
+        442,
+        273
       ],
       "bbox": [
-        37,
-        96,
-        508,
-        512
+        48,
+        123,
+        443,
+        423
       ],
-      "sha256": "5e4f2b9447944e2002d5f7413ce8db94712c622b761e1288c210a2870ff824c7"
+      "sha256": "02504ad01dd1f67333455eb7a5a011b0a887b3cb8deab6acb571ec6bd873c684"
     },
     {
       "index": 7,
@@ -168,16 +168,16 @@
       "torso": null,
       "foot": null,
       "weapon_tip": [
-        503,
-        339
+        446,
+        290
       ],
       "bbox": [
-        57,
-        116,
-        507,
-        512
+        63,
+        145,
+        447,
+        435
       ],
-      "sha256": "f7662eae316149b4ee48a439184b0855ba549b5b3f95865760d41ca09b7e8505"
+      "sha256": "37f01085302401b59ead5ee038447f7bc695d988983157d9547648cf7f40cc74"
     },
     {
       "index": 8,
@@ -190,16 +190,16 @@
       "torso": null,
       "foot": null,
       "weapon_tip": [
-        501,
-        356
+        456,
+        299
       ],
       "bbox": [
-        63,
-        128,
-        505,
-        512
+        79,
+        160,
+        457,
+        438
       ],
-      "sha256": "2b3d672e22236d3f88bca35080fd14e3854b3469e1f3afbb69a9326a430e05a2"
+      "sha256": "712196d12c193a4b62eeeef012e0c9737a7907278c54e0a1fdb66f115d0d4218"
     },
     {
       "index": 9,
@@ -212,16 +212,16 @@
       "torso": null,
       "foot": null,
       "weapon_tip": [
-        501,
-        358
+        450,
+        313
       ],
       "bbox": [
-        41,
-        130,
-        505,
-        512
+        90,
+        189,
+        451,
+        438
       ],
-      "sha256": "2039498534776771189ae9233f59d1433678952b6ed86095f844c43bb8b2d1a3"
+      "sha256": "8547d3f1b85c06917303f9a8b62fa34de91f1102ba7bf69c11639f67f5f4a6b6"
     },
     {
       "index": 10,
@@ -234,16 +234,16 @@
       "torso": null,
       "foot": null,
       "weapon_tip": [
-        504,
-        342
+        452,
+        332
       ],
       "bbox": [
-        40,
-        130,
-        505,
-        512
+        105,
+        225,
+        453,
+        439
       ],
-      "sha256": "a95b42b14f01c8170e4a1e2285abe065033c4349e483f18aa73d1f3280a9d547"
+      "sha256": "d9194b2ab90e5e0090b7da348d0a259b71e8034acede92bd2131112cb6a6bfcc"
     },
     {
       "index": 11,
@@ -256,16 +256,16 @@
       "torso": null,
       "foot": null,
       "weapon_tip": [
-        501,
-        358
+        459,
+        361
       ],
       "bbox": [
-        31,
-        130,
-        502,
-        483
+        102,
+        283,
+        460,
+        439
       ],
-      "sha256": "76c75625d8c4d40d780c429d484d9f2dd61d396d503574f8279a5d8b7df22f3e"
+      "sha256": "18d3e41553157339d8e5aa03a7a13c1644b24139cce6389643b0c7210074d6bb"
     }
   ]
 }
