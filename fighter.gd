@@ -1884,7 +1884,8 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	clean_hit=not guard or broken
 	if clean_hit and not shatter:
 		var assist_freeze := int(h.get("assist_freeze_ticks", 0))
-		apply_frost(int(frost.get("frost_stacks", 0)), int(frost.get("freeze_ticks", 0)), hit_pid, assist_freeze)
+		var show_ground_lines: bool = hit_pid != "bnb" or not (source.is_normal_slot(slot) or slot == "跳砍")
+		apply_frost(int(frost.get("frost_stacks", 0)), int(frost.get("freeze_ticks", 0)), hit_pid, assist_freeze, show_ground_lines)
 	if clean_hit:hurt_alternator=(hurt_alternator if stun>0 else 0)+1
 	var qe := qi_cfg()
 	var atk_qe: Dictionary = source.qi_cfg()
@@ -2035,7 +2036,8 @@ func apply_soul_pressure(duration: int) -> bool:
 	space_lock = maxi(space_lock, duration)
 	return true
 
-func apply_frost(stacks: int, force_ticks: int = 0, source_form: String = "", assist_ticks: int = 0) -> void:
+func apply_frost(stacks: int, force_ticks: int = 0, source_form: String = "", assist_ticks: int = 0,
+		show_ground_lines: bool = true) -> void:
 	force_ticks = maxi(force_ticks, assist_ticks)
 	if hp <= 0.0 or (stacks <= 0 and force_ticks <= 0) or int(ext.get("frozen_ticks", 0)) > 0:
 		return
@@ -2046,7 +2048,7 @@ func apply_frost(stacks: int, force_ticks: int = 0, source_form: String = "", as
 		return
 	ext["frozen_ticks"] = assist_ticks if assist_ticks > 0 else (clampi(force_ticks, 28, 38) if force_ticks > 0 else 32)
 	ext.erase("awakening_ticks")
-	signal_fx.append(["frost_freeze", source_form])
+	signal_fx.append(["frost_freeze", source_form, show_ground_lines])
 
 func tick_frost() -> bool:
 	var frozen := int(ext.get("frozen_ticks", 0))

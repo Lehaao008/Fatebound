@@ -744,7 +744,7 @@
         },
         "prefer_strike": true,
         "normal_fx_baked": false,
-        "run_stride_px": 7.65,
+        "run_stride_px": 13.0,
         "move_transition_cells": {
           "start": [
             0,
@@ -816,6 +816,7 @@
             8
           ],
           "reach": 115,
+          "blade_tip_reference_x": 225,
           "height": 118,
           "hitstun": 20,
           "blockstun": 10,
@@ -870,6 +871,7 @@
             7
           ],
           "reach": 121,
+          "blade_tip_reference_x": 211,
           "height": 118,
           "hitstun": 21,
           "blockstun": 11,
@@ -923,6 +925,7 @@
             9
           ],
           "reach": 127,
+          "blade_tip_reference_x": 246,
           "height": 118,
           "hitstun": 22,
           "blockstun": 11,
@@ -979,6 +982,7 @@
             10
           ],
           "reach": 134,
+          "blade_tip_reference_x": 214,
           "height": 118,
           "hitstun": 23,
           "blockstun": 12,
@@ -1032,6 +1036,7 @@
             11
           ],
           "reach": 141,
+          "blade_tip_reference_x": 220,
           "height": 118,
           "hitstun": 26,
           "blockstun": 13,
@@ -1088,6 +1093,7 @@
             13
           ],
           "reach": 148,
+          "blade_tip_reference_x": 230,
           "height": 118,
           "hitstun": 34,
           "blockstun": 15,
@@ -1405,16 +1411,16 @@
           "effect_kind": "immortal_burial",
           "body_pose": "wi",
           "startup": 32,
-          "active": 52,
-          "recovery": 37,
-          "frames": 121,
-          "damage": 78,
+          "active": 58,
+          "recovery": 42,
+          "frames": 132,
+          "damage": 86,
           "hitType": 3,
           "hit_frames": [
             32,
-            45,
-            58,
-            80
+            49,
+            67,
+            88
           ],
           "reach": 1320,
           "height": 154,
@@ -1431,7 +1437,47 @@
           "emitter_anchor": "right_hand",
           "omnidirectional": true,
           "sfx_cue": "ice_burial",
-          "effect_atlas": "E-vfx-bnb2-baixiang"
+          "effect_atlas": "E-vfx-bnb2-baixiang",
+          "strike_segments": [
+            { "hitType": 2, "knockback": [10, 0] },
+            { "hitType": 2, "knockback": [12, 0] },
+            { "hitType": 2, "knockback": [14, 0] },
+            { "hitstop": 26 }
+          ],
+          "cast_vfx_layers": [
+            {
+              "atlas": "E-vfx-bnb2-baixiang-halo",
+              "fallback_atlas": "E-vfx-bnb2-baixiang",
+              "anchor": "caster",
+              "start": 1,
+              "end": 72,
+              "fade": 14,
+              "offset": [0, -185],
+              "size": [620, 510],
+              "opacity": 0.76
+            },
+            {
+              "atlas": "E-vfx-bnb2-baixiang-prison",
+              "fallback_atlas": "E-vfx-bnb2-frost-prison",
+              "anchor": "target",
+              "start": 23,
+              "end": 104,
+              "fade": 14,
+              "offset": [0, -190],
+              "size": [630, 530]
+            },
+            {
+              "atlas": "E-vfx-bnb2-baixiang-break",
+              "fallback_atlas": "E-vfx-bnb-hit-shatter",
+              "anchor": "impact",
+              "front": true,
+              "start": 88,
+              "end": 132,
+              "fade": 24,
+              "offset": [0, -142],
+              "size": [660, 406]
+            }
+          ]
         }
       },
       "transform": {
@@ -1462,7 +1508,7 @@
         },
         "prefer_strike": false,
         "normal_fx_baked": false,
-        "run_stride_px": 8.33,
+        "run_stride_px": 14.4,
         "move_transition_cells": {
           "start": [
             0,

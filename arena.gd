@@ -1836,6 +1836,13 @@ func normal_reach_box(f,slot):
 	var range_idx: int = clampi(int(slot.right(1)) - 1, 0, f.movement.normal_ranges.size() - 1)
 	var base_reach: float = float(f.move.get("reach", f.movement.normal_ranges[range_idx]))
 	var reach: float = base_reach * reach_scale
+	if f.move.has("blade_tip_reference_x"):
+		var atlas := "E-%s-j%d" % [f.profile_id, range_idx + 1]
+		var peak := int(f.move.get("contact_cell", f.get_peak_cell(range_idx + 1)))
+		var sample: Dictionary = pose.stage5c_sample(atlas, peak)
+		if sample.has("weapon"):
+			var extension: float = sample.weapon.x - float(f.move.blade_tip_reference_x)
+			reach += clampf(extension * float(sample.atlas_scale), 0.0, 18.0)
 	if f.movement.get("stage5c", false) and f.profile_id != "bnb2":
 		var contact_range: float = (Fighter.NORMAL_FIRST_CONTACT_RANGE if slot == "砍1" else Fighter.NORMAL_FOLLOW_CONTACT_RANGE) * reach_scale
 		# The strike stops at the leading side of the target's torso, scaled by form normal_reach_scale.
@@ -1999,7 +2006,7 @@ func effects(side):
 			"frost_freeze", "frost_shatter":
 				var shattered: bool = e[0] == "frost_shatter"
 				if plugins.vfx != null:
-					plugins.vfx.on_frost_state(a, str(e[1]), shattered)
+					plugins.vfx.on_frost_state(a, str(e[1]), shattered, bool(e[2]) if e.size() > 2 else true)
 				impact_audio.play_effect("ice_shatter" if shattered else "ice_freeze")
 				if shattered:
 					freeze_ticks = maxi(freeze_ticks, 8)
@@ -2086,7 +2093,7 @@ func effects(side):
 				var kind: String = str(e[2].get("effect_kind", ""))
 				var normal: bool = a.is_normal_slot(str(e[1]))
 				var baked_normal: bool = normal and a.profile_id not in ["bnb", "bnb2"] and not is_ranged_normal(e[2]) and a.get_art_config().get("normal_fx_baked", false)
-				if not kind.is_empty() and kind != "blue_coffin" and not baked_normal and plugins.vfx != null:
+				if not kind.is_empty() and kind != "blue_coffin" and not e[2].has("cast_vfx_layers") and not baked_normal and plugins.vfx != null:
 					plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), kind, a.face, str(e[2].get("effect_atlas", "")))
 				var sample=actor_pose(a)
 				var slot=str(e[1])
@@ -2538,9 +2545,6 @@ func spawn_ranged_normal(side: int, a, b) -> void:
 			return
 	if velocity.is_zero_approx():
 		extra.erase("travel_limit")
-		if plugins.vfx != null:
-			var zone_fx := "ice_rain" if mode_id == "sword_rain" else "frost_columns"
-			plugins.vfx.on_stage12_burst(Vector2(origin.x, origin.y + extent.y * 0.5), zone_fx, direction, atlas)
 	cast_projectile(side, origin, velocity * 2.0, extent, hit, "ice_shard", life, extra)
 
 
@@ -2667,7 +2671,8 @@ func advance_shots():
 			if plugins.vfx != null:
 				if not b.clean_hit:
 					plugins.vfx.on_stage12_burst(Vector2(point.x, b.y), "shatter", int(shot.cast_face), "E-vfx-bnb-hit-shatter")
-				plugins.vfx.on_stage12_burst(Vector2(point.x, 0.0), "frost_columns", int(shot.cast_face))
+				if str(shot.profile_id) != "bnb":
+					plugins.vfx.on_stage12_burst(Vector2(point.x, 0.0), "frost_columns", int(shot.cast_face))
 			write_log("ranged normal serial=%d slot=%s result=%s" % [shot.serial, hit.slot, "hit" if b.clean_hit else "guard"])
 		if b.reflected_projectile:
 			if shot.has("sword_index"):record_sword(shot,"reflect")
@@ -2877,6 +2882,9 @@ func configured_strike(side: int, move: Dictionary, index: int) -> void:
 	var hit := {"power": move.damage, "hitType": move.hitType, "slot": move.slot,
 		"move_id": move.move_id, "hitstun": move.hitstun, "blockstun": move.blockstun,
 		"knockback": move.knockback, "hit_index": index}
+	var segments: Array = move.get("strike_segments", [])
+	if index < segments.size():
+		hit.merge(segments[index], true)
 	if move.has("launch"):
 		hit["launch"] = move.launch
 	var speed := float(move.get("projectile_speed", 0.0))
@@ -2896,6 +2904,9 @@ func configured_strike(side: int, move: Dictionary, index: int) -> void:
 		if move.get("effect_kind", "") == "serpent_mist":
 			a.invul = maxi(a.invul, 8)
 	var signed_gap: float = (b.x - a.x) * a.face
+	if move.has("cast_vfx_layers") and index == move.hit_frames.size() - 1:
+		var impact_x: float = a.x + clampf(b.x - a.x, -reach, reach)
+		a.set_meta("cast_vfx_impact", {"cast": a.cast_serial, "point": Vector2(impact_x, b.y)})
 	if (not move.get("omnidirectional", false) and signed_gap < -26.0) or absf(signed_gap) > reach or absf(b.y - a.y) > float(move.height):
 		return
 	if int(move.get("freeze_ticks", 0)) > 0 and index > 0:

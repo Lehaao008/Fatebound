@@ -152,6 +152,16 @@
         { "tier": "slam_heavy", "freeze": 12, "attacker_offset": 2, "shake": 8.6, "shake_y": 11.5, "shake_ticks": 18, "slow": 12, "target_shake": 14 }
       ]
     },
+    "bnb2.wi": {
+      "name": "仙道杀招 · 白相",
+      "ignore_combo_decay": true,
+      "segments": [
+        { "tier": "heavy", "freeze": 11, "attacker_offset": 2, "shake": 5.8, "shake_ticks": 10, "target_shake": 10 },
+        { "tier": "heavy", "freeze": 14, "attacker_offset": 2, "shake": 6.6, "shake_ticks": 11, "target_shake": 11 },
+        { "tier": "heavy", "freeze": 16, "attacker_offset": 2, "shake": 7.4, "shake_ticks": 12, "target_shake": 12 },
+        { "tier": "hammer_impact", "freeze": 12, "attacker_offset": 2, "shake": 9.2, "shake_y": 13.0, "shake_ticks": 20, "slow": 12, "target_shake": 14 }
+      ]
+    },
     "lg2.si": {
       "name": "气盖山河·龙门镇岳",
       "comment": "终段镇岳 = hammer_impact（3 帧下砸冲量、垂直更重）。",

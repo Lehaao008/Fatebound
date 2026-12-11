@@ -770,6 +770,8 @@ func stage5c_pose(f) -> Dictionary:
 	var peak_cell: int = int(f.move.get("contact_cell", f.get_peak_cell(segment)))
 	if f.profile_id == "bnb2":
 		return white_form_sword_sample(f, id, seg_idx, normal_slots.size(), first, peak_cell, bridge_ticks)
+	if f.profile_id == "bnb" and arena.is_ranged_normal(f.move):
+		return ranged_normal_sample(f, id, first, peak_cell, chained)
 	if arena.freeze_ticks > 0 and f.normal_contact_age >= 0 and f.elapsed == f.normal_contact_age:
 		return stage5c_sample(id, peak_cell)
 	var active_end: int = first+arena.normal_active_length(f)-2
@@ -790,6 +792,25 @@ func stage5c_pose(f) -> Dictionary:
 		if f.uses_rhythm() and f.rhythm.has_queued(f.rhythm_id):
 			cell = mini(cell, 12)
 	return stage5c_sample(id,cell)
+
+func ranged_normal_sample(f, id: String, first: int, peak: int, chained: bool) -> Dictionary:
+	var age: int = f.elapsed
+	if age == f.normal_contact_age and arena.freeze_ticks > 0:
+		return stage5c_sample(id, peak)
+	if age < first:
+		var start := 2 if chained else 0
+		var windup := float(age) / maxi(1, first - 1)
+		return stage5c_sample(id, roundi(lerpf(float(start), float(peak - 1), windup)))
+	var last: int = int(f.move.hit_frames.back())
+	if age <= last:
+		var release := float(age - first) / maxi(1, last - first)
+		return stage5c_sample(id, roundi(lerpf(float(peak), 10.0, release)))
+	var end: int = int(f.move.frames) - 1
+	if f.uses_rhythm() and f.rhythm.has_queued(f.rhythm_id):
+		end = mini(end, int(f.move.get("min_chain_commit_tick", end)))
+	var follow := clampf(float(age - last) / maxi(1, end - last), 0.0, 1.0)
+	var recovery_start := 10.0 if last > first else float(peak)
+	return stage5c_sample(id, roundi(lerpf(recovery_start, 15.0, follow)))
 
 func white_form_sword_sample(f, id: String, index: int, count: int, contact: int, peak: int, bridge_ticks: int) -> Dictionary:
 	# Animate through the authored beat even when a continuation is queued.

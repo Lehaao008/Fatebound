@@ -1041,7 +1041,9 @@ func on_hit_confirm(payload: Dictionary) -> void:
 		var size := float(ICE_NORMAL_SPARK_SIZES[segment - 1]) if segment > 0 else 144.0 + level * 24.0
 		if profile == "bnb2":
 			size *= 1.12
-		_queue_stage12(point, "ice_impact", face, ICE_HIT_ATLAS, 20, {"size": size})
+		var show_ground_lines := profile != "bnb" or (segment == 0 and slot != "跳砍")
+		_queue_stage12(point, "ice_impact", face, ICE_HIT_ATLAS, 20,
+			{"size": size, "ground_lines": show_ground_lines})
 
 	for c in _casts:
 		if int(c["side"]) == victim and not guard and not parry and int(c["age"]) < int(c["st"]):
@@ -1213,6 +1215,9 @@ func draw_back(canvas: CanvasItem, helpers: Dictionary) -> void:
 	_draw_guard_shields(canvas, false)
 	for burst in stage12_bursts:
 		_draw_ice_ground(canvas, burst)
+	for fighter in _fighters:
+		if fighter.locked and fighter.move.has("cast_vfx_layers"):
+			_draw_ice_cast_layers(canvas, fighter, false)
 	_draw_particles(canvas, 0)
 
 func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
@@ -1258,7 +1263,7 @@ const ICE_SKILL_LOOKS := {
 	"frost_cross": Vector2(346, 322), "freeze": Vector2(354, 382), "blue_coffin": Vector2(460, 426),
 	"serpent_mist": Vector2(548, 420), "serpent_mirror": Vector2(438, 376),
 	"immortal_waves": Vector2(564, 328), "dragon_prison": Vector2(572, 425),
-	"mist_clones": Vector2(590, 402), "immortal_burial": Vector2(638, 498),
+	"mist_clones": Vector2(590, 402),
 	"frost": Vector2(570, 484), "dragon_column": Vector2(459, 420),
 }
 const ICE_NORMAL_SPARK_SIZES := [126.0, 138.0, 168.0, 178.0, 208.0, 236.0]
@@ -1290,8 +1295,6 @@ func on_stage12_burst(feet: Vector2, kind: String, face: int, atlas: String = ""
 				life = 73
 			"river", "ice_vortex", "frost_mirror", "serpent_mirror", "immortal_waves", "dragon_prison", "serpent_mist":
 				life = 42
-			"immortal_burial":
-				life = 65
 			"freeze", "shatter", "cold_eye", "ice_bolts":
 				life = 34
 		match kind:
@@ -1307,7 +1310,7 @@ func _queue_stage12(feet: Vector2, kind: String, face: int, atlas: String, life:
 	detail.merge({"feet": feet, "kind": kind, "face": face, "atlas": atlas, "age": 0, "life": life})
 	stage12_bursts.append(detail)
 
-func on_frost_state(fighter, source_form: String, shattered: bool) -> void:
+func on_frost_state(fighter, source_form: String, shattered: bool, show_ground_lines := true) -> void:
 	var prison := "E-vfx-bnb2-frost-prison" if source_form == "bnb2" else "E-vfx-bnb-ice-coffin"
 	var burst := ICE_HIT_ATLAS
 	var key: int = fighter.get_instance_id()
@@ -1315,8 +1318,8 @@ func on_frost_state(fighter, source_form: String, shattered: bool) -> void:
 		frost_prison_atlases.erase(key)
 	else:
 		frost_prison_atlases[key] = prison
-	on_stage12_burst(Vector2(fighter.x, fighter.y), "shatter" if shattered else "freeze",
-		fighter.face, burst if shattered else prison)
+	_queue_stage12(Vector2(fighter.x, fighter.y), "shatter" if shattered else "freeze",
+		fighter.face, burst if shattered else prison, 34, {"ground_lines": show_ground_lines})
 
 func _draw_stage12(canvas: CanvasItem, helpers: Dictionary) -> void:
 	for f in _fighters:
@@ -1338,6 +1341,8 @@ func _draw_stage12(canvas: CanvasItem, helpers: Dictionary) -> void:
 				var angle := float(i) * TAU / 3.0 + float(_current_tick) * 0.12
 				var shard := feet + Vector2(cos(angle) * 52.0, -65.0 + sin(angle) * 20.0) * _s
 				_draw_ice_shard(canvas, shard, Vector2(5.0, 13.0) * _s, Color("#C6F6FF"))
+		if f.locked and f.move.has("cast_vfx_layers"):
+			_draw_ice_cast_layers(canvas, f, true)
 		# Bluebird's cast is intentionally excluded from Arena's generic cast burst hook.
 		# Its authored cell follows the move clock, so interruption also ends the bird.
 		if f.locked and f.move.get("effect_kind", "") == "blue_coffin":
@@ -1374,6 +1379,41 @@ func _draw_stage12(canvas: CanvasItem, helpers: Dictionary) -> void:
 		else:
 			_draw_stage12_burst(canvas, burst)
 
+func _draw_ice_cast_layers(canvas: CanvasItem, caster, front: bool) -> void:
+	var feet := Vector2(caster.x, caster.y)
+	var aim := feet + Vector2(float(caster.face) * float(caster.move.reach), 0.0)
+	for fighter in _fighters:
+		if fighter != caster:
+			var offset := clampf(fighter.x - caster.x, -float(caster.move.reach), float(caster.move.reach))
+			aim = Vector2(feet.x + offset, fighter.y)
+			break
+	for layer: Dictionary in caster.move.cast_vfx_layers:
+		if bool(layer.get("front", false)) != front:
+			continue
+		var age: int = caster.elapsed - int(layer.start)
+		var duration: int = int(layer.end) - int(layer.start)
+		if age < 0 or age >= duration:
+			continue
+		var atlas := str(layer.atlas)
+		var frames := _frames(atlas)
+		if frames.is_empty():
+			atlas = str(layer.fallback_atlas)
+			frames = _frames(atlas)
+		if frames.is_empty():
+			continue
+		var origin := aim if layer.anchor != "caster" else feet
+		if layer.anchor == "impact":
+			var impact: Dictionary = caster.get_meta("cast_vfx_impact", {})
+			if int(impact.get("cast", -1)) == caster.cast_serial:
+				origin = impact.point
+		var offset := Vector2(float(layer.offset[0]) * caster.face, float(layer.offset[1]))
+		var span := Vector2(float(layer.size[0]), float(layer.size[1]))
+		var alpha := float(layer.get("opacity", 1.0)) * (1.0 - smoothstep(
+			float(duration - int(layer.fade)), float(duration), float(age)))
+		var cell := floori(float(age * frames.size()) / duration)
+		_draw_vfx_frame(canvas, atlas, cell, _w(origin + offset), span * _s, caster.face,
+			0.0, Color(1, 1, 1, alpha))
+
 func _ice_ground_point(burst: Dictionary) -> Vector2:
 	var feet: Vector2 = burst.feet
 	var face: int = burst.face
@@ -1389,7 +1429,7 @@ func _ice_ground_point(burst: Dictionary) -> Vector2:
 
 func _draw_ice_ground(canvas: CanvasItem, burst: Dictionary) -> void:
 	var kind: String = burst.kind
-	if not (RANGED_ICE.has(kind) or kind in ICE_MELEE or ICE_SKILL_LOOKS.has(kind) or kind == "ice_impact"):
+	if not bool(burst.get("ground_lines", true)) or not (kind in ICE_MELEE or ICE_SKILL_LOOKS.has(kind) or kind == "ice_impact"):
 		return
 	if burst.age < int(burst.get("delay", 0)):
 		return
@@ -1460,15 +1500,9 @@ func _draw_ice_normal(canvas: CanvasItem, burst: Dictionary, helpers: Dictionary
 				at = ground - Vector2(0, size.y * 0.44) * _s
 	else:
 		var slot := int(NORMAL_SLOT_INDEX.get(str(burst.get("slot", "")), 2))
-		size += Vector2(18, 8) * slot
-		var body: Dictionary = helpers.get("pixel_motion", {})
-		var poses: Array = body.get("stage5c/E-bnb2-j%d" % slot, [])
-		if poses.size() > 6 and elapsed < 13:
-			var ghost := _w(feet + Vector2((30.0 + elapsed * 4.0) * face, -85.0))
-			var span := Vector2.ONE * 208.0 * _s
-			canvas.draw_set_transform(ghost.round(), 0.0, Vector2(face, 1))
-			canvas.draw_texture_rect(poses[6], Rect2(-span * 0.5, span), false, Color(0.58, 0.92, 0.96, alpha * (1.0 - elapsed / 13.0) * 0.45))
-			canvas.draw_set_transform(Vector2.ZERO)
+		# Keep the arc around the weapon instead of projecting a second body and a distant wave.
+		size = Vector2(196 + 9 * slot, 158 + 5 * slot)
+		at = hand + Vector2(20.0 * face, 0.0) * _s
 	_draw_vfx_frame(canvas, str(burst.atlas), cell, at, size * _s, face, 0.0, Color(1, 1, 1, alpha))
 	_draw_ice_debris(canvas, at, t, size.x * 0.35, alpha, 12)
 
@@ -1517,7 +1551,7 @@ func _draw_stage12_burst(canvas: CanvasItem, burst: Dictionary) -> void:
 			"cold_eye":
 				size = Vector2(maxf(720.0, _viewport.size.x / _s), 282)
 				offset = Vector2(size.x * 0.39, -110)
-			"frost", "immortal_burial":
+			"frost":
 				size = Vector2(470, 398)
 				offset = Vector2(110, -150)
 			"frost_mirror", "serpent_mirror":
@@ -1573,8 +1607,8 @@ func _draw_stage12_burst(canvas: CanvasItem, burst: Dictionary) -> void:
 		for i in 3:
 			var at := feet + Vector2(0, -77 + i * 5) * _s
 			canvas.draw_line(at, at + Vector2(face * 720.0, 0) * _s, Color(light if i == 1 else hue, alpha), maxf(2, 5.0 * _s))
-	elif kind.contains("column") or kind == "dragon_prison" or kind == "immortal_burial":
-		for i in (13 if kind == "immortal_burial" else 6):
+	elif kind.contains("column") or kind == "dragon_prison":
+		for i in 6:
 			var offset := (float(i) - 2.0) * (38.0 + t * 15.0)
 			var height := (60.0 + i % 4 * 28.0) * sin(clampf(t * 0.8 + 0.15, 0.0, 1.0) * PI)
 			_draw_ice_shard(canvas, feet + Vector2(face * offset, -height) * _s, Vector2(12 + i % 3 * 4, height) * _s, Color(hue.lerp(light, i % 2 * 0.5), alpha))
@@ -1587,7 +1621,7 @@ func _draw_stage12_burst(canvas: CanvasItem, burst: Dictionary) -> void:
 			var p := feet + Vector2(cos(a) * span * face, -62.0 + sin(a) * (31 + slash_seed * 1.2)) * _s
 			var size := Vector2(4 + i % 6, 6 + i % 7) * _s
 			_draw_ice_shard(canvas, p, size, Color(hue.lerp(light, float(i % 5) * 0.18), alpha))
-	var spread := 210.0 if kind in ["dragon", "shatter", "immortal_burial"] else 105.0
+	var spread := 210.0 if kind in ["dragon", "shatter"] else 105.0
 	for i in (34 if kind == "shatter" else 16):
 		var angle := i * 2.399963 + 0.14 * face
 		var radius := t * spread * (0.32 + float(i % 7) * 0.095)
@@ -1603,6 +1637,9 @@ func draw_custom_shot(canvas: CanvasItem, shot: Dictionary, helpers: Dictionary)
 		var previous := Vector2(shot.get("prev_x", current.x), shot.get("prev_y", current.y))
 		var at := _w(previous.lerp(current, clampf(float(helpers.get("render_interp_alpha", 1.0)), 0.0, 1.0)))
 		var velocity := Vector2(shot.v, shot.vy)
+		if shot.get("ranged_normal", false) and velocity.is_zero_approx():
+			# Stationary frost zones have their own authored cast atlas.
+			return true
 		var face := -1 if velocity.x < 0.0 else 1
 		var effect := str(shot.get("effect_kind", ""))
 		var look: Array = RANGED_ICE.get(effect, [])
