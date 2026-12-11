@@ -4,141 +4,141 @@
   "columns": 4,
   "rows": 3,
   "frames": 12,
-  "sha256": "897311dd90eb5a363341cb9122ecd965fb8855ae0fcd640eac68ef0717a41dfc",
-  "rgba_colors": 100,
+  "sha256": "51bb0dddee1f758b61849ffc9af8b453450555d83445d0d8313829d305f0993c",
+  "rgba_colors": 99,
   "faint_alpha_count": 0,
   "landmarks": [
     {
       "index": 0,
       "bbox": [
-        184,
-        125,
+        177,
+        130,
         257,
         257
       ],
       "alpha_border_pixels": 0,
-      "sha256": "5e7d76f439196a03f5a2e791877dd552f7e6eb56b58be9eddb0c9b59d0ad60bb"
+      "sha256": "2ddb67422dc755aa266f8bfde70aa17c052edd7457b7fcc01a0fa8608acd650a"
     },
     {
       "index": 1,
       "bbox": [
-        178,
+        175,
         96,
         257,
         266
       ],
       "alpha_border_pixels": 0,
-      "sha256": "af70869f139c93ca200c10ff68861abb10e6163c7b32dffa54fce6805d4eb088"
+      "sha256": "28edb316e2d75cfa3e692331e38380431ff850776c6a9aa91e002b6208a69e08"
     },
     {
       "index": 2,
       "bbox": [
-        163,
-        65,
+        162,
+        67,
         275,
         267
       ],
       "alpha_border_pixels": 0,
-      "sha256": "cdf07084e6a416be5056b87ab7c0b1b63a273a5b2a1002f9a89f1852b87a5ecb"
+      "sha256": "43fe31637b27117ee2b9e9e00e0445c29301f6e2ca0777efa40f36501d6f5275"
     },
     {
       "index": 3,
       "bbox": [
-        163,
-        65,
+        162,
+        67,
         278,
         268
       ],
       "alpha_border_pixels": 0,
-      "sha256": "0922ef86e7a5aade5c04039845297a9adb4375b297438309486a80ecc3ebabdc"
+      "sha256": "980bf29f164ca866c7fc83e4b334f2fd40a74f3ee3e674f47134efef1c1a841c"
     },
     {
       "index": 4,
       "bbox": [
-        167,
-        73,
+        168,
+        77,
         280,
         270
       ],
       "alpha_border_pixels": 0,
-      "sha256": "b9d10f72498208a8f800d4f4bb0f549ac5fc0a45b360224638afa599b0bf9e58"
+      "sha256": "631f6158d76f8740c201abd753ca23324986c64d6dd8d56643383f47c5b6d49a"
     },
     {
       "index": 5,
       "bbox": [
-        181,
-        102,
+        177,
+        104,
         284,
         273
       ],
       "alpha_border_pixels": 0,
-      "sha256": "a4fee2d5785dfa4bb6b54a0597bf2b66ffbe69b5d11bdeafb201db4380b0952a"
+      "sha256": "cf5f6c7aed9dca65915086d64cd6efc7ddb56e94b2aa38eaf232ea3359753ab2"
     },
     {
       "index": 6,
       "bbox": [
-        183,
-        139,
+        178,
+        138,
         257,
         275
       ],
       "alpha_border_pixels": 0,
-      "sha256": "76bf54f4aeb3a0a5b77bcaf705825d7c337e878dacfcee07d82eded41255d49d"
+      "sha256": "393f296d095d6b3ea74befd8d5ab4dc5abccde7ea512ad4a8f0fe8cd48b96d14"
     },
     {
       "index": 7,
       "bbox": [
-        181,
-        154,
+        180,
+        153,
         257,
         276
       ],
       "alpha_border_pixels": 0,
-      "sha256": "208811ad0032fbedd9048a5169ac7b9ea950917941025c678b9478eb838479aa"
+      "sha256": "387b0e33a6ca032eaca2d8c3dc361ee445984b06e4061ebcc708610eb8c978d8"
     },
     {
       "index": 8,
       "bbox": [
         182,
-        161,
+        163,
         257,
         277
       ],
       "alpha_border_pixels": 0,
-      "sha256": "ae11d04c9d4eab3b56c627ba3a0ec764af72f1e37e096d2f1c3168ad22159d49"
+      "sha256": "be51501b37d7073fc9afc64ca6812aaa60377856f901466837e9a978405354ee"
     },
     {
       "index": 9,
       "bbox": [
         183,
-        167,
+        169,
         261,
         281
       ],
       "alpha_border_pixels": 0,
-      "sha256": "fbb4e36a9208f751670e46580a5b3477fa47c19277921223272dbb54614a1743"
+      "sha256": "c2bce5ce42d33daa91ec66c682fb63b4dfc7abea6c5c72db6baa4f878d6683ea"
     },
     {
       "index": 10,
       "bbox": [
-        190,
-        173,
+        185,
+        176,
         257,
         286
       ],
       "alpha_border_pixels": 0,
-      "sha256": "4a69278b492df2bf03b8ee6129616f1d1be2227cddefe38e9d67a9cb80fed525"
+      "sha256": "66d8c5e0cefd6f5473272bf9b40190cc34d7b2845baa71f85e556351fded9f47"
     },
     {
       "index": 11,
       "bbox": [
-        195,
-        189,
+        191,
+        191,
         261,
         294
       ],
       "alpha_border_pixels": 0,
-      "sha256": "f00ad95fbbcaed51b7150c64a9249f71eccf1fba3ea8216ec2a0521cc40ff955"
+      "sha256": "186908ef057e51cfd22fe6b6e9682722a0e3a5e5735dbe65697077146256908a"
     }
   ]
 }

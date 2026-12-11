@@ -4,86 +4,86 @@
   "columns": 4,
   "rows": 3,
   "frames": 12,
-  "sha256": "6b1a99a6db5b39dd01f03ce2d9037767afa3aa91aaff9e01b61a9c83e43f3c5c",
-  "rgba_colors": 101,
+  "sha256": "3688885eaa661bca2d835b952e68708e0da09dffa6c570ef997d9d06a38ad77f",
+  "rgba_colors": 102,
   "faint_alpha_count": 0,
   "landmarks": [
     {
       "index": 0,
       "bbox": [
-        248,
-        253,
-        267,
+        245,
+        256,
+        268,
         379
       ],
       "alpha_border_pixels": 0,
-      "sha256": "1f4ff4290ff0d9d321a427e1404ebba9fe101b3041f55b0d7cfecc194edcd360"
+      "sha256": "a0ce08e75e9de1e8d3e90f5b44cf2c91f1ddde6688e1d17e42a9963bbc9ef465"
     },
     {
       "index": 1,
       "bbox": [
-        248,
-        253,
+        243,
+        256,
         275,
         413
       ],
       "alpha_border_pixels": 0,
-      "sha256": "8cb20adf0f04d849bd930f7a5f2a3ff0987f84fb611c1da48a6311c4ade55382"
+      "sha256": "7df16091d3204442a665e5c70c6cc518be0a4107b64e221f7f6d48ac4f71a515"
     },
     {
       "index": 2,
       "bbox": [
-        249,
-        253,
+        241,
+        256,
         281,
         446
       ],
       "alpha_border_pixels": 0,
-      "sha256": "76955693826022510907a08c20c1af2c8d608d2d097f06b3e0221bdd4966e13a"
+      "sha256": "b353ec77a27972569d369784b7553ca195e284eced10faaa603e6bd895bf3a4c"
     },
     {
       "index": 3,
       "bbox": [
-        249,
-        253,
+        242,
+        256,
         283,
         446
       ],
       "alpha_border_pixels": 0,
-      "sha256": "a34ad2e16080a883a5d7c7163ed08a50e20edf789c7d7e5f1d1120c6a8227169"
+      "sha256": "d885bc529d666ebeda50f8934978fcc14b3e1920fb69124725a30fd3d3969524"
     },
     {
       "index": 4,
       "bbox": [
-        249,
-        253,
+        243,
+        255,
         284,
         436
       ],
       "alpha_border_pixels": 0,
-      "sha256": "1aebc0e8db81d691e72b9e441ef450fae08cda9467e00065da6f2f15eb16fc22"
+      "sha256": "b460d06adf8608976175c7c6e9b0ae4e1aa04415bf941c464d3b82ad151d8411"
     },
     {
       "index": 5,
       "bbox": [
-        249,
+        244,
         253,
         284,
         405
       ],
       "alpha_border_pixels": 0,
-      "sha256": "f64c285f5667b2250ebe83c5a85476828d2a976c7c8cf67dfabcc926c8a94bef"
+      "sha256": "481383b7e7cc559006444baeda58c55092b254e1bb12a60c081a14cbf18977a1"
     },
     {
       "index": 6,
       "bbox": [
-        247,
+        245,
         251,
         286,
         368
       ],
       "alpha_border_pixels": 0,
-      "sha256": "5b284255e5cefbf13f91a5011fe1b1d44044b184e9cb75377381aa8b0e6f8241"
+      "sha256": "87ce4c78ef21b97e496cc8ea2f9e553e65a9d7ffd85928bf08a00821c0b54479"
     },
     {
       "index": 7,
@@ -94,7 +94,7 @@
         352
       ],
       "alpha_border_pixels": 0,
-      "sha256": "10b11c850c03addc4589e129ca4348bb83b2f427cc2f68654ea9cbf78a0f3e96"
+      "sha256": "2614ba366ce83738eed8cf80da3473b9266375c2b739e9449b251ae160b47910"
     },
     {
       "index": 8,
@@ -105,7 +105,7 @@
         339
       ],
       "alpha_border_pixels": 0,
-      "sha256": "42fd7c1ab411816edfbd93dece0c788b689dbd27fee001f6a9cd267fc1a7e7ee"
+      "sha256": "e76746e9c667c2a85285fa40fafcc6dc1db45c231ea90f498619849a51410b1b"
     },
     {
       "index": 9,
@@ -116,7 +116,7 @@
         328
       ],
       "alpha_border_pixels": 0,
-      "sha256": "fc76c425c6266c82aee9385e843183027dbe1d0b11c75835cba4e6b6af543409"
+      "sha256": "d09c9c399c00560c21d5addabe6daaf6e777c6ca31763eb88a677af6f33eebf4"
     },
     {
       "index": 10,
@@ -127,7 +127,7 @@
         315
       ],
       "alpha_border_pixels": 0,
-      "sha256": "5a1a01e1e03841539ff221b448d34525e6a525712788339ca3795312f2fdd32a"
+      "sha256": "ef9326a2960a93e2c1a1b9643d44413020d5c7efb1bc7225f606a99d2a781c6e"
     },
     {
       "index": 11,
@@ -138,7 +138,7 @@
         292
       ],
       "alpha_border_pixels": 0,
-      "sha256": "d86cde60c63453c2612bd6cd4ec6d5e1782aad061315e698e645b676a4de17b1"
+      "sha256": "51ae2a12c4c1db9d21c3a60d4eb560b9cbc3dc605ebe4dc18c4b7a766090f39f"
     }
   ]
 }

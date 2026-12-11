@@ -4,53 +4,53 @@
   "columns": 4,
   "rows": 3,
   "frames": 12,
-  "sha256": "03ab347b6ce8829267392e49bbb2052de170b4fdeb67bb50a46c1e4e8d8006f0",
-  "rgba_colors": 103,
+  "sha256": "b7887c8f5dfd2fc4320089c69e6371f725eb8f6c159efae69f0852d4c6bb0bc4",
+  "rgba_colors": 104,
   "faint_alpha_count": 0,
   "landmarks": [
     {
       "index": 0,
       "bbox": [
         170,
-        80,
+        81,
         268,
         260
       ],
       "alpha_border_pixels": 0,
-      "sha256": "3839dc1e3d2cf0c6ba45f67e2ab9e8ee28194c87128224a00bd45d40600bc324"
+      "sha256": "be2769f00f3a0df9f86739322068567b824f2f7d0278adea721a7fc8d15964d4"
     },
     {
       "index": 1,
       "bbox": [
         157,
-        71,
+        72,
         271,
         262
       ],
       "alpha_border_pixels": 0,
-      "sha256": "4f93cde93ed8f1c8c2c3ce7b9aa217aed493fa185fbbed8d6bc9fdea6cda2ba0"
+      "sha256": "4d458b1366decec1562063eb5bb7dad0b5ec0da12721a35cf447e0e346e4a51d"
     },
     {
       "index": 2,
       "bbox": [
         145,
-        64,
+        63,
         273,
         263
       ],
       "alpha_border_pixels": 0,
-      "sha256": "1ee362534bd1918056ee32c80d406b207aa8860c44c9b14da50b06333b633979"
+      "sha256": "5f045e8898ed5d00d12a17dc04b3fc04df2c11df4780569b03020f8cfe2f393a"
     },
     {
       "index": 3,
       "bbox": [
         145,
-        64,
+        63,
         274,
         265
       ],
       "alpha_border_pixels": 0,
-      "sha256": "ea22f8d98265a34444d04aab97352d232a3d638e5be80ab065c87e117750f9fe"
+      "sha256": "c184667e863bfc8c9a4a7319ffa0e1a78a002e5b9be6290c36b8350e104f465d"
     },
     {
       "index": 4,
@@ -61,40 +61,40 @@
         266
       ],
       "alpha_border_pixels": 0,
-      "sha256": "51033c1a8a30b056f89e4aa32fdf2aa0ce44ea7086779594871b0298697054e3"
+      "sha256": "16387125b4e98666bb6c7200762731862fc66157f6e8b0de163722603acdc6c0"
     },
     {
       "index": 5,
       "bbox": [
         161,
-        71,
+        73,
         277,
         269
       ],
       "alpha_border_pixels": 0,
-      "sha256": "61dd5ac359b3f002276453f3b585c8a72850b8be4c3df21cec9f3adc649b3b1b"
+      "sha256": "ef8ec4c1870e4dcfe691101307a85fc101d43aadf7a6c03cbc8daa17c1717bc0"
     },
     {
       "index": 6,
       "bbox": [
         174,
-        84,
+        87,
         278,
         271
       ],
       "alpha_border_pixels": 0,
-      "sha256": "d518b18a706da537bd510467c2c6ba94d4665f2d51cb6345050f41a082c63658"
+      "sha256": "fa5fd993730b78bf8cd638f8ee57774ffd77b3bd6f9346a26d0cd50201939a16"
     },
     {
       "index": 7,
       "bbox": [
         182,
-        99,
+        102,
         279,
         272
       ],
       "alpha_border_pixels": 0,
-      "sha256": "59e3ebdb15359ba0f268e1e9f0394352e945cd800369d328e6c86a0784a73714"
+      "sha256": "d216749e8ec1f364ab655fe5453cb1ae2959ae27360a92eca067863d78a93aac"
     },
     {
       "index": 8,
@@ -105,40 +105,40 @@
         274
       ],
       "alpha_border_pixels": 0,
-      "sha256": "1a02dd577c647aa65e8e575e90d684587a192701982d8da09314a401371bb9da"
+      "sha256": "1437f91ad5eb79e147e4f9f192f5d29787abc4fea9e9cf759a277b16b4f7a5a9"
     },
     {
       "index": 9,
       "bbox": [
         204,
-        169,
+        172,
         281,
         275
       ],
       "alpha_border_pixels": 0,
-      "sha256": "7598b37309370a7e6919f118af8789a7ac7389403f65eef73472894499529709"
+      "sha256": "c0979731a68687772cb3d351f61b4fdb7e473129b62e8088d247671c438c8fb3"
     },
     {
       "index": 10,
       "bbox": [
         218,
-        217,
+        220,
         276,
         277
       ],
       "alpha_border_pixels": 0,
-      "sha256": "f75f200960939c12c1f915ed03e59c79ff8b6033b2c5078cd220fe0331f4282d"
+      "sha256": "6820427a0452ab06bb2b4b0bda7d7aab5a91bd2aad0ad492697487cb59ab90e5"
     },
     {
       "index": 11,
       "bbox": [
-        233,
+        235,
         229,
         282,
         266
       ],
       "alpha_border_pixels": 0,
-      "sha256": "d39671331db38991e4035d29f6952663354a0500ab44ed7fce7a1acb5765a808"
+      "sha256": "6e56a28aaaea009b207537336025a0b77a925d51e6a7e399ab14370eed36de7b"
     }
   ]
 }
