@@ -1,0 +1,144 @@
+{
+  "atlas": "E-vfx-bnb2-baixiang-break.png",
+  "cell": 512,
+  "columns": 4,
+  "rows": 3,
+  "frames": 12,
+  "sha256": "a5dee758cadcbd52e791e1d29a9fa89c81fa66ef6e54caa9445f039bea1e3b12",
+  "rgba_colors": 108,
+  "faint_alpha_count": 0,
+  "landmarks": [
+    {
+      "index": 0,
+      "bbox": [
+        37,
+        32,
+        448,
+        436
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "946fcb503db577df915ec7e19899d41419d3de8f037aa7d7284bfa04e4f191b8"
+    },
+    {
+      "index": 1,
+      "bbox": [
+        34,
+        62,
+        429,
+        436
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "15390cb5a2f106f229932992e6890368c163f6f8a7d4d3470f5bf16b4e192991"
+    },
+    {
+      "index": 2,
+      "bbox": [
+        32,
+        108,
+        434,
+        436
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "68aa2d70fc792adad3ef1f6e4ea4976be96f15902c78b7513e3cffcc374b65e3"
+    },
+    {
+      "index": 3,
+      "bbox": [
+        28,
+        118,
+        445,
+        436
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "40aebf25310ce0fdf23b9d918dd0f1f3b26f1ea6ba06a274245e183f5d747fd9"
+    },
+    {
+      "index": 4,
+      "bbox": [
+        29,
+        117,
+        454,
+        436
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "c1d8ecdae8045ba7d87f8631842af58c3a387e246a33063243ca5aa04e066922"
+    },
+    {
+      "index": 5,
+      "bbox": [
+        23,
+        127,
+        460,
+        431
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "03b141cd29495fc959519fab8104a4764c47e6830f7c9fc97ce7c4526769d57c"
+    },
+    {
+      "index": 6,
+      "bbox": [
+        21,
+        148,
+        467,
+        446
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "d662e9f99093829a62158e0b7216f6393029479082cb74f0402734be6b331655"
+    },
+    {
+      "index": 7,
+      "bbox": [
+        19,
+        155,
+        473,
+        463
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "db96077a0ad61331bb8f8678a880099585bfa9c62e931e5cc3d89b4855d43f30"
+    },
+    {
+      "index": 8,
+      "bbox": [
+        14,
+        160,
+        479,
+        481
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "9460849d9c23a651d849e8f1c68aafe5257ce2b3a58dfc21da12ffc371bae887"
+    },
+    {
+      "index": 9,
+      "bbox": [
+        12,
+        167,
+        484,
+        471
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "1f58020548f87e31ab2c0e60bbce5f33dfad8ed9b6ea8bc5d0bdf0994dc9744d"
+    },
+    {
+      "index": 10,
+      "bbox": [
+        12,
+        175,
+        488,
+        489
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "7d439eab2762812b5aa2981976a031a11f1b3b5e1831a3d5e2904a91cfab01a2"
+    },
+    {
+      "index": 11,
+      "bbox": [
+        12,
+        192,
+        488,
+        498
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "2ba6348f00bb4b49cef40c0426cb50f5f460b8376f07441c1f14dd26fd86d4e0"
+    }
+  ]
+}

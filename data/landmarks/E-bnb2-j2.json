@@ -4,10 +4,10 @@
   "columns": 4,
   "rows": 4,
   "frames": 16,
-  "rgba_colors": 112,
+  "rgba_colors": 119,
   "faint_alpha_count": 0,
   "source": [
-    "exec-fa8185ea-6028-4497-9226-ce8d40ddc65e.png"
+    "Stage 15 long sword rework on Stage 14 authored motion"
   ],
   "contact_peak_cell": 7,
   "distinct_body_masks": 16,
@@ -17,10 +17,10 @@
       "bbox": [
         46,
         58,
-        203,
+        220,
         241
       ],
-      "sha256": "6264df36c4d1f1d04b5f88b96e0fccc85cf98c5b63c87230af2f09b82da9c738",
+      "sha256": "e3a4bfae04160263cf1dac95ca26e086135dd2a4d5369234659d6a2086929faf",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -57,8 +57,8 @@
         164
       ],
       "weapon_tip": [
-        200,
-        201
+        219,
+        216
       ],
       "weapon_axis_rgb": [
         [
@@ -66,13 +66,13 @@
           165
         ],
         [
-          200,
-          201
+          219,
+          216
         ]
       ],
       "cold_pixels_outside_blade": 0,
       "weapon_span_cyan_px": 58.41,
-      "body_mask_sha256": "566c4ec38f167b78936a98c8493c0c694782853c2c50675cfa39333afbb49633",
+      "body_mask_sha256": "d47504d81a46772605ba9c50f039c5c5b9fe16b751c9628ce73f4f7fc4948875",
       "contact": false
     },
     {
@@ -80,10 +80,10 @@
       "bbox": [
         48,
         79,
-        214,
+        244,
         241
       ],
-      "sha256": "6ac22629cd064d7e5b8e5772b765ad5d93d9ec5c30111abf4810123e616c24f2",
+      "sha256": "9c3036237a6f07c4949841a55ba86c645ee258176b96c3768968882584a80c0b",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -120,8 +120,8 @@
         174
       ],
       "weapon_tip": [
-        210,
-        167
+        243,
+        162
       ],
       "weapon_axis_rgb": [
         [
@@ -129,8 +129,8 @@
           174
         ],
         [
-          210,
-          167
+          243,
+          162
         ]
       ],
       "cold_pixels_outside_blade": 0,
@@ -144,10 +144,10 @@
       "bbox": [
         51,
         97,
-        217,
+        245,
         241
       ],
-      "sha256": "57c172988a5f7c36974beec4665614f0070215923885b31f8fd3917201ef40f9",
+      "sha256": "1ea9db15fab61a71320f73a806353dcb4e3eea1ce65acc50b3acd6bd0c7f92f0",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -184,8 +184,8 @@
         184
       ],
       "weapon_tip": [
-        212,
-        172
+        244,
+        164
       ],
       "weapon_axis_rgb": [
         [
@@ -193,13 +193,13 @@
           184
         ],
         [
-          212,
-          172
+          244,
+          164
         ]
       ],
       "cold_pixels_outside_blade": 0,
       "weapon_span_cyan_px": 48.51,
-      "body_mask_sha256": "e9e556da0f07784e193135e70ae5410fb6a99752c5429095cd745228c796003f",
+      "body_mask_sha256": "e1a7372ebb870296d3d7d794f606597e6104d7ac62277b18359bcb985a32b2e7",
       "motion_delta": 0.3062,
       "contact": false
     },
@@ -208,10 +208,10 @@
       "bbox": [
         43,
         102,
-        215,
+        241,
         241
       ],
-      "sha256": "83566998e018a8625a63632d4bd683f64ed39dc70edc23e99bcca3642a225c8f",
+      "sha256": "9e5e5af524b4c970b4d4a012f0ddc3a37ddeab043adc501ebb87e66d0911ad5e",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -248,8 +248,8 @@
         178
       ],
       "weapon_tip": [
-        214,
-        165
+        240,
+        159
       ],
       "weapon_axis_rgb": [
         [
@@ -257,8 +257,8 @@
           178
         ],
         [
-          214,
-          165
+          240,
+          159
         ]
       ],
       "cold_pixels_outside_blade": 0,
@@ -272,10 +272,10 @@
       "bbox": [
         41,
         98,
-        206,
+        238,
         241
       ],
-      "sha256": "f28fb15cce352f7fc2750594bc3f38c6b2f3016a1ebde0b1ec98b787dfeb13f3",
+      "sha256": "bacf71abd5daab43a3ba9014bab953abc00ff3ff164498ee74e3dca5cfb68d9e",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -312,8 +312,8 @@
         162
       ],
       "weapon_tip": [
-        204,
-        142
+        237,
+        126
       ],
       "weapon_axis_rgb": [
         [
@@ -321,8 +321,8 @@
           162
         ],
         [
-          204,
-          142
+          237,
+          126
         ]
       ],
       "cold_pixels_outside_blade": 0,
@@ -336,10 +336,10 @@
       "bbox": [
         44,
         79,
-        211,
+        232,
         241
       ],
-      "sha256": "53345bec693d0ced72c5da277c76c49101ce4248c3862b776671cc8e9b555ad7",
+      "sha256": "01645780c5905b21bc3138245c9b2ac5e2d51897789ff10fd92f420ad3e619ba",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -376,8 +376,8 @@
         138
       ],
       "weapon_tip": [
-        210,
-        103
+        231,
+        85
       ],
       "weapon_axis_rgb": [
         [
@@ -385,8 +385,8 @@
           138
         ],
         [
-          210,
-          103
+          231,
+          85
         ]
       ],
       "cold_pixels_outside_blade": 0,
@@ -399,11 +399,11 @@
       "index": 6,
       "bbox": [
         46,
-        69,
-        210,
+        60,
+        230,
         241
       ],
-      "sha256": "4cc398b617d854388c1b98ac247bfb44c55375869ff690e710d4ea4645b4d750",
+      "sha256": "751f1d348b03f28373038920b80795b3c02405dd99503ead566def70f863f4f7",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -440,8 +440,8 @@
         116
       ],
       "weapon_tip": [
-        207,
-        80
+        229,
+        60
       ],
       "weapon_axis_rgb": [
         [
@@ -449,8 +449,8 @@
           116
         ],
         [
-          207,
-          80
+          229,
+          60
         ]
       ],
       "cold_pixels_outside_blade": 0,
@@ -463,11 +463,11 @@
       "index": 7,
       "bbox": [
         51,
-        53,
-        213,
+        34,
+        233,
         241
       ],
-      "sha256": "d51f8fa5aeaec854cb4191996cb8b54ee9fa6692038e9d12293c2401333b5314",
+      "sha256": "42f1057be94147834f35dd80918cef93224722a22b32d01e8e79ad0cd460c510",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -504,8 +504,8 @@
         91
       ],
       "weapon_tip": [
-        211,
-        54
+        232,
+        34
       ],
       "weapon_axis_rgb": [
         [
@@ -513,8 +513,8 @@
           91
         ],
         [
-          211,
-          54
+          232,
+          34
         ]
       ],
       "cold_pixels_outside_blade": 0,
@@ -527,11 +527,11 @@
       "index": 8,
       "bbox": [
         48,
-        43,
-        202,
+        20,
+        220,
         241
       ],
-      "sha256": "05d1e49341b9c408f76d58b0bcd6def5462c523240114df27e948d0ec9e0ae8a",
+      "sha256": "dd149476460b64d8b1b14806d729a71ec285a3bbfde2bbb11a4421b421b23a5e",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -568,8 +568,8 @@
         83
       ],
       "weapon_tip": [
-        201,
-        43
+        219,
+        20
       ],
       "weapon_axis_rgb": [
         [
@@ -577,13 +577,13 @@
           84
         ],
         [
-          201,
-          43
+          219,
+          20
         ]
       ],
       "cold_pixels_outside_blade": 0,
       "weapon_span_cyan_px": 52.63,
-      "body_mask_sha256": "354784f2568cd9ffcf4a6dae88aa773be4a168bb1e8d389fd6f3126a6323505a",
+      "body_mask_sha256": "a9d8a3b514093af98dcbfa0b368a951670f4de4b66d4fceef4ee04509315e1fe",
       "motion_delta": 0.2007,
       "contact": false
     },
@@ -591,11 +591,11 @@
       "index": 9,
       "bbox": [
         42,
-        29,
-        201,
+        13,
+        215,
         241
       ],
-      "sha256": "d889416a7d94b11116a1b7fe777ad529b82c509ee61b520b9b5237e2abd5d323",
+      "sha256": "e3ca7783e9d0fee372038175e8d597c767936e05fcfdffe4d3dccdd2c60e0418",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -632,8 +632,8 @@
         69
       ],
       "weapon_tip": [
-        196,
-        31
+        214,
+        13
       ],
       "weapon_axis_rgb": [
         [
@@ -641,8 +641,8 @@
           71
         ],
         [
-          196,
-          31
+          214,
+          13
         ]
       ],
       "cold_pixels_outside_blade": 0,
@@ -655,11 +655,11 @@
       "index": 10,
       "bbox": [
         47,
-        37,
-        205,
+        20,
+        226,
         241
       ],
-      "sha256": "70c7ddfd6f9e28a1039ff515aaa2f307af281eddffb6bcdaf49631a945c51eb0",
+      "sha256": "f999855d614eb883db72430598e9b39d91d1c2a233157556e41a07602c72b957",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -696,8 +696,8 @@
         68
       ],
       "weapon_tip": [
-        200,
-        38
+        225,
+        20
       ],
       "weapon_axis_rgb": [
         [
@@ -705,8 +705,8 @@
           68
         ],
         [
-          200,
-          38
+          225,
+          20
         ]
       ],
       "cold_pixels_outside_blade": 0,
@@ -720,10 +720,10 @@
       "bbox": [
         43,
         61,
-        205,
+        233,
         241
       ],
-      "sha256": "f1e19c0f75fa52d319fadcbaa9ff25d05b09060eb0df4fe58116a53f4850c3e2",
+      "sha256": "c8791bacaa25c0185047bc52860fcb091a3596f4cfef3c23f3b1eef78cc66a21",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -760,8 +760,8 @@
         100
       ],
       "weapon_tip": [
-        202,
-        77
+        232,
+        61
       ],
       "weapon_axis_rgb": [
         [
@@ -769,8 +769,8 @@
           100
         ],
         [
-          202,
-          77
+          232,
+          61
         ]
       ],
       "cold_pixels_outside_blade": 0,
@@ -784,10 +784,10 @@
       "bbox": [
         41,
         66,
-        200,
+        225,
         241
       ],
-      "sha256": "28323305ab56183de16830dfea437ce6c9690239614f6211ce32c1df0d1d38c6",
+      "sha256": "f9dca8c49b15e3a264d17e1f23462ecea7f741688ef631a00c26e687caebf521",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -824,8 +824,8 @@
         123
       ],
       "weapon_tip": [
-        191,
-        103
+        224,
+        86
       ],
       "weapon_axis_rgb": [
         [
@@ -833,13 +833,13 @@
           123
         ],
         [
-          191,
-          103
+          224,
+          86
         ]
       ],
       "cold_pixels_outside_blade": 0,
       "weapon_span_cyan_px": 44.72,
-      "body_mask_sha256": "404b2e353aa16af8e2f6e899b38d75b1bf3377129f7e13f0f84f6b28c8fd4ca2",
+      "body_mask_sha256": "e2f52fe318ab40fed7b967f8c1a794e7f343d282f1ce0ac4aa53596ddda345a0",
       "motion_delta": 0.2194,
       "contact": false
     },
@@ -848,10 +848,10 @@
       "bbox": [
         41,
         74,
-        202,
+        221,
         241
       ],
-      "sha256": "fe5e366a14978a1c27c1d34761e55cf74b32d095ef68f78dcdd8adf4d91c4db7",
+      "sha256": "c6cbb83171339ac2f3396873524d3d0e71693f73ef74bee264de235237202efe",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -888,8 +888,8 @@
         148
       ],
       "weapon_tip": [
-        189,
-        132
+        220,
+        121
       ],
       "weapon_axis_rgb": [
         [
@@ -897,8 +897,8 @@
           148
         ],
         [
-          189,
-          132
+          220,
+          121
         ]
       ],
       "cold_pixels_outside_blade": 0,
@@ -912,10 +912,10 @@
       "bbox": [
         42,
         85,
-        203,
+        232,
         241
       ],
-      "sha256": "d73a2ff7faa66ada248d67c171b07b66d2b71532ac3030c7c2e1cc840c8847f3",
+      "sha256": "e7a3f1df9a0600f5b3dc03c573bdf49d4f94630fb09f900f88359c06c5f8b8a5",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -952,8 +952,8 @@
         161
       ],
       "weapon_tip": [
-        201,
-        164
+        231,
+        166
       ],
       "weapon_axis_rgb": [
         [
@@ -961,8 +961,8 @@
           161
         ],
         [
-          201,
-          164
+          231,
+          166
         ]
       ],
       "cold_pixels_outside_blade": 0,
@@ -976,10 +976,10 @@
       "bbox": [
         41,
         63,
-        207,
+        221,
         241
       ],
-      "sha256": "8c079de5734b33063b6f7f2742ce414237602ab5d76be4ef9129481d2cdc9c8e",
+      "sha256": "5d5751fdd959282f4bd358ab84487628319ba487aff013f20e9bf9e26df52f20",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -1016,8 +1016,8 @@
         157
       ],
       "weapon_tip": [
-        206,
-        197
+        220,
+        208
       ],
       "weapon_axis_rgb": [
         [
@@ -1025,8 +1025,8 @@
           157
         ],
         [
-          206,
-          197
+          220,
+          208
         ]
       ],
       "cold_pixels_outside_blade": 0,
@@ -1036,5 +1036,5 @@
       "contact": false
     }
   ],
-  "sha256": "9dd77c1420753c1991fde89e9efd85bfd8aa53de8b1ddcf36c3e4d9c3ca89629"
+  "sha256": "82f09e98d87f190a852a759faf1175b4fe9978c0c75b07a352991a89019ed3bb"
 }
