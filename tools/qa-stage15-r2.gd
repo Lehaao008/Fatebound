@@ -44,7 +44,7 @@ func run() -> void:
 				for move: String in DIRECTION_PEAKS[profile]:
 					await compare(profile, move, face, 65.0)
 			for gap in [65.0, 480.0]:
-				await compare("bnb2", "wi", face, gap)
+				await compare("bnb2", "si", face, gap)
 	arena.queue_free()
 	await process_frame
 	print("STAGE15_R2 failures=", failures)
@@ -128,11 +128,11 @@ func play(profile: String, move: String, face: int, gap: float, wall: bool, fx: 
 	var trace := []
 	var contacts := []
 	var renderer = arena.plugins.vfx
-	var peak: int = 179 if move == "wi" else DIRECTION_PEAKS[profile][move]
-	for t in 270 if move == "wi" else 90:
+	var peak: int = 179 if move == "si" else DIRECTION_PEAKS[profile][move]
+	for t in 270 if move == "si" else 90:
 		match move:
-			"wi":
-				button("up", t == 5)
+			"si":
+				button("down", t == 5)
 				button("super", t == 5)
 			"wj", "sj":
 				button("up" if move == "wj" else "down", t == 5)
@@ -170,7 +170,7 @@ func play(profile: String, move: String, face: int, gap: float, wall: bool, fx: 
 			else:
 				await capture(folder.path_join("f_%05d.png" % t) if t in [peak, 82, 192, 205, 220] else
 					folder.path_join("f_%05d.jpg" % t))
-	if move == "wi":
+	if move == "si":
 		check(contacts.size() == BURIAL_HITS.size(), tag + " preserves four impacts")
 		for i in mini(contacts.size(), BURIAL_HITS.size()):
 			var hit: Array = contacts[i]
@@ -183,7 +183,7 @@ func play(profile: String, move: String, face: int, gap: float, wall: bool, fx: 
 	return trace
 
 func check_ice_routing(profile: String, move: String, wall: int, target, impact: Dictionary, shared: Dictionary, tag: String) -> void:
-	var protect := wall != 0 or move == "wi"
+	var protect := wall != 0 or move == "si"
 	check(impact.ice_wall_side == wall and shared.ice_wall_side == wall, tag + " scopes the wall composition")
 	check(target.hit_flash_keep_body == protect and impact.behind_fighters == protect and shared.behind_fighters == protect,
 		tag + " keeps the bright layers behind the wall or burial hit poses")

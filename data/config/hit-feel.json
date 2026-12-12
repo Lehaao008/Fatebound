@@ -152,7 +152,7 @@
         { "tier": "slam_heavy", "freeze": 12, "attacker_offset": 2, "shake": 8.6, "shake_y": 11.5, "shake_ticks": 18, "slow": 12, "target_shake": 14 }
       ]
     },
-    "bnb2.wi": {
+    "bnb2.si": {
       "name": "仙道杀招 · 白相",
       "ignore_combo_decay": true,
       "segments": [

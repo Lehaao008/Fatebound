@@ -122,7 +122,7 @@ func play(kind: String, face: int, gap: float, wall: bool, fx: bool) -> Array:
 	var stop := []
 	for t in ticks:
 		if kind == ULT:
-			button("up", t == 5)
+			button("down", t == 5)
 			button("super", t == 5)
 		elif kind == CHAIN:
 			button("attack", t >= 8 and t < 125 and t % 3 == 2)

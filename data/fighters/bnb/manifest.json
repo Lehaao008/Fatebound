@@ -645,39 +645,6 @@
         "超必杀": {
           "slot": "超必杀",
           "move_id": "bnb.si",
-          "name": "冰魄凝霜闪",
-          "style": "configured_strike",
-          "effect_kind": "frost_cross",
-          "body_pose": "si",
-          "startup": 15,
-          "active": 8,
-          "recovery": 24,
-          "frames": 47,
-          "damage": 82,
-          "hitType": 3,
-          "hit_frames": [
-            15
-          ],
-          "reach": 400,
-          "height": 98,
-          "hitstun": 13,
-          "blockstun": 8,
-          "knockback": [
-            57,
-            0
-          ],
-          "frost_stacks": 1,
-          "shatter": true,
-          "step": 0,
-          "qi": 100,
-          "emitter_anchor": "right_hand",
-          "cross_distance": 105,
-          "sfx_cue": "ice_mist",
-          "effect_atlas": "E-vfx-bnb-frost-sigil"
-        },
-        "上必杀": {
-          "slot": "上必杀",
-          "move_id": "bnb.wi",
           "name": "蓝鸟冰棺 · 极寒冰爆",
           "style": "configured_strike",
           "effect_kind": "blue_coffin",
@@ -711,6 +678,39 @@
           "projectile_first_only": true,
           "effect_atlas": "E-vfx-bnb-bluebird-coffin",
           "shatter_requires_freeze": true
+        },
+        "上必杀": {
+          "slot": "上必杀",
+          "move_id": "bnb.wi",
+          "name": "冰魄凝霜闪",
+          "style": "configured_strike",
+          "effect_kind": "frost_cross",
+          "body_pose": "si",
+          "startup": 15,
+          "active": 8,
+          "recovery": 24,
+          "frames": 47,
+          "damage": 82,
+          "hitType": 3,
+          "hit_frames": [
+            15
+          ],
+          "reach": 400,
+          "height": 98,
+          "hitstun": 13,
+          "blockstun": 8,
+          "knockback": [
+            57,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": true,
+          "step": 0,
+          "qi": 100,
+          "emitter_anchor": "right_hand",
+          "cross_distance": 105,
+          "sfx_cue": "ice_mist",
+          "effect_atlas": "E-vfx-bnb-frost-sigil"
         }
       },
       "transform": {
@@ -1373,39 +1373,6 @@
         "超必杀": {
           "slot": "超必杀",
           "move_id": "bnb2.si",
-          "name": "白相幻身连斩",
-          "style": "configured_strike",
-          "effect_kind": "mist_clones",
-          "body_pose": "si",
-          "startup": 19,
-          "active": 16,
-          "recovery": 27,
-          "frames": 62,
-          "damage": 51,
-          "hitType": 3,
-          "hit_frames": [
-            19,
-            32
-          ],
-          "reach": 455,
-          "height": 118,
-          "hitstun": 15,
-          "blockstun": 9,
-          "knockback": [
-            64,
-            0
-          ],
-          "frost_stacks": 1,
-          "shatter": true,
-          "step": 0,
-          "qi": 100,
-          "emitter_anchor": "right_hand",
-          "sfx_cue": "ice_mist",
-          "effect_atlas": "E-vfx-bnb2-dragon-breath"
-        },
-        "上必杀": {
-          "slot": "上必杀",
-          "move_id": "bnb2.wi",
           "name": "仙道杀招 · 白相",
           "style": "configured_strike",
           "effect_kind": "immortal_burial",
@@ -1478,6 +1445,39 @@
               "size": [660, 406]
             }
           ]
+        },
+        "上必杀": {
+          "slot": "上必杀",
+          "move_id": "bnb2.wi",
+          "name": "白相幻身连斩",
+          "style": "configured_strike",
+          "effect_kind": "mist_clones",
+          "body_pose": "si",
+          "startup": 19,
+          "active": 16,
+          "recovery": 27,
+          "frames": 62,
+          "damage": 51,
+          "hitType": 3,
+          "hit_frames": [
+            19,
+            32
+          ],
+          "reach": 455,
+          "height": 118,
+          "hitstun": 15,
+          "blockstun": 9,
+          "knockback": [
+            64,
+            0
+          ],
+          "frost_stacks": 1,
+          "shatter": true,
+          "step": 0,
+          "qi": 100,
+          "emitter_anchor": "right_hand",
+          "sfx_cue": "ice_mist",
+          "effect_atlas": "E-vfx-bnb2-dragon-breath"
         }
       },
       "transform": {
