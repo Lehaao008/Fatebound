@@ -1856,11 +1856,12 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 		improved *= float(tr_rule.get("normal_damage_scale", 1.0))
 	var cast_move=attacker_profile.get("moves",{}).get(slot,source.base_moves.get(slot,source.moves.get(slot,{})))
 	var frost: Dictionary = h if h.has("frost_stacks") else cast_move
+	var frost_move_id := str(h.get("move_id", cast_move.get("move_id", "")))
 	var shatter: bool = int(ext.get("frozen_ticks", 0)) > 0 and (frost.get("shatter", false) or type in [3,5,6,11] or (not source.is_melee_slot(slot) and slot in source.moves))
 	if shatter and (not guard or broken):
 		clear_frost()
 		power += 52.0
-		signal_fx.append(["frost_shatter", hit_pid])
+		signal_fx.append(["frost_shatter", hit_pid, true, frost_move_id])
 	var raw_kb = h.get("knockback", cast_move.get("knockback", null)) if stage5c else null
 	var analyze=counter_handler != null and counter_handler.should_analyze_special(self, slot, guard)
 	var counter_armor=counter_handler != null and counter_handler.has_counter_armor(self)
@@ -1887,7 +1888,8 @@ func take_hit(source, h: Dictionary, projectile: bool=false):
 	if clean_hit and not shatter:
 		var assist_freeze := int(h.get("assist_freeze_ticks", 0))
 		var show_ground_lines: bool = hit_pid != "bnb" or not (source.is_normal_slot(slot) or slot == "跳砍")
-		apply_frost(int(frost.get("frost_stacks", 0)), int(frost.get("freeze_ticks", 0)), hit_pid, assist_freeze, show_ground_lines)
+		apply_frost(int(frost.get("frost_stacks", 0)), int(frost.get("freeze_ticks", 0)), hit_pid, assist_freeze,
+			show_ground_lines, frost_move_id)
 	if clean_hit:hurt_alternator=(hurt_alternator if stun>0 else 0)+1
 	var qe := qi_cfg()
 	var atk_qe: Dictionary = source.qi_cfg()
@@ -2039,7 +2041,7 @@ func apply_soul_pressure(duration: int) -> bool:
 	return true
 
 func apply_frost(stacks: int, force_ticks: int = 0, source_form: String = "", assist_ticks: int = 0,
-		show_ground_lines: bool = true) -> void:
+		show_ground_lines: bool = true, move_id: String = "") -> void:
 	force_ticks = maxi(force_ticks, assist_ticks)
 	if hp <= 0.0 or (stacks <= 0 and force_ticks <= 0) or int(ext.get("frozen_ticks", 0)) > 0:
 		return
@@ -2050,7 +2052,7 @@ func apply_frost(stacks: int, force_ticks: int = 0, source_form: String = "", as
 		return
 	ext["frozen_ticks"] = assist_ticks if assist_ticks > 0 else (clampi(force_ticks, 28, 38) if force_ticks > 0 else 32)
 	ext.erase("awakening_ticks")
-	signal_fx.append(["frost_freeze", source_form, show_ground_lines])
+	signal_fx.append(["frost_freeze", source_form, show_ground_lines, move_id])
 
 func tick_frost() -> bool:
 	var frozen := int(ext.get("frozen_ticks", 0))

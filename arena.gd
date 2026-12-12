@@ -2008,7 +2008,8 @@ func effects(side):
 			"frost_freeze", "frost_shatter":
 				var shattered: bool = e[0] == "frost_shatter"
 				if plugins.vfx != null:
-					plugins.vfx.on_frost_state(a, str(e[1]), shattered, bool(e[2]) if e.size() > 2 else true)
+					plugins.vfx.on_frost_state(a, str(e[1]), shattered, bool(e[2]) if e.size() > 2 else true,
+						str(e[3]) if e.size() > 3 else "")
 				impact_audio.play_effect("ice_shatter" if shattered else "ice_freeze")
 				if shattered:
 					freeze_ticks = maxi(freeze_ticks, 8)
@@ -2261,8 +2262,14 @@ func effects(side):
 				else:
 					kb_vec = Vector2(float(a.vx), float(a.vy))
 				contact["knockback"] = kb_vec
-				a.hit_flash_keep_body = e[1] == "" and plugins.vfx != null and plugins.vfx.keeps_ice_hit_body(
-					str(contact.get("profile_id", attacker_f.profile_id)), str(contact.get("move_id", "")), a.x - attacker_f.x)
+				a.hit_flash_keep_body = false
+				if e[1] == "" and plugins.vfx != null:
+					var move_id := str(contact.get("move_id", ""))
+					var ice_wall: int = plugins.vfx.ice_hit_wall(move_id, a.x, a.left_edge, a.right_edge)
+					if ice_wall != 0:
+						contact["ice_wall_side"] = ice_wall
+					a.hit_flash_keep_body = ice_wall != 0 or plugins.vfx.keeps_ice_hit_body(
+						str(contact.get("profile_id", attacker_f.profile_id)), move_id, a.x - attacker_f.x)
 				if a.hit_flash_keep_body:
 					contact["keep_ice_body"] = true
 				var response=plugins.hit_response(tier,e[1]=="防御",e[1] in ["逆流","九龙","护印"],contact,stage3b.feedback)

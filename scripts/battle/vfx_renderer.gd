@@ -1039,17 +1039,19 @@ func on_hit_confirm(payload: Dictionary) -> void:
 	var pal: Dictionary = _resolve_palette_for(profile, payload) if profile != "" else PALETTES["neutral"]
 	var side := int(payload.get("side", -1))
 	var victim := int(payload.get("target_side", -1))
+	var move_id := str(payload.get("move_id", ""))
 	var keep_ice_body := bool(payload.get("keep_ice_body", false))
-	var white_burial := keep_ice_body and str(payload.get("move_id", "")) == WHITE_BURIAL_MOVE
+	var ice_wall := int(payload.get("ice_wall_side", 0)) if keep_ice_body else 0
+	var behind_ice_body := keep_ice_body and (move_id == WHITE_BURIAL_MOVE or ice_wall != 0)
 
 	if profile in ["bnb", "bnb2"] and not guard and not parry:
 		var segment := int(NORMAL_SLOT_INDEX.get(slot, 0))
 		var size := float(ICE_NORMAL_SPARK_SIZES[segment - 1]) if segment > 0 else 144.0 + level * 24.0
 		if profile == "bnb2":
 			size *= 1.12
-		var show_ground_lines := profile == "bnb" and segment == 0 and slot != "跳砍"
+		var show_ground_lines := profile == "bnb" and segment == 0 and slot != "跳砍" and move_id not in BASE_ICE_GROUNDLESS
 		_queue_stage12(point, "ice_impact", face, ICE_HIT_ATLAS, 20,
-			{"size": size, "ground_lines": show_ground_lines, "behind_fighters": keep_ice_body})
+			{"size": size, "ground_lines": show_ground_lines, "behind_fighters": keep_ice_body, "ice_wall_side": ice_wall})
 
 	for c in _casts:
 		if int(c["side"]) == victim and not guard and not parry and int(c["age"]) < int(c["st"]):
@@ -1081,11 +1083,11 @@ func on_hit_confirm(payload: Dictionary) -> void:
 			_casts = _casts.filter(func(c): return int(c["side"]) != victim or str(c["kind"]) != "ward")
 		on_parry_counter(point.x, point.y, -face, target_prof if target_prof != "" else ("lg" if is_lg_parry else "fy"))
 	elif not guard and level >= 2:
-		_trigger_shine(Color.WHITE, 0.20 if level >= 4 else 0.14, white_burial)
+		_trigger_shine(Color.WHITE, 0.20 if level >= 4 else 0.14, behind_ice_body)
 
 	var is_canon := defense_style(target_prof).has("guard_style")
 	if not is_canon or not (parry or guard or guard_crush):
-		_add_burst(point, face, level, pal, guard, parry, is_lg_parry, slot, not guard_crush, white_burial)
+		_add_burst(point, face, level, pal, guard, parry, is_lg_parry, slot, not guard_crush, behind_ice_body, ice_wall)
 
 # ───────────────────────────── Deterministic Simulation Step ─────────────────────────────
 
@@ -1264,6 +1266,10 @@ const ICE_SHARD_ATLAS := "E-vfx-bnb-ranged-j12-shards"
 const CLOSE_ICE_GAP := 200.0
 const CLOSE_ICE_NORMALS := ["bnb_ranged_j3", "bnb_ranged_j5"]
 const WHITE_BURIAL_MOVE := "bnb2.wi"
+const BASE_ICE_GROUNDLESS := ["bnb.wj", "bnb.sj"]
+const ICE_DIRECTION_MOVES := ["bnb.wj", "bnb.sj", "bnb.kj", "bnb2.wj", "bnb2.sj", "bnb2.kj"]
+const ICE_WALL_RANGE := 128.0
+const ICE_EDGE_MARGIN := 14.0
 const RANGED_ICE := {
 	"bnb_ranged_j1": [ICE_SHARD_ATLAS, 108.0, 8],
 	"bnb_ranged_j2": [ICE_SHARD_ATLAS, 124.0, 8],
@@ -1290,6 +1296,26 @@ func keeps_ice_hit_body(profile: String, move_id: String, gap: float) -> bool:
 	return (profile == "bnb2" and move_id == WHITE_BURIAL_MOVE) or (
 		profile == "bnb" and move_id in ["bnb.j3", "bnb.j5"] and absf(gap) <= CLOSE_ICE_GAP)
 
+static func ice_hit_wall(move_id: String, x: float, left: float, right: float) -> int:
+	if move_id != WHITE_BURIAL_MOVE and move_id not in ICE_DIRECTION_MOVES:
+		return 0
+	return _ice_wall_side(x, left, right)
+
+static func _ice_wall_side(x: float, left: float, right: float, reach := ICE_WALL_RANGE) -> int:
+	if x <= left + reach:
+		return -1
+	if x >= right - reach:
+		return 1
+	return 0
+
+static func _ice_wall_center(center: Vector2, width: float, wall: int, viewport: Rect2) -> Vector2:
+	if wall == 0:
+		return center
+	# Translate the painted layer in screen space while its world anchor and span stay fixed.
+	var inset := minf(width * 0.5 + ICE_EDGE_MARGIN, viewport.size.x * 0.5)
+	center.x = maxf(center.x, viewport.position.x + inset) if wall < 0 else minf(center.x, viewport.end.x - inset)
+	return center
+
 func on_stage12_burst(feet: Vector2, kind: String, face: int, atlas: String = "",
 		caster = null, target := Vector2.INF) -> void:
 	if kind in ICE_MELEE:
@@ -1297,6 +1323,12 @@ func on_stage12_burst(feet: Vector2, kind: String, face: int, atlas: String = ""
 	var life := 24
 	var ranged: Array = RANGED_ICE.get(kind, [])
 	var detail := {}
+	if is_instance_valid(caster) and target.is_finite():
+		var move_id: String = caster.move.get("move_id", "")
+		var ice_wall := ice_hit_wall(move_id, target.x, caster.left_edge, caster.right_edge)
+		if ice_wall != 0:
+			detail["ice_wall_side"] = ice_wall
+			detail["behind_fighters"] = true
 	if not ranged.is_empty():
 		if not target.is_finite():
 			target = feet + Vector2(face * 168.0, 0)
@@ -1332,17 +1364,19 @@ func _queue_stage12(feet: Vector2, kind: String, face: int, atlas: String, life:
 	detail.merge({"feet": feet, "kind": kind, "face": face, "atlas": atlas, "age": 0, "life": life})
 	stage12_bursts.append(detail)
 
-func on_frost_state(fighter, source_form: String, shattered: bool, show_ground_lines := true) -> void:
+func on_frost_state(fighter, source_form: String, shattered: bool, show_ground_lines := true, move_id := "") -> void:
 	var prison := "E-vfx-bnb2-frost-prison" if source_form == "bnb2" else "E-vfx-bnb-ice-coffin"
 	var burst := ICE_HIT_ATLAS
 	var key: int = fighter.get_instance_id()
+	var ice_wall := ice_hit_wall(move_id, fighter.x, fighter.left_edge, fighter.right_edge)
 	if shattered:
 		frost_prisons.erase(key)
 	else:
-		frost_prisons[key] = {"atlas": prison, "source": source_form}
+		frost_prisons[key] = {"atlas": prison, "source": source_form, "ice_wall_side": ice_wall}
 	_queue_stage12(Vector2(fighter.x, fighter.y), "shatter" if shattered else "freeze",
-		fighter.face, burst if shattered else prison, 34, {"ground_lines": show_ground_lines and source_form != "bnb2",
-			"frost_target": fighter, "frost_source": source_form})
+		fighter.face, burst if shattered else prison, 34,
+		{"ground_lines": show_ground_lines and source_form != "bnb2" and move_id not in BASE_ICE_GROUNDLESS,
+			"frost_target": fighter, "frost_source": source_form, "ice_wall_side": ice_wall})
 
 func _frost_behind_fighters(victim, source_form: String) -> bool:
 	for caster in _fighters:
@@ -1358,9 +1392,11 @@ func _frost_behind_fighters(victim, source_form: String) -> bool:
 
 func _draw_frost_prison(canvas: CanvasItem, fighter, feet: Vector2, behind: bool) -> void:
 	var prison: Dictionary = frost_prisons.get(fighter.get_instance_id(), {})
-	if behind != _frost_behind_fighters(fighter, str(prison.get("source", ""))):
+	var ice_wall := int(prison.get("ice_wall_side", 0))
+	if behind != (ice_wall != 0 or _frost_behind_fighters(fighter, str(prison.get("source", "")))):
 		return
 	var coffin := "stage5c/" + str(prison.get("atlas", "E-vfx-bnb-ice-coffin"))
+	feet = _ice_wall_center(feet, 245.0 * _s, ice_wall, canvas.get_viewport_rect())
 	if _atlases.has(coffin):
 		_draw_vfx_frame(canvas, coffin, 7 + posmod(int(_current_tick / 4), 2), feet - Vector2(0, 88) * _s,
 			Vector2(245, 245) * _s, 1, 0, Color(1, 1, 1, 0.72))
@@ -1390,7 +1426,9 @@ func _draw_stage12(canvas: CanvasItem, helpers: Dictionary, behind: bool) -> voi
 			_draw_ice_cast_layers(canvas, f, true)
 		var trail := white_sword_trail_sample(f, helpers)
 		if not trail.is_empty():
-			_draw_vfx_frame(canvas, trail.atlas, trail.cell, _w(trail.position), trail.span * _s, f.face,
+			var trail_wall := ice_hit_wall(str(f.move.get("move_id", "")), trail.position.x, f.left_edge, f.right_edge)
+			var center := _ice_wall_center(_w(trail.position), trail.span.x * _s, trail_wall, canvas.get_viewport_rect())
+			_draw_vfx_frame(canvas, trail.atlas, trail.cell, center, trail.span * _s, f.face,
 				0.0, Color(1, 1, 1, trail.alpha))
 		# Bluebird's cast is intentionally excluded from Arena's generic cast burst hook.
 		# Its authored cell follows the move clock, so interruption also ends the bird.
@@ -1423,21 +1461,24 @@ func _draw_stage12(canvas: CanvasItem, helpers: Dictionary, behind: bool) -> voi
 			var t := float(burst.age) / float(burst.life)
 			var at := _w(burst.feet)
 			var size := float(burst.size)
+			var ice_wall := int(burst.get("ice_wall_side", 0))
 			var alpha := 1.0 - smoothstep(0.43, 1.0, t)
 			if behind == bool(burst.get("behind_fighters", false)):
-				_draw_vfx_frame(canvas, ICE_HIT_ATLAS, mini(11, burst.age * 12 / burst.life), at,
+				var center := _ice_wall_center(at, size * _s, ice_wall, canvas.get_viewport_rect())
+				_draw_vfx_frame(canvas, ICE_HIT_ATLAS, mini(11, burst.age * 12 / burst.life), center,
 					Vector2.ONE * size * _s, burst.face, 0.0, Color(1, 1, 1, alpha))
 			if not behind:
-				_draw_pixel_ring(canvas, at, size * (0.16 + t * 0.54) * _s, 1.0, Color("#d3fdff", alpha * 0.84), burst.age)
-				_draw_ice_debris(canvas, at, t, size * 0.73, alpha, 22)
+				_draw_pixel_ring(canvas, at, size * (0.16 + t * 0.54) * _s, 1.0, Color("#d3fdff", alpha * 0.84), burst.age, ice_wall)
+				_draw_ice_debris(canvas, at, t, size * 0.73, alpha, 22, ice_wall)
 		else:
 			var frost_target = burst.get("frost_target")
 			var frost_behind := is_instance_valid(frost_target) and _frost_behind_fighters(frost_target, str(burst.frost_source))
-			if behind == frost_behind:
+			if behind == (int(burst.get("ice_wall_side", 0)) != 0 or frost_behind):
 				_draw_stage12_burst(canvas, burst)
 
 func _draw_ice_cast_layers(canvas: CanvasItem, caster, front: bool) -> void:
 	var feet := Vector2(caster.x, caster.y)
+	var white_burial: bool = caster.move.get("move_id", "") == WHITE_BURIAL_MOVE
 	var aim := feet + Vector2(float(caster.face) * float(caster.move.reach), 0.0)
 	for fighter in _fighters:
 		if fighter != caster:
@@ -1446,7 +1487,7 @@ func _draw_ice_cast_layers(canvas: CanvasItem, caster, front: bool) -> void:
 			break
 	for layer: Dictionary in caster.move.cast_vfx_layers:
 		var layer_front := bool(layer.get("front", false))
-		if layer_front and layer.anchor == "impact" and caster.move.get("move_id", "") == WHITE_BURIAL_MOVE:
+		if layer_front and layer.anchor == "impact" and white_burial:
 			layer_front = false
 		if layer_front != front:
 			continue
@@ -1471,7 +1512,11 @@ func _draw_ice_cast_layers(canvas: CanvasItem, caster, front: bool) -> void:
 		var alpha := float(layer.get("opacity", 1.0)) * (1.0 - smoothstep(
 			float(duration - int(layer.fade)), float(duration), float(age)))
 		var cell := floori(float(age * frames.size()) / duration)
-		_draw_vfx_frame(canvas, atlas, cell, _w(origin + offset), span * _s, caster.face,
+		var position := _w(origin + offset)
+		if white_burial:
+			var wall := _ice_wall_side(origin.x, caster.left_edge, caster.right_edge, span.x * 0.5 + ICE_WALL_RANGE)
+			position = _ice_wall_center(position, span.x * _s, wall, canvas.get_viewport_rect())
+		_draw_vfx_frame(canvas, atlas, cell, position, span * _s, caster.face,
 			0.0, Color(1, 1, 1, alpha))
 
 func _ice_ground_point(burst: Dictionary) -> Vector2:
@@ -1508,12 +1553,20 @@ func _draw_ice_ground(canvas: CanvasItem, burst: Dictionary) -> void:
 		var band := Vector2(28 + i % 3 * 14, 3 + i % 2 * 4) * _s
 		canvas.draw_rect(Rect2(mist.round(), band), Color("#7daec8", alpha * 0.19))
 
-func _draw_ice_debris(canvas: CanvasItem, at: Vector2, t: float, spread: float, alpha: float, count: int) -> void:
+static func _ice_edge_alpha(x: float, wall: int, viewport: Rect2) -> float:
+	if wall == 0:
+		return 1.0
+	var inset := x - viewport.position.x if wall < 0 else viewport.end.x - x
+	return smoothstep(4.0, 32.0, inset)
+
+func _draw_ice_debris(canvas: CanvasItem, at: Vector2, t: float, spread: float, alpha: float, count: int, wall := 0) -> void:
+	var viewport := canvas.get_viewport_rect() if wall != 0 else Rect2()
 	for i in count:
 		var direction := Vector2.from_angle(i * 2.399963)
 		var p := at + (direction * spread * t * (0.25 + float(i % 7) * 0.1) + Vector2(0, 74 * t * t)) * _s
 		_draw_ice_shard(canvas, p, Vector2(2 + i % 5, 4 + i % 7) * _s,
-			Color(Color("#e1faff") if i % 3 == 0 else Color("#81cde2"), alpha * (0.62 + (i % 3) * 0.13)))
+			Color(Color("#e1faff") if i % 3 == 0 else Color("#81cde2"),
+				alpha * (0.62 + (i % 3) * 0.13) * _ice_edge_alpha(p.x, wall, viewport)))
 
 func _draw_ice_normal(canvas: CanvasItem, burst: Dictionary, helpers: Dictionary, behind: bool) -> void:
 	var kind: String = burst.kind
@@ -1559,6 +1612,7 @@ func _draw_ice_normal(canvas: CanvasItem, burst: Dictionary, helpers: Dictionary
 			"bnb_ranged_j6", "bnb_ranged_kj":
 				at = ground - Vector2(0, size.y * 0.44) * _s
 	# The fighters' sprite alpha covers the tall sheet where they overlap it.
+	at = _ice_wall_center(at, size.x * _s, int(burst.get("ice_wall_side", 0)), canvas.get_viewport_rect())
 	if behind == bool(burst.get("behind_fighters", false)):
 		_draw_vfx_frame(canvas, str(burst.atlas), cell, at, size * _s, face, 0.0, Color(1, 1, 1, alpha))
 	if not behind:
@@ -1590,11 +1644,13 @@ func white_sword_trail_sample(caster, helpers: Dictionary) -> Dictionary:
 		"alpha": 1.0 - smoothstep(5.0, 16.0, float(age)),
 	}
 
-func _draw_pixel_ring(canvas: CanvasItem, feet: Vector2, radius: float, progress: float, color: Color, age: int) -> void:
+func _draw_pixel_ring(canvas: CanvasItem, feet: Vector2, radius: float, progress: float, color: Color, age: int, wall := 0) -> void:
+	var viewport := canvas.get_viewport_rect() if wall != 0 else Rect2()
 	for i in ceili(48.0 * progress):
 		var angle := float(i) * TAU / 48.0 + float(age) * 0.08
 		var at := (feet + Vector2(cos(angle), sin(angle) * 0.26) * radius).round()
-		canvas.draw_rect(Rect2(at - Vector2(2, 1), Vector2(6, 3)), Color(color, color.a * (0.46 if i % 3 == 0 else 0.88)))
+		var alpha := color.a * (0.46 if i % 3 == 0 else 0.88) * _ice_edge_alpha(at.x, wall, viewport)
+		canvas.draw_rect(Rect2(at - Vector2(2, 1), Vector2(6, 3)), Color(color, alpha))
 
 func _draw_ice_shard(canvas: CanvasItem, at: Vector2, span: Vector2, color: Color) -> void:
 	var r := at.round()
@@ -1646,6 +1702,7 @@ func _draw_stage12_burst(canvas: CanvasItem, burst: Dictionary) -> void:
 			if kind in ["freeze", "blue_coffin", "frost"]:
 				offset.x = 0.0
 		var center := feet + Vector2(offset.x * face, offset.y) * _s
+		center = _ice_wall_center(center, size.x * _s, int(burst.get("ice_wall_side", 0)), canvas.get_viewport_rect())
 		_draw_vfx_frame(canvas, sheet, mini(frames.size() - 1, int(t * frames.size())), center, size * _s, face, 0.0, Color(1, 1, 1, alpha))
 		if ICE_SKILL_LOOKS.has(kind) or kind == "cold_eye":
 			_draw_ice_debris(canvas, center, t, size.x * 0.5, alpha, 19)
@@ -1743,6 +1800,10 @@ func draw_custom_shot(canvas: CanvasItem, shot: Dictionary, helpers: Dictionary)
 			_draw_ice_shard(canvas, p, Vector2(8 - i * 0.55, 10 - i * 0.7) * _s,
 				Color("#b6f7ff", alpha * (0.76 - i * 0.077)))
 		var center := at + Vector2(0.16 * width * face, 0.0) * _s if atlas == ICE_SHARD_ATLAS else at
+		if effect == "bnb_ranged_kj":
+			var wall := _ice_wall_side(current.x, _stage_bounds.x, _stage_bounds.y)
+			var span := width * (absf(cos(velocity.angle())) + absf(sin(velocity.angle()))) * _s
+			center = _ice_wall_center(center, span, wall, canvas.get_viewport_rect())
 		_draw_vfx_frame(canvas, atlas, cell, center, Vector2.ONE * width * _s, face,
 			0.0 if effect == "bnb_ranged_j4" else (velocity * float(face)).angle(), Color(1, 1, 1, alpha))
 		return true
@@ -2980,11 +3041,19 @@ func _draw_burst(canvas: CanvasItem, b: Dictionary) -> void:
 	var slot_str := str(b.get("slot", ""))
 	var is_cross_finisher := bool(b.get("cross_finisher", false))
 	var canvas_glow := bool(b.get("behind_fighters", false))
+	var ice_wall := int(b.get("ice_wall_side", 0))
 
 	if a <= life:
 		var t := clampf(float(a) / float(life), 0.0, 1.0)
 		var fade := 1.0 - smoothstep(0.52, 1.0, t)
-		if parry:
+		if ice_wall != 0:
+			# Keep the contact flare on the hit point and send the shock cone into the stage.
+			var first := 0 if lvl <= 1 else 4
+			_draw_vfx_frame_smooth(canvas, VFX_HITSPARKS, float(first) + t * 3.0, pos,
+				Vector2.ONE * 120.0 * _s, face, 0.0, Color(1, 1, 1, 0.78 * fade),
+				0.25 * fade, pal["glow"], first, first + 3, false, true)
+			_draw_impact_shock_cone(canvas, pos, -ice_wall, t, fade * 0.64, 0.84, pal)
+		elif parry:
 			var psheet := VFX_LG_NINE_DRAG if _flag(b["lg_parry"], false) else VFX_FY_RIVER
 			var pcell := 5.0 + t * 3.0
 			var pglow := Color("#FFC83B") if _flag(b["lg_parry"], false) else Color("#2B9CFF")
@@ -3014,7 +3083,7 @@ func _draw_burst(canvas: CanvasItem, b: Dictionary) -> void:
 			_draw_vfx_frame_smooth(canvas, VFX_HITSPARKS, hcell, pos, hspan, face, float(b["rot"]) * 0.35, Color(1, 1, 1, fade), 0.96 * fade, pal["core"], 4, 7, false, canvas_glow)
 			_draw_impact_shock_cone(canvas, pos, face, t, fade, 1.10 + float(lvl) * 0.18, pal)
 		# Finisher Cross Sky-Split Slash (终结技十字裂空斩)
-		if is_cross_finisher and not guard and not parry:
+		if is_cross_finisher and not guard and not parry and ice_wall == 0:
 			_draw_cross_sky_split(canvas, pos, face, t, fade, pal)
 
 	var ta := float(a - int(b["delay"])) / float(maxi(1, int(b["after_life"])))
@@ -3911,7 +3980,7 @@ func _add_crater(world_p: Vector2, face: int, start_cell: int, count: int, size:
 		"glow": glow,
 	})
 
-func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: bool, parry: bool, lg_parry: bool, slot := "", can_finish := true, behind_fighters := false) -> void:
+func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: bool, parry: bool, lg_parry: bool, slot := "", can_finish := true, behind_fighters := false, ice_wall := 0) -> void:
 	var after_frames := 4 if (guard or parry) else clampi(4 + int(round(float(level) * 0.8)), 4, 6)
 	var life := 9 if (guard or parry) else 9 + level * 2
 	var finisher := slot == "砍6" and not guard and not parry and can_finish
@@ -3935,6 +4004,7 @@ func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: b
 		"normal_size": normal_size,
 		"cross_finisher": cross_finisher,
 		"behind_fighters": behind_fighters,
+		"ice_wall_side": ice_wall,
 		"pal": pal,
 		"seed": seed,
 		"rot": (_h(seed, 3) - 0.5) * 1.1,
