@@ -4,119 +4,119 @@
   "columns": 4,
   "rows": 3,
   "frames": 12,
-  "sha256": "0c0e8ba7dc5ab182429d6904db0c7246379c8b32e767663c30562882112cf9df",
+  "sha256": "71a561742f88a50f16cfb08d160f78fa0c3286deba9fbe1d62d308a3b3996b3b",
   "rgba_colors": 106,
   "faint_alpha_count": 0,
   "landmarks": [
     {
       "index": 0,
       "bbox": [
-        69,
-        68,
+        67,
+        67,
         262,
         257
       ],
       "alpha_border_pixels": 0,
-      "sha256": "cacdc16c9e2ffd628afe35f7c3b00b743535f75e506305588ea93604da0f2840"
+      "sha256": "84fd1c8100a37cd5dbfd877a363f73efca30d9ccc9ae17772d3694a50886c8bf"
     },
     {
       "index": 1,
       "bbox": [
-        64,
-        67,
+        61,
+        65,
         275,
         257
       ],
       "alpha_border_pixels": 0,
-      "sha256": "b1c709f75f216ed2d28066ee0e4c711b375bd1a73e310cd8d84fb7e8acddde14"
+      "sha256": "00ee5bc58d42db3b4da45bfd78841967e9883264604fdce1c84c59a46b664880"
     },
     {
       "index": 2,
       "bbox": [
         60,
-        67,
+        64,
         276,
         257
       ],
       "alpha_border_pixels": 0,
-      "sha256": "95f02fea887e40b7eb1692a31f3a95960b4d6a5f09a64faf250888b936d1b7f4"
+      "sha256": "b8c1687a8970b77e39e973cd9f2b559f1d127e1575a7d04be3cfe687a57a1785"
     },
     {
       "index": 3,
       "bbox": [
         59,
-        67,
+        64,
         277,
         258
       ],
       "alpha_border_pixels": 0,
-      "sha256": "d1d740b895c95a06a6eb782b56c7ae146227dcd5cf99e71c33bb5c15ff738361"
+      "sha256": "dc65a806b012aef69424c10571b3b0d543c8965114f328a705425620147b8742"
     },
     {
       "index": 4,
       "bbox": [
         62,
-        68,
+        65,
         279,
         261
       ],
       "alpha_border_pixels": 0,
-      "sha256": "1550a0eb35090df36c822e0e9039ec855ff907dc087d2b2b0abe6ee904837c04"
+      "sha256": "d03c60e900ef55fb27bdca62ce85f781ea0cf8e129ecb186fc9864bea440837a"
     },
     {
       "index": 5,
       "bbox": [
-        68,
-        68,
+        66,
+        65,
         280,
         265
       ],
       "alpha_border_pixels": 0,
-      "sha256": "807dd40b591447f3f0da96c2827bce37b1312b5a2edf4027f8b8f6d80579eaa2"
+      "sha256": "29267ceb1b0cc082ea37514e253f77b3387267bfd97f7581ac281a5ccb110933"
     },
     {
       "index": 6,
       "bbox": [
+        62,
         67,
-        70,
         281,
         269
       ],
       "alpha_border_pixels": 0,
-      "sha256": "afb010c7b381d2c1b48982861f50491f0d66cbca02444e4ee3b88507bd8768e9"
+      "sha256": "0321f54d6a8892b9378a01d6ead9e69bd4bb622ff9ff525a89c9fd35977d151c"
     },
     {
       "index": 7,
       "bbox": [
-        71,
-        72,
+        66,
+        69,
         282,
         272
       ],
       "alpha_border_pixels": 0,
-      "sha256": "6e5784ae26031916935c23d69ce79491419512b441be549b9395ba3dedfa7603"
+      "sha256": "c19049459895ebc811ac10971421d5a9452bec14148aa3516f9b80fd51714bea"
     },
     {
       "index": 8,
       "bbox": [
-        90,
-        76,
+        85,
+        73,
         279,
         257
       ],
       "alpha_border_pixels": 0,
-      "sha256": "46a6c1174b4e5f2e318b6ca0c3f2ac10bec0eb39879a5e5e71f087e3aa70614d"
+      "sha256": "a9b445ac62129c66d6d3b66a6aa982bd732ebf85b2a89861446abf17a98e8f84"
     },
     {
       "index": 9,
       "bbox": [
         113,
-        78,
+        75,
         282,
         260
       ],
       "alpha_border_pixels": 0,
-      "sha256": "53151926f52e9630456f37ae82d260ca86224668d7404722a35e14b192f2af2c"
+      "sha256": "fed9a5acabe5b169be3a94de7c488dcd51c1ce0dcab2e1c7f9e1cee76b9cf4a2"
     },
     {
       "index": 10,
@@ -127,7 +127,7 @@
         266
       ],
       "alpha_border_pixels": 0,
-      "sha256": "ec1ac8e0ee5e7ab7db53ba54b462eefaa3644a296b7047f08f150fa5142bcf03"
+      "sha256": "4c0d4e6de2ae27709f8fd1559cc901eb53210b97cc3172dceaba5e257f5f2b89"
     },
     {
       "index": 11,
@@ -138,7 +138,7 @@
         275
       ],
       "alpha_border_pixels": 0,
-      "sha256": "e4e24aa48cbfaca4d24de8acfb0b099d4e95fc4a725d969dc98a4df7c8185136"
+      "sha256": "ad0f8529a7d58c87a8675b66ebc79feaa4cf50e44e54d5e2942025d47fe0f630"
     }
   ]
 }
