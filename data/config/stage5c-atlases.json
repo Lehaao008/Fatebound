@@ -1443,6 +1443,116 @@
       "landmarks": "data/landmarks/E-vfx-bnb2-slash-waves.json"
     },
     {
+      "id": "E-vfx-bnb2-baixiang-halo",
+      "file": "E-vfx-bnb2-baixiang-halo.png",
+      "profile": "bnb2",
+      "pack": 15,
+      "kind": "vfx",
+      "columns": 4,
+      "rows": 3,
+      "cell": 512,
+      "landmarks": "data/landmarks/E-vfx-bnb2-baixiang-halo.json"
+    },
+    {
+      "id": "E-vfx-bnb2-baixiang-prison",
+      "file": "E-vfx-bnb2-baixiang-prison.png",
+      "profile": "bnb2",
+      "pack": 15,
+      "kind": "vfx",
+      "columns": 4,
+      "rows": 3,
+      "cell": 512,
+      "landmarks": "data/landmarks/E-vfx-bnb2-baixiang-prison.json"
+    },
+    {
+      "id": "E-vfx-bnb2-baixiang-break",
+      "file": "E-vfx-bnb2-baixiang-break.png",
+      "profile": "bnb2",
+      "pack": 15,
+      "kind": "vfx",
+      "columns": 4,
+      "rows": 3,
+      "cell": 512,
+      "landmarks": "data/landmarks/E-vfx-bnb2-baixiang-break.json"
+    },
+    {
+      "id": "E-vfx-bnb2-slash-j1",
+      "file": "E-vfx-bnb2-slash-j1.png",
+      "profile": "bnb2",
+      "pack": 15,
+      "kind": "vfx",
+      "columns": 4,
+      "rows": 3,
+      "cell": 512,
+      "landmarks": "data/landmarks/E-vfx-bnb2-slash-j1.json"
+    },
+    {
+      "id": "E-vfx-bnb2-slash-j2",
+      "file": "E-vfx-bnb2-slash-j2.png",
+      "profile": "bnb2",
+      "pack": 15,
+      "kind": "vfx",
+      "columns": 4,
+      "rows": 3,
+      "cell": 512,
+      "landmarks": "data/landmarks/E-vfx-bnb2-slash-j2.json"
+    },
+    {
+      "id": "E-vfx-bnb2-slash-j3",
+      "file": "E-vfx-bnb2-slash-j3.png",
+      "profile": "bnb2",
+      "pack": 15,
+      "kind": "vfx",
+      "columns": 4,
+      "rows": 3,
+      "cell": 512,
+      "landmarks": "data/landmarks/E-vfx-bnb2-slash-j3.json"
+    },
+    {
+      "id": "E-vfx-bnb2-slash-j4",
+      "file": "E-vfx-bnb2-slash-j4.png",
+      "profile": "bnb2",
+      "pack": 15,
+      "kind": "vfx",
+      "columns": 4,
+      "rows": 3,
+      "cell": 512,
+      "landmarks": "data/landmarks/E-vfx-bnb2-slash-j4.json"
+    },
+    {
+      "id": "E-vfx-bnb2-slash-j5",
+      "file": "E-vfx-bnb2-slash-j5.png",
+      "profile": "bnb2",
+      "pack": 15,
+      "kind": "vfx",
+      "columns": 4,
+      "rows": 3,
+      "cell": 512,
+      "landmarks": "data/landmarks/E-vfx-bnb2-slash-j5.json"
+    },
+    {
+      "id": "E-vfx-bnb2-slash-j6",
+      "file": "E-vfx-bnb2-slash-j6.png",
+      "profile": "bnb2",
+      "pack": 15,
+      "kind": "vfx",
+      "columns": 4,
+      "rows": 3,
+      "cell": 512,
+      "landmarks": "data/landmarks/E-vfx-bnb2-slash-j6.json"
+    },
+    {
+      "id": "E-vfx-bnb2-slash-kj",
+      "file": "E-vfx-bnb2-slash-kj.png",
+      "profile": "bnb2",
+      "pack": 15,
+      "kind": "vfx",
+      "columns": 4,
+      "rows": 3,
+      "cell": 512,
+      "landmarks": "data/landmarks/E-vfx-bnb2-slash-kj.json"
+    },
+    {
       "id": "E-vfx-fy-blood-ink-guard",
       "file": "E-vfx-fy-blood-ink-guard.png",
       "profile": "fy",

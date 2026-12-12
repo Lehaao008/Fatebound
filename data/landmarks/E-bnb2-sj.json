@@ -4,10 +4,10 @@
   "columns": 4,
   "rows": 4,
   "frames": 16,
-  "rgba_colors": 112,
+  "rgba_colors": 119,
   "faint_alpha_count": 0,
   "source": [
-    "exec-d3e3f1d5-c980-4a75-9b5a-227c4ed1918a.png"
+    "Stage 15 long sword rework on Stage 14 authored motion"
   ],
   "contact_peak_cell": 8,
   "distinct_body_masks": 16,
@@ -17,10 +17,10 @@
       "bbox": [
         34,
         63,
-        227,
+        225,
         241
       ],
-      "sha256": "5a880ad3c2b9ce470199d24f130ddb61742210cd85ed40a43d948ab090f8069f",
+      "sha256": "ef86c63d22bad4ff63f6df82800ee5b1eceb53d09da73f5ef1ecdfe106f2ae5f",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -37,25 +37,51 @@
       "body_bbox": [
         34,
         63,
-        227,
+        225,
         241
       ],
       "head_top": [
         158,
         63
       ],
-      "body_mask_sha256": "885cfb4783fb37ff69451ffd456479096919284da368241ba6d3067f45e670e9",
-      "contact": false
+      "body_mask_sha256": "558858396a0aee7e9283a7fade93614c0d2440e6a3ac75e6c029d7a92a9afe21",
+      "contact": false,
+      "hilt": [
+        149,
+        197
+      ],
+      "hand": [
+        149,
+        197
+      ],
+      "palm": [
+        149,
+        197
+      ],
+      "weapon_tip": [
+        224,
+        230
+      ],
+      "weapon_axis_rgb": [
+        [
+          149,
+          197
+        ],
+        [
+          224,
+          230
+        ]
+      ]
     },
     {
       "index": 1,
       "bbox": [
         40,
         43,
-        206,
+        201,
         241
       ],
-      "sha256": "558b127e7c465264d367dfd52be687e21d0fa7ab3a5764934d9b353312adf4b8",
+      "sha256": "a4e20bf89fe4011e98397c69ed34a35020835c63b3d79cd7e6901625825c12c8",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -72,26 +98,52 @@
       "body_bbox": [
         40,
         43,
-        206,
+        201,
         241
       ],
       "head_top": [
         153,
         43
       ],
-      "body_mask_sha256": "67bc8fb7db949df0203532a22c961dab5a40e067744dfc5dc0d27754ce246d03",
+      "body_mask_sha256": "cf6d25cc280bf372eb42958d0d08a4148adef24c4d28aecb520ff9896ed595fb",
       "motion_delta": 0.3328,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        121,
+        169
+      ],
+      "hand": [
+        121,
+        169
+      ],
+      "palm": [
+        121,
+        169
+      ],
+      "weapon_tip": [
+        200,
+        189
+      ],
+      "weapon_axis_rgb": [
+        [
+          121,
+          169
+        ],
+        [
+          200,
+          189
+        ]
+      ]
     },
     {
       "index": 2,
       "bbox": [
         29,
         33,
-        209,
+        214,
         241
       ],
-      "sha256": "5dba32af76077e7e7c15a80e6c308722a89b1c5b3d3a6bd16568d5c022efeafb",
+      "sha256": "bfd6fa80cf705837193db475f859e1bb49c3fc4f752b1a716526576ee33ebe7d",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -108,26 +160,52 @@
       "body_bbox": [
         29,
         33,
-        209,
+        214,
         241
       ],
       "head_top": [
         155,
         33
       ],
-      "body_mask_sha256": "9129745c188ce7a427894e3a3e838a29934aa1eb9b6f361615d1090b6c40dd3e",
+      "body_mask_sha256": "7822d91025a832fee3ebf28f4b4afb1ff5c1deaa93e368a5a641dd33303cfbca",
       "motion_delta": 0.2692,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        133,
+        141
+      ],
+      "hand": [
+        133,
+        141
+      ],
+      "palm": [
+        133,
+        141
+      ],
+      "weapon_tip": [
+        213,
+        124
+      ],
+      "weapon_axis_rgb": [
+        [
+          133,
+          141
+        ],
+        [
+          213,
+          124
+        ]
+      ]
     },
     {
       "index": 3,
       "bbox": [
         36,
         31,
-        216,
+        213,
         241
       ],
-      "sha256": "78438fca613bc38e6574dcbe186ba804b0075f29c9d6083797e8599e732cb4b2",
+      "sha256": "145ede45525799117696f48b30975dd5240d6a892b3e1de8c4106b8fa55cbc50",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -144,16 +222,42 @@
       "body_bbox": [
         36,
         31,
-        216,
+        213,
         241
       ],
       "head_top": [
         161,
         31
       ],
-      "body_mask_sha256": "535780ea2ffe9a093ed0ac759bfe7c4cbcca453f701c3148c69189e7bc801e7d",
+      "body_mask_sha256": "5fcac90b5a59a36ec28819d6b1bc0496a33dccc14fc63185032bc9d1589df3a4",
       "motion_delta": 0.3371,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        133,
+        102
+      ],
+      "hand": [
+        133,
+        102
+      ],
+      "palm": [
+        133,
+        102
+      ],
+      "weapon_tip": [
+        212,
+        123
+      ],
+      "weapon_axis_rgb": [
+        [
+          133,
+          102
+        ],
+        [
+          212,
+          123
+        ]
+      ]
     },
     {
       "index": 4,
@@ -163,7 +267,7 @@
         232,
         241
       ],
-      "sha256": "52bf5d076a4594cc88186c11deab5d90ac6228bd19f9067d38fe144a65c6540d",
+      "sha256": "9f6889a162b2d79b86b3740f78f909dc8927fdc8d22e2b2749cf6c98e82af074",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -187,19 +291,45 @@
         158,
         26
       ],
-      "body_mask_sha256": "71245f341859ea0ee46757ff6892c4c3eaeef1852499df2dce13b081a9e3834f",
+      "body_mask_sha256": "510bde6c141b64bce744368b773e4af2d807b33bb5de87ac3a3b71310d24d5e2",
       "motion_delta": 0.3836,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        142,
+        86
+      ],
+      "hand": [
+        142,
+        86
+      ],
+      "palm": [
+        142,
+        86
+      ],
+      "weapon_tip": [
+        223,
+        98
+      ],
+      "weapon_axis_rgb": [
+        [
+          142,
+          86
+        ],
+        [
+          223,
+          98
+        ]
+      ]
     },
     {
       "index": 5,
       "bbox": [
         37,
         22,
-        205,
+        222,
         241
       ],
-      "sha256": "70edaa490c12b4d976aa4cce389df2832afae623d2f76f8326019ca03afd7e82",
+      "sha256": "23c8b4d6ebf4c96c3422a66268c55d7f54d6fd79621ff71a642389cd35b3b17d",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -216,26 +346,52 @@
       "body_bbox": [
         37,
         22,
-        205,
+        222,
         241
       ],
       "head_top": [
         158,
         22
       ],
-      "body_mask_sha256": "c3e3cd72183b763b1f520b18dc90fd0714a70a6d2ff1af3f1bc69d2b5313e2b1",
+      "body_mask_sha256": "c4323c894069e7f20a7a5bb25aaa010e74cacdf059e2f93afce1f7eaaab499ea",
       "motion_delta": 0.3465,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        143,
+        79
+      ],
+      "hand": [
+        143,
+        79
+      ],
+      "palm": [
+        143,
+        79
+      ],
+      "weapon_tip": [
+        221,
+        103
+      ],
+      "weapon_axis_rgb": [
+        [
+          143,
+          79
+        ],
+        [
+          221,
+          103
+        ]
+      ]
     },
     {
       "index": 6,
       "bbox": [
         25,
         21,
-        216,
+        253,
         241
       ],
-      "sha256": "10dba612ef30994cded79462a17fb9445a256215e138ca0e3fb0fde67be1929f",
+      "sha256": "21d45476987861162c9704730690de503512316ee6a7cdc1c8ef30dd3e5e9ef5",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -252,26 +408,52 @@
       "body_bbox": [
         25,
         21,
-        216,
+        253,
         241
       ],
       "head_top": [
         151,
         21
       ],
-      "body_mask_sha256": "a3ef9df16d0a8a614e087da4db6d64a344098200a4ba31c8dbbf0a45e587730f",
+      "body_mask_sha256": "b31feec4e3b69a454092a4689a5c8c78d4213b6046ca6345beb5b5f686dd41fe",
       "motion_delta": 0.3723,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        185,
+        123
+      ],
+      "hand": [
+        185,
+        123
+      ],
+      "palm": [
+        185,
+        123
+      ],
+      "weapon_tip": [
+        252,
+        170
+      ],
+      "weapon_axis_rgb": [
+        [
+          185,
+          123
+        ],
+        [
+          252,
+          170
+        ]
+      ]
     },
     {
       "index": 7,
       "bbox": [
         22,
         24,
-        249,
+        253,
         241
       ],
-      "sha256": "26691368212042bcae4a2a4dd2d558f6c2dd2ab3ee08dbcd6c54f3732723a0e6",
+      "sha256": "f47615d2e6d752a0998f53c4a1295ac79dbe8e3119406bb22eb68d0e374bd6fa",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -288,26 +470,53 @@
       "body_bbox": [
         22,
         24,
-        249,
+        253,
         241
       ],
       "head_top": [
         145,
         24
       ],
-      "body_mask_sha256": "739f944ed3701ec41c359843d020ed8832f400116d5063d09cee275c0ea72c59",
+      "body_mask_sha256": "cdf665d0ce961248687c9134758c4ab12aa4d31c0d8f74b689a03fdc48845fc1",
       "motion_delta": 0.2994,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        196,
+        118
+      ],
+      "hand": [
+        196,
+        118
+      ],
+      "palm": [
+        196,
+        118
+      ],
+      "weapon_tip": [
+        252,
+        142
+      ],
+      "weapon_axis_rgb": [
+        [
+          196,
+          118
+        ],
+        [
+          252,
+          142
+        ]
+      ],
+      "weapon_visibility": "foreshortened at full extension"
     },
     {
       "index": 8,
       "bbox": [
         25,
         28,
-        240,
+        253,
         241
       ],
-      "sha256": "6ee9471fb3d9a89b096b7235cb51128ac5da8e7f531b04e4044ea50383aee848",
+      "sha256": "a1d2e207965cca2500bf3932a228c055f8b52814a584126cfca61cd9553d597b",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -324,16 +533,43 @@
       "body_bbox": [
         25,
         28,
-        240,
+        253,
         241
       ],
       "head_top": [
         83,
         28
       ],
-      "body_mask_sha256": "2402912c2bd93091474f39a1853a89490c10a1a6bb9b57a1a8d71e9cc5139c27",
+      "body_mask_sha256": "c66bb44ce3ba2c5458430f9e051a81bc083d03cfa5f5948a4e671a35be808652",
       "motion_delta": 0.2514,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        174,
+        109
+      ],
+      "hand": [
+        174,
+        109
+      ],
+      "palm": [
+        174,
+        109
+      ],
+      "weapon_tip": [
+        252,
+        128
+      ],
+      "weapon_axis_rgb": [
+        [
+          174,
+          109
+        ],
+        [
+          252,
+          128
+        ]
+      ],
+      "weapon_visibility": "foreshortened at full extension"
     },
     {
       "index": 9,
@@ -343,7 +579,7 @@
         253,
         241
       ],
-      "sha256": "67034edc6a3a761dbe53c0377dadcbef19fe8fe78d0c609f77db1be854ad97b4",
+      "sha256": "8a21dd614a3c02dfccbf70006517e36a66dedfd012884ddeb8b926396a9af433",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -367,9 +603,36 @@
         69,
         29
       ],
-      "body_mask_sha256": "ae50e38d26cf45ac30ce54f0654c149f1da38681918bdb4e9bc7cde50762b4e8",
+      "body_mask_sha256": "abce47816ef9e5099c5ba3837b56d1fe9e36570fa411f0212191fe3388bec066",
       "motion_delta": 0.3583,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        182,
+        115
+      ],
+      "hand": [
+        182,
+        115
+      ],
+      "palm": [
+        182,
+        115
+      ],
+      "weapon_tip": [
+        252,
+        124
+      ],
+      "weapon_axis_rgb": [
+        [
+          182,
+          115
+        ],
+        [
+          252,
+          124
+        ]
+      ],
+      "weapon_visibility": "foreshortened at full extension"
     },
     {
       "index": 10,
@@ -379,7 +642,7 @@
         253,
         241
       ],
-      "sha256": "3a90aeeaf47c31ef5f662cc86e966fce21461443a1a44bfc175422a695f1f9a1",
+      "sha256": "9551fd62e9d1f2f91a52b481cbfd0e31ec95f5b28ccc6a46890da2b8bb0638e8",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -403,9 +666,36 @@
         151,
         26
       ],
-      "body_mask_sha256": "b79f60b197521b3950856f6b66fa593ec0d9623491014ea0368f4923aca5530a",
+      "body_mask_sha256": "85312e3227f2cbc0fda02b0c5bd4e54ac154934de411b1546a9bd791ed456334",
       "motion_delta": 0.2697,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        183,
+        122
+      ],
+      "hand": [
+        183,
+        122
+      ],
+      "palm": [
+        183,
+        122
+      ],
+      "weapon_tip": [
+        252,
+        138
+      ],
+      "weapon_axis_rgb": [
+        [
+          183,
+          122
+        ],
+        [
+          252,
+          138
+        ]
+      ],
+      "weapon_visibility": "foreshortened at full extension"
     },
     {
       "index": 11,
@@ -415,7 +705,7 @@
         210,
         241
       ],
-      "sha256": "a758a74b87b50b8eb3a22005febdf7941ee1ebd7a9025940befb24ccb68e571b",
+      "sha256": "89000ed83389f51bb524196b90be331ba097a4cb8accfb104f7acb226a8dc98f",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -439,9 +729,35 @@
         161,
         24
       ],
-      "body_mask_sha256": "951d541fd59c69597a941354da3485a6e3a39884b999f3e7c071a99eaa9e6dc6",
+      "body_mask_sha256": "8d26438a2455bf979ce0dab69751fa11355006a634a5e87f4a7aaf1a8d033821",
       "motion_delta": 0.3409,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        136,
+        135
+      ],
+      "hand": [
+        136,
+        135
+      ],
+      "palm": [
+        136,
+        135
+      ],
+      "weapon_tip": [
+        202,
+        183
+      ],
+      "weapon_axis_rgb": [
+        [
+          136,
+          135
+        ],
+        [
+          202,
+          183
+        ]
+      ]
     },
     {
       "index": 12,
@@ -451,7 +767,7 @@
         202,
         241
       ],
-      "sha256": "9653864fdf08ddfd83d84fec8b5425c73a2132e2a919b8917889b1d182a2c09a",
+      "sha256": "b76376ffa1f48a63ceb3fd27cdd3eaa8d7c9c4bd85dfa90cc95d0e631170b1c1",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -475,9 +791,35 @@
         161,
         21
       ],
-      "body_mask_sha256": "50fb9b71a63eec7520fa83983572366f8b523e2323aaa53e17f564e31eb21795",
+      "body_mask_sha256": "ba4730d13b08a63a4afd3279296bd39bd81042103c84f5776bfe44f5161b5a4a",
       "motion_delta": 0.2403,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        115,
+        132
+      ],
+      "hand": [
+        115,
+        132
+      ],
+      "palm": [
+        115,
+        132
+      ],
+      "weapon_tip": [
+        186,
+        172
+      ],
+      "weapon_axis_rgb": [
+        [
+          115,
+          132
+        ],
+        [
+          186,
+          172
+        ]
+      ]
     },
     {
       "index": 13,
@@ -487,7 +829,7 @@
         194,
         241
       ],
-      "sha256": "4834197cd20ecb2880e1f0e641b23c3836304f58cbe13d7462917fa0910a8acc",
+      "sha256": "b7d464325e46b6c5791f304a308d315bfb2466e86f65ef038466921594c8112c",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -511,9 +853,35 @@
         158,
         20
       ],
-      "body_mask_sha256": "119f65c240ea0ebbaf5d0595f5446d6612429161ce7f9fa667c601329547b5e3",
+      "body_mask_sha256": "90774fa8f70e207a81dc23eabd42fb77b3690725734f5be2e543c5ce80ec8013",
       "motion_delta": 0.1893,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        109,
+        140
+      ],
+      "hand": [
+        109,
+        140
+      ],
+      "palm": [
+        109,
+        140
+      ],
+      "weapon_tip": [
+        177,
+        185
+      ],
+      "weapon_axis_rgb": [
+        [
+          109,
+          140
+        ],
+        [
+          177,
+          185
+        ]
+      ]
     },
     {
       "index": 14,
@@ -523,7 +891,7 @@
         198,
         241
       ],
-      "sha256": "6b593847f0d7af09de3b447fdeca4db5e53189a4e95e6b85fc1ce4b690f0c10a",
+      "sha256": "33f33358f5899187a07f3dee1e620af15f494ff3d5a8a7d91afd10da44d3f151",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -549,17 +917,43 @@
       ],
       "body_mask_sha256": "fc130436bcd2b408951e77d596576d7d767e2956882549b3db27d5ada54b5abc",
       "motion_delta": 0.1862,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        111,
+        145
+      ],
+      "hand": [
+        111,
+        145
+      ],
+      "palm": [
+        111,
+        145
+      ],
+      "weapon_tip": [
+        177,
+        194
+      ],
+      "weapon_axis_rgb": [
+        [
+          111,
+          145
+        ],
+        [
+          177,
+          194
+        ]
+      ]
     },
     {
       "index": 15,
       "bbox": [
         35,
         12,
-        239,
+        244,
         241
       ],
-      "sha256": "30e6c27bccafee6608f6c779507aff2b285f27effeb89644f62f2769fc0e8e89",
+      "sha256": "a3aaea6c99e01427bc610af815fb742609d2fb65e88902e9682e86549b23424a",
       "alpha_border_pixels": 0,
       "root": [
         128,
@@ -576,17 +970,43 @@
       "body_bbox": [
         35,
         12,
-        239,
+        244,
         241
       ],
       "head_top": [
         161,
         12
       ],
-      "body_mask_sha256": "8900189e571bb9d731204b5cf7575968aefbb375e6445eb3a99f36c6ff1e60b4",
+      "body_mask_sha256": "833de62cfe9e85aadb0a3390a0e8b37ecc149628e33156a9304a9fbe20ac94fd",
       "motion_delta": 0.2147,
-      "contact": false
+      "contact": false,
+      "hilt": [
+        184,
+        151
+      ],
+      "hand": [
+        184,
+        151
+      ],
+      "palm": [
+        184,
+        151
+      ],
+      "weapon_tip": [
+        243,
+        208
+      ],
+      "weapon_axis_rgb": [
+        [
+          184,
+          151
+        ],
+        [
+          243,
+          208
+        ]
+      ]
     }
   ],
-  "sha256": "a75656a24a21a87539ab035a990898c2ea82264351b06dcb205bb3481d8c1bd2"
+  "sha256": "636ffcd747edc78f77fed8cf97262e9ae901c18537a24a75e1d377647564a280"
 }

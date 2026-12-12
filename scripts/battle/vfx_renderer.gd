@@ -969,6 +969,8 @@ func on_melee_swing(payload: Dictionary) -> void:
 		return
 	var move_id := str(_mv(payload, "move_id", ""))
 	var profile := _profile_of(payload, move_id)
+	if profile == "bnb2" and (NORMAL_SLOT_INDEX.has(slot) or slot == "跳砍"):
+		return
 	var key := _move_key(slot, move_id)
 	var full_key := profile + "." + key
 	var pal := _resolve_palette_for(profile, payload)
@@ -1041,7 +1043,7 @@ func on_hit_confirm(payload: Dictionary) -> void:
 		var size := float(ICE_NORMAL_SPARK_SIZES[segment - 1]) if segment > 0 else 144.0 + level * 24.0
 		if profile == "bnb2":
 			size *= 1.12
-		var show_ground_lines := profile != "bnb" or (segment == 0 and slot != "跳砍")
+		var show_ground_lines := profile == "bnb" and segment == 0 and slot != "跳砍"
 		_queue_stage12(point, "ice_impact", face, ICE_HIT_ATLAS, 20,
 			{"size": size, "ground_lines": show_ground_lines})
 
@@ -1269,10 +1271,12 @@ const ICE_SKILL_LOOKS := {
 const ICE_NORMAL_SPARK_SIZES := [126.0, 138.0, 168.0, 178.0, 208.0, 236.0]
 
 func on_stage12_burst(feet: Vector2, kind: String, face: int, atlas: String = "") -> void:
+	if kind in ICE_MELEE:
+		return # White Form's sword trail follows the authored pose clock.
 	var life := 24
 	var ranged: Array = RANGED_ICE.get(kind, [])
 	var detail := {}
-	if not ranged.is_empty() or kind in ICE_MELEE:
+	if not ranged.is_empty():
 		var target := feet + Vector2(face * 168.0, 0)
 		for fighter in _fighters:
 			if Vector2(fighter.x, fighter.y).distance_squared_to(feet) < 1.0:
@@ -1286,9 +1290,6 @@ func on_stage12_burst(feet: Vector2, kind: String, face: int, atlas: String = ""
 	if not ranged.is_empty():
 		atlas = ranged[0]
 		life = int(detail.get("delay", ranged[2])) + 28
-	elif kind in ICE_MELEE:
-		atlas = ICE_SLASH_ATLAS
-		life = int(detail.get("delay", 4)) + 24
 	else:
 		match kind:
 			"dragon", "frost":
@@ -1300,8 +1301,8 @@ func on_stage12_burst(feet: Vector2, kind: String, face: int, atlas: String = ""
 		match kind:
 			"serpent_mist":
 				atlas = "E-vfx-bnb2-baixiang-serpent"
-			"immortal_waves":
-				atlas = ICE_SLASH_ATLAS
+	if atlas.begins_with("E-vfx-bnb2-"):
+		detail["ground_lines"] = false
 	_queue_stage12(feet, kind, face, atlas, life, detail)
 
 func _queue_stage12(feet: Vector2, kind: String, face: int, atlas: String, life: int, detail: Dictionary) -> void:
@@ -1319,7 +1320,7 @@ func on_frost_state(fighter, source_form: String, shattered: bool, show_ground_l
 	else:
 		frost_prison_atlases[key] = prison
 	_queue_stage12(Vector2(fighter.x, fighter.y), "shatter" if shattered else "freeze",
-		fighter.face, burst if shattered else prison, 34, {"ground_lines": show_ground_lines})
+		fighter.face, burst if shattered else prison, 34, {"ground_lines": show_ground_lines and source_form != "bnb2"})
 
 func _draw_stage12(canvas: CanvasItem, helpers: Dictionary) -> void:
 	for f in _fighters:
@@ -1343,6 +1344,10 @@ func _draw_stage12(canvas: CanvasItem, helpers: Dictionary) -> void:
 				_draw_ice_shard(canvas, shard, Vector2(5.0, 13.0) * _s, Color("#C6F6FF"))
 		if f.locked and f.move.has("cast_vfx_layers"):
 			_draw_ice_cast_layers(canvas, f, true)
+		var trail := white_sword_trail_sample(f, helpers)
+		if not trail.is_empty():
+			_draw_vfx_frame(canvas, trail.atlas, trail.cell, _w(trail.position), trail.span * _s, f.face,
+				0.0, Color(1, 1, 1, trail.alpha))
 		# Bluebird's cast is intentionally excluded from Arena's generic cast burst hook.
 		# Its authored cell follows the move clock, so interruption also ends the bird.
 		if f.locked and f.move.get("effect_kind", "") == "blue_coffin":
@@ -1358,7 +1363,7 @@ func _draw_stage12(canvas: CanvasItem, helpers: Dictionary) -> void:
 				var angle := float(i) * TAU / 9.0 + float(_current_tick) * 0.035
 				canvas.draw_rect(Rect2((feet + Vector2(cos(angle) * 60.0, sin(angle) * 9.0 - float(i % 4) * 23.0) * _s).round(), Vector2(5.0, 2.0) * _s), Color(0.61, 0.91, 0.94, 0.45))
 	for burst in stage12_bursts:
-		if RANGED_ICE.has(burst.kind) or burst.kind in ICE_MELEE:
+		if RANGED_ICE.has(burst.kind):
 			_draw_ice_normal(canvas, burst, helpers)
 		elif burst.kind == "fy_cicada_phase2":
 			var phase := float(burst.age) / float(burst.life)
@@ -1429,7 +1434,7 @@ func _ice_ground_point(burst: Dictionary) -> Vector2:
 
 func _draw_ice_ground(canvas: CanvasItem, burst: Dictionary) -> void:
 	var kind: String = burst.kind
-	if not bool(burst.get("ground_lines", true)) or not (kind in ICE_MELEE or ICE_SKILL_LOOKS.has(kind) or kind == "ice_impact"):
+	if not bool(burst.get("ground_lines", true)) or not (ICE_SKILL_LOOKS.has(kind) or kind == "ice_impact"):
 		return
 	if burst.age < int(burst.get("delay", 0)):
 		return
@@ -1498,13 +1503,34 @@ func _draw_ice_normal(canvas: CanvasItem, burst: Dictionary, helpers: Dictionary
 				at = ground - Vector2(0, size.y * (foot_line / 512.0 - 0.5)) * _s
 			"bnb_ranged_j6", "bnb_ranged_kj":
 				at = ground - Vector2(0, size.y * 0.44) * _s
-	else:
-		var slot := int(NORMAL_SLOT_INDEX.get(str(burst.get("slot", "")), 2))
-		# Keep the arc around the weapon instead of projecting a second body and a distant wave.
-		size = Vector2(196 + 9 * slot, 158 + 5 * slot)
-		at = hand + Vector2(20.0 * face, 0.0) * _s
 	_draw_vfx_frame(canvas, str(burst.atlas), cell, at, size * _s, face, 0.0, Color(1, 1, 1, alpha))
 	_draw_ice_debris(canvas, at, t, size.x * 0.35, alpha, 12)
+
+func white_sword_trail_sample(caster, helpers: Dictionary) -> Dictionary:
+	if not caster.locked or caster.move.get("effect_kind", "") not in ICE_MELEE:
+		return {}
+	var strikes: Array = caster.move.get("hit_frames", [])
+	if strikes.is_empty():
+		return {}
+	var age: int = caster.elapsed - int(strikes[0]) + 3
+	if age < 0 or age >= 16:
+		return {}
+	var sample_pose: Callable = helpers.get("actor_pose", Callable())
+	var world_anchor: Callable = helpers.get("pose_world_anchor", Callable())
+	if not sample_pose.is_valid() or not world_anchor.is_valid():
+		return {}
+	var sample: Dictionary = sample_pose.call(caster)
+	if not sample.has("weapon") or str(sample.get("key", "")).contains("-link"):
+		return {}
+	var atlas := str(caster.move.get("effect_atlas", ICE_SLASH_ATLAS))
+	if _frames(atlas).is_empty():
+		return {}
+	return {
+		"atlas": atlas, "cell": floori(float(age) * 0.75),
+		"position": world_anchor.call(caster, sample, "weapon"),
+		"span": Vector2.ONE * 256.0 * float(sample.get("render_scale", sample.get("atlas_scale", 0.69))),
+		"alpha": 1.0 - smoothstep(5.0, 16.0, float(age)),
+	}
 
 func _draw_pixel_ring(canvas: CanvasItem, feet: Vector2, radius: float, progress: float, color: Color, age: int) -> void:
 	for i in ceili(48.0 * progress):
@@ -1644,7 +1670,7 @@ func draw_custom_shot(canvas: CanvasItem, shot: Dictionary, helpers: Dictionary)
 		var effect := str(shot.get("effect_kind", ""))
 		var look: Array = RANGED_ICE.get(effect, [])
 		var wave := effect == "immortal_waves"
-		var atlas: String = ICE_SLASH_ATLAS if wave else ICE_SHARD_ATLAS
+		var atlas: String = str(shot.get("effect_atlas", "E-vfx-bnb2-sword-qi")) if wave else ICE_SHARD_ATLAS
 		var width := 156.0 if wave else 136.0
 		var age := int(shot.get("age", 0))
 		var cell := posmod(age, 6) + (6 if effect == "bnb_ranged_j2" else 0)

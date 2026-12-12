@@ -1,1 +1,1388 @@
-{"cell":256,"frames":16,"sha256":"34c0274daf12a045f228bc5700ad5de43803d53f1954817a742d29e7c9e5ded1","landmarks":[{"index":0,"phase":"i-body","root":[128,240],"bbox":[44,58,212,241],"head_top":[130,87],"head":[130,87],"skull":[120,86,141,118],"neck":[122,125],"torso":[108,168],"pelvis":[108,168],"foot_anchor":[92,240],"foot":[92,240],"contact_foot":null,"contact":null,"palm":[134,143],"hand":[134,143],"weapon_tip":[210,209],"sha256":"f37ddd2ce90b0837217e2fc9d456910a46cd41ec03692a1d625de15ccb625416"},{"index":1,"phase":"i-body","root":[128,240],"bbox":[53,59,204,241],"head_top":[140,89],"head":[140,89],"skull":[131,87,151,119],"neck":[132,126],"torso":[118,169],"pelvis":[118,169],"foot_anchor":[97,240],"foot":[97,240],"contact_foot":null,"contact":null,"palm":[162,130],"hand":[162,130],"weapon_tip":[57,234],"sha256":"49dbca3acdd8ebd68ad8dc2219dd5ae71cd4166f5a59da0c915aa8e28541a85b"},{"index":2,"phase":"i-body","root":[128,240],"bbox":[43,61,214,241],"head_top":[149,94],"head":[149,94],"skull":[137,94,160,122],"neck":[140,129],"torso":[126,172],"pelvis":[126,172],"foot_anchor":[103,240],"foot":[103,240],"contact_foot":null,"contact":null,"palm":[170,135],"hand":[170,135],"weapon_tip":[44,235],"sha256":"8e4d473d8fc150c10f753f864ea41ff5a439c76403bda95ec98dad361dbf9cf3"},{"index":3,"phase":"i-body","root":[128,240],"bbox":[35,61,222,241],"head_top":[145,82],"head":[145,82],"skull":[132,82,155,121],"neck":[135,128],"torso":[121,171],"pelvis":[121,171],"foot_anchor":[94,240],"foot":[94,240],"contact_foot":null,"contact":null,"palm":[178,135],"hand":[178,135],"weapon_tip":[49,237],"sha256":"86ddaa536b508a49d6c6a32ee6b9a7a1f8ed5c22a1d89a29449bf6d95bdde174"},{"index":4,"phase":"i-body","root":[128,240],"bbox":[36,61,221,241],"head_top":[142,83],"head":[142,83],"skull":[129,83,152,122],"neck":[132,129],"torso":[118,172],"pelvis":[118,172],"foot_anchor":[123,240],"foot":[123,240],"contact_foot":null,"contact":null,"palm":[177,130],"hand":[177,130],"weapon_tip":[42,236],"sha256":"dde5295443c19a2f94bfec139292460e547e230a67f5f5f7263d6f2a1aea0528"},{"index":5,"phase":"i-body","root":[128,240],"bbox":[30,62,226,241],"head_top":[137,85],"head":[137,85],"skull":[124,85,148,123],"neck":[127,130],"torso":[113,173],"pelvis":[113,173],"foot_anchor":[68,240],"foot":[68,240],"contact_foot":null,"contact":null,"palm":[145,136],"hand":[145,136],"weapon_tip":[40,236],"sha256":"a0eb6b667ec3ef4d46bd5a80cb0adf7777f731ae57f9c43981554597f3c35e4a"},{"index":6,"phase":"i-body","root":[128,240],"bbox":[31,64,227,241],"head_top":[120,96],"head":[120,96],"skull":[109,96,131,124],"neck":[111,131],"torso":[97,174],"pelvis":[97,174],"foot_anchor":[113,240],"foot":[113,240],"contact_foot":null,"contact":null,"palm":[142,135],"hand":[142,135],"weapon_tip":[35,236],"sha256":"4be771f71b7fb308c62b839c7749b82532e39549af0151c2e29d3ab6a29e6c82"},{"index":7,"phase":"i-body","root":[128,240],"bbox":[28,61,229,241],"head_top":[112,96],"head":[112,96],"skull":[102,95,123,123],"neck":[104,130],"torso":[90,173],"pelvis":[90,173],"foot_anchor":[57,240],"foot":[57,240],"contact_foot":null,"contact":null,"palm":[137,134],"hand":[137,134],"weapon_tip":[33,237],"sha256":"6149337a22625a913df85ebfaf9846224ad7d47cef75e830367c2197c2691e32"},{"index":8,"phase":"i-body","root":[128,240],"bbox":[29,59,227,241],"head_top":[111,94],"head":[111,94],"skull":[99,92,120,120],"neck":[101,127],"torso":[87,170],"pelvis":[87,170],"foot_anchor":[59,240],"foot":[59,240],"contact_foot":null,"contact":null,"palm":[140,133],"hand":[140,133],"weapon_tip":[34,236],"sha256":"aa2fbc82c97827b36db2a12bf81f846d7df17eca7491bffa54d6126aa094e8b9"},{"index":9,"phase":"i-body","root":[128,240],"bbox":[30,62,226,241],"head_top":[120,93],"head":[120,93],"skull":[111,91,130,121],"neck":[112,128],"torso":[98,171],"pelvis":[98,171],"foot_anchor":[80,240],"foot":[80,240],"contact_foot":null,"contact":null,"palm":[142,137],"hand":[142,137],"weapon_tip":[40,234],"sha256":"b095f87251ed52c1c30fc6aac4357fe37eaf62afbf4c1d4428c5903936cb5811"},{"index":10,"phase":"i-body","root":[128,240],"bbox":[37,62,219,241],"head_top":[128,88],"head":[128,88],"skull":[119,84,142,122],"neck":[122,129],"torso":[108,172],"pelvis":[108,172],"foot_anchor":[87,240],"foot":[87,240],"contact_foot":null,"contact":null,"palm":[135,144],"hand":[135,144],"weapon_tip":[51,233],"sha256":"a9feba328c2ca1e18681f9f8224dc1aff70748afce5f49ffae41ab0c550cb036"},{"index":11,"phase":"i-body","root":[128,240],"bbox":[37,62,218,241],"head_top":[132,90],"head":[132,90],"skull":[120,89,142,122],"neck":[122,129],"torso":[108,172],"pelvis":[108,172],"foot_anchor":[93,240],"foot":[93,240],"contact_foot":null,"contact":null,"palm":[132,144],"hand":[132,144],"weapon_tip":[46,232],"sha256":"72f929de5fe26214728745fff38e523a525c0cc9174c420f26bf422b1aeb158b"},{"index":12,"phase":"i-body","root":[128,240],"bbox":[36,58,221,241],"head_top":[131,87],"head":[131,87],"skull":[120,86,142,118],"neck":[122,125],"torso":[108,168],"pelvis":[108,168],"foot_anchor":[94,240],"foot":[94,240],"contact_foot":null,"contact":null,"palm":[125,125],"hand":[125,125],"weapon_tip":[45,231],"sha256":"aa065c8319925548e15132a9b5dbf289df29e0acfa66bd888b4ad0d999eaeb35"},{"index":13,"phase":"i-body","root":[128,240],"bbox":[42,60,215,241],"head_top":[130,88],"head":[130,88],"skull":[117,86,140,120],"neck":[120,127],"torso":[106,170],"pelvis":[106,170],"foot_anchor":[93,240],"foot":[93,240],"contact_foot":null,"contact":null,"palm":[129,145],"hand":[129,145],"weapon_tip":[51,228],"sha256":"c9c076c66a3fb89b1fef70a24bd628fb4efe92488d9aef159eaa45122d20d229"},{"index":14,"phase":"i-body","root":[128,240],"bbox":[42,58,214,241],"head_top":[128,87],"head":[128,87],"skull":[116,85,140,118],"neck":[119,125],"torso":[105,168],"pelvis":[105,168],"foot_anchor":[91,240],"foot":[91,240],"contact_foot":null,"contact":null,"palm":[132,142],"hand":[132,142],"weapon_tip":[211,211],"sha256":"7dad3fe6f88c28f42db40f7aa94bb6f206a9b69c0624ab41427053c3d6fe27be"},{"index":15,"phase":"i-body","root":[128,240],"bbox":[43,59,213,241],"head_top":[126,86],"head":[126,86],"skull":[114,86,138,119],"neck":[117,126],"torso":[103,169],"pelvis":[103,169],"foot_anchor":[91,240],"foot":[91,240],"contact_foot":null,"contact":null,"palm":[132,145],"hand":[132,145],"weapon_tip":[211,212],"sha256":"4b421a1e449d4afb2ebd2f855f24fbd8cd8db80c9cd8b37c04fd3fbffef4a6bf"}]}
+{
+  "cell": 256,
+  "frames": 16,
+  "sha256": "6dee02d2108528eeb422a29a7c83acf4a2320c0c6efb19d06656df6f1226793d",
+  "landmarks": [
+    {
+      "index": 0,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        44,
+        58,
+        219,
+        241
+      ],
+      "head_top": [
+        130,
+        87
+      ],
+      "head": [
+        130,
+        87
+      ],
+      "skull": [
+        120,
+        86,
+        141,
+        118
+      ],
+      "neck": [
+        122,
+        125
+      ],
+      "torso": [
+        108,
+        168
+      ],
+      "pelvis": [
+        108,
+        168
+      ],
+      "foot_anchor": [
+        92,
+        240
+      ],
+      "foot": [
+        92,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        156,
+        162
+      ],
+      "hand": [
+        156,
+        162
+      ],
+      "weapon_tip": [
+        218,
+        216
+      ],
+      "sha256": "b40c2cfaddf480d41d2e2cf83ce4f7fefddff4777460a6cd9ceef7d3c465c982",
+      "hilt": [
+        156,
+        162
+      ],
+      "weapon_axis_rgb": [
+        [
+          156,
+          162
+        ],
+        [
+          218,
+          216
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        44,
+        58,
+        219,
+        241
+      ],
+      "body_mask_sha256": "259cd596fb368046a25f1f33bed1973a1ff8e0ffb86928807cd0242e5f2fcd2f",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 1,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        54,
+        59,
+        203,
+        241
+      ],
+      "head_top": [
+        140,
+        89
+      ],
+      "head": [
+        140,
+        89
+      ],
+      "skull": [
+        131,
+        87,
+        151,
+        119
+      ],
+      "neck": [
+        132,
+        126
+      ],
+      "torso": [
+        118,
+        169
+      ],
+      "pelvis": [
+        118,
+        169
+      ],
+      "foot_anchor": [
+        97,
+        240
+      ],
+      "foot": [
+        97,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        138,
+        152
+      ],
+      "hand": [
+        138,
+        152
+      ],
+      "weapon_tip": [
+        202,
+        203
+      ],
+      "sha256": "88651eefe4a84fc0c7c4a764d5909bc92ce5064925201cea771d17173aee1316",
+      "hilt": [
+        138,
+        152
+      ],
+      "weapon_axis_rgb": [
+        [
+          138,
+          152
+        ],
+        [
+          202,
+          203
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        54,
+        59,
+        203,
+        241
+      ],
+      "body_mask_sha256": "6c4cb94e1bf421495ab0dd61ea26e7d60ebca9b6d2852ddc448afac2cb79409f",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 2,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        54,
+        61,
+        199,
+        241
+      ],
+      "head_top": [
+        149,
+        94
+      ],
+      "head": [
+        149,
+        94
+      ],
+      "skull": [
+        137,
+        94,
+        160,
+        122
+      ],
+      "neck": [
+        140,
+        129
+      ],
+      "torso": [
+        126,
+        172
+      ],
+      "pelvis": [
+        126,
+        172
+      ],
+      "foot_anchor": [
+        103,
+        240
+      ],
+      "foot": [
+        103,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        96,
+        159
+      ],
+      "hand": [
+        96,
+        159
+      ],
+      "weapon_tip": [
+        54,
+        230
+      ],
+      "sha256": "3607bfd71f550580082f157bcabd96d59da0ee76440f4dac4834fc65f56ed1f9",
+      "hilt": [
+        96,
+        159
+      ],
+      "weapon_axis_rgb": [
+        [
+          96,
+          159
+        ],
+        [
+          54,
+          230
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        54,
+        61,
+        199,
+        241
+      ],
+      "body_mask_sha256": "addb1fa567b47686fe99013fad9ea084109700cde06f0a99cc6972f8f7792cc8",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 3,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        25,
+        61,
+        194,
+        241
+      ],
+      "head_top": [
+        145,
+        82
+      ],
+      "head": [
+        145,
+        82
+      ],
+      "skull": [
+        132,
+        82,
+        155,
+        121
+      ],
+      "neck": [
+        135,
+        128
+      ],
+      "torso": [
+        121,
+        171
+      ],
+      "pelvis": [
+        121,
+        171
+      ],
+      "foot_anchor": [
+        94,
+        240
+      ],
+      "foot": [
+        94,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        94,
+        164
+      ],
+      "hand": [
+        94,
+        164
+      ],
+      "weapon_tip": [
+        25,
+        209
+      ],
+      "sha256": "3381d499341bfe0c530fd4b1298e3525b64401058b8bf8411bfde8ff2689b222",
+      "hilt": [
+        94,
+        164
+      ],
+      "weapon_axis_rgb": [
+        [
+          94,
+          164
+        ],
+        [
+          25,
+          209
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        25,
+        61,
+        194,
+        241
+      ],
+      "body_mask_sha256": "e5297ee59216544a203f3db34340052de35a0d533e73cd6e1ab938a2a9310b59",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 4,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        40,
+        61,
+        219,
+        240
+      ],
+      "head_top": [
+        142,
+        83
+      ],
+      "head": [
+        142,
+        83
+      ],
+      "skull": [
+        129,
+        83,
+        152,
+        122
+      ],
+      "neck": [
+        132,
+        129
+      ],
+      "torso": [
+        118,
+        172
+      ],
+      "pelvis": [
+        118,
+        172
+      ],
+      "foot_anchor": [
+        123,
+        240
+      ],
+      "foot": [
+        123,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        136,
+        146
+      ],
+      "hand": [
+        136,
+        146
+      ],
+      "weapon_tip": [
+        218,
+        151
+      ],
+      "sha256": "d528249ab9ea901f579e84b1b1ba68cfa51be49de22e76f9cdc08475b58f1fbf",
+      "hilt": [
+        136,
+        146
+      ],
+      "weapon_axis_rgb": [
+        [
+          136,
+          146
+        ],
+        [
+          218,
+          151
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        40,
+        61,
+        219,
+        240
+      ],
+      "body_mask_sha256": "e37493441bc45a56bc5064592dfb483f1d16654af502bcc18f963f18af7d7e56",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 5,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        35,
+        62,
+        218,
+        241
+      ],
+      "head_top": [
+        137,
+        85
+      ],
+      "head": [
+        137,
+        85
+      ],
+      "skull": [
+        124,
+        85,
+        148,
+        123
+      ],
+      "neck": [
+        127,
+        130
+      ],
+      "torso": [
+        113,
+        173
+      ],
+      "pelvis": [
+        113,
+        173
+      ],
+      "foot_anchor": [
+        68,
+        240
+      ],
+      "foot": [
+        68,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        135,
+        142
+      ],
+      "hand": [
+        135,
+        142
+      ],
+      "weapon_tip": [
+        217,
+        141
+      ],
+      "sha256": "62e58d206656dba02616c03648e412cdf5b4605a9dda1a4edb5a6ff5a282e281",
+      "hilt": [
+        135,
+        142
+      ],
+      "weapon_axis_rgb": [
+        [
+          135,
+          142
+        ],
+        [
+          217,
+          141
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        35,
+        62,
+        218,
+        241
+      ],
+      "body_mask_sha256": "359649669a6693c087fe3fdd341f54d94ed05a3a5ee17ebacae4d8ca0e4893a5",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 6,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        31,
+        65,
+        226,
+        240
+      ],
+      "head_top": [
+        120,
+        96
+      ],
+      "head": [
+        120,
+        96
+      ],
+      "skull": [
+        109,
+        96,
+        131,
+        124
+      ],
+      "neck": [
+        111,
+        131
+      ],
+      "torso": [
+        97,
+        174
+      ],
+      "pelvis": [
+        97,
+        174
+      ],
+      "foot_anchor": [
+        113,
+        240
+      ],
+      "foot": [
+        113,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        143,
+        137
+      ],
+      "hand": [
+        143,
+        137
+      ],
+      "weapon_tip": [
+        225,
+        132
+      ],
+      "sha256": "6128eed448bdcbe9fdb11531a30da4e18c35b2a4ff98e33b9e8ea81b94597079",
+      "hilt": [
+        143,
+        137
+      ],
+      "weapon_axis_rgb": [
+        [
+          143,
+          137
+        ],
+        [
+          225,
+          132
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        31,
+        65,
+        226,
+        240
+      ],
+      "body_mask_sha256": "c5d93a2599b97f4f53ab478bfe7627e543215a7e416cf9d0a9b2042834345126",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 7,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        28,
+        65,
+        228,
+        241
+      ],
+      "head_top": [
+        112,
+        96
+      ],
+      "head": [
+        112,
+        96
+      ],
+      "skull": [
+        102,
+        95,
+        123,
+        123
+      ],
+      "neck": [
+        104,
+        130
+      ],
+      "torso": [
+        90,
+        173
+      ],
+      "pelvis": [
+        90,
+        173
+      ],
+      "foot_anchor": [
+        57,
+        240
+      ],
+      "foot": [
+        57,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        145,
+        131
+      ],
+      "hand": [
+        145,
+        131
+      ],
+      "weapon_tip": [
+        227,
+        127
+      ],
+      "sha256": "edf6c9f17498a1bd39482b1f7c5fe5421cce37a9763e25522a478329dad3bcdd",
+      "hilt": [
+        145,
+        131
+      ],
+      "weapon_axis_rgb": [
+        [
+          145,
+          131
+        ],
+        [
+          227,
+          127
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        28,
+        65,
+        228,
+        241
+      ],
+      "body_mask_sha256": "3fe6916abf5b930e8c219c15143e7a4c3673016bab4c81115d2ad9af8d75d301",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 8,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        29,
+        64,
+        228,
+        241
+      ],
+      "head_top": [
+        111,
+        94
+      ],
+      "head": [
+        111,
+        94
+      ],
+      "skull": [
+        99,
+        92,
+        120,
+        120
+      ],
+      "neck": [
+        101,
+        127
+      ],
+      "torso": [
+        87,
+        170
+      ],
+      "pelvis": [
+        87,
+        170
+      ],
+      "foot_anchor": [
+        59,
+        240
+      ],
+      "foot": [
+        59,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        145,
+        136
+      ],
+      "hand": [
+        145,
+        136
+      ],
+      "weapon_tip": [
+        227,
+        132
+      ],
+      "sha256": "30f439ef1b09d61415295bbba243f603bf6b46b867b827ecb5fdc141abe974eb",
+      "hilt": [
+        145,
+        136
+      ],
+      "weapon_axis_rgb": [
+        [
+          145,
+          136
+        ],
+        [
+          227,
+          132
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        29,
+        64,
+        228,
+        241
+      ],
+      "body_mask_sha256": "6fe22e2d7ceed8c44e5f875d99fed87cdf6da828c55cb066b7ad47e3c21afc5a",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 9,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        33,
+        64,
+        218,
+        241
+      ],
+      "head_top": [
+        120,
+        93
+      ],
+      "head": [
+        120,
+        93
+      ],
+      "skull": [
+        111,
+        91,
+        130,
+        121
+      ],
+      "neck": [
+        112,
+        128
+      ],
+      "torso": [
+        98,
+        171
+      ],
+      "pelvis": [
+        98,
+        171
+      ],
+      "foot_anchor": [
+        80,
+        240
+      ],
+      "foot": [
+        80,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        143,
+        169
+      ],
+      "hand": [
+        143,
+        169
+      ],
+      "weapon_tip": [
+        217,
+        205
+      ],
+      "sha256": "a0fdc7d4fec044da45408465491de5576064b173c376d76138df5e4cb9125808",
+      "hilt": [
+        143,
+        169
+      ],
+      "weapon_axis_rgb": [
+        [
+          143,
+          169
+        ],
+        [
+          217,
+          205
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        33,
+        64,
+        218,
+        241
+      ],
+      "body_mask_sha256": "e1b7a9182266e5361c1c9c7f6031a026fd472d854b19c6532d67f100b5f4f098",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 10,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        41,
+        62,
+        226,
+        241
+      ],
+      "head_top": [
+        128,
+        88
+      ],
+      "head": [
+        128,
+        88
+      ],
+      "skull": [
+        119,
+        84,
+        142,
+        122
+      ],
+      "neck": [
+        122,
+        129
+      ],
+      "torso": [
+        108,
+        172
+      ],
+      "pelvis": [
+        108,
+        172
+      ],
+      "foot_anchor": [
+        87,
+        240
+      ],
+      "foot": [
+        87,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        152,
+        172
+      ],
+      "hand": [
+        152,
+        172
+      ],
+      "weapon_tip": [
+        225,
+        209
+      ],
+      "sha256": "3ac53cff0e1ab2ad3ac5d5d07a95bc81d391ca8ffa5c44353b0b3aa4f3a714d1",
+      "hilt": [
+        152,
+        172
+      ],
+      "weapon_axis_rgb": [
+        [
+          152,
+          172
+        ],
+        [
+          225,
+          209
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        41,
+        62,
+        226,
+        241
+      ],
+      "body_mask_sha256": "c9be54acba2d8d1f681830659be24078141dbb2ef5760c6f3506e1eecab7b976",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 11,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        41,
+        62,
+        215,
+        241
+      ],
+      "head_top": [
+        132,
+        90
+      ],
+      "head": [
+        132,
+        90
+      ],
+      "skull": [
+        120,
+        89,
+        142,
+        122
+      ],
+      "neck": [
+        122,
+        129
+      ],
+      "torso": [
+        108,
+        172
+      ],
+      "pelvis": [
+        108,
+        172
+      ],
+      "foot_anchor": [
+        93,
+        240
+      ],
+      "foot": [
+        93,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        157,
+        168
+      ],
+      "hand": [
+        157,
+        168
+      ],
+      "weapon_tip": [
+        214,
+        227
+      ],
+      "sha256": "ed7588a2fdf0b4ad6259c323d023a1be247fe6a168f5ecca1d6738af48fa31fe",
+      "hilt": [
+        157,
+        168
+      ],
+      "weapon_axis_rgb": [
+        [
+          157,
+          168
+        ],
+        [
+          214,
+          227
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        41,
+        62,
+        215,
+        241
+      ],
+      "body_mask_sha256": "da333ec9058428bbc0acd26b3f811f0ade0032e94d9cf09eae6d18fc7bdada2e",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 12,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        42,
+        58,
+        222,
+        241
+      ],
+      "head_top": [
+        131,
+        87
+      ],
+      "head": [
+        131,
+        87
+      ],
+      "skull": [
+        120,
+        86,
+        142,
+        118
+      ],
+      "neck": [
+        122,
+        125
+      ],
+      "torso": [
+        108,
+        168
+      ],
+      "pelvis": [
+        108,
+        168
+      ],
+      "foot_anchor": [
+        94,
+        240
+      ],
+      "foot": [
+        94,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        156,
+        165
+      ],
+      "hand": [
+        156,
+        165
+      ],
+      "weapon_tip": [
+        221,
+        216
+      ],
+      "sha256": "cf2cdd9a7acd0d6ee767432d536c5117b4bb8c57f08611b4e0b0665391b919fc",
+      "hilt": [
+        156,
+        165
+      ],
+      "weapon_axis_rgb": [
+        [
+          156,
+          165
+        ],
+        [
+          221,
+          216
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        42,
+        58,
+        222,
+        241
+      ],
+      "body_mask_sha256": "ac620867101161de121f8974a37e04293216b1bafab98f818ce8191c7cc0b66d",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 13,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        42,
+        60,
+        220,
+        241
+      ],
+      "head_top": [
+        130,
+        88
+      ],
+      "head": [
+        130,
+        88
+      ],
+      "skull": [
+        117,
+        86,
+        140,
+        120
+      ],
+      "neck": [
+        120,
+        127
+      ],
+      "torso": [
+        106,
+        170
+      ],
+      "pelvis": [
+        106,
+        170
+      ],
+      "foot_anchor": [
+        93,
+        240
+      ],
+      "foot": [
+        93,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        157,
+        163
+      ],
+      "hand": [
+        157,
+        163
+      ],
+      "weapon_tip": [
+        219,
+        216
+      ],
+      "sha256": "b043bb9b92555039d680d575174f4a9f96ad2f148797f53dd40ca8ea26bdcba1",
+      "hilt": [
+        157,
+        163
+      ],
+      "weapon_axis_rgb": [
+        [
+          157,
+          163
+        ],
+        [
+          219,
+          216
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        42,
+        60,
+        220,
+        241
+      ],
+      "body_mask_sha256": "03a075bac329897926cd83df0cd73c286c5045cd23e2a8488475e1d3b2bca6d0",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 14,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        42,
+        58,
+        219,
+        241
+      ],
+      "head_top": [
+        128,
+        87
+      ],
+      "head": [
+        128,
+        87
+      ],
+      "skull": [
+        116,
+        85,
+        140,
+        118
+      ],
+      "neck": [
+        119,
+        125
+      ],
+      "torso": [
+        105,
+        168
+      ],
+      "pelvis": [
+        105,
+        168
+      ],
+      "foot_anchor": [
+        91,
+        240
+      ],
+      "foot": [
+        91,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        157,
+        162
+      ],
+      "hand": [
+        157,
+        162
+      ],
+      "weapon_tip": [
+        218,
+        216
+      ],
+      "sha256": "ea77b6d3c76e4f5eef2e7941b183713ea5f045468a2ff146325f766e07868c4f",
+      "hilt": [
+        157,
+        162
+      ],
+      "weapon_axis_rgb": [
+        [
+          157,
+          162
+        ],
+        [
+          218,
+          216
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        42,
+        58,
+        219,
+        241
+      ],
+      "body_mask_sha256": "7a99cf879a9a1f8a0b8562e1ea74503aea903ad0c40c93f1b0ff6aec3a9959b0",
+      "cold_pixels_outside_blade": 0
+    },
+    {
+      "index": 15,
+      "phase": "i-body",
+      "root": [
+        128,
+        240
+      ],
+      "bbox": [
+        43,
+        59,
+        219,
+        241
+      ],
+      "head_top": [
+        126,
+        86
+      ],
+      "head": [
+        126,
+        86
+      ],
+      "skull": [
+        114,
+        86,
+        138,
+        119
+      ],
+      "neck": [
+        117,
+        126
+      ],
+      "torso": [
+        103,
+        169
+      ],
+      "pelvis": [
+        103,
+        169
+      ],
+      "foot_anchor": [
+        91,
+        240
+      ],
+      "foot": [
+        91,
+        240
+      ],
+      "contact_foot": null,
+      "contact": null,
+      "palm": [
+        157,
+        162
+      ],
+      "hand": [
+        157,
+        162
+      ],
+      "weapon_tip": [
+        218,
+        216
+      ],
+      "sha256": "903d6b1d409ce7bfc8df7c10f4274271aea2de4479b90d4eb54ea20d5f91e45b",
+      "hilt": [
+        157,
+        162
+      ],
+      "weapon_axis_rgb": [
+        [
+          157,
+          162
+        ],
+        [
+          218,
+          216
+        ]
+      ],
+      "alpha_border_pixels": 0,
+      "body_bbox": [
+        43,
+        59,
+        219,
+        241
+      ],
+      "body_mask_sha256": "96b37e8b848832628fe072af882a8985125b3eb4591465fedf400d5f2d6030e3",
+      "cold_pixels_outside_blade": 0
+    }
+  ],
+  "rgba_colors": 110,
+  "source": [
+    "Stage 15 long sword rework on Stage 14 authored motion"
+  ],
+  "distinct_body_masks": 16
+}

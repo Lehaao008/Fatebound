@@ -1,0 +1,144 @@
+{
+  "atlas": "E-vfx-bnb2-slash-j4.png",
+  "cell": 512,
+  "columns": 4,
+  "rows": 3,
+  "frames": 12,
+  "sha256": "81317fe2e38c5a61f15b76b8630d508dd0f77afa63bc58f09eb01f667dec0d0b",
+  "rgba_colors": 103,
+  "faint_alpha_count": 0,
+  "landmarks": [
+    {
+      "index": 0,
+      "bbox": [
+        185,
+        62,
+        275,
+        257
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "99fa0b44ff785153941a9befeb37fcb2266ec8a329beed9d8aeeeefaa04d326d"
+    },
+    {
+      "index": 1,
+      "bbox": [
+        165,
+        58,
+        278,
+        260
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "d3be30e8437434638bc33487afed98194ca97e521e67a9466500ab34897cbc58"
+    },
+    {
+      "index": 2,
+      "bbox": [
+        148,
+        57,
+        280,
+        263
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "97c52d33e5ad01decf766d6b2bcfb172cf95c3e0d2e202687d3ff004627f1eb9"
+    },
+    {
+      "index": 3,
+      "bbox": [
+        148,
+        57,
+        283,
+        264
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "0e63b81e2af10ca526aa09e25d45cbb05b41ffe8b75efbbee999baa9ecaeee31"
+    },
+    {
+      "index": 4,
+      "bbox": [
+        153,
+        59,
+        284,
+        266
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "e96774e18fcc3eef1997a17333106cd38d2b16bcdcad1fba641a64845f36c3fb"
+    },
+    {
+      "index": 5,
+      "bbox": [
+        169,
+        61,
+        287,
+        268
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "60f667509714c45615ff03b7f7c843e2a1f2ce009b867f1ed4324005cdae84cb"
+    },
+    {
+      "index": 6,
+      "bbox": [
+        184,
+        64,
+        290,
+        272
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "89cc52e1adfebad3cb46eea5c453614d4c3d7164d871bec2be851ef47826f5d8"
+    },
+    {
+      "index": 7,
+      "bbox": [
+        184,
+        68,
+        292,
+        275
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "530841d4e020cb854b23bcecd1977762716654da46c213aced793d1b3a67abf1"
+    },
+    {
+      "index": 8,
+      "bbox": [
+        189,
+        81,
+        295,
+        277
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "a31148d3728f2249bf0b18d5d8bbf49e6d1d2df2f3b3b7a161589ce7d41fbbcf"
+    },
+    {
+      "index": 9,
+      "bbox": [
+        193,
+        90,
+        297,
+        280
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "3aeeaa8c7f9fdce005421f51f1e7671fd7f0fff3907491c25cace7d568209994"
+    },
+    {
+      "index": 10,
+      "bbox": [
+        197,
+        114,
+        267,
+        283
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "5e6fb83317e0461e92f29aa570be8fcbfe1d3955b00995a7e3ae97be81434d33"
+    },
+    {
+      "index": 11,
+      "bbox": [
+        206,
+        159,
+        268,
+        283
+      ],
+      "alpha_border_pixels": 0,
+      "sha256": "c8c33421b61f571de97129669a5e3443e0ed04ba623475b7e93a18404b7191e9"
+    }
+  ]
+}
