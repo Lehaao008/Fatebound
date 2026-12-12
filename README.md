@@ -8,7 +8,7 @@
 
 *「早岁已知世事艰，仍许飞鸿荡云间。」*
 
-![Version](https://img.shields.io/badge/Release-Alpha0.2%20(0.2.0--alpha)-D8A94B?style=flat)
+![Version](https://img.shields.io/badge/Release-Alpha0.3%20(0.3.0--alpha)-D8A94B?style=flat)
 ![Engine](https://img.shields.io/badge/Godot-4.7.2%20(gl__compatibility)-478cbf?logo=godot-engine&logoColor=white)
 ![Simulation](https://img.shields.io/badge/Simulation-60Hz%20Fixed%20Frame-crimson)
 ![License](https://img.shields.io/badge/Code%20License-GPL--3.0-blue)
@@ -17,11 +17,11 @@
 
 ---
 
-## 版本状态：`Fatebound Alpha0.2`（`v0.2.0-alpha`）
+## 版本状态：`Fatebound Alpha0.3`（`v0.3.0-alpha`）
 
-Fatebound Alpha0.2 基于 Stage 15 R2，提供 Windows x64 免安装包。新增白凝冰双形态，重绘普攻、移动与白相奥义，调整方向技、援护和贴墙特效。
+Fatebound Alpha0.3 基于 Stage 16，提供 Windows x64 免安装包。调整白凝冰普攻和剑弧，修复下方向终极大招及小键盘映射，更新全角色战斗音效。
 
-> 详细更新日志与 Release 校验信息请参阅：[CHANGELOG.md](CHANGELOG.md) 与 [Fatebound Alpha0.2 发布说明](docs/releases/Fatebound-Alpha0.2.md)。
+> 详细更新日志与 Release 校验信息请参阅：[CHANGELOG.md](CHANGELOG.md) 与 [Fatebound Alpha0.3 发布说明](docs/releases/Fatebound-Alpha0.3.md)。
 
 ---
 
@@ -77,10 +77,10 @@ Fatebound Alpha0.2 基于 Stage 15 R2，提供 Windows x64 免安装包。新增
 
 ---
 
-## 下载与运行（`Fatebound Alpha0.2`）
+## 下载与运行（`Fatebound Alpha0.3`）
 
 ### 方式一：直接下载 GitHub Release（Windows x64 推荐）
-1. 前往本仓库 [Releases](https://github.com/Lehaao008/Fatebound/releases) 页面，下载 **`Fatebound Alpha0.2`**（标签 `v0.2.0-alpha`）附件中的 **`Fatebound-Alpha0.2-win64.zip`**（可选同时下载 `SHA256SUMS.txt` 校验文件完整性）。
+1. 前往本仓库 [Releases](https://github.com/Lehaao008/Fatebound/releases) 页面，下载 **`Fatebound Alpha0.3`**（标签 `v0.3.0-alpha`）附件中的 **`Fatebound-Alpha0.3-win64.zip`**（可选同时下载 `SHA256SUMS.txt` 校验文件完整性）。
 2. **完整解压**压缩包到本地任意目录（请勿在压缩软件预览窗口内直接双击运行）。
 3. 确认解压目录内同时存在主文件名一致的 **`Fatebound.exe`** 与 **`Fatebound.pck`**，双击 **`Fatebound.exe`** 即可启动游戏。
 4. 配置文件默认保存在 `%APPDATA%\FateCourtDuel\`（`settings.cfg` 与 `keys.cfg`）。
@@ -96,7 +96,7 @@ $env:GODOT_TEMPLATE = "D:/path/to/windows_release_x86_64.exe"
 # 2. 直接从源码启动游戏
 & $env:GODOT --path .
 
-# 3. 使用标准发版脚本生成 dist/Fatebound-Alpha0.2/ 可分发压缩包与 SHA256SUMS.txt
+# 3. 使用标准发版脚本生成 dist/Fatebound-Alpha0.3/ 可分发压缩包与 SHA256SUMS.txt
 powershell -ExecutionPolicy Bypass -File ./tools/package_release.ps1
 
 # （兼容旧工作流：也可使用 ./build.ps1 执行传统导出与发行包回归）

@@ -1,8 +1,8 @@
 ﻿param(
     [string]$Godot = $env:GODOT,
     [string]$Template = $env:GODOT_TEMPLATE,
-    [string]$Version = 'Alpha0.2',
-    [string]$SemVer = '0.2.0-alpha',
+    [string]$Version = 'Alpha0.3',
+    [string]$SemVer = '0.3.0-alpha',
     [string]$ExeBaseName = 'Fatebound',
     [string]$OutputDir = ''
 )
@@ -160,14 +160,14 @@ Write-Host "[3/5] 正在生成 README-PLAY.txt 与许可文件..." -ForegroundCo
 
 $readmeText = @"
 ====================================================================
-  Fatebound $Version（$SemVer · Stage 15 R2）· 宿命决战 · 王庭之役
+  Fatebound $Version（$SemVer · Stage 16）· 宿命决战 · 王庭之役
   Windows x64 绿色免安装试玩包 · 快速上手指南
 ====================================================================
 
-一、本版更新（Stage 15 R2）
-1. 白凝冰一阶普攻和双形态移动重绘，调整跑停衔接。
-2. 白相长剑与挥砍特效更新，终极大招改为四段命中。
-3. 调整冰系特效在近身和墙边的显示，更新方向技和援护。
+一、本版更新（Stage 16）
+1. 调慢白凝冰一阶普攻，优化二阶持剑收招、剑弧与冰系地面效果。
+2. 满 300 气时，按 S+I 或下方向+小键盘 5 释放终极大招，白相为四段攻击。
+3. 更新全角色攻击、格挡和瞬步音效，修复小键盘方向键冲突。
 
 二、运行方法（重要）
 --------------------------------------------------------------------
