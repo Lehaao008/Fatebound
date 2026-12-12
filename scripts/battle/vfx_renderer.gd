@@ -1222,7 +1222,7 @@ func draw_back(canvas: CanvasItem, helpers: Dictionary) -> void:
 	_draw_shunpo_ghosts(canvas)
 	_draw_guard_shields(canvas, false)
 	for burst in stage12_bursts:
-		_draw_ice_ground(canvas, burst)
+		_draw_frost_dust(canvas, burst)
 	for fighter in _fighters:
 		if fighter.locked and fighter.move.has("cast_vfx_layers"):
 			_draw_ice_cast_layers(canvas, fighter, false)
@@ -1428,8 +1428,8 @@ func _draw_stage12(canvas: CanvasItem, helpers: Dictionary, behind: bool) -> voi
 		if not trail.is_empty():
 			var trail_wall := ice_hit_wall(str(f.move.get("move_id", "")), trail.position.x, f.left_edge, f.right_edge)
 			var center := _ice_wall_center(_w(trail.position), trail.span.x * _s, trail_wall, canvas.get_viewport_rect())
-			_draw_vfx_frame(canvas, trail.atlas, trail.cell, center, trail.span * _s, f.face,
-				0.0, Color(1, 1, 1, trail.alpha))
+			_draw_vfx_frame_smooth(canvas, trail.atlas, trail.exact_cell, center, trail.span * _s, f.face,
+				0.0, Color(1, 1, 1, trail.alpha), 0.35, Color("#a6edff"), 0, -1, false, true)
 		# Bluebird's cast is intentionally excluded from Arena's generic cast burst hook.
 		# Its authored cell follows the move clock, so interruption also ends the bird.
 		if f.locked and f.move.get("effect_kind", "") == "blue_coffin":
@@ -1511,13 +1511,13 @@ func _draw_ice_cast_layers(canvas: CanvasItem, caster, front: bool) -> void:
 		var span := Vector2(float(layer.size[0]), float(layer.size[1]))
 		var alpha := float(layer.get("opacity", 1.0)) * (1.0 - smoothstep(
 			float(duration - int(layer.fade)), float(duration), float(age)))
-		var cell := floori(float(age * frames.size()) / duration)
+		var cell := float(age * frames.size()) / duration
 		var position := _w(origin + offset)
 		if white_burial:
 			var wall := _ice_wall_side(origin.x, caster.left_edge, caster.right_edge, span.x * 0.5 + ICE_WALL_RANGE)
 			position = _ice_wall_center(position, span.x * _s, wall, canvas.get_viewport_rect())
-		_draw_vfx_frame(canvas, atlas, cell, position, span * _s, caster.face,
-			0.0, Color(1, 1, 1, alpha))
+		_draw_vfx_frame_smooth(canvas, atlas, cell, position, span * _s, caster.face,
+			0.0, Color(1, 1, 1, alpha), 0.0, Color.WHITE, 0, -1, false, true)
 
 func _ice_ground_point(burst: Dictionary) -> Vector2:
 	var feet: Vector2 = burst.feet
@@ -1532,7 +1532,7 @@ func _ice_ground_point(burst: Dictionary) -> Vector2:
 		_:
 			return Vector2(feet.x + face * 76.0, 0)
 
-func _draw_ice_ground(canvas: CanvasItem, burst: Dictionary) -> void:
+func _draw_frost_dust(canvas: CanvasItem, burst: Dictionary) -> void:
 	var kind: String = burst.kind
 	if not bool(burst.get("ground_lines", true)) or not (ICE_SKILL_LOOKS.has(kind) or kind == "ice_impact"):
 		return
@@ -1545,13 +1545,9 @@ func _draw_ice_ground(canvas: CanvasItem, burst: Dictionary) -> void:
 	for i in range(9):
 		var offset := (float(i) - 4.0) / 4.0
 		var p := (ground + Vector2(offset * span, -8.0 * _s)).round()
-		var crack := PackedVector2Array([p, p + Vector2(span * offset * 0.17, -7 * _s),
-			p + Vector2(span * offset * 0.24, 5 * _s), p + Vector2(span * offset * 0.42, 2 * _s)])
-		canvas.draw_polyline(crack, Color("#305974", alpha * 0.68), maxf(2.0, _s * 4.0))
-		canvas.draw_polyline(crack, Color("#8bdfeb", alpha * 0.55), maxf(1.0, _s * 1.5))
-		var mist := p + Vector2(burst.face * t * 36.0, -13.0 - i % 3 * 6.0 - t * 28.0) * _s
-		var band := Vector2(28 + i % 3 * 14, 3 + i % 2 * 4) * _s
-		canvas.draw_rect(Rect2(mist.round(), band), Color("#7daec8", alpha * 0.19))
+		# Discrete frost dust instead of horizontal ground fissures and rectangular bands.
+		var dust := p + Vector2(burst.face * t * 36.0, -13.0 - i % 3 * 6.0 - t * 28.0) * _s
+		canvas.draw_rect(Rect2(dust.round(), Vector2.ONE * maxf(1.0, 2.0 * _s)), Color("#acd9e9", alpha * 0.35))
 
 static func _ice_edge_alpha(x: float, wall: int, viewport: Rect2) -> float:
 	if wall == 0:
@@ -1624,8 +1620,13 @@ func white_sword_trail_sample(caster, helpers: Dictionary) -> Dictionary:
 	var strikes: Array = caster.move.get("hit_frames", [])
 	if strikes.is_empty():
 		return {}
-	var age: int = caster.elapsed - int(strikes[0]) + 3
-	if age < 0 or age >= 16:
+	# Tie sweep and fade to the move clock. Hitstop must not advance the effect.
+	var contact := int(strikes[0])
+	var start := maxi(0, contact - 5)
+	var end := mini(int(caster.move.get("frames", contact + 14)), contact + 14)
+	var age: int = caster.elapsed - start
+	var duration := end - start
+	if age < 0 or age >= duration:
 		return {}
 	var sample_pose: Callable = helpers.get("actor_pose", Callable())
 	var world_anchor: Callable = helpers.get("pose_world_anchor", Callable())
@@ -1635,13 +1636,15 @@ func white_sword_trail_sample(caster, helpers: Dictionary) -> Dictionary:
 	if not sample.has("weapon") or str(sample.get("key", "")).contains("-link"):
 		return {}
 	var atlas := str(caster.move.get("effect_atlas", ICE_SLASH_ATLAS))
-	if _frames(atlas).is_empty():
+	var frames := _frames(atlas)
+	if frames.is_empty():
 		return {}
+	var exact_cell := float(age * (frames.size() - 1)) / maxi(1, duration - 1)
 	return {
-		"atlas": atlas, "cell": floori(float(age) * 0.75),
+		"atlas": atlas, "cell": floori(exact_cell), "exact_cell": exact_cell,
 		"position": world_anchor.call(caster, sample, "weapon"),
 		"span": Vector2.ONE * 256.0 * float(sample.get("render_scale", sample.get("atlas_scale", 0.69))),
-		"alpha": 1.0 - smoothstep(5.0, 16.0, float(age)),
+		"alpha": smoothstep(-1.0, 2.0, float(age)) * (1.0 - smoothstep(0.58, 1.0, float(age) / duration)),
 	}
 
 func _draw_pixel_ring(canvas: CanvasItem, feet: Vector2, radius: float, progress: float, color: Color, age: int, wall := 0) -> void:

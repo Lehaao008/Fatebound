@@ -1,6 +1,5 @@
 extends SceneTree
-## Stage16 patch verification (headless, no window). Baseline is expected to fail T1/T3;
-## after AUDIT/patches/0001+0002 are applied all tests must pass.
+## Check unavailable moves, keypad fallback, qi costs and cancel routes.
 ## Usage: godot --headless --path . --script res://tools/qa-stage16-controls.gd
 
 const MAIN := preload("res://main.tscn")
