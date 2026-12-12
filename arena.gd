@@ -116,6 +116,7 @@ var slow_frames=0
 var duck_frames=0
 var impact_audio
 var flash_alpha=0.0
+var flash_behind_fighters := false
 var combat_log: FileAccess
 var current_time=99
 var training=false
@@ -1422,6 +1423,7 @@ func new_round(carry=[]):
 	ai_ult_threat=false
 	cut=0
 	flash=0
+	flash_behind_fighters=false
 	freeze_ticks=0
 	solve_pushbox(fighters[0],fighters[1],fighters[0].x<fighters[1].x)
 	for f in fighters:
@@ -2094,7 +2096,8 @@ func effects(side):
 				var normal: bool = a.is_normal_slot(str(e[1]))
 				var baked_normal: bool = normal and a.profile_id not in ["bnb", "bnb2"] and not is_ranged_normal(e[2]) and a.get_art_config().get("normal_fx_baked", false)
 				if not kind.is_empty() and kind != "blue_coffin" and not e[2].has("cast_vfx_layers") and not baked_normal and plugins.vfx != null:
-					plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), kind, a.face, str(e[2].get("effect_atlas", "")))
+					plugins.vfx.on_stage12_burst(Vector2(a.x, a.y), kind, a.face,
+						str(e[2].get("effect_atlas", "")), a, Vector2(fighters[1-side].x, fighters[1-side].y))
 				var sample=actor_pose(a)
 				var slot=str(e[1])
 				var canon_ward: bool = slot == "招2" and plugins.vfx != null and plugins.vfx.defense_style(a.profile_id).has("guard_style")
@@ -2258,6 +2261,10 @@ func effects(side):
 				else:
 					kb_vec = Vector2(float(a.vx), float(a.vy))
 				contact["knockback"] = kb_vec
+				a.hit_flash_keep_body = e[1] == "" and plugins.vfx != null and plugins.vfx.keeps_ice_hit_body(
+					str(contact.get("profile_id", attacker_f.profile_id)), str(contact.get("move_id", "")), a.x - attacker_f.x)
+				if a.hit_flash_keep_body:
+					contact["keep_ice_body"] = true
 				var response=plugins.hit_response(tier,e[1]=="防御",e[1] in ["逆流","九龙","护印"],contact,stage3b.feedback)
 				var stage5c: bool = a.movement.get("stage5c",false)
 				var normal_index: int = Fighter.NORMAL_SLOTS.find(str(contact.get("slot",""))) if stage5c else -1
@@ -2270,6 +2277,8 @@ func effects(side):
 				shake=maxf(shake,response.shake)
 				if camera_rig != null and camera_rig.has_method("trigger_impact"):
 					camera_rig.trigger_impact(response)
+				if response.flash_ticks > 0:
+					flash_behind_fighters = a.hit_flash_keep_body and (flash == 0 or flash_behind_fighters)
 				flash=maxi(flash,response.flash_ticks)
 				flash_alpha=maxf(flash_alpha,response.flash_alpha)
 				a.tint_frames=int(response.tint_frames)
@@ -3363,6 +3372,7 @@ func draw_fighter(f):
 	var canon_counter: bool = side >= 0 and int(status_frames[side][0]) >= 46 and plugins.vfx != null and plugins.vfx.defense_style(f.profile_id).has("parry_style")
 	var tint=Color.WHITE
 	var color=Color(f.profile.vfx_palette.tint)
+	var keep_hit_body: bool = f.hit_flash_keep_body and (f.hit_flash_ticks > 0 or f.tint_frames > 0)
 	if f.hit_shake_ticks>0:
 		var amplitude: float = f.hit_shake_amp
 		if f.movement.get("stage5c",false):
@@ -3371,8 +3381,9 @@ func draw_fighter(f):
 		var dir_sign: float = 1.0 if tick % 2 == 0 else -1.0
 		var axis: Vector2 = f.hit_shake_axis if f.hit_shake_axis.length_squared() > 0.0001 else Vector2.RIGHT
 		foot += (axis * amplitude * dir_sign).round()
-	if f.tint_frames>=2:tint=Color(1.65,1.65,1.65)
-	elif f.tint_frames==1:tint=f.hit_color if f.hit_color!=Color.WHITE else color.lightened(0.36)
+	if not keep_hit_body:
+		if f.tint_frames>=2:tint=Color(1.65,1.65,1.65)
+		elif f.tint_frames==1:tint=f.hit_color if f.hit_color!=Color.WHITE else color.lightened(0.36)
 	if f.invul>0 and tick%4<2:tint=Color(1.45,1.45,1.4,0.82)
 	if canon_counter:tint=Color(1.12,1.06,1.15,1.0)
 	var scale=float(sample.render_scale)
@@ -3406,6 +3417,7 @@ func draw_fighter(f):
 			material.set_shader_parameter("aura_color", aura_tint)
 			material.set_shader_parameter("aura_strength", energy)
 			material.set_shader_parameter("flash_amount", hit_flash_val)
+			material.set_shader_parameter("flash_body_scale", 0.22 if keep_hit_body and not arrival_flash else 1.0)
 			material.set_shader_parameter("time_sec", float(trace_tick) / 60.0)
 
 func screen_pixel_aspect() -> Vector2:
@@ -3562,6 +3574,8 @@ func battle():
 	if not super_freeze and not suppress_dimming and cut>0 and not suppress_vfx:
 		draw_rect(get_viewport_rect(),Color(0.01,0.02,0.026,0.22*clampf(cut/5.0,0,1)))
 	draw_battle_effects(true)
+	if flash_behind_fighters:
+		draw_battle_flash()
 	for ally in allies:
 		if not suppress_vfx:draw_assist_effect(ally)
 		if not hide_fighters:draw_assist_actor(ally)
@@ -3571,7 +3585,8 @@ func battle():
 	if round_config.boxes or (training and training_diagnostics):
 		for f in fighters:draw_collision_boxes(f)
 	if not suppress_vfx:
-		if flash>0 and flash_alpha>0.001:draw_rect(get_viewport_rect(),Color(1,0.96,0.86,minf(flash_alpha,0.35)))
+		if not flash_behind_fighters:
+			draw_battle_flash()
 		draw_phase_scene()
 		if super_freeze:
 			var viewport=get_viewport_rect()
@@ -3585,6 +3600,10 @@ func battle():
 				cast=candidate
 		if cast.is_empty() and cinematic.get("cast",-1)==-1:cast=cinematic
 		if not cast.is_empty():draw_cinematic(cast)
+
+func draw_battle_flash():
+	if not suppress_vfx and flash>0 and flash_alpha>0.001:
+		draw_rect(get_viewport_rect(),Color(1,0.96,0.86,minf(flash_alpha,0.35)))
 
 func cast_anchor_sample(caster):
 	var sample=actor_pose(caster)

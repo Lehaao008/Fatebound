@@ -11,6 +11,7 @@ shader_type canvas_item;
 uniform float aura_strength : hint_range(0.0, 1.5) = 0.0;
 uniform vec4 aura_color : source_color = vec4(1.0, 0.35, 0.1, 1.0);
 uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float flash_body_scale : hint_range(0.0, 1.0) = 1.0;
 uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float time_sec = 0.0;
 
@@ -40,10 +41,11 @@ void fragment() {
 
 	vec4 col = src * v_modulate;
 	float f_amt = clamp(flash_amount, 0.0, 1.0);
-	if (f_amt > 0.001 && src.a >= ALPHA_CUT) {
+	float body_flash = f_amt * flash_body_scale;
+	if (body_flash > 0.001 && src.a >= ALPHA_CUT) {
 		// 受击 2~3 帧硬朗白闪 / 格挡冰蓝闪（高值略微过曝增强打击瞬间辨识度）
-		vec3 target_rgb = flash_color.rgb * (1.0 + 0.32 * step(0.75, f_amt));
-		col.rgb = mix(col.rgb, target_rgb, f_amt);
+		vec3 target_rgb = flash_color.rgb * (1.0 + 0.32 * step(0.75, body_flash));
+		col.rgb = mix(col.rgb, target_rgb, body_flash);
 	}
 
 	if (src.a < ALPHA_CUT && (aura_strength > 0.001 || f_amt > 0.20)) {

@@ -337,7 +337,7 @@ var _sigils: Array = []
 var _swings: Array = []
 var _bursts: Array = []
 var stage12_bursts: Array[Dictionary] = []
-var frost_prison_atlases: Dictionary = {}
+var frost_prisons: Dictionary = {}
 var _craters: Array = []
 var _events: Array = []
 var _cutins: Array = []
@@ -350,6 +350,7 @@ var _guard_pulse: Dictionary = {}
 var _shot_emit_tick: Dictionary = {}
 var _parts: Array = []
 var _shine_alpha := 0.0
+var _shine_behind_fighters := false
 var _shine_color := Color.WHITE
 var _serial := 0
 var _clock := 0
@@ -403,7 +404,7 @@ func reset() -> void:
 	_swings.clear()
 	_bursts.clear()
 	stage12_bursts.clear()
-	frost_prison_atlases.clear()
+	frost_prisons.clear()
 	_craters.clear()
 	_events.clear()
 	_cutins.clear()
@@ -416,6 +417,7 @@ func reset() -> void:
 	_shot_emit_tick.clear()
 	_parts.clear()
 	_shine_alpha = 0.0
+	_shine_behind_fighters = false
 	_clock = 0
 	_last_tick = -2147483648
 	_current_tick = 0
@@ -1037,6 +1039,8 @@ func on_hit_confirm(payload: Dictionary) -> void:
 	var pal: Dictionary = _resolve_palette_for(profile, payload) if profile != "" else PALETTES["neutral"]
 	var side := int(payload.get("side", -1))
 	var victim := int(payload.get("target_side", -1))
+	var keep_ice_body := bool(payload.get("keep_ice_body", false))
+	var white_burial := keep_ice_body and str(payload.get("move_id", "")) == WHITE_BURIAL_MOVE
 
 	if profile in ["bnb", "bnb2"] and not guard and not parry:
 		var segment := int(NORMAL_SLOT_INDEX.get(slot, 0))
@@ -1045,7 +1049,7 @@ func on_hit_confirm(payload: Dictionary) -> void:
 			size *= 1.12
 		var show_ground_lines := profile == "bnb" and segment == 0 and slot != "跳砍"
 		_queue_stage12(point, "ice_impact", face, ICE_HIT_ATLAS, 20,
-			{"size": size, "ground_lines": show_ground_lines})
+			{"size": size, "ground_lines": show_ground_lines, "behind_fighters": keep_ice_body})
 
 	for c in _casts:
 		if int(c["side"]) == victim and not guard and not parry and int(c["age"]) < int(c["st"]):
@@ -1077,11 +1081,11 @@ func on_hit_confirm(payload: Dictionary) -> void:
 			_casts = _casts.filter(func(c): return int(c["side"]) != victim or str(c["kind"]) != "ward")
 		on_parry_counter(point.x, point.y, -face, target_prof if target_prof != "" else ("lg" if is_lg_parry else "fy"))
 	elif not guard and level >= 2:
-		_trigger_shine(Color.WHITE, 0.20 if level >= 4 else 0.14)
+		_trigger_shine(Color.WHITE, 0.20 if level >= 4 else 0.14, white_burial)
 
 	var is_canon := defense_style(target_prof).has("guard_style")
 	if not is_canon or not (parry or guard or guard_crush):
-		_add_burst(point, face, level, pal, guard, parry, is_lg_parry, slot, not guard_crush)
+		_add_burst(point, face, level, pal, guard, parry, is_lg_parry, slot, not guard_crush, white_burial)
 
 # ───────────────────────────── Deterministic Simulation Step ─────────────────────────────
 
@@ -1220,7 +1224,12 @@ func draw_back(canvas: CanvasItem, helpers: Dictionary) -> void:
 	for fighter in _fighters:
 		if fighter.locked and fighter.move.has("cast_vfx_layers"):
 			_draw_ice_cast_layers(canvas, fighter, false)
+	_draw_stage12(canvas, helpers, true)
 	_draw_particles(canvas, 0)
+	for burst in _bursts:
+		if bool(burst.get("behind_fighters", false)):
+			_draw_burst(canvas, burst)
+	_draw_hit_shine(canvas, true)
 
 func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 	if canvas == null or not _ctx(canvas, helpers):
@@ -1232,7 +1241,7 @@ func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 			_draw_cast_front(canvas, c)
 	for w in _swings:
 		_draw_swing(canvas, w)
-	_draw_stage12(canvas, helpers)
+	_draw_stage12(canvas, helpers, false)
 	_draw_guard_shields(canvas, true)
 	_draw_guard_impacts(canvas)
 	_draw_guard_shatters(canvas)
@@ -1240,14 +1249,21 @@ func draw_front(canvas: CanvasItem, helpers: Dictionary) -> void:
 	_draw_shunpo_flashes(canvas)
 	_draw_particles(canvas, 1)
 	for b in _bursts:
-		_draw_burst(canvas, b)
-	if _shine_alpha > 0.005 and not _no_dim and not _mask_mode:
-		canvas.draw_rect(_viewport, Color(_shine_color.r, _shine_color.g, _shine_color.b, _shine_alpha))
+		if not bool(b.get("behind_fighters", false)):
+			_draw_burst(canvas, b)
+	_draw_hit_shine(canvas, false)
 	_add_swing_open = false
+
+func _draw_hit_shine(canvas: CanvasItem, behind: bool) -> void:
+	if behind == _shine_behind_fighters and _shine_alpha > 0.005 and not _no_dim and not _mask_mode:
+		canvas.draw_rect(_viewport, Color(_shine_color.r, _shine_color.g, _shine_color.b, _shine_alpha))
 
 const ICE_HIT_ATLAS := "E-vfx-bnb-hit-shatter"
 const ICE_SLASH_ATLAS := "E-vfx-bnb2-slash-waves"
 const ICE_SHARD_ATLAS := "E-vfx-bnb-ranged-j12-shards"
+const CLOSE_ICE_GAP := 200.0
+const CLOSE_ICE_NORMALS := ["bnb_ranged_j3", "bnb_ranged_j5"]
+const WHITE_BURIAL_MOVE := "bnb2.wi"
 const RANGED_ICE := {
 	"bnb_ranged_j1": [ICE_SHARD_ATLAS, 108.0, 8],
 	"bnb_ranged_j2": [ICE_SHARD_ATLAS, 124.0, 8],
@@ -1270,23 +1286,28 @@ const ICE_SKILL_LOOKS := {
 }
 const ICE_NORMAL_SPARK_SIZES := [126.0, 138.0, 168.0, 178.0, 208.0, 236.0]
 
-func on_stage12_burst(feet: Vector2, kind: String, face: int, atlas: String = "") -> void:
+func keeps_ice_hit_body(profile: String, move_id: String, gap: float) -> bool:
+	return (profile == "bnb2" and move_id == WHITE_BURIAL_MOVE) or (
+		profile == "bnb" and move_id in ["bnb.j3", "bnb.j5"] and absf(gap) <= CLOSE_ICE_GAP)
+
+func on_stage12_burst(feet: Vector2, kind: String, face: int, atlas: String = "",
+		caster = null, target := Vector2.INF) -> void:
 	if kind in ICE_MELEE:
 		return # White Form's sword trail follows the authored pose clock.
 	var life := 24
 	var ranged: Array = RANGED_ICE.get(kind, [])
 	var detail := {}
 	if not ranged.is_empty():
-		var target := feet + Vector2(face * 168.0, 0)
-		for fighter in _fighters:
-			if Vector2(fighter.x, fighter.y).distance_squared_to(feet) < 1.0:
-				detail["caster"] = fighter
-				detail["slot"] = str(fighter.move.get("slot", ""))
-				detail["delay"] = maxi(0, int(fighter.move.get("startup", 0)) - 4)
-				detail["projectile"] = float(fighter.move.get("projectile_speed", 0.0)) > 0.0
-			else:
-				target = Vector2(fighter.x, fighter.y)
+		if not target.is_finite():
+			target = feet + Vector2(face * 168.0, 0)
+		if is_instance_valid(caster):
+			detail["caster"] = caster
+			detail["slot"] = str(caster.move.get("slot", ""))
+			detail["delay"] = maxi(0, int(caster.move.get("startup", 0)) - 4)
+			detail["projectile"] = float(caster.move.get("projectile_speed", 0.0)) > 0.0
 		detail["target"] = target
+		if kind in CLOSE_ICE_NORMALS and detail.has("caster"):
+			detail["behind_fighters"] = absf(target.x - feet.x) <= CLOSE_ICE_GAP
 	if not ranged.is_empty():
 		atlas = ranged[0]
 		life = int(detail.get("delay", ranged[2])) + 28
@@ -1316,27 +1337,50 @@ func on_frost_state(fighter, source_form: String, shattered: bool, show_ground_l
 	var burst := ICE_HIT_ATLAS
 	var key: int = fighter.get_instance_id()
 	if shattered:
-		frost_prison_atlases.erase(key)
+		frost_prisons.erase(key)
 	else:
-		frost_prison_atlases[key] = prison
+		frost_prisons[key] = {"atlas": prison, "source": source_form}
 	_queue_stage12(Vector2(fighter.x, fighter.y), "shatter" if shattered else "freeze",
-		fighter.face, burst if shattered else prison, 34, {"ground_lines": show_ground_lines and source_form != "bnb2"})
+		fighter.face, burst if shattered else prison, 34, {"ground_lines": show_ground_lines and source_form != "bnb2",
+			"frost_target": fighter, "frost_source": source_form})
 
-func _draw_stage12(canvas: CanvasItem, helpers: Dictionary) -> void:
+func _frost_behind_fighters(victim, source_form: String) -> bool:
+	for caster in _fighters:
+		if caster == victim or caster.profile_id != source_form:
+			continue
+		if source_form == "bnb2" and caster.locked and caster.move.get("move_id", "") == WHITE_BURIAL_MOVE:
+			return true
+		if source_form == "bnb":
+			for burst in stage12_bursts:
+				if burst.kind in CLOSE_ICE_NORMALS and burst.get("caster") == caster and bool(burst.get("behind_fighters", false)):
+					return true
+	return false
+
+func _draw_frost_prison(canvas: CanvasItem, fighter, feet: Vector2, behind: bool) -> void:
+	var prison: Dictionary = frost_prisons.get(fighter.get_instance_id(), {})
+	if behind != _frost_behind_fighters(fighter, str(prison.get("source", ""))):
+		return
+	var coffin := "stage5c/" + str(prison.get("atlas", "E-vfx-bnb-ice-coffin"))
+	if _atlases.has(coffin):
+		_draw_vfx_frame(canvas, coffin, 7 + posmod(int(_current_tick / 4), 2), feet - Vector2(0, 88) * _s,
+			Vector2(245, 245) * _s, 1, 0, Color(1, 1, 1, 0.72))
+	else:
+		_draw_ice_coffin(canvas, feet, 1.0)
+
+func _draw_stage12(canvas: CanvasItem, helpers: Dictionary, behind: bool) -> void:
 	for f in _fighters:
 		var feet: Vector2 = _w(Vector2(f.x, f.y))
+		if behind:
+			if int(f.ext.get("frozen_ticks", 0)) > 0:
+				_draw_frost_prison(canvas, f, feet, true)
+			continue
 		var charge: int = f.awakening_ticks()
 		if charge >= f.AWAKENING_CUE_TICK:
 			var progress: float = float(charge) / f.AWAKENING_TICKS
 			var glow := Color.from_string(str(f.get_vfx_config().get("cast", "")), Color("#B6E9FF"))
 			_draw_pixel_ring(canvas, feet, 78.0 * _s, progress, glow, charge)
 		if int(f.ext.get("frozen_ticks", 0)) > 0:
-			var coffin := "stage5c/" + str(frost_prison_atlases.get(f.get_instance_id(), "E-vfx-bnb-ice-coffin"))
-			if _atlases.has(coffin):
-				_draw_vfx_frame(canvas, coffin, 7 + posmod(int(_current_tick / 4), 2), feet - Vector2(0, 88) * _s,
-					Vector2(245, 245) * _s, 1, 0, Color(1, 1, 1, 0.72))
-			else:
-				_draw_ice_coffin(canvas, feet, 1.0)
+			_draw_frost_prison(canvas, f, feet, false)
 		else:
 			for i in int(f.ext.get("frost_stacks", 0)):
 				var angle := float(i) * TAU / 3.0 + float(_current_tick) * 0.12
@@ -1364,8 +1408,11 @@ func _draw_stage12(canvas: CanvasItem, helpers: Dictionary) -> void:
 				canvas.draw_rect(Rect2((feet + Vector2(cos(angle) * 60.0, sin(angle) * 9.0 - float(i % 4) * 23.0) * _s).round(), Vector2(5.0, 2.0) * _s), Color(0.61, 0.91, 0.94, 0.45))
 	for burst in stage12_bursts:
 		if RANGED_ICE.has(burst.kind):
-			_draw_ice_normal(canvas, burst, helpers)
+			if not behind or bool(burst.get("behind_fighters", false)):
+				_draw_ice_normal(canvas, burst, helpers, behind)
 		elif burst.kind == "fy_cicada_phase2":
+			if behind:
+				continue
 			var phase := float(burst.age) / float(burst.life)
 			var origin := _w(burst.feet)
 			_draw_pixel_ring(canvas, origin, (36.0 + phase * 230.0) * _s, 1.0,
@@ -1377,12 +1424,17 @@ func _draw_stage12(canvas: CanvasItem, helpers: Dictionary) -> void:
 			var at := _w(burst.feet)
 			var size := float(burst.size)
 			var alpha := 1.0 - smoothstep(0.43, 1.0, t)
-			_draw_vfx_frame(canvas, ICE_HIT_ATLAS, mini(11, burst.age * 12 / burst.life), at,
-				Vector2.ONE * size * _s, burst.face, 0.0, Color(1, 1, 1, alpha))
-			_draw_pixel_ring(canvas, at, size * (0.16 + t * 0.54) * _s, 1.0, Color("#d3fdff", alpha * 0.84), burst.age)
-			_draw_ice_debris(canvas, at, t, size * 0.73, alpha, 22)
+			if behind == bool(burst.get("behind_fighters", false)):
+				_draw_vfx_frame(canvas, ICE_HIT_ATLAS, mini(11, burst.age * 12 / burst.life), at,
+					Vector2.ONE * size * _s, burst.face, 0.0, Color(1, 1, 1, alpha))
+			if not behind:
+				_draw_pixel_ring(canvas, at, size * (0.16 + t * 0.54) * _s, 1.0, Color("#d3fdff", alpha * 0.84), burst.age)
+				_draw_ice_debris(canvas, at, t, size * 0.73, alpha, 22)
 		else:
-			_draw_stage12_burst(canvas, burst)
+			var frost_target = burst.get("frost_target")
+			var frost_behind := is_instance_valid(frost_target) and _frost_behind_fighters(frost_target, str(burst.frost_source))
+			if behind == frost_behind:
+				_draw_stage12_burst(canvas, burst)
 
 func _draw_ice_cast_layers(canvas: CanvasItem, caster, front: bool) -> void:
 	var feet := Vector2(caster.x, caster.y)
@@ -1393,7 +1445,10 @@ func _draw_ice_cast_layers(canvas: CanvasItem, caster, front: bool) -> void:
 			aim = Vector2(feet.x + offset, fighter.y)
 			break
 	for layer: Dictionary in caster.move.cast_vfx_layers:
-		if bool(layer.get("front", false)) != front:
+		var layer_front := bool(layer.get("front", false))
+		if layer_front and layer.anchor == "impact" and caster.move.get("move_id", "") == WHITE_BURIAL_MOVE:
+			layer_front = false
+		if layer_front != front:
 			continue
 		var age: int = caster.elapsed - int(layer.start)
 		var duration: int = int(layer.end) - int(layer.start)
@@ -1460,7 +1515,7 @@ func _draw_ice_debris(canvas: CanvasItem, at: Vector2, t: float, spread: float, 
 		_draw_ice_shard(canvas, p, Vector2(2 + i % 5, 4 + i % 7) * _s,
 			Color(Color("#e1faff") if i % 3 == 0 else Color("#81cde2"), alpha * (0.62 + (i % 3) * 0.13)))
 
-func _draw_ice_normal(canvas: CanvasItem, burst: Dictionary, helpers: Dictionary) -> void:
+func _draw_ice_normal(canvas: CanvasItem, burst: Dictionary, helpers: Dictionary, behind: bool) -> void:
 	var kind: String = burst.kind
 	var face: int = burst.face
 	var feet: Vector2 = burst.feet
@@ -1475,7 +1530,7 @@ func _draw_ice_normal(canvas: CanvasItem, burst: Dictionary, helpers: Dictionary
 	var ranged: Array = RANGED_ICE.get(kind, [])
 	var delay := int(burst.get("delay", int(ranged[2]) if not ranged.is_empty() else 4))
 	var elapsed := int(burst.age) - delay
-	if not ranged.is_empty() and elapsed < 8:
+	if not behind and not ranged.is_empty() and elapsed < 8:
 		var bloom := clampf((float(elapsed) + 10.0) / 18.0, 0.0, 1.0)
 		_draw_pixel_ring(canvas, hand, (12.0 + bloom * 30.0) * _s, bloom,
 			Color("#b5f2ff", sin(bloom * PI)), burst.age)
@@ -1503,8 +1558,11 @@ func _draw_ice_normal(canvas: CanvasItem, burst: Dictionary, helpers: Dictionary
 				at = ground - Vector2(0, size.y * (foot_line / 512.0 - 0.5)) * _s
 			"bnb_ranged_j6", "bnb_ranged_kj":
 				at = ground - Vector2(0, size.y * 0.44) * _s
-	_draw_vfx_frame(canvas, str(burst.atlas), cell, at, size * _s, face, 0.0, Color(1, 1, 1, alpha))
-	_draw_ice_debris(canvas, at, t, size.x * 0.35, alpha, 12)
+	# The fighters' sprite alpha covers the tall sheet where they overlap it.
+	if behind == bool(burst.get("behind_fighters", false)):
+		_draw_vfx_frame(canvas, str(burst.atlas), cell, at, size * _s, face, 0.0, Color(1, 1, 1, alpha))
+	if not behind:
+		_draw_ice_debris(canvas, at, t, size.x * 0.35, alpha, 12)
 
 func white_sword_trail_sample(caster, helpers: Dictionary) -> Dictionary:
 	if not caster.locked or caster.move.get("effect_kind", "") not in ICE_MELEE:
@@ -2921,6 +2979,7 @@ func _draw_burst(canvas: CanvasItem, b: Dictionary) -> void:
 	var parry := _flag(b["parry"], false)
 	var slot_str := str(b.get("slot", ""))
 	var is_cross_finisher := bool(b.get("cross_finisher", false))
+	var canvas_glow := bool(b.get("behind_fighters", false))
 
 	if a <= life:
 		var t := clampf(float(a) / float(life), 0.0, 1.0)
@@ -2947,12 +3006,12 @@ func _draw_burst(canvas: CanvasItem, b: Dictionary) -> void:
 			var scell := t * 3.0
 			var sang := float(b["rot"])
 			var sspan := Vector2(168.0 + lvl * 24.0, 168.0 + lvl * 24.0) * _s
-			_draw_vfx_frame_smooth(canvas, VFX_HITSPARKS, scell, pos, sspan, face, sang, Color(1, 1, 1, fade), 0.82 * fade, pal["glow"], 0, 3, false)
+			_draw_vfx_frame_smooth(canvas, VFX_HITSPARKS, scell, pos, sspan, face, sang, Color(1, 1, 1, fade), 0.82 * fade, pal["glow"], 0, 3, false, canvas_glow)
 			_draw_impact_shock_cone(canvas, pos, face, t, fade, 0.90 + float(lvl) * 0.16, pal)
 		else:
 			var hcell := 4.0 + t * 3.0
 			var hspan := Vector2(228.0 + lvl * 28.0, 228.0 + lvl * 28.0) * _s
-			_draw_vfx_frame_smooth(canvas, VFX_HITSPARKS, hcell, pos, hspan, face, float(b["rot"]) * 0.35, Color(1, 1, 1, fade), 0.96 * fade, pal["core"], 4, 7, false)
+			_draw_vfx_frame_smooth(canvas, VFX_HITSPARKS, hcell, pos, hspan, face, float(b["rot"]) * 0.35, Color(1, 1, 1, fade), 0.96 * fade, pal["core"], 4, 7, false, canvas_glow)
 			_draw_impact_shock_cone(canvas, pos, face, t, fade, 1.10 + float(lvl) * 0.18, pal)
 		# Finisher Cross Sky-Split Slash (终结技十字裂空斩)
 		if is_cross_finisher and not guard and not parry:
@@ -2988,7 +3047,7 @@ func _draw_particles(canvas: CanvasItem, layer: int) -> void:
 
 # ───────────────────────────── Dual-Pass Bitmap Frame Renderer ─────────────────────────────
 
-func _draw_vfx_frame(canvas: CanvasItem, id: String, cell: int, pos: Vector2, size: Vector2, face: int = 1, angle: float = 0.0, tint: Color = Color.WHITE, glow_power: float = 0.0, glow_col: Color = Color.WHITE) -> void:
+func _draw_vfx_frame(canvas: CanvasItem, id: String, cell: int, pos: Vector2, size: Vector2, face: int = 1, angle: float = 0.0, tint: Color = Color.WHITE, glow_power: float = 0.0, glow_col: Color = Color.WHITE, canvas_glow := false) -> void:
 	if tint.a <= 0.01 or size.x <= 1.0 or size.y <= 1.0:
 		return
 	var frames := _frames(id)
@@ -3011,7 +3070,7 @@ func _draw_vfx_frame(canvas: CanvasItem, id: String, cell: int, pos: Vector2, si
 		var ga := clampf(glow_power * tint.a, 0.0, 1.0)
 		var gtint := Color(glow_col.r, glow_col.g, glow_col.b, ga)
 		var glow_size := size * 1.05
-		if _has_glow_fn:
+		if _has_glow_fn and not canvas_glow:
 			var called_atlas := _invoke_glow(id, idx, tex, p, glow_size, -1 if face < 0 else 1, angle, gtint)
 			if called_atlas and not _has_external_atlas(id):
 				canvas.draw_set_transform(p, angle, Vector2(fsign, 1.0))
@@ -3023,7 +3082,7 @@ func _draw_vfx_frame(canvas: CanvasItem, id: String, cell: int, pos: Vector2, si
 			canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## 60fps Sub-Frame Cross-Blend Renderer (`frac = fmod(exact_cell, 1.0)` + `BLEND_MODE_ADD` optical-flow morph)
-func _draw_vfx_frame_smooth(canvas: CanvasItem, id: String, exact_cell: float, pos: Vector2, size: Vector2, face: int = 1, angle: float = 0.0, tint: Color = Color.WHITE, glow_power: float = 0.0, glow_col: Color = Color.WHITE, min_cell: int = 0, max_cell: int = -1, loop: bool = false) -> void:
+func _draw_vfx_frame_smooth(canvas: CanvasItem, id: String, exact_cell: float, pos: Vector2, size: Vector2, face: int = 1, angle: float = 0.0, tint: Color = Color.WHITE, glow_power: float = 0.0, glow_col: Color = Color.WHITE, min_cell: int = 0, max_cell: int = -1, loop: bool = false, canvas_glow := false) -> void:
 	if tint.a <= 0.01 or size.x <= 1.0 or size.y <= 1.0:
 		return
 	var frames := _frames(id)
@@ -3050,15 +3109,20 @@ func _draw_vfx_frame_smooth(canvas: CanvasItem, id: String, exact_cell: float, p
 			c1 = mini(hi, c0 + 1)
 			frac = rel - floor(rel)
 	var w0 := 1.0 - frac * 0.44
-	_draw_vfx_frame(canvas, id, c0, pos, size, face, angle, Color(tint.r, tint.g, tint.b, tint.a * w0), glow_power * (1.0 - frac * 0.48), glow_col)
+	_draw_vfx_frame(canvas, id, c0, pos, size, face, angle, Color(tint.r, tint.g, tint.b, tint.a * w0), glow_power * (1.0 - frac * 0.48), glow_col, canvas_glow)
 	if c1 != c0 and frac > 0.04:
 		var smooth_f := smoothstep(0.0, 1.0, frac)
-		_draw_vfx_frame(canvas, id, c1, pos, size, face, angle, Color(tint.r, tint.g, tint.b, tint.a * smooth_f * 0.86), glow_power * smooth_f * 0.65, glow_col)
+		_draw_vfx_frame(canvas, id, c1, pos, size, face, angle, Color(tint.r, tint.g, tint.b, tint.a * smooth_f * 0.86), glow_power * smooth_f * 0.65, glow_col, canvas_glow)
 		# Luminous additive cross-blend bridge during mid-transition for silky 60fps flow
 		var bridge := sin(frac * PI) * 0.34 * tint.a
 		if bridge > 0.02:
 			var bcol := glow_col.lightened(0.24)
-			_draw_additive_vfx_frame(canvas, id, c1, pos, size * 1.02, face, angle, Color(bcol.r, bcol.g, bcol.b, bridge))
+			var bridge_tint := Color(bcol.r, bcol.g, bcol.b, bridge)
+			# Keep the bridge in the same pass so child glow sprites cannot cross the fighters.
+			if canvas_glow:
+				_draw_vfx_frame(canvas, id, c1, pos, size * 1.02, face, angle, bridge_tint)
+			else:
+				_draw_additive_vfx_frame(canvas, id, c1, pos, size * 1.02, face, angle, bridge_tint)
 
 func _draw_additive_vfx_frame_smooth(canvas: CanvasItem, id: String, exact_cell: float, pos: Vector2, size: Vector2, face: int, angle: float, tint: Color, min_cell: int = 0, max_cell: int = -1, loop: bool = false) -> void:
 	if tint.a <= 0.01 or size.x <= 1.0 or size.y <= 1.0:
@@ -3847,7 +3911,7 @@ func _add_crater(world_p: Vector2, face: int, start_cell: int, count: int, size:
 		"glow": glow,
 	})
 
-func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: bool, parry: bool, lg_parry: bool, slot := "", can_finish := true) -> void:
+func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: bool, parry: bool, lg_parry: bool, slot := "", can_finish := true, behind_fighters := false) -> void:
 	var after_frames := 4 if (guard or parry) else clampi(4 + int(round(float(level) * 0.8)), 4, 6)
 	var life := 9 if (guard or parry) else 9 + level * 2
 	var finisher := slot == "砍6" and not guard and not parry and can_finish
@@ -3870,6 +3934,7 @@ func _add_burst(point: Vector2, face: int, level: int, pal: Dictionary, guard: b
 		"slot": slot,
 		"normal_size": normal_size,
 		"cross_finisher": cross_finisher,
+		"behind_fighters": behind_fighters,
 		"pal": pal,
 		"seed": seed,
 		"rot": (_h(seed, 3) - 0.5) * 1.1,
@@ -3913,9 +3978,10 @@ func _spray(p: Vector2, n: int, a0: float, a1: float, spd: float, life: int, siz
 		var d := Vector2.from_angle(lerpf(a0, a1, _h(seed, i)))
 		_emit(p, d * spd * (0.42 + _h(seed, i + 50)), life + int(_h(seed, i + 90) * float(life) * 0.45), size * (0.72 + _h(seed, i + 130) * 0.55), cols[i % cols.size()], kind, 1, grav, 0.94)
 
-func _trigger_shine(col: Color, alpha: float) -> void:
+func _trigger_shine(col: Color, alpha: float, behind_fighters := false) -> void:
 	if alpha >= _shine_alpha:
 		_shine_alpha = alpha
+		_shine_behind_fighters = behind_fighters
 		_shine_color = col
 
 func _dim_amount(c: Dictionary) -> float:

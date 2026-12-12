@@ -173,6 +173,7 @@ var hit_flash_ticks := 0
 var hit_flash_total := 0
 var hit_flash_peak := 0.0
 var hit_flash_color := Color.WHITE
+var hit_flash_keep_body := false
 var hit_shake_axis := Vector2.RIGHT
 var wall_bounce_spent := false
 var wall_launch_direction := 0
@@ -574,6 +575,7 @@ func reset_transient() -> void:
 	hit_flash_total = 0
 	hit_flash_peak = 0.0
 	hit_flash_color = Color.WHITE
+	hit_flash_keep_body = false
 	hit_shake_axis = Vector2.RIGHT
 	if rhythm != null:
 		rhythm.reset(rhythm_id)
