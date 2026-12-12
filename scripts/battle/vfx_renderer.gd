@@ -1043,7 +1043,7 @@ func on_hit_confirm(payload: Dictionary) -> void:
 	var move_id := str(payload.get("move_id", ""))
 	var keep_ice_body := bool(payload.get("keep_ice_body", false))
 	var ice_wall := int(payload.get("ice_wall_side", 0)) if keep_ice_body else 0
-	var behind_ice_body := keep_ice_body and (move_id == WHITE_BURIAL_MOVE or ice_wall != 0)
+	var behind_ice_body := keep_ice_body and (move_id == WHITE_BURIAL_MOVE or ice_wall != 0 or (profile == "bnb2" and NORMAL_SLOT_INDEX.has(slot)))
 
 	if profile in ["bnb", "bnb2"] and not guard and not parry:
 		var segment := int(NORMAL_SLOT_INDEX.get(slot, 0))
@@ -1383,7 +1383,7 @@ func _frost_behind_fighters(victim, source_form: String) -> bool:
 	for caster in _fighters:
 		if caster == victim or caster.profile_id != source_form:
 			continue
-		if source_form == "bnb2" and caster.locked and caster.move.get("move_id", "") == WHITE_BURIAL_MOVE:
+		if source_form == "bnb2" and caster.locked and (caster.move.get("move_id", "") == WHITE_BURIAL_MOVE or caster.move.has("blade_tip_reference_x")):
 			return true
 		if source_form == "bnb":
 			for burst in stage12_bursts:

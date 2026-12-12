@@ -2307,7 +2307,9 @@ func effects(side):
 					var ice_wall: int = plugins.vfx.ice_hit_wall(move_id, a.x, a.left_edge, a.right_edge)
 					if ice_wall != 0:
 						contact["ice_wall_side"] = ice_wall
-					a.hit_flash_keep_body = ice_wall != 0 or plugins.vfx.keeps_ice_hit_body(
+					# Keep the blade visible through the stop. Never inherit the new swing on an older projectile.
+					var blade_hit: bool = attacker_f.move.has("blade_tip_reference_x") and not move_id.is_empty() and move_id == attacker_f.move.get("move_id", "")
+					a.hit_flash_keep_body = blade_hit or ice_wall != 0 or plugins.vfx.keeps_ice_hit_body(
 						str(contact.get("profile_id", attacker_f.profile_id)), move_id, a.x - attacker_f.x)
 				if a.hit_flash_keep_body:
 					contact["keep_ice_body"] = true

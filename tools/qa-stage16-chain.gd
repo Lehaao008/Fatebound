@@ -59,6 +59,9 @@ func run():
 				var pose: Dictionary = arena.actor_pose(f)
 				if hp > arena.fighters[1].hp:
 					hits.append(t)
+					if form == 1 and not arena.fighters[1].hit_flash_keep_body:
+						print("Blade covered at tick ", t)
+						failures += 1
 				if f.is_normal_slot(f.action):
 					if not seen.has(f.action):
 						lengths.append(f.rhythm.get_beat_metrics(f.rhythm_id).chain_length)
