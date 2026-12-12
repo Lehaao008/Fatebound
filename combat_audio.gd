@@ -111,6 +111,9 @@ func _ready():
 	# Wire Stage 5C deterministic procedural SFX synthesizer (`combat_sfx_synth.gd`)
 	synth_bank=sfx_synth.integrate_combat_audio(self)
 
+	if DisplayServer.get_name() != "headless" and form_bank.is_empty():
+		form_bank = sfx_synth.synthesize_form_bank()
+
 	rng.randomize()
 	for index in 18:
 		var player=AudioStreamPlayer.new()
@@ -159,6 +162,121 @@ func _acquire_voice() -> AudioStreamPlayer:
 			break
 	return voice
 
+const NORMAL_GESTURES := {
+	"砍1": "swing_light", "砍2": "swing_light", "砍3": "swing_mid",
+	"砍4": "swing_mid", "砍5": "swing_heavy", "砍6": "lift", "跳砍": "swing_mid",
+}
+const RANGED_GESTURES := {
+	"projectile": "flick", "twin_projectile": "shot", "ground_chain": "burst",
+	"pierce_wheel": "wheel", "target_pillar": "lift", "sword_rain": "storm",
+	"air_fan": "shot",
+}
+const SKILL_GESTURES := {
+	"招1": "shot", "招2": "ward", "招3": "storm", "背身": "lift",
+	"砍技1": "swing_mid", "砍技2": "swing_heavy", "摔1": "burst",
+	"派生3": "swing_mid", "派生4": "storm", "跳招": "shot",
+	"必杀": "burst", "上必杀": "super", "超必杀": "super", "空中必杀": "super",
+}
+const EFFECT_GESTURES := {
+	"cold_eye": "beam", "frost_mirror": "ward", "serpent_mirror": "ward",
+	"frost_dash": "flick", "serpent_mist": "vanish", "frost_columns": "burst",
+	"ice_vortex": "storm", "immortal_waves": "shot", "dragon_column": "lift",
+	"dragon_prison": "burst", "frost_cross": "swing_heavy", "mist_clones": "storm",
+	"blue_coffin": "super", "immortal_burial": "super",
+}
+const BEHAVIOR_GESTURES := {
+	"needle": "flick", "silk": "wheel", "drop_line": "shot", "converge": "burst",
+	"retreat": "vanish", "gate_claw": "swing_heavy", "pull_low": "swing_mid",
+	"twin_fang": "shot", "triple_fang": "shot", "rock_fan": "storm",
+	"sky_stairs": "lift", "turn_jet": "wheel", "tri_breath": "beam",
+	"pierce": "beam", "tri_union": "super",
+}
+const MOTION_VOICE_LIMIT := 12
+
+static var form_bank: Dictionary = {}
+
+func supports_form_audio(profile: String) -> bool:
+	return CombatSfxSynthScript.FORM_MATERIALS.has(profile)
+
+# Empty gestures are intentional for phases without a cue, such as normal startup.
+func play_form_move(profile: String, slot: String, move: Dictionary, phase: String, event_id: String, segment: int = 0) -> bool:
+	var gesture := form_move_gesture(slot, move, phase)
+	var variation := float(posmod(slot.hash() + segment, 5) - 2) * 0.018
+	var priority := phase == "freeze" or gesture == "super"
+	return _play_form(profile, gesture, event_id, priority, variation)
+
+func form_move_gesture(slot: String, move: Dictionary, phase: String) -> String:
+	match phase:
+		"vanish", "arrival":
+			return phase
+		"freeze":
+			return "charge"
+		"start":
+			if slot == "招2" and move.get("hit_frames", []).is_empty():
+				return "ward"
+			if SKILL_GESTURES.has(slot) and slot not in ["砍技1", "砍技2", "背身", "摔1", "派生3", "派生4"]:
+				return "charge" if float(move.get("qi", 0)) < 100.0 else ""
+		"release":
+			var ranged := str(move.get("ranged_mode", ""))
+			if RANGED_GESTURES.has(ranged):
+				return RANGED_GESTURES[ranged]
+			var effect := str(move.get("effect_kind", ""))
+			if EFFECT_GESTURES.has(effect):
+				return EFFECT_GESTURES[effect]
+			var behavior := str(move.get("behavior", ""))
+			if BEHAVIOR_GESTURES.has(behavior):
+				return BEHAVIOR_GESTURES[behavior]
+			return NORMAL_GESTURES.get(slot, SKILL_GESTURES.get(slot, ""))
+	return ""
+
+func play_form_contact(attacker: String, defender: String, cue: String, event_id: String) -> bool:
+	var profile := defender if cue in ["guard", "guard_crush", "parry"] else attacker
+	if cue not in ["hit_light", "hit_mid", "hit_heavy", "hit_launch", "hit_break", "guard", "guard_crush", "parry"]:
+		return false
+	return _play_form(profile, cue, event_id, true, 0.0)
+
+func _play_form(profile: String, gesture: String, event_id: String, priority: bool, variation: float) -> bool:
+	if not supports_form_audio(profile) or gesture.is_empty():
+		return false
+	if DisplayServer.get_name() == "headless":
+		return true
+	var cue := profile + "/" + gesture
+	if not form_bank.has(cue):
+		return false
+	if not _remember_event(event_id):
+		return true
+	var voice: AudioStreamPlayer
+	var active := 0
+	var slot_limit := voices.size() if priority else MOTION_VOICE_LIMIT
+	for index in voices.size():
+		if voices[index].playing:
+			active += 1
+		elif index < slot_limit and voice == null:
+			voice = voices[index]
+	if voice == null:
+		return true
+	var base_db := -8.0 if priority else -12.0
+	if gesture in ["charge", "arrival"]:
+		base_db = -15.0
+	voice.stream = form_bank[cue]
+	voice.pitch_scale = 1.0 + variation + rng.randf_range(-0.012, 0.012)
+	voice.volume_db = base_db - 1.6 * sqrt(float(active))
+	voice.play()
+	combat_sample_started.emit(cue, voice.stream, voice.pitch_scale, voice.volume_db)
+	log_audio("SFX", cue, event_id)
+	return true
+
+func _remember_event(identity: String) -> bool:
+	if identity.is_empty():
+		return true
+	if recent.has(identity):
+		return false
+	recent[identity] = true
+	recent_order.append(identity)
+	if recent_order.size() > 192:
+		recent.erase(recent_order.pop_front())
+	return true
+
 func play_awakening(style: String, identity: String = "") -> void:
 	var cues_by_style := {"dragon": "dragon_awaken", "frost": "ice_awaken"}
 	play_effect(cues_by_style.get(style, "super_freeze"), identity)
@@ -174,11 +292,7 @@ func play_effect(id, identity: String=""):
 	if not variants.has(cue_id) and synth_bank.has(cue_id):
 		variants[cue_id]=[synth_bank[cue_id]]
 	if not variants.has(cue_id):return
-	if identity!="":
-		if recent.has(identity):return
-		recent[identity]=true
-		recent_order.append(identity)
-		if recent_order.size()>192:recent.erase(recent_order.pop_front())
+	if not _remember_event(identity):return
 	var voice=_acquire_voice()
 	var samples=variants[cue_id]
 	voice.stream=samples[rng.randi_range(0,samples.size()-1)]
@@ -239,9 +353,9 @@ func set_mix(percentages: Array):
 		var value=clampf(float(percentages[index])/100.0,0,1)
 		mix_db[index]=MUTE_DB if value==0.0 else linear_to_db(value)
 		var bus=channel_indices[index]
-		if value==0.0:
-			mix_gain[index]=MUTE_DB
-			AudioServer.set_bus_volume_db(bus,MUTE_DB)
+		if value == 0.0 or AudioServer.is_bus_mute(bus):
+			mix_gain[index] = mix_db[index]
+			AudioServer.set_bus_volume_db(bus, mix_gain[index])
 		AudioServer.set_bus_mute(bus,value==0.0)
 
 func tick_audio(extra_duck: bool=false):

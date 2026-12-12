@@ -7,6 +7,95 @@ extends RefCounted
 const MIX_RATE := 48000
 const PEAK_TARGET := 0.76 # ~ -2.4 dBFS punchy martial headroom with soft-clip protection
 
+# Fundamental, two material resonances, resonance balance, noise brightness and pulse rate.
+const FORM_MATERIALS := {
+	"fy": [112.0, 810.0, 1760.0, 0.52, 0.20, 14.0], # Steel edge and silk brush
+	"fy2": [154.0, 410.0, 1240.0, 0.76, 0.12, 27.0], # Cicada flutter and silk
+	"lg": [98.0, 235.0, 575.0, 0.32, 0.09, 9.0], # Palm and taut leather
+	"lg2": [74.0, 342.0, 910.0, 0.56, 0.13, 17.0], # Claw, scale and gravel
+	"lg3": [57.0, 275.0, 683.0, 0.78, 0.10, 32.0], # Three-qi pressure and beating modes
+	"bnb": [142.0, 1130.0, 2290.0, 0.91, 0.24, 21.0], # Brittle thin ice
+	"bnb2": [82.0, 551.0, 1472.0, 0.86, 0.17, 12.0], # Heavy frost blade and breath
+}
+
+# Duration, attack time, low body, abrasion, resonance, pitch glide, periodic texture.
+const FORM_GESTURES := {
+	"swing_light": [0.090, 0.008, 0.13, 1.05, 0.32, -0.30, 0.06],
+	"swing_mid": [0.120, 0.012, 0.20, 1.03, 0.46, -0.23, 0.17],
+	"swing_heavy": [0.155, 0.015, 0.47, 1.09, 0.58, -0.42, 0.26],
+	"lift": [0.145, 0.012, 0.35, 0.90, 0.62, 0.40, 0.22],
+	"flick": [0.104, 0.006, 0.14, 0.82, 0.84, -0.45, 0.24],
+	"wheel": [0.170, 0.010, 0.35, 0.82, 0.67, -0.13, 0.76],
+	"charge": [0.185, 0.022, 0.38, 0.54, 0.81, 0.75, 0.35],
+	"ward": [0.238, 0.008, 0.36, 0.46, 0.94, 0.09, 0.21],
+	"shot": [0.144, 0.005, 0.25, 0.86, 0.72, -0.57, 0.40],
+	"beam": [0.224, 0.009, 0.34, 0.73, 0.99, 0.28, 0.08],
+	"storm": [0.247, 0.013, 0.48, 1.02, 0.59, -0.27, 0.72],
+	"burst": [0.228, 0.004, 0.95, 0.82, 0.62, -0.59, 0.34],
+	"super": [0.319, 0.005, 1.14, 0.88, 0.92, -0.51, 0.53],
+	"vanish": [0.111, 0.006, 0.16, 1.14, 0.42, 0.90, 0.25],
+	"arrival": [0.082, 0.003, 0.54, 0.65, 0.30, -0.29, 0.08],
+	"hit_light": [0.080, 0.002, 0.75, 0.86, 0.32, -0.25, 0.08],
+	"hit_mid": [0.103, 0.002, 0.98, 0.87, 0.44, -0.31, 0.14],
+	"hit_heavy": [0.141, 0.002, 1.20, 0.98, 0.54, -0.42, 0.19],
+	"hit_launch": [0.153, 0.002, 1.02, 0.91, 0.62, 0.22, 0.15],
+	"hit_break": [0.209, 0.002, 1.33, 0.99, 0.52, -0.44, 0.25],
+	"guard": [0.116, 0.002, 0.53, 0.51, 1.04, -0.09, 0.05],
+	"guard_crush": [0.205, 0.002, 1.01, 0.99, 0.86, -0.36, 0.67],
+	"parry": [0.216, 0.003, 0.43, 0.48, 1.20, 0.31, 0.22],
+}
+
+const FORM_RATE := 24000
+
+func synthesize_form_bank() -> Dictionary:
+	var bank := {}
+	for form: String in FORM_MATERIALS:
+		var material: Array = FORM_MATERIALS[form]
+		for gesture: String in FORM_GESTURES:
+			var key := form + "/" + gesture
+			bank[key] = _synthesize_form_cue(material, FORM_GESTURES[gesture], _seed_for(key, 0))
+	return bank
+
+func _synthesize_form_cue(material: Array, gesture: Array, state: int) -> AudioStreamWAV:
+	var duration: float = gesture[0]
+	var rise: float = gesture[1]
+	var body_gain: float = gesture[2]
+	var noise_gain: float = gesture[3]
+	var ring_gain: float = gesture[4] * material[3]
+	var glide: float = gesture[5]
+	var pulse: float = gesture[6]
+	var base: float = material[0]
+	var ring_a: float = material[1]
+	var ring_b: float = material[2]
+	var brightness: float = material[4]
+	var pulse_rate: float = material[5]
+	var samples := PackedFloat32Array()
+	samples.resize(roundi(duration * FORM_RATE))
+	var body_phase := 0.0
+	var edge_phase := 0.0
+	var upper_phase := 0.0
+	var high := 0.0
+	var low := 0.0
+	for index in samples.size():
+		var t := float(index) / FORM_RATE
+		var progress := t / duration
+		state = _xorshift(state)
+		var noise := _noise_from_state(state)
+		high += (noise - high) * brightness
+		low += (noise - low) * 0.024
+		var bend := 1.0 + glide * (progress - 0.32)
+		body_phase += TAU * (base * (1.34 - progress * 0.62)) / FORM_RATE
+		edge_phase += TAU * ring_a * bend / FORM_RATE
+		upper_phase += TAU * ring_b * bend / FORM_RATE
+		var flutter := 1.0 - pulse * (0.5 - 0.5 * cos(TAU * pulse_rate * t))
+		var body := body_gain * (sin(body_phase) + 0.30 * sin(2.0 * body_phase)) * exp(-6.5 * progress)
+		var edge := noise_gain * (high - low) * (0.66 * exp(-12.0 * progress) + 1.28 * exp(-3.5 * progress)) * flutter
+		var ring := ring_gain * (0.66 * sin(edge_phase) + 0.23 * sin(upper_phase) * exp(-3.0 * progress))
+		ring *= exp(-4.0 * progress) * (0.56 + 0.44 * flutter)
+		var envelope := smoothstep(0.0, rise, t) * (1.0 - smoothstep(0.72, 1.0, progress))
+		samples[index] = (body + edge + ring) * envelope
+	return _pack_wav_16bit(samples, FORM_RATE)
+
 const STAGE12_CUES := {
 	"awakening_charge": [0.28, 140.0, 620.0, 0.12],
 

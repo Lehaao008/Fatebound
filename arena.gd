@@ -1669,7 +1669,11 @@ func advance_match():
 			var caster=fighters[super_side]
 			theater.trigger_super_freeze("p%d:%s"%[super_side+1,caster.profile_id],super_tier,caster.display_name, str(caster.get_vfx_config().get("cutin_style", "")))
 			theater.set_freeze_focus(caster.x)
-			impact_audio.play_effect("super_freeze","%d:%d:freeze"%[super_side,caster.cast_serial])
+			var freeze_id := "%d:%d:freeze" % [super_side, caster.cast_serial]
+			if uses_form_audio(caster):
+				impact_audio.play_form_move(caster.profile_id, caster.action, caster.move, "freeze", freeze_id)
+			else:
+				impact_audio.play_effect("super_freeze", freeze_id)
 			advance_theater()
 			return
 		for f in fighters:f.begin_combat_tick()
@@ -1925,6 +1929,13 @@ func is_ranged_normal(move: Dictionary) -> bool:
 		"projectile", "twin_projectile", "ground_chain", "pierce_wheel", "target_pillar", "sword_rain", "air_fan",
 	]
 
+func uses_form_audio(fighter) -> bool:
+	return fighter.movement.get("stage5c", false) and impact_audio.supports_form_audio(fighter.profile_id)
+
+func play_form_release(side: int, fighter, move: Dictionary, segment: int) -> void:
+	impact_audio.play_form_move(fighter.profile_id, str(move.get("slot", fighter.action)), move, "release",
+		"%d:%d:release:%d" % [side, fighter.cast_serial, segment], segment)
+
 func resolve_strike(a,b):
 	if a.stun>0:return
 	if is_ranged_normal(a.move):
@@ -1937,6 +1948,9 @@ func resolve_strike(a,b):
 		var strike=normal_box(a)
 		var echo_ticks: Array = a.move.get("echo_hit_ticks", [])
 		var echo_hit: bool = a.elapsed + 1 in echo_ticks
+		var hit_frames: Array = a.move.get("hit_frames", [])
+		if uses_form_audio(a) and (echo_hit or (not hit_frames.is_empty() and a.elapsed + 1 == int(hit_frames[0]))):
+			play_form_release(fighters.find(a), a, a.move, a.elapsed + 1)
 		if echo_hit:
 			var echo_face: int = -a.face
 			var echo_x: float = b.x - echo_face * 57.0
@@ -2003,11 +2017,14 @@ func stage4b_normal_contact(f,result):
 
 func effects(side):
 	var a=fighters[side]
+	var form_audio := uses_form_audio(a)
 	for e in a.signal_fx:
 		match e[0]:
 			"log":write_log(e[1])
 			"strike":
 				if not is_ranged_normal(e[1]):
+					if form_audio:
+						play_form_release(side, a, e[1], int(e[2]))
 					custom_strike(side,e[1],e[2])
 			"frost_freeze", "frost_shatter":
 				var shattered: bool = e[0] == "frost_shatter"
@@ -2088,15 +2105,21 @@ func effects(side):
 				if plugins.vfx!=null:
 					plugins.vfx.on_shunpo(a.profile_id,e[1],e[2],e[3],dash_pose)
 			"shunpo_arrival":
+				if form_audio:
+					impact_audio.play_form_move(a.profile_id, "瞬步", {}, "arrival", "%d:%d:arrival" % [side, trace_tick])
 				if plugins.vfx != null:
 					plugins.vfx.on_shunpo_arrival(a.profile_id, Vector2(a.x, a.y), e[1])
 			"afterimage":
 				spawn_pooled(specials,afterimage_pool,64,{"style":"afterimage","x":e[1],"y":e[2],
 					"face":e[3],"pose":actor_pose(a),"age":0,"life":6})
 			"move":
-				var cue: String = str(e[2].get("sfx_cue", ""))
-				if cue != "":
-					impact_audio.play_effect(cue, "%d:%d:cast" % [side, a.cast_serial])
+				if form_audio:
+					impact_audio.play_form_move(a.profile_id, str(e[1]), e[2], "start",
+						"%d:%d:start" % [side, a.cast_serial])
+				else:
+					var cue: String = str(e[2].get("sfx_cue", ""))
+					if cue != "":
+						impact_audio.play_effect(cue, "%d:%d:cast" % [side, a.cast_serial])
 				var kind: String = str(e[2].get("effect_kind", ""))
 				var normal: bool = a.is_normal_slot(str(e[1]))
 				var baked_normal: bool = normal and a.profile_id not in ["bnb", "bnb2"] and not is_ranged_normal(e[2]) and a.get_art_config().get("normal_fx_baked", false)
@@ -2122,8 +2145,9 @@ func effects(side):
 						notify_melee(side, slot, e[2])
 				if normal:
 					a.display_name=stage4b_move_name(a,e[1])
-					var swing="blade_swing" if a.movement.get("stage5c",false) else "sword_swing"
-					impact_audio.play_effect(swing,"%d:%d:normal-swing"%[side,a.cast_serial])
+					if not form_audio:
+						var swing="blade_swing" if a.movement.get("stage5c",false) else "sword_swing"
+						impact_audio.play_effect(swing,"%d:%d:normal-swing"%[side,a.cast_serial])
 				write_log("move side=%d profile=%s id=%s slot=%s qi=%.2f atlas=%s cell=%d"%[side,a.profile_id,e[2].get("move_id",e[1]),e[1],a.qi,sample.get("key","legacy"),sample.get("cell",-1)])
 				if side==1 and mode==0:
 					ai_record(e[1])
@@ -2133,7 +2157,10 @@ func effects(side):
 				if e[1]=="瞬步":
 					if plugins.vfx!=null and a.movement.get("stage5b",false) and not a.movement.get("stage5c",false):
 						plugins.vfx.on_motion(a.profile_id,"瞬步",Vector2(a.x,a.y),a.face)
-					impact_audio.play_effect("dash_whoosh" if a.movement.get("stage5c",false) else a.profile.vfx_palette.dash_sfx)
+					if form_audio:
+						impact_audio.play_form_move(a.profile_id, "瞬步", {}, "vanish", "%d:%d:vanish" % [side, trace_tick])
+					else:
+						impact_audio.play_effect("dash_whoosh" if a.movement.get("stage5c",false) else a.profile.vfx_palette.dash_sfx)
 					if not a.movement.get("stage5a",false) and a.profile.vfx_palette.dash_style=="dragon_trail":
 						add_front("vfx_common",4,2,a.x,a.y-45,Vector2(130,70),10,a.face)
 					continue
@@ -2141,7 +2168,8 @@ func effects(side):
 				if budget>0 and not a.is_melee_slot(slot):
 					cinematic={"move":e[2],"side":side,"age":0,"cast":a.cast_serial}
 					active_casts[side]=cinematic
-					impact_audio.play_effect(e[2].sfx[0])
+					if not form_audio:
+						impact_audio.play_effect(e[2].sfx[0])
 				if e[2].get("style")=="anqisha":
 					add_front("vfx_fy",0,1,a.x+a.face*36,a.y-96,Vector2(120,68),10,a.face)
 				if e[2].get("style")=="wanjiao_zone":
@@ -2184,7 +2212,8 @@ func effects(side):
 					add_stage5c_effect("E-vfx-ground-dash-dust",Vector2(a.x-a.face*18,0),Vector2(155,83),a.face,16)
 				if plugins.vfx!=null and plugins.vfx.has_method("on_motion") and a.movement.get("stage5b",false):
 					plugins.vfx.on_motion(a.profile_id,e[1],Vector2(a.x,a.y),a.face)
-				impact_audio.play_effect(e[1])
+				if not form_audio or e[1] in ["jump", "land", "sprint_start", "sprint_stop"]:
+					impact_audio.play_effect(e[1])
 				if e[1]=="jump" or e[1]=="land":add_front("vfx_common",5,1,a.x,a.y-5,Vector2(76,47),10,a.face)
 				if side==1 and mode==0 and e[1]=="jump":
 					ai_previous_jump=trace_tick
@@ -2215,6 +2244,8 @@ func effects(side):
 				release_events+=1
 				var assist=false
 				var id=str(e[1])
+				if form_audio and not a.move.is_empty() and a.move.get("hit_frames", []).is_empty():
+					play_form_release(side, a, a.move, a.elapsed)
 				if not assist and a.data.get("helpers",{}).has(id):
 					var clip=a.data.helpers[id]
 					var matrix=clip.get("placement",[1,1,0,0,0,0])
@@ -2236,6 +2267,7 @@ func effects(side):
 					var source_hit=a.data.defs.get(id,a.data.defs.get("k1",{})).duplicate()
 					source_hit.merge({"slot":a.action,"move_id":a.move.get("move_id","")},true)
 					shot["def"]=source_hit
+				shot["audio_profile"] = a.profile_id
 				spawn_pooled(shots,shot_pool,96,shot)
 			"guard_crush":
 				if plugins.vfx != null and plugins.vfx.has_method("on_guard_crush"):
@@ -2255,6 +2287,9 @@ func effects(side):
 				if not contact.has("hit_index"):
 					contact["hit_index"] = int(contact.get("segment", 0)) - 1 if contact.has("segment") else -1
 				var attacker_f = fighters[1 - side]
+				var source_profile := str(contact.get("audio_profile", contact.get("profile_id", attacker_f.profile_id)))
+				var segment := str(contact.get("audio_segment", ""))
+				var form_contact: bool = form_audio and impact_audio.supports_form_audio(source_profile) and not segment.begins_with("assist:")
 				var raw_kb = contact.get("knockback", null)
 				var kb_vec := Vector2.ZERO
 				if raw_kb is Vector2:
@@ -2341,13 +2376,15 @@ func effects(side):
 					if e[1]=="破防":
 						if plugins.vfx == null or str(plugins.vfx.defense_style(a.profile_id).get("guard_style", "")).is_empty():
 							add_stage5c_effect("E-vfx-guard-crush",point,Vector2(198,198),-a.face,26)
-						impact_audio.play_effect("guard_crush")
+						if not form_contact:
+							impact_audio.play_effect("guard_crush")
 					elif e[1]=="防御" and not bool(contact.get("is_projectile",false)):
 						if plugins.vfx != null and plugins.vfx.has_method("on_guard_impact"):
 							plugins.vfx.on_guard_impact(point, a.face, a.profile_id, a.guard_meter / maxf(1.0, a.guard_meter_max), false)
 					elif e[1]=="" and (tier[0]>=8 or normal_index==5):
 						a.impact_hold=maxi(a.impact_hold,2)
-						if not normal_clean or normal_index==5:impact_audio.play_effect("heavy_hit")
+						if not form_contact and (not normal_clean or normal_index==5):
+							impact_audio.play_effect("heavy_hit")
 				notify_hit(side,e[1],contact,point,e[3])
 				if not stage5c or plugins.vfx==null:
 					if stage4b_effect_ready("aftermath") and e[1]=="":
@@ -2365,20 +2402,26 @@ func effects(side):
 				var id="parry" if e[1] in ["逆流","九龙","护印"] else ("guard" if e[1]=="防御" else {3:"hit_light",5:"hit_mid",8:"hit_heavy",12:"hit_launch",18:"hit_break",24:"hit_break"}.get(tier[0],"hit_heavy"))
 				if normal_clean:
 					id=["hit_light","hit_light","hit_mid","hit_mid","hit_heavy","hit_launch"][normal_index]
-				var identity=""
-				if contact.has("audio_segment"):
-					identity="%d:%d:%s:%s"%[1-side,contact.get("audio_cast",-1),str(contact.audio_segment),id]
-				impact_audio.play_effect(id,identity)
-				if id == "parry" and plugins.vfx != null:
-					var counter_sound := str(plugins.vfx.defense_style(a.profile_id).get("parry_sfx", ""))
-					if not counter_sound.is_empty():
-						impact_audio.play_effect(counter_sound,identity+":counter" if identity!="" else "")
-				var palette: Dictionary = fighters[1-side].profile.vfx_palette
-				var layer_cue: String = str(palette.get("hit_sfx", ""))
-				var layer_tiers: Array = palette.get("hit_sfx_tiers", [])
-				var tier_cue: String = "S1_light" if tier[0] < 5 else ("S2_mid" if tier[0] < 8 else "S3_heavy")
-				if e[1] in ["", "破防"] and not layer_cue.is_empty() and (tier[0] in layer_tiers or tier_cue in layer_tiers):
-					impact_audio.play_effect(layer_cue, identity + ":layer" if identity != "" else "")
+				var identity := ""
+				if not segment.is_empty() and not segment.begins_with("assist:") and not contact.get("audio_unkeyed", false):
+					identity = "%d:%d:%s" % [1-side, contact.get("audio_cast", -1), segment]
+				if form_contact:
+					var contact_cue: String = "guard_crush" if e[1] == "破防" else id
+					impact_audio.play_form_contact(source_profile, a.profile_id, contact_cue, identity)
+				else:
+					if not identity.is_empty():
+						identity += ":" + id
+					impact_audio.play_effect(id,identity)
+					if id == "parry" and plugins.vfx != null:
+						var counter_sound := str(plugins.vfx.defense_style(a.profile_id).get("parry_sfx", ""))
+						if not counter_sound.is_empty():
+							impact_audio.play_effect(counter_sound,identity+":counter" if identity!="" else "")
+					var palette: Dictionary = fighters[1-side].profile.vfx_palette
+					var layer_cue: String = str(palette.get("hit_sfx", ""))
+					var layer_tiers: Array = palette.get("hit_sfx_tiers", [])
+					var tier_cue: String = "S1_light" if tier[0] < 5 else ("S2_mid" if tier[0] < 8 else "S3_heavy")
+					if e[1] in ["", "破防"] and not layer_cue.is_empty() and (tier[0] in layer_tiers or tier_cue in layer_tiers):
+						impact_audio.play_effect(layer_cue, identity + ":layer" if identity != "" else "")
 				duck_frames=6
 	a.signal_fx.clear()
 func cast_payload(side,slot,move):
@@ -2478,6 +2521,8 @@ func spawn_ranged_normal(side: int, a, b) -> void:
 			break
 	if index < 0 or (mode_id == "pierce_wheel" and index > 0):
 		return
+	if uses_form_audio(a):
+		play_form_release(side, a, move, index)
 	var direction: int = a.face
 	var point_blank: bool = mode_id != "air_fan" and absf(b.x - a.x) <= float(move.get("reach", 0.0))
 	if point_blank and (b.x - a.x) * direction < 0.0:
@@ -2657,6 +2702,10 @@ func advance_shots():
 		hit["is_projectile"]=true
 		hit.audio_cast=shot.get("cast",shot.get("serial",-1))
 		hit.audio_segment="shot:%s:%d:%d"%[str(shot.get("serial",shot.get("id","old"))),leg,shot.hits]
+		if shot.has("audio_profile"):
+			hit["audio_profile"] = shot.audio_profile
+			# Legacy projectiles reuse definition IDs across casts.
+			hit["audio_unkeyed"] = true
 		if kind in ["boomerang_fang","ground_wave","sword_wave"] or (kind=="dragon_roar" and a.movement.get("stage5a",false)) or shot.has("sword_index") or shot.get("paint_kind","")=="boomerang_fang":
 			hit=hit.duplicate()
 			hit.contact_point=point
@@ -2969,7 +3018,8 @@ func custom_strike(side,move,index):
 		if not cast_anchor_sample(a).has("palm"):palm.y=a.y-76
 		hit.hitType=2 if index<2 else 6
 		cast_projectile(side,palm,velocity,Vector2(104,height),hit,"palm_press",35,{"effect_id":"C-fy-fx-si","stage":index,"trail":[],"origin_side":side})
-		impact_audio.play_effect("ult_charge" if index==0 else "sword_fly")
+		if not uses_form_audio(a):
+			impact_audio.play_effect("ult_charge" if index==0 else "sword_fly")
 		return
 	var slot=str(move.slot)
 	var stage3b_melee=slot in ["砍技1","砍技2","派生3","派生4"]
@@ -3020,7 +3070,8 @@ func custom_strike(side,move,index):
 			return
 		"dragon_roar_wave":
 			cast_projectile(side,root,Vector2(a.face*24,0),Vector2(68,108),hit,"dragon_roar",38,{"effect_id":"C-lg-fx-wi","stage":index,"trail":[]})
-			impact_audio.play_effect("sword_fly")
+			if not uses_form_audio(a):
+				impact_audio.play_effect("sword_fly")
 			return
 		"dragon_gate":
 			var gate_x=clampf(b.x-a.face*92,a.left_edge,a.right_edge)
@@ -3042,7 +3093,8 @@ func custom_strike(side,move,index):
 					if contact:stage4b_effect_event("pillar",5,3,Vector2(ox,0),Vector2(width,visible_height*0.6),a.face,19,"ground")
 				else:
 					stage3c_impact("C-lg-fx-si","vfx_lg",11,Vector2(ox,-visible_height*0.5),Vector2(width*1.12,visible_height),28,a.face)
-			impact_audio.play_effect("sword_fly")
+			if not uses_form_audio(a):
+				impact_audio.play_effect("sword_fly")
 			write_log("pillar stage=%d x=%.1f hit=%s hp=%.1f"%[index,ox,contact,b.hp])
 			return
 		"hammer":
@@ -3264,7 +3316,8 @@ func spawn_sword(side,x,y,direction,index,move):
 			var flourish=add_front("stage3a/five-swords-fx",4,1,x+direction*160,y,Vector2(608,124),15,direction,0.82)
 			flourish.fade=true
 	cast_projectile(side,origin,Vector2(direction*(29 if breaker else 22),(index-2)*0.65),Vector2(35,72) if breaker else Vector2(20,54),hit,"palm",40,extra)
-	impact_audio.play_effect("sword_fly")
+	if not uses_form_audio(fighters[side]):
+		impact_audio.play_effect("sword_fly")
 
 func txt(s,pos,size,color=PAPER,align=HORIZONTAL_ALIGNMENT_LEFT,width=-1,display=false):
 	draw_string(titlefont if display else font,pos,str(s),align,width,size,color)
@@ -3984,7 +4037,8 @@ func profile_strike(side,move,index,hit):
 		if move.slot=="上必杀" and behavior in ["pierce","tri_breath"]:
 			cast_projectile(side,origin,Vector2(a.face*(42 if behavior=="pierce" else 33),0),Vector2(reach,109.0 * height_scale),hit,
 				"dragon_roar",38,{"effect_id":id,"stage":index,"trail":[],"weakens":false})
-			impact_audio.play_effect("sword_fly")
+			if not uses_form_audio(a):
+				impact_audio.play_effect("sword_fly")
 			return
 	var bolts={
 		"needle":[42,0,1],"silk":[32,-9,1],"drop_line":[29,19,1],"fan":[32,0,3],
@@ -4004,7 +4058,8 @@ func profile_strike(side,move,index,hit):
 			var speed=float(move.get("bolt_speed",pattern[0])) if a.movement.get("stage5c",false) else float(pattern[0])
 			var life=85 if a.movement.get("stage5c",false) and move.slot=="招1" else 38
 			cast_projectile(side,origin,Vector2(a.face*speed,vertical),extent,hit,projectile_kind,life,{"effect_id":id,"stage":index,"trail":[]})
-		impact_audio.play_effect("sword_fly")
+		if not uses_form_audio(a):
+			impact_audio.play_effect("sword_fly")
 		if behavior=="needle":a.next["砍1"]=true
 		return
 	var area=Rect2()
