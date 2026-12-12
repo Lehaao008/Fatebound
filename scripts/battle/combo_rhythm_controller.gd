@@ -3,7 +3,6 @@ extends RefCounted
 # Buffer a normal input before the fixed contact or whiff commit tick.
 
 const NORMAL_CHAIN := ["砍1", "砍2", "砍3", "砍4", "砍5", "砍6"]
-const FORMS := ["fy", "fy2", "lg", "lg2", "lg3"]
 const BUFFER_LEAD := 10
 const COMMIT_OFFSET_HIT := 9
 const COMMIT_FLOOR_HIT := 15

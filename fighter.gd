@@ -731,6 +731,10 @@ func try_command(button: String) -> bool:
 	var base=label
 	var route_direction=bool(get_transform_config().get("directional_routes",false)) or entry.get("neutral",true)
 	if route_direction:label=route_for(label)
+	if label == "空中必杀" and not moves.has(label):
+		show_notice("请落地后释放必杀")
+		consume([button])
+		return false
 	var routed=route_direction and (label!=base or (open_route() and current_route()[route_progress]==base))
 	if routed:
 		if route_progress==1 and tick<route_tick-6:return false

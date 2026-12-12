@@ -412,6 +412,10 @@ func evaluate_event(event: InputEvent, held: Array, taps: Array) -> Dictionary:
 		if key_ev.echo:
 			return {"matched": false, "events": matched}
 		var code := key_ev.keycode
+		# Some keypad events carry only a physical code. Never steal a mapped key or top-row alias.
+		if key_ev.physical_keycode in [KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_KP_6] and code not in [KEY_1, KEY_2]:
+			if not keyboard_bindings.any(func(keys): return keys.has(code)):
+				code = key_ev.physical_keycode
 		# Main-row 1/2 alias P2's default keypad controls when they are unbound.
 		if code in [KEY_1, KEY_2] and not keyboard_bindings.any(func(keys): return keys.has(code)):
 			code = KEY_KP_1 if code == KEY_1 else KEY_KP_2
