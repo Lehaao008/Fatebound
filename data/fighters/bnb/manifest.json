@@ -15,14 +15,14 @@
           "style": "configured_strike",
           "effect_kind": "bnb_ranged_j1",
           "body_pose": "j1",
-          "startup": 9,
+          "startup": 11,
           "active": 4,
-          "recovery": 12,
-          "frames": 25,
+          "recovery": 14,
+          "frames": 29,
           "damage": 22,
           "hitType": 1,
           "hit_frames": [
-            9
+            11
           ],
           "reach": 76,
           "height": 98,
@@ -37,10 +37,10 @@
           "step": 0,
           "qi": 0,
           "emitter_anchor": "right_hand",
-          "min_chain_commit_tick": 15,
+          "min_chain_commit_tick": 19,
           "cancel_window": [
-            11,
-            25
+            13,
+            29
           ],
           "cancel_into": [
             "砍2",
@@ -59,7 +59,7 @@
           "effect_atlas": "E-vfx-bnb-ranged-j12-shards",
           "ranged_mode": "projectile",
           "spawn_ticks": [
-            9
+            11
           ],
           "hitstop": 4,
           "projectile_speed": 26.0,
@@ -77,15 +77,15 @@
           "style": "configured_strike",
           "effect_kind": "bnb_ranged_j2",
           "body_pose": "j2",
-          "startup": 10,
+          "startup": 12,
           "active": 6,
-          "recovery": 12,
-          "frames": 28,
+          "recovery": 14,
+          "frames": 32,
           "damage": 15,
           "hitType": 1,
           "hit_frames": [
-            10,
-            15
+            12,
+            17
           ],
           "reach": 76,
           "height": 98,
@@ -100,10 +100,10 @@
           "step": 0,
           "qi": 0,
           "emitter_anchor": "right_hand",
-          "min_chain_commit_tick": 16,
+          "min_chain_commit_tick": 21,
           "cancel_window": [
-            17,
-            28
+            19,
+            32
           ],
           "cancel_into": [
             "砍3",
@@ -122,8 +122,8 @@
           "effect_atlas": "E-vfx-bnb-ranged-j12-shards",
           "ranged_mode": "twin_projectile",
           "spawn_ticks": [
-            10,
-            15
+            12,
+            17
           ],
           "hitstop": 4,
           "projectile_speed": 28.0,
@@ -141,16 +141,16 @@
           "style": "configured_strike",
           "effect_kind": "bnb_ranged_j3",
           "body_pose": "j3",
-          "startup": 12,
+          "startup": 13,
           "active": 9,
-          "recovery": 10,
-          "frames": 31,
+          "recovery": 12,
+          "frames": 34,
           "damage": 13,
           "hitType": 1,
           "hit_frames": [
-            12,
-            16,
-            20
+            13,
+            17,
+            21
           ],
           "reach": 76,
           "height": 98,
@@ -165,10 +165,10 @@
           "step": 0,
           "qi": 0,
           "emitter_anchor": "right_hand",
-          "min_chain_commit_tick": 21,
+          "min_chain_commit_tick": 25,
           "cancel_window": [
-            22,
-            31
+            23,
+            34
           ],
           "cancel_into": [
             "砍4",
@@ -187,9 +187,9 @@
           "effect_atlas": "E-vfx-bnb-ranged-j3-ground-spikes",
           "ranged_mode": "ground_chain",
           "spawn_ticks": [
-            12,
-            16,
-            20
+            13,
+            17,
+            21
           ],
           "hitstop": 4,
           "chain_offsets": [
@@ -211,14 +211,14 @@
           "style": "configured_strike",
           "effect_kind": "bnb_ranged_j4",
           "body_pose": "j4",
-          "startup": 12,
+          "startup": 14,
           "active": 4,
-          "recovery": 13,
-          "frames": 29,
+          "recovery": 15,
+          "frames": 33,
           "damage": 18,
           "hitType": 1,
           "hit_frames": [
-            12
+            14
           ],
           "reach": 76,
           "height": 98,
@@ -233,10 +233,10 @@
           "step": 0,
           "qi": 0,
           "emitter_anchor": "right_hand",
-          "min_chain_commit_tick": 17,
+          "min_chain_commit_tick": 22,
           "cancel_window": [
-            14,
-            29
+            16,
+            33
           ],
           "cancel_into": [
             "砍5",
@@ -255,7 +255,7 @@
           "effect_atlas": "E-vfx-bnb-ranged-j4-ice-wheel",
           "ranged_mode": "pierce_wheel",
           "spawn_ticks": [
-            12
+            14
           ],
           "hitstop": 5,
           "projectile_speed": 28.0,
@@ -275,14 +275,14 @@
           "style": "configured_strike",
           "effect_kind": "bnb_ranged_j5",
           "body_pose": "j5",
-          "startup": 13,
+          "startup": 15,
           "active": 4,
-          "recovery": 15,
-          "frames": 32,
+          "recovery": 17,
+          "frames": 36,
           "damage": 34,
           "hitType": 1,
           "hit_frames": [
-            13
+            15
           ],
           "reach": 76,
           "height": 98,
@@ -297,10 +297,10 @@
           "step": 0,
           "qi": 0,
           "emitter_anchor": "right_hand",
-          "min_chain_commit_tick": 18,
+          "min_chain_commit_tick": 23,
           "cancel_window": [
-            15,
-            32
+            17,
+            36
           ],
           "cancel_into": [
             "砍6",
@@ -319,7 +319,7 @@
           "effect_atlas": "E-vfx-bnb-ranged-j5-pillar",
           "ranged_mode": "target_pillar",
           "spawn_ticks": [
-            13
+            15
           ],
           "hitstop": 6,
           "max_lock_range": 180,
@@ -338,16 +338,16 @@
           "style": "configured_strike",
           "effect_kind": "bnb_ranged_j6",
           "body_pose": "j6",
-          "startup": 14,
+          "startup": 16,
           "active": 9,
-          "recovery": 16,
-          "frames": 39,
+          "recovery": 18,
+          "frames": 43,
           "damage": 18,
           "hitType": 3,
           "hit_frames": [
-            14,
-            18,
-            22
+            16,
+            20,
+            24
           ],
           "reach": 76,
           "height": 98,
@@ -362,10 +362,10 @@
           "step": 0,
           "qi": 0,
           "emitter_anchor": "right_hand",
-          "min_chain_commit_tick": 26,
+          "min_chain_commit_tick": 30,
           "cancel_window": [
-            24,
-            39
+            26,
+            43
           ],
           "cancel_into": [
             "跳砍",
@@ -384,9 +384,9 @@
           "effect_atlas": "E-vfx-bnb-ranged-j6-sword-rain",
           "ranged_mode": "sword_rain",
           "spawn_ticks": [
-            14,
-            18,
-            22
+            16,
+            20,
+            24
           ],
           "hitstop": 8,
           "max_lock_range": 205,

@@ -116,7 +116,7 @@ func play(kind: String, face: int, gap: float, wall: bool, fx: bool) -> Array:
 		log = FileAccess.open(folder.path_join("ticks.jsonl"), FileAccess.WRITE)
 	var direction := "right" if face > 0 else "left"
 	var reverse := "left" if face > 0 else "right"
-	var ticks := 270 if kind == ULT else (170 if kind == CHAIN else 132)
+	var ticks := 270 if kind == ULT else (195 if kind == CHAIN else 132)
 	var trace := []
 	var contacts := []
 	var stop := []
@@ -125,7 +125,7 @@ func play(kind: String, face: int, gap: float, wall: bool, fx: bool) -> Array:
 			button("down", t == 5)
 			button("super", t == 5)
 		elif kind == CHAIN:
-			button("attack", t >= 8 and t < 125 and t % 3 == 2)
+			button("attack", t >= 8 and t < 150 and t % 3 == 2)
 		else:
 			button(direction, t >= 8 and (t < 37 or (t >= 46 and t < 75)))
 			button(reverse, t >= 75 and t < 111)
@@ -154,7 +154,7 @@ func play(kind: String, face: int, gap: float, wall: bool, fx: bool) -> Array:
 				"hilt": points.get("hilt"), "tip": points.get("weapon_tip"), "root": points.get("root"),
 				"bursts": arena.plugins.vfx.stage12_bursts.map(func(b): return [b.kind, b.atlas, b.age, b.life, b.get("behind_fighters", false)])}))
 			if capture_mode == "isolate":
-				if t in ([16, 62, 118] if kind == CHAIN else [82, 110, 142, 179, 192, 205]):
+				if t in ([18, 72, 138] if kind == CHAIN else [82, 110, 142, 179, 192, 205]):
 					await isolate(folder, t, kind, target)
 			elif capture_mode != "trace":
 				await capture(folder.path_join("f_%05d.jpg" % t))
@@ -176,7 +176,9 @@ func play(kind: String, face: int, gap: float, wall: bool, fx: bool) -> Array:
 			check(wall or face * travel > 10.0, name + " preserves the launch direction")
 		elif gap == CLOSE_GAP:
 			var frames := contacts.map(func(hit): return hit[0])
-			check(frames == [16, 36, 45, 62, 70, 78, 95, 118, 143, 157], name + " preserves contact timing")
+			# Stage 16 adds 2/2/1/2/2/2 startup ticks and 4/5/4/5/5 between chain starts.
+			# Keep the same ten contacts, damage and pre-final-wave sampling boundary.
+			check(frames == [18, 42, 51, 72, 80, 88, 110, 138, 168, 182], name + " preserves contact timing")
 			check(is_equal_approx(contacts.reduce(func(total, hit): return total + hit[3], 0.0), 127.82),
 				name + " preserves aggregate damage")
 		print("CONTACTS ", name, " ", JSON.stringify(contacts))

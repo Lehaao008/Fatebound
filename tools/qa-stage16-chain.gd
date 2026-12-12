@@ -1,0 +1,90 @@
+extends SceneTree
+## Physical key mapping -> arena input -> actual battle events, never call act() to test a shortcut.
+var arena
+var failures := 0
+
+func _initialize():
+	call_deferred("run")
+
+func key(side: int, action: String, down: bool):
+	var event := InputEventKey.new()
+	event.keycode = arena.bindings[side][arena.KEYS.find(action)]
+	event.pressed = down
+	arena._input(event)
+
+func setup(side: int, form: int, meter: int):
+	arena.mode = 1
+	arena.training = false
+	arena.diagnostic_mode = false
+	arena.arcade_match = false
+	arena.chosen = [arena.ids.find("bnb"), arena.ids.find("fy")]
+	if side == 1:
+		arena.chosen.reverse()
+	arena.stage_index = 0
+	arena.stage_data = arena.stages[0]
+	arena.round_config = {"hp": 300, "time": 99, "boxes": false, "step": false, "wins": 2}
+	arena.source_rng.seed = 150151
+	arena.new_round()
+	for i in 2:
+		arena.fighters[i].x = 1550.0 + 65.0 * i
+		arena.fighters[i].face = 1 if i == 0 else -1
+	var actor = arena.fighters[side]
+	if form > 0:
+		actor.set_form_index(form)
+	actor.qi = float(meter)
+	return actor
+
+func run():
+	arena = load("res://main.tscn").instantiate()
+	root.add_child(arena)
+	arena.set_physics_process(false)
+	arena.input_bindings.restore_defaults("all")
+	for form in 2:
+		for gap in [65, 650]:
+			var f = setup(0, form, 0)
+			arena.fighters[1].x = f.x + gap
+			var renderer = arena.plugins.vfx
+			var seen := {}
+			var hits := []
+			var cracks := {}
+			var was := ""
+			var prev_key := ""
+			var prev_cell := 0
+			var rewinds := []
+			for t in 245:
+				key(0,"attack",t >= 8 and t < 155 and t % 3 == 2)
+				var hp: float = arena.fighters[1].hp
+				arena.core_step(1)
+				var pose: Dictionary = arena.actor_pose(f)
+				if hp > arena.fighters[1].hp:
+					hits.append(t)
+				if f.is_normal_slot(f.action):
+					if not seen.has(f.action):
+						seen[f.action] = [t, f.move.startup, f.move.frames, f.move.min_chain_commit_tick, 0, 0]
+					var rec: Array = seen[f.action]
+					var label := str(pose.get("key")) + ":" + str(pose.get("cell"))
+					if prev_key == str(pose.get("key")) and int(pose.get("cell",-1)) < prev_cell:
+						rewinds.append([t,prev_key,prev_cell,pose.cell])
+					prev_key = str(pose.get("key"))
+					prev_cell = int(pose.get("cell",-1))
+					if was != label:
+						rec[4] += 1
+					was = label
+					var trail: Dictionary = renderer.white_sword_trail_sample(f, {"actor_pose":arena.actor_pose,"pose_world_anchor":arena.pose_world_anchor})
+					if not trail.is_empty() and trail.alpha > 0.5:
+						rec[5] += 1
+				for b in renderer.stage12_bursts:
+					if b.get("ground_lines",true) and (renderer.ICE_SKILL_LOOKS.has(b.kind) or b.kind == "ice_impact"):
+						cracks[b.kind] = t
+			print("CHAIN ",[form,gap,seen,hits,cracks])
+			print("REWINDS ",rewinds)
+			if not rewinds.is_empty(): failures += 1
+			if gap == 65 and hits.size() != (11 if form == 0 else 6): failures += 1
+			for slot in seen:
+				var sample: Array = seen[slot]
+				if sample[4] < 11 or (form == 1 and sample[5] < 8):
+					failures += 1
+			if seen.size()!=6 or not cracks.is_empty() or (gap == 650 and not hits.is_empty()):
+				failures += 1
+	print("FAILURES ",failures)
+	quit(int(failures>0))
