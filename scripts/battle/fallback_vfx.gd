@@ -17,6 +17,7 @@ func draw_battle_effects(behind):
 	if arena.plugins.vfx==null:return
 	var helpers={"scr":arena.scr,"project":arena.scr,"projection_scale":arena.projection_scale(),
 		"zoom_factor":arena.zoom_factor,"pixel_atlases":arena.pixel_atlases,"tick":arena.tick,
+		"render_interp_alpha":arena.render_interp_alpha,
 		"suppress_dimming":arena.suppress_dimming,
 		"suppress_banner":arena.suppress_banner,
 		"theater_freeze_active":int(arena.theater_state.get("tier",0))>0,

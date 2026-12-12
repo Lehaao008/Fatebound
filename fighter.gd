@@ -801,7 +801,6 @@ func play(label: String):
 	walk_distance = 0.0
 	walk_sample_x = x
 	queued_normal_slot=""
-	if rhythm!=null:rhythm.reset(rhythm_id)
 	dash_remaining=0
 	dash_cross_direction=0
 	dash_arrival_face=0
@@ -820,7 +819,11 @@ func play(label: String):
 	move=moves.get(label,{})
 	elapsed=0
 	if uses_rhythm() and is_normal_slot(label) and not move.get("hit_frames",[]).is_empty():
+		# The controller validates the predecessor and starts a fresh buffer per segment.
+		# Clearing before this call loses the committed beat of every preceding strike.
 		rhythm.on_normal_start(rhythm_id,label,move,int(move.hit_frames[0]),get_normal_slots())
+	elif rhythm != null:
+		rhythm.reset(rhythm_id)
 	made_contact_at=-1
 	move_clean_contact=false
 	if counter_handler != null:

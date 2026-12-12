@@ -45,6 +45,7 @@ func run():
 			arena.fighters[1].x = f.x + gap
 			var renderer = arena.plugins.vfx
 			var seen := {}
+			var lengths := []
 			var hits := []
 			var cracks := {}
 			var was := ""
@@ -60,6 +61,7 @@ func run():
 					hits.append(t)
 				if f.is_normal_slot(f.action):
 					if not seen.has(f.action):
+						lengths.append(f.rhythm.get_beat_metrics(f.rhythm_id).chain_length)
 						seen[f.action] = [t, f.move.startup, f.move.frames, f.move.min_chain_commit_tick, 0, 0]
 					var rec: Array = seen[f.action]
 					var label := str(pose.get("key")) + ":" + str(pose.get("cell"))
@@ -77,7 +79,8 @@ func run():
 					if b.get("ground_lines",true) and (renderer.ICE_SKILL_LOOKS.has(b.kind) or b.kind == "ice_impact"):
 						cracks[b.kind] = t
 			print("CHAIN ",[form,gap,seen,hits,cracks])
-			print("REWINDS ",rewinds)
+			print("REWINDS ",rewinds," CHAIN_LENGTHS ",lengths)
+			if lengths != [1,2,3,4,5,6]: failures += 1
 			if not rewinds.is_empty(): failures += 1
 			if gap == 65 and hits.size() != (11 if form == 0 else 6): failures += 1
 			for slot in seen:

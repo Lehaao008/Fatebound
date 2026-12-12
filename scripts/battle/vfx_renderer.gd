@@ -355,6 +355,7 @@ var _shine_color := Color.WHITE
 var _serial := 0
 var _clock := 0
 var _last_tick := -2147483648
+var _render_fraction := 1.0
 var _current_tick := 0
 var _last_ghost_tick := -2147483648
 var _last_guard_impact_tick := -2147483648
@@ -1511,7 +1512,7 @@ func _draw_ice_cast_layers(canvas: CanvasItem, caster, front: bool) -> void:
 		var span := Vector2(float(layer.size[0]), float(layer.size[1]))
 		var alpha := float(layer.get("opacity", 1.0)) * (1.0 - smoothstep(
 			float(duration - int(layer.fade)), float(duration), float(age)))
-		var cell := float(age * frames.size()) / duration
+		var cell := _presentation_age(age) * frames.size() / duration
 		var position := _w(origin + offset)
 		if white_burial:
 			var wall := _ice_wall_side(origin.x, caster.left_edge, caster.right_edge, span.x * 0.5 + ICE_WALL_RANGE)
@@ -1639,7 +1640,7 @@ func white_sword_trail_sample(caster, helpers: Dictionary) -> Dictionary:
 	var frames := _frames(atlas)
 	if frames.is_empty():
 		return {}
-	var exact_cell := float(age * (frames.size() - 1)) / maxi(1, duration - 1)
+	var exact_cell := _presentation_age(age) * (frames.size() - 1) / maxi(1, duration - 1)
 	return {
 		"atlas": atlas, "cell": floori(exact_cell), "exact_cell": exact_cell,
 		"position": world_anchor.call(caster, sample, "weapon"),
@@ -2951,8 +2952,12 @@ func _draw_additive_vfx_frame(canvas: CanvasItem, id: String, cell: int, pos: Ve
 	tex.draw_rect(item, Rect2(-size * 0.5, size), false, tint)
 	RenderingServer.canvas_item_add_set_transform(item, Transform2D.IDENTITY)
 
+# Sample between the last two simulation ticks, never ahead of the hit clock.
+func _presentation_age(age: int) -> float:
+	return maxf(0.0, float(age) - 1.0 + _render_fraction)
+
 func _draw_swing(canvas: CanvasItem, w: Dictionary) -> void:
-	var a := int(w["age"])
+	var a := _presentation_age(int(w["age"]))
 	var life := maxi(1, int(w["life"]))
 	var t := clampf(float(a) / float(life), 0.0, 1.0)
 	var fade := 1.0 - smoothstep(0.54, 1.0, t)
@@ -4129,6 +4134,7 @@ func _ctx(canvas: CanvasItem, helpers: Dictionary) -> bool:
 	_mask_mode = _flag(helpers.get("mask", false), false)
 	_pix = maxf(2.0, roundf(2.0 * _s))
 	_current_tick = int(helpers.get("tick", _clock))
+	_render_fraction = clampf(float(helpers.get("render_interp_alpha", 1.0)), 0.0, 1.0)
 	var flist = helpers.get("fighters", null)
 	if flist is Array:
 		_fighters = flist
