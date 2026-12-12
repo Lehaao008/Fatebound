@@ -768,9 +768,9 @@ func stage5c_pose(f) -> Dictionary:
 			bridge_ticks=mini(LINK_BRIDGE_TICKS,first-1)
 			if f.elapsed<bridge_ticks:return stage5c_sample(link, 2 + f.elapsed)
 	var peak_cell: int = int(f.move.get("contact_cell", f.get_peak_cell(segment)))
-	if f.profile_id == "bnb2":
-		return white_form_sword_sample(f, id, seg_idx, normal_slots.size(), first, peak_cell, bridge_ticks)
-	if f.profile_id == "bnb" and arena.is_ranged_normal(f.move):
+	if f.move.has("blade_tip_reference_x"):
+		return blade_normal_sample(f, id, seg_idx, normal_slots.size(), first, peak_cell, bridge_ticks)
+	if arena.is_ranged_normal(f.move):
 		return ranged_normal_sample(f, id, first, peak_cell, chained)
 	if arena.freeze_ticks > 0 and f.normal_contact_age >= 0 and f.elapsed == f.normal_contact_age:
 		return stage5c_sample(id, peak_cell)
@@ -812,7 +812,7 @@ func ranged_normal_sample(f, id: String, first: int, peak: int, chained: bool) -
 	var recovery_start := 10.0 if last > first else float(peak)
 	return stage5c_sample(id, roundi(lerpf(recovery_start, 15.0, follow)))
 
-func white_form_sword_sample(f, id: String, index: int, count: int, contact: int, peak: int, bridge_ticks: int) -> Dictionary:
+func blade_normal_sample(f, id: String, index: int, count: int, contact: int, peak: int, bridge_ticks: int) -> Dictionary:
 	# Animate through the authored beat even when a continuation is queued.
 	# The simulation owns contact and cancel timing.
 	var age: int = f.elapsed

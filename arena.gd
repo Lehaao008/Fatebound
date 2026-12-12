@@ -1730,17 +1730,17 @@ func advance_theater():
 func melee_clash_box(f) -> Rect2:
 	if f.stun>0 or f.contact or f.impact_hold>0 or f.move.is_empty():return Rect2()
 	var slot=str(f.move.get("slot",""))
-	if slot not in MELEE_SLOTS or is_ranged_normal(f.move):return Rect2()
+	if not f.is_melee_slot(slot) or is_ranged_normal(f.move):return Rect2()
 	var hits: Array=f.move.get("hit_frames",[])
 	var near=hits.any(func(frame):return absi(int(frame)-f.elapsed-1)<=theater.CLASH_WINDOW)
 	if not near:return Rect2()
-	if slot in Fighter.NORMAL_SLOTS:return normal_reach_box(f,slot)
+	if f.is_normal_slot(slot):return normal_reach_box(f,slot)
 	var reach=float(f.move.get("reach",122.0))
 	var left=f.x+10.0 if f.face>0 else f.x-reach
 	return Rect2(left,f.y-98.0,reach-10.0,78.0)
 
 func melee_clash_active(f) -> bool:
-	if f.action in Fighter.NORMAL_SLOTS:return normal_box(f).has_area()
+	if f.is_normal_slot(f.action):return normal_box(f).has_area()
 	return f.move.get("hit_frames",[]).has(f.elapsed+1)
 
 func melee_clash_in_sync(a,b) -> bool:
@@ -1823,7 +1823,7 @@ func update_camera():
 
 func normal_box(f):
 	var slot=str(f.move.get("slot",""))
-	if slot not in Fighter.NORMAL_SLOTS or is_ranged_normal(f.move):return Rect2()
+	if not f.is_normal_slot(slot) or is_ranged_normal(f.move):return Rect2()
 	if f.move.get("hit_frames",[]).is_empty():return Rect2()
 	var step=int(f.move.hit_frames[0])
 	if f.elapsed+1<step or f.elapsed+1>=step+normal_active_length(f):return Rect2()
@@ -1835,18 +1835,20 @@ func normal_active_length(f) -> int:
 func normal_reach_box(f,slot):
 	var reach_scale: float = f.get_normal_reach_scale()
 	var height_scale: float = f.get_normal_height_scale()
-	var range_idx: int = clampi(int(slot.right(1)) - 1, 0, f.movement.normal_ranges.size() - 1)
+	var segment: int = f.get_normal_slots().find(slot)
+	if segment < 0:return Rect2()
+	var range_idx: int = mini(segment, f.movement.normal_ranges.size() - 1)
 	var base_reach: float = float(f.move.get("reach", f.movement.normal_ranges[range_idx]))
 	var reach: float = base_reach * reach_scale
 	if f.move.has("blade_tip_reference_x"):
-		var atlas := "E-%s-j%d" % [f.profile_id, range_idx + 1]
-		var peak := int(f.move.get("contact_cell", f.get_peak_cell(range_idx + 1)))
+		var atlas := "E-%s-j%d" % [f.profile_id, segment + 1]
+		var peak := int(f.move.get("contact_cell", f.get_peak_cell(segment + 1)))
 		var sample: Dictionary = pose.stage5c_sample(atlas, peak)
 		if sample.has("weapon"):
 			var extension: float = sample.weapon.x - float(f.move.blade_tip_reference_x)
 			reach += clampf(extension * float(sample.atlas_scale), 0.0, 18.0)
-	if f.movement.get("stage5c", false) and f.profile_id != "bnb2":
-		var contact_range: float = (Fighter.NORMAL_FIRST_CONTACT_RANGE if slot == "砍1" else Fighter.NORMAL_FOLLOW_CONTACT_RANGE) * reach_scale
+	if f.movement.get("stage5c", false) and not f.move.has("blade_tip_reference_x"):
+		var contact_range: float = (Fighter.NORMAL_FIRST_CONTACT_RANGE if segment == 0 else Fighter.NORMAL_FOLLOW_CONTACT_RANGE) * reach_scale
 		# The strike stops at the leading side of the target's torso, scaled by form normal_reach_scale.
 		reach = minf(reach, contact_range - 24.0)
 	var base_top: float = float(f.move.get("normal_top", -96.0))
@@ -1896,7 +1898,7 @@ func strike_hit(a,b,hit):
 	hit.audio_cast=a.cast_serial
 	hit.audio_segment="melee:%d"%a.elapsed
 	var slot: String = str(hit.get("slot", a.action))
-	if a.movement.get("stage5c", false) and slot in Fighter.MELEE_SLOTS:
+	if a.movement.get("stage5c", false) and a.is_melee_slot(slot):
 		var body_plane_x: float = clampf(b.x - float(a.face) * 14.0, minf(a.x, b.x), maxf(a.x, b.x))
 		hit.contact_point = Vector2(body_plane_x, b.y - 58.0)
 	elif not hit.has("contact_point"):
@@ -1929,7 +1931,9 @@ func resolve_strike(a,b):
 		spawn_ranged_normal(fighters.find(a), a, b)
 		return
 	var slot=str(a.move.get("slot",""))
-	if slot in Fighter.NORMAL_SLOTS:
+	var chain: Array = a.get_normal_slots()
+	var segment := chain.find(slot)
+	if segment >= 0:
 		var strike=normal_box(a)
 		var echo_ticks: Array = a.move.get("echo_hit_ticks", [])
 		var echo_hit: bool = a.elapsed + 1 in echo_ticks
@@ -1941,16 +1945,16 @@ func resolve_strike(a,b):
 		if (a.contact and not echo_hit) or not strike.has_area():return
 		var last_active: int = int(a.move.hit_frames[0])+normal_active_length(a)-1
 		var reach_scale: float = a.get_normal_reach_scale()
-		var contact_range: float = (Fighter.NORMAL_FIRST_CONTACT_RANGE if slot == "砍1" else Fighter.NORMAL_FOLLOW_CONTACT_RANGE) * reach_scale
-		var out_of_range: bool = a.movement.get("stage5c", false) and a.profile_id != "bnb2" and absf(b.x - a.x) > contact_range
+		var contact_range: float = (Fighter.NORMAL_FIRST_CONTACT_RANGE if segment == 0 else Fighter.NORMAL_FOLLOW_CONTACT_RANGE) * reach_scale
+		var out_of_range: bool = a.movement.get("stage5c", false) and not a.move.has("blade_tip_reference_x") and absf(b.x - a.x) > contact_range
 		if out_of_range or not strike.intersects(torso_box(b)):
 			if a.elapsed+1==last_active:stage4b_normal_contact(a,"whiff")
 			return
-		var final_slot="砍6" if a.movement.get("stage5c",false) else "砍5"
-		var finisher=slot==final_slot and a.normal_hits==(1<<(int(final_slot.right(1))-1))-1
-		var normal_seg_idx: int = a.get_normal_slots().find(slot)
+		var count := chain.size() if a.movement.get("stage5c",false) else mini(5,chain.size())
+		var final_slot: String = chain[count - 1]
+		var finisher: bool = slot == final_slot and a.normal_hits == (1 << segment) - 1
 		var hit={"power":a.move.damage * (0.55 if echo_hit else 1.0),"hitType":a.move.hitType,"slot":slot,"finisher":finisher,"hurtType":int(finisher),
-			"hit_index":normal_seg_idx,"contact_point":strike.intersection(torso_box(b)).get_center(),"combo_peak":slot==final_slot}
+			"hit_index":segment,"contact_point":strike.intersection(torso_box(b)).get_center(),"combo_peak":slot==final_slot}
 		if a.movement.get("stage5c", false):
 			hit["move_id"] = str(a.move.get("move_id", ""))
 			hit["knockback"] = a.move.get("knockback", null)
@@ -1962,7 +1966,7 @@ func resolve_strike(a,b):
 			if parried:a.contact=true
 			elif b.clean_hit:
 				write_log("normal slot=%s pose=%s attacker=%s target=%s atk=%s hurt=%s"%[slot,fighter_pose(a),Vector2(a.x,a.y),Vector2(b.x,b.y),strike,torso_box(b)])
-				a.normal_hits|=1<<(int(slot.right(1))-1)
+				a.normal_hits |= 1 << segment
 				if finisher:write_log("combo%s knockdown=true hurtType=1"%final_slot.right(1))
 		elif a.elapsed+1==last_active:
 			stage4b_normal_contact(a,"whiff")
@@ -2134,7 +2138,7 @@ func effects(side):
 						add_front("vfx_common",4,2,a.x,a.y-45,Vector2(130,70),10,a.face)
 					continue
 				var budget=int(e[2].get("vfx_budget",0))
-				if budget>0 and slot not in MELEE_SLOTS:
+				if budget>0 and not a.is_melee_slot(slot):
 					cinematic={"move":e[2],"side":side,"age":0,"cast":a.cast_serial}
 					active_casts[side]=cinematic
 					impact_audio.play_effect(e[2].sfx[0])
@@ -2274,12 +2278,12 @@ func effects(side):
 					contact["keep_ice_body"] = true
 				var response=plugins.hit_response(tier,e[1]=="防御",e[1] in ["逆流","九龙","护印"],contact,stage3b.feedback)
 				var stage5c: bool = a.movement.get("stage5c",false)
-				var normal_index: int = Fighter.NORMAL_SLOTS.find(str(contact.get("slot",""))) if stage5c else -1
+				var normal_index: int = attacker_f.get_normal_slots().find(str(contact.get("slot",""))) if stage5c else -1
 				var normal_clean: bool = normal_index>=0 and e[1]==""
 				if e[1] == "" and contact.has("hitstop"):
 					response.freeze_ticks = int(contact.hitstop)
 				if normal_clean:
-					response.hit_shake_target=maxi(int(response.hit_shake_target),[5,6,7,8,9,11][normal_index])
+					response.hit_shake_target=maxi(int(response.hit_shake_target),[5,6,7,8,9,11][mini(normal_index,5)])
 				freeze_ticks=maxi(freeze_ticks,response.freeze_ticks)
 				shake=maxf(shake,response.shake)
 				if camera_rig != null and camera_rig.has_method("trigger_impact"):
@@ -2494,7 +2498,7 @@ func spawn_ranged_normal(side: int, a, b) -> void:
 		"hit_index": a.get_normal_slots().find(slot), "frost_stacks": int(move.get("frost_stacks", 0)),
 		"freeze_ticks": int(move.get("freeze_ticks", 0)),
 	}
-	if slot in Fighter.NORMAL_SLOTS and move.has("attack_qi_scale"):
+	if a.is_normal_slot(slot) and move.has("attack_qi_scale"):
 		hit["attack_qi_scale"] = float(move.attack_qi_scale)
 	var kind: String = str(move.get("effect_kind", ""))
 	var atlas: String = str(move.get("effect_atlas", ""))
@@ -2503,7 +2507,7 @@ func spawn_ranged_normal(side: int, a, b) -> void:
 		"effect_kind": kind, "cast_face": direction, "max_hits": 1,
 		"travel_limit": reach, "cast_x": a.x,
 	}
-	if a.profile_id == "bnb" and a.is_normal_slot(slot):
+	if a.is_normal_slot(slot):
 		extra["target_range"] = float(move.get("max_lock_range", reach))
 	var gap: float = (b.x - a.x) * direction
 	if point_blank:
