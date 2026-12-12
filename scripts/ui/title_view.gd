@@ -80,5 +80,7 @@ func draw(canvas: CanvasItem, arena, router) -> void:
 		P.draw_pixel_text(canvas, font, Vector2(hx, 583.0), pair[1], HORIZONTAL_ALIGNMENT_LEFT, 80.0, T.FONT_SMALL, T.TEXT_SECONDARY)
 		hx += ceilf(font.get_string_size(pair[1], HORIZONTAL_ALIGNMENT_LEFT, -1, T.FONT_SMALL).x) + 18.0
 
-	P.draw_pixel_text(canvas, mono, Vector2(616.0, 583.0), "STAGE 11 · 飞阁仙台", HORIZONTAL_ALIGNMENT_RIGHT, 156.0, T.FONT_SMALL, T.TEXT_MUTED)
+	# 底部右侧暗金玄玉像素版本徽标（Fatebound Alpha0.2）
+	var version_badge := Rect2(604.0, 567.0, 168.0, 22.0)
+	P.draw_badge_chip(canvas, mono, version_badge, "Fatebound Alpha0.2", T.with_alpha(T.BG_ELEVATED, 0.92), T.HAIRLINE_GOLD, T.ACCENT_GOLD_BRIGHT, T.FONT_SMALL)
 	canvas.draw_set_transform(Vector2.ZERO)

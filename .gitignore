@@ -1,4 +1,4 @@
-﻿.godot/
+.godot/
 __pycache__/
 *.tmp
 *.bak
@@ -16,5 +16,10 @@ handoff/**/*.mp4
 /build/Stage13-Windows/
 /build/Windows/
 /build/stage12-*
+dist/
+release/
+*.exe
+*.pck
+*.zip
 !assets/**/*.png
 !art/**/*.png

@@ -8,6 +8,7 @@
 
 *「早岁已知世事艰，仍许飞鸿荡云间。」*
 
+![Version](https://img.shields.io/badge/Release-Alpha0.2%20(0.2.0--alpha)-D8A94B?style=flat)
 ![Engine](https://img.shields.io/badge/Godot-4.7.2%20(gl__compatibility)-478cbf?logo=godot-engine&logoColor=white)
 ![Simulation](https://img.shields.io/badge/Simulation-60Hz%20Fixed%20Frame-crimson)
 ![License](https://img.shields.io/badge/Code%20License-GPL--3.0-blue)
@@ -16,60 +17,89 @@
 
 ---
 
-## 游戏简介
+## 版本状态：`Fatebound Alpha0.2`（`v0.2.0-alpha`）
 
-**《宿命决战 · 王庭之役》（Fatebound）** 是一款致敬经典 BVN（死神 VS 火影）手感的 2D 横版像素格斗游戏。游戏还原了《蛊真人》中的两位核心宿命强者——**古月方源** 与 **龙公** 的多形态巅峰对决，并围绕 **60Hz 固定帧模拟** 打造了完整的目押/节奏连段、弹反、拼刀、破防、暗屏杀招演武与 3200px 无缝滚动战场。
+Fatebound Alpha0.2 基于 Stage 15 R2，提供 Windows x64 免安装包。新增白凝冰双形态，重绘普攻、移动与白相奥义，调整方向技、援护和贴墙特效。
 
-### 当前可玩内容与核心特色
-
-- **双雄五形态切换作战**
-  - **方源（`fy` → `fy2`）**：黑发魔尊形态（月刃血弧、定仙游、万我第一式·大手印、逆流河水弹反）与白发尊者二阶段（五指拳心剑、剑浪三叠、魂印斩）。
-  - **龙公（`lg` → `lg2` → `lg3`）**：天庭镇守形态（撼世龙锤、龙啸波、气盖山河）、龙人变身形态（龙门崩界）与最终 **三气归来** 形态（白金雷霆九击终焉）。
-- **硬核 BVN 格斗系统**
-  - **固定节拍 6 段普攻连段**：预输入缓冲与固定出招节拍解耦，告别无脑乱按加速，每段普攻拥有独立起手、顿帧与收招过渡。
-  - **暗屏绝杀演武（`BlackBackView`）**：100 气超必杀 `28 tick` 战术定格、300 气终极大招 `46 tick` 全屏斜切 + 专属特写立绘横幅，配合三段式慢放 `512×512` 像素巨型特效。
-  - **攻防博弈机制**：支持 **拼刀 / 对波震荡（Clash）**、**护盾破防（Guard-Crush）**、**版边弹墙追击（Wall-Bounce）**、**480px 长距瞬步 & 100 气受击替身**，以及纯程序化分层打击音效合成。
-  - **双大像素舞台**：`王庭 · 宿命高台` 与 `天庭 · 云海神殿` 均支持 3200px 宽幅无缝卷轴与 1:1 地面像素锁定。
-- **游戏模式**
-  - **人机对决**（含 Easy / Normal / Hard 三档 AI）
-  - **同屏双人本地对战**
-  - **训练模式**（无限气/回血、假人状态切换、逐帧步进）
+> 详细更新日志与 Release 校验信息请参阅：[CHANGELOG.md](CHANGELOG.md) 与 [Fatebound Alpha0.2 发布说明](docs/releases/Fatebound-Alpha0.2.md)。
 
 ---
 
-## 操作按键（默认键位，可在游戏内「设置与改键」自定义）
+## 核心特性
 
-| 动作 | 1P（左半区） | 2P（小键盘） |
-| --- | :---: | :---: |
-| 移动 / 蹲防 | `W` `A` `S` `D` | `↑` `←` `↓` `→` |
-| 普攻（6 段连击 / 方向派生） | `J` | 小键盘 `1` |
-| 跳跃 / 二段跳 | `K` | 小键盘 `2` |
-| 瞬步（`L` 长距突进 / `S+L` 绕背 / 受击替身） | `L` | 小键盘 `3` |
-| 远程 / 弹反（`U` / `SU` / `WU`） | `U` | 小键盘 `4` |
-| 必杀 / 超必杀（`I` / `WI` / `SI`） | `I` | 小键盘 `5` |
-| 召唤助攻 | `O` | 小键盘 `6` |
+### 1. 三名角色七种形态、三阶觉醒与爽快回气经济
+- **古月方源（`fy` 玄袍本尊 → `fy2` 春秋蝉）**：魔道逆流攒水与春秋蝉复生反杀；涵盖月刃血弧、定仙游、万我第一式·大手印、逆流河水弹反，以及二阶段五指拳心剑、四层流体「剑浪三叠」、魂印斩。
+- **天庭龙公（`lg` 紫鬃龙威 → `lg2` 龙御上宾 → `lg3` 三气归来）**：霸体压制与三气决死；二阶与三阶普攻射程呈 **`1.0x → 1.26x → 1.48x`**、伤害呈 **`1.0x → 1.18x → 1.42x`** 阶梯跃升，涵盖撼世龙锤、龙啸波、气盖山河、龙门崩界与白金雷霆终焉技。
+- **白凝冰（bnb → bnb2 白相）**：一阶冰系连击，二阶长剑与四段冰狱奥义。首局零气，跨局保留 65% 气量。
+- **援护**：白凝冰、黑楼兰、秦百胜等。
+- **双宽幅像素舞台**：**王庭福地 · 真阳楼** 与 **天庭 · 宿命战场**（均支持宽幅无缝卷轴与 1:1 地面像素锁定，另含随机战场）。
 
-> 公共热键：`Esc` 暂停/返回 · `F11` 全屏切换 · `F2`（训练模式）逐帧步进 · `F5` / `F7` 训练假人控制
+### 2. 硬核 60Hz 确定性格斗内核、`S` 键真格挡与五通道重打击感
+- **`S` / `↓` 真格挡与破防体系**：按住下方向键触发正统防线，面对近战必杀、300 气超必杀与「剑浪三叠」等飞行道具均实现 **零穿透、零掉血**，同步绽放玄玉金罡护盾受击碎晶特效；配合 **`180` 点护体格挡值**、十晶格破防槽与 **`42t` 破防硬直**机制形成真实压制博弈。
+- **60fps 刀罡特效与流体「剑浪三叠」**：全形态普攻解封双层 `BLEND_MODE_ADD` 刀罡轨迹，重铸四层流体拖尾「剑浪三叠」与 60fps 亚像素位移插值，动作与波浪衔接丝滑锐利。
+- **五通道重打击感与厚重低频音效**：非对称顿帧（攻守分离 Hitstop）、地震级竖向震屏与镜头脉冲踢脚（Camera Kick）、受击白闪/金罡着色器 Uniform 联动、高频碎晶粒子与重构后的低频拳肉/金铁合成打击音。
+- **固定节拍 6 段普攻连段与暗屏绝杀演武（`BlackBackView`）**：预输入缓冲与固定出招节拍解耦；100 气超必杀战术定格与 300 气终极大招全屏斜切 + 专属特写立绘横幅，搭配 `512×512` 像素巨型特效。
+- **黄金确定性锁（Golden Determinism Lock）**：12 组标准对局（G1–G12）逐帧 SHA-256 链式校验 + 3×12 极端镜头与展示层扰动隔离验证，确保画面/UI 改动零污染战斗模拟。
+
+### 3. 像素仙侠双字体、整像素暗金玄玉 UI 与四标签设置中心
+- **开源双字体与整像素石刻重铸**：内嵌 **`Fusion Pixel 12px`**（关闭抗锯齿与亚像素定位，800×600 与 1600×1200 下刀锋锐利）与 **`MaShanZheng`** 仙侠书法字体；全面重铸为 2px 整像素阶梯切角、烘焙暗金回纹角花、古铜铆钉、朱砂篆印与 7px 十晶格护体格挡槽（覆盖标题页、选人页、战斗 HUD、暂停招式表、结算页与演武抽屉）。
+- **四标签设置中心**（`SettingsStore` 双文件 Schema v8 持久化 + 坏档自动备份自愈）：
+  1. `01 操控与手柄`：1P/2P 10 槽位键盘 + 手柄按键/摇杆轴双设备改键、0.35 摇杆死区、跨玩家冲突告警、同玩家键位互换、多步 Undo 撤销栈与一键恢复默认。
+  2. `02 画面与窗口`：4 档分辨率预设（`800×600` / `1280×960` / `1600×1200` / `1920×1080`）、窗口化 / 无边框全屏 / 独占全屏、2× 整数像素锐利缩放、VSync 与场景动态粒子开关，全局支持 `Alt+Enter` 秒切全屏。
+  3. `03 音律混音`：Master / BGM / SFX / Voice 四轨独立调节、实时节流试听与一键静音。
+  4. `04 对局与演武`：回合血量/时长/胜局、6 档 AI 难度及演武场规则配置。
+
+### 4. 演武训练场（Training Arena）
+- 可折叠演武工具抽屉（`F8`）：即时满血满气、5+1 档假人行为（静止 / 防御 / 低波 / 反击 / 自动防御 / 实战 AI）、判定框与攻防帧差徽标（`+F / 0F / -F`）、四档一键重摆距离（92 贴身 / 160 中距 / 320 远距 / 650 全屏）、单帧步进（`F2` + `.`）与形态实时热切（`F3`）。
+
+### 5. 通用数据驱动角色引擎（`FighterManifest`）
+- 角色形态链、普攻段数与射程倍率、专属量表、反制处理器、阶段切换与 AI 战术均由 `data/fighters/<id>/manifest.json` 与无状态处理器完全驱动（彻底清零硬编码角色 ID 回退表），支持**零修改核心战斗代码**接入全新第三角色原型（已通过 `tools/qa-stage8-manifest-extensibility.gd` 自动化实证）。
 
 ---
 
-## 快速运行与打包
+## 操作键位与手柄说明
 
-### 1. 直接试玩（Windows 用户）
-- 若你已下载 [Releases](../../releases) 中的 Windows 发行压缩包，解压后直接双击 **`FateCourtDuel.exe`** 即可游玩。
-- 若你是本地开发者，直接用 **Godot 4.7.2**（`gl_compatibility` 渲染后端）打开根目录 `project.godot` 并按 `F5` 运行。
+默认键位可在游戏内 **「天工设置改键」** 自由自定义（支持键盘与 XInput/标准手柄同时使用）：
 
-### 2. 命令行运行与导出 Windows 包
+| 动作 | 1P 键盘（左区） | 2P 键盘（小键盘） | 手柄默认（1P=设备0 / 2P=设备1） |
+| --- | :---: | :---: | :---: |
+| 移动 / 蹲防 | `W` `A` `S` `D` | `↑` `←` `↓` `→` | 左摇杆（死区 `0.35`） |
+| 普攻（6 段连击 / 方向派生） | `J` | `Num1` | `X` |
+| 跳跃 / 二段跳 | `K` | `Num2` | `A` |
+| 瞬步（突进 / `↓+瞬步` 绕背 / 受击替身） | `L` | `Num3` | `B` |
+| 远程 / 弹反（`U` / `↓+U` / `↑+U`） | `U` | `Num4` | `Y` |
+| 必杀 / 超必杀（`I` / `↑+I` / `↓+I`） | `I` | `Num5` | `RB` |
+| 召唤助攻 | `O` | `Num6` | `LB` |
+
+### 系统与演武场快捷键
+- **全局热键**：`Esc` 暂停 / 返回 · `Alt+Enter`（及非训练模式下的 `F11`）切换全屏 / 窗口 · `Q` / `E` 在设置与暂停界面切换标签页
+- **演武场热键**：`F2` 开关单帧步进（开启后按 `.` 逐帧推进）· `F3` 切换形态 · `F4` 重置对局 · `F5` 空中跳跃次数 · `F6` 气量预设 · `F7` 假人 5+1 档行为 · `F8` 展开/收起演武面板 · `F9` 判定框开关 · `F10` 镜头预设 · `F11` 四档距离重摆 · `F12` 切换 1P/2P 操控侧
+
+---
+
+## 下载与运行（`Fatebound Alpha0.2`）
+
+### 方式一：直接下载 GitHub Release（Windows x64 推荐）
+1. 前往本仓库 [Releases](https://github.com/Lehaao008/Fatebound/releases) 页面，下载 **`Fatebound Alpha0.2`**（标签 `v0.2.0-alpha`）附件中的 **`Fatebound-Alpha0.2-win64.zip`**（可选同时下载 `SHA256SUMS.txt` 校验文件完整性）。
+2. **完整解压**压缩包到本地任意目录（请勿在压缩软件预览窗口内直接双击运行）。
+3. 确认解压目录内同时存在主文件名一致的 **`Fatebound.exe`** 与 **`Fatebound.pck`**，双击 **`Fatebound.exe`** 即可启动游戏。
+4. 配置文件默认保存在 `%APPDATA%\FateCourtDuel\`（`settings.cfg` 与 `keys.cfg`）。
+
+### 方式二：从源码运行与本地打包
+环境要求：**Godot 4.7.2**（`gl_compatibility` 渲染后端）及同版本 Windows x86_64 Release 导出模板、Python 3（用于自动化校验与打包）。
+
 ```powershell
-# 设置本机 Godot 4.7.2 与导出模板路径
+# 1. 设置本机 Godot 4.7.2 与导出模板路径
 $env:GODOT = "D:/path/to/Godot_v4.7.2-stable_win64_console.exe"
 $env:GODOT_TEMPLATE = "D:/path/to/windows_release_x86_64.exe"
 
-# 直接启动游戏
+# 2. 直接从源码启动游戏
 & $env:GODOT --path .
 
-# 导入资源并导出 Windows 发行包
-& ./build.ps1
+# 3. 使用标准发版脚本生成 dist/Fatebound-Alpha0.2/ 可分发压缩包与 SHA256SUMS.txt
+powershell -ExecutionPolicy Bypass -File ./tools/package_release.ps1
+
+# （兼容旧工作流：也可使用 ./build.ps1 执行传统导出与发行包回归）
 ```
 
 ---
@@ -78,26 +108,34 @@ $env:GODOT_TEMPLATE = "D:/path/to/windows_release_x86_64.exe"
 
 | 路径 | 说明 |
 | --- | --- |
-| `main.tscn` / `arena.gd` | 主场景与核心对局循环、菜单、HUD 与输入调度 |
-| `fighter.gd` | 角色状态机、招式推进、判定与受击逻辑 |
-| `scripts/battle/` | 战斗子模块：`camera_rig.gd`（镜头）、`combat_theater.gd`（暗屏/拼刀）、`locomotion_controller.gd`（移动）、`pose_resolver.gd`（姿态与缩放）、`vfx_renderer.gd`（特效）、`fighter_ai.gd`（AI）、`combat_sfx_synth.gd`（音效合成） |
-| `data/` | 招式表、五形态角色配置、关卡参数、缩放标定与逐帧锚点（`data/landmarks/`） |
+| `main.tscn` / `arena.gd` | 主场景与核心 60Hz 对局循环、资源装载与输入调度 |
+| `fighter.gd` | 通用角色状态机、招式推进、判定与受击逻辑 |
+| `scripts/fighter_manifest/` | `FighterManifest` / `FighterRegistry` 及无状态阶段、反制、AI 处理器 |
+| `scripts/settings/` | `SettingsStore`（Schema v8）、`DisplayController`、`AudioSettings`、`InputBindings`、`TrainingSettings` |
+| `scripts/ui/` | 「暗金玄玉」模块化 UI 视图层（`title_view` / `select_view` / `hud_view` / `settings_modal` / `training_drawer` / `pause_movelist_view` / `result_view`） |
+| `scripts/battle/` | 战斗子模块：`camera_rig`、`combat_theater`、`locomotion_controller`、`pose_resolver`、`vfx_renderer`、`fighter_ai`、`combat_sfx_synth` |
+| `data/` | 角色 `FighterManifest`（`data/fighters/`）、招式表、关卡参数、缩放标定与逐帧锚点（`data/landmarks/`） |
+| `assets/fonts/` | 开源像素/书法双字体（`Fusion Pixel 12px` 与 `MaShanZheng`）及 OFL 许可 |
 | `assets/sprites/enhanced/` | 角色高精像素动作图集（`256×256`）与巨型技能特效图集（`512×512`） |
-| `shaders/` | 像素发光（`bvn_vfx_glow.gdshader`）与超必杀暗屏斜切着色器 |
-| `tools/` | 确定性标准对局校验（`qa-golden-match.gd`）、动态动作体检（`qa-locomotion.gd`）与自动化门禁工具 |
-| `docs/` | 数值平衡表及《外部角色接入 SDK 标准手册》 |
+| `shaders/` | 角色受击/气场（`bvn_fighter_aura.gdshader`）、像素发光（`bvn_vfx_glow.gdshader`）与暗金玄玉 UI 着色器 |
+| `tools/` | 发版打包脚本（`package_release.ps1`）、黄金确定性审计（`audit-stage8-golden.py`）、设置/扩展性/反偷工门禁套件 |
+| `docs/` | Release Notes（`docs/releases/`）、数值帧表及《外部角色接入 SDK 标准手册》 |
 
 ---
 
-## 工程化与质量门禁
+## 质量与零回归门禁
 
-- **确定性回归**：通过 `tools/qa-golden-match.gd` 驱动 6 组固定输入标准对局（4,800 ticks），逐帧比对状态 SHA-256 哈希，确保任何显示层优化不会破坏格斗手感与判定。
-- **动态动作测量**：通过 `tools/qa-locomotion.gd` + `tools/metrics-report.py` 量化检测身高一致性、动作切换跳变、跑步根点抖动与镜头稳定性。
-- **当前开发路线（Stage 6）**：正在持续推进角色缩放统一、大步幅真像素跑步循环、镜头死区/像素对齐优化，以及 `arena.gd` 模块化拆分与 16:9 高清界面升级。
+每次发版均需通过全套自动化验收门禁：
+- **Stage 9 七大痛点反敷衍全量硬门禁**：`godot --headless --path . --script tools/qa-stage9-overhaul.gd -- --strict-all`（覆盖双字体加载、`S` 键零穿透零掉血真格挡与破防、龙公二/三阶射程伤害阶梯、回气经济、五通道重打击感与低频音效）
+- **黄金确定性锁**：`python tools/audit-stage8-golden.py`（12/12 标准对局逐帧 SHA-256 零漂移 + 3×12 极端镜头扰动隔离 `CAMERA_ISOLATION_PASS`）
+- **设置子系统单元测试**：`godot --headless --path . --script tools/qa-stage8-settings.gd`（195 项断言覆盖双文件持久化、默认 `1P = J (74)` 防污染校验、坏档自愈、边界裁剪、双设备改键、四轨混音与训练场模型）
+- **通用角色引擎扩展性实证**：`godot --headless --path . --script tools/qa-stage8-manifest-extensibility.gd`（零改核心代码加载第三原型角色完整验证）
+- **反偷工与美术/帧表总检**：`python tools/audit-stage5d-anti-slop.py --require-pck`（15/15 门禁 0 告警）
+- **Stage 4 / Stage 5C 核心与比例回归**：`tools/qa-stage4.gd`、`tools/qa-stage5c.gd`、`tools/qa-stage5c-scale.gd`
 
 ---
 
-## 许可与声明
+## 许可与致谢
 
-- **代码与自研数据**：遵循 `LICENSE-BVN.txt`（**GPL-3.0**）开源。
-- **同人及素材声明**：本作基于小说《蛊真人》世界观进行非商业同人二次创作，部分致敬参考与美术/音频素材版权归各自原作者所有，仅供学习交流与非商业展示，严禁用于任何商业用途。
+- **代码与自研数据**：遵循 [LICENSE-BVN.txt](LICENSE-BVN.txt)（**GPL-3.0**）开源。
+- **同人及素材声明**：本作基于小说《蛊真人》世界观进行非商业同人二次创作，致敬经典 BVN（死神 VS 火影）横版像素格斗手感。部分致敬参考与美术/音频素材版权归各自原作者所有，仅供学习交流与非商业展示，严禁用于任何商业用途。
