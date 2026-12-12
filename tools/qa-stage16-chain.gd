@@ -52,6 +52,8 @@ func run():
 			var prev_key := ""
 			var prev_cell := 0
 			var rewinds := []
+			var previous_hilt := Vector2.INF
+			var saw_bridge := false
 			for t in 245:
 				key(0,"attack",t >= 8 and t < 155 and t % 3 == 2)
 				var hp: float = arena.fighters[1].hp
@@ -66,6 +68,18 @@ func run():
 					if not seen.has(f.action):
 						lengths.append(f.rhythm.get_beat_metrics(f.rhythm_id).chain_length)
 						seen[f.action] = [t, f.move.startup, f.move.frames, f.move.min_chain_commit_tick, 0, 0]
+					# Compare the last recovery samples against the bridge actually played,
+					# not unused atlas cells. The old 09→10 and 15→link02 jumps exceeded 37 px.
+					var sheet := str(pose.get("key", "")).get_file()
+					var cell := int(pose.get("cell", -1))
+					if form == 1 and ((sheet == "E-bnb2-j4" and cell >= 9) or sheet == "E-bnb2-link45"):
+						var xy: Array = arena.stage5c_loaded[sheet][cell].hilt
+						var current_hilt := Vector2(xy[0], xy[1])
+						if previous_hilt.is_finite() and current_hilt.distance_to(previous_hilt) > 21.0:
+							failures += 1
+							print("J4 recovery jump at ", t)
+						previous_hilt = current_hilt
+						saw_bridge = saw_bridge or sheet == "E-bnb2-link45"
 					var rec: Array = seen[f.action]
 					var label := str(pose.get("key")) + ":" + str(pose.get("cell"))
 					if prev_key == str(pose.get("key")) and int(pose.get("cell",-1)) < prev_cell:
@@ -83,6 +97,7 @@ func run():
 						cracks[b.kind] = t
 			print("CHAIN ",[form,gap,seen,hits,cracks])
 			print("REWINDS ",rewinds," CHAIN_LENGTHS ",lengths)
+			if form == 1 and not saw_bridge: failures += 1
 			if lengths != [1,2,3,4,5,6]: failures += 1
 			if not rewinds.is_empty(): failures += 1
 			if gap == 65 and hits.size() != (11 if form == 0 else 6): failures += 1
