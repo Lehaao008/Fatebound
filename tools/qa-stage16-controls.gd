@@ -181,5 +181,18 @@ func run() -> void:
 			break
 	expect(cancelled == "招1", "T8 cancel into skill", "action=%s" % cancelled)
 
+	# A Windows navigation alias is not a separate press of the cursor key.
+	for pair_codes in [[KEY_DOWN, KEY_KP_2, "jump"], [KEY_LEFT, KEY_KP_4, "skill"], [KEY_RIGHT, KEY_KP_6, "assist"], [KEY_DOWN, KEY_DOWN, "down"]]:
+		var held := [{}, {}]
+		var taps := [{}, {}]
+		var event := InputEventKey.new()
+		event.keycode = pair_codes[0]
+		event.physical_keycode = pair_codes[1]
+		for state in [true, false]:
+			event.pressed = state
+			var output: Dictionary = arena.input_bindings.evaluate_event(event, held, taps)
+			expect(output.events.size() == 1 and output.events[0].action == pair_codes[2] and held[1].get(pair_codes[2]) == state,
+				"Keypad/cursor " + str(pair_codes), str(output.events))
+
 	print("STAGE16_PATCH_VERIFY failures=%d" % failures)
 	quit(1 if failures > 0 else 0)

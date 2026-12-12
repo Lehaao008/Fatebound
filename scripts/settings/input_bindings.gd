@@ -405,6 +405,15 @@ func reset_axis_states() -> void:
 	_axis_active_state = [{}, {}]
 
 
+# Windows can send navigation keycodes for numeric keypad scan codes.
+# Prefer a configured keypad binding only for its matching navigation alias.
+const KEYPAD_NAVIGATION := {
+	KEY_KP_1: KEY_END, KEY_KP_2: KEY_DOWN, KEY_KP_3: KEY_PAGEDOWN,
+	KEY_KP_4: KEY_LEFT, KEY_KP_5: KEY_CLEAR, KEY_KP_6: KEY_RIGHT,
+	KEY_KP_7: KEY_HOME, KEY_KP_8: KEY_UP, KEY_KP_9: KEY_PAGEUP,
+	KEY_KP_0: KEY_INSERT, KEY_KP_PERIOD: KEY_DELETE,
+}
+
 func evaluate_event(event: InputEvent, held: Array, taps: Array) -> Dictionary:
 	var matched: Array[Dictionary] = []
 	if event is InputEventKey:
@@ -412,10 +421,11 @@ func evaluate_event(event: InputEvent, held: Array, taps: Array) -> Dictionary:
 		if key_ev.echo:
 			return {"matched": false, "events": matched}
 		var code := key_ev.keycode
-		# Some keypad events carry only a physical code. Never steal a mapped key or top-row alias.
-		if key_ev.physical_keycode in [KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_KP_6] and code not in [KEY_1, KEY_2]:
-			if not keyboard_bindings.any(func(keys): return keys.has(code)):
-				code = key_ev.physical_keycode
+		var physical := key_ev.physical_keycode
+		if code != physical and KEYPAD_NAVIGATION.has(physical) and code not in [KEY_1, KEY_2]:
+			var alias: bool = code == KEYPAD_NAVIGATION[physical]
+			if (alias or not keyboard_bindings.any(func(keys): return keys.has(code))) and keyboard_bindings.any(func(keys): return keys.has(physical)):
+				code = physical
 		# Main-row 1/2 alias P2's default keypad controls when they are unbound.
 		if code in [KEY_1, KEY_2] and not keyboard_bindings.any(func(keys): return keys.has(code)):
 			code = KEY_KP_1 if code == KEY_1 else KEY_KP_2
