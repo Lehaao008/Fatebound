@@ -1261,6 +1261,7 @@ func _draw_hit_shine(canvas: CanvasItem, behind: bool) -> void:
 	if behind == _shine_behind_fighters and _shine_alpha > 0.005 and not _no_dim and not _mask_mode:
 		canvas.draw_rect(_viewport, Color(_shine_color.r, _shine_color.g, _shine_color.b, _shine_alpha))
 
+const ICE_COFFIN_BASE := 482.0 / 512.0 - 0.5  # Authored foot row relative to the effect center.
 const ICE_HIT_ATLAS := "E-vfx-bnb-hit-shatter"
 const ICE_SLASH_ATLAS := "E-vfx-bnb2-slash-waves"
 const ICE_SHARD_ATLAS := "E-vfx-bnb-ranged-j12-shards"
@@ -1399,7 +1400,8 @@ func _draw_frost_prison(canvas: CanvasItem, fighter, feet: Vector2, behind: bool
 	var coffin := "stage5c/" + str(prison.get("atlas", "E-vfx-bnb-ice-coffin"))
 	feet = _ice_wall_center(feet, 245.0 * _s, ice_wall, canvas.get_viewport_rect())
 	if _atlases.has(coffin):
-		_draw_vfx_frame(canvas, coffin, 7 + posmod(int(_current_tick / 4), 2), feet - Vector2(0, 88) * _s,
+		var baseline := 245.0 * ICE_COFFIN_BASE if coffin == "stage5c/E-vfx-bnb-ice-coffin" else 88.0
+		_draw_vfx_frame(canvas, coffin, 7 + posmod(int(_current_tick / 4), 2), feet - Vector2(0, baseline) * _s,
 			Vector2(245, 245) * _s, 1, 0, Color(1, 1, 1, 0.72))
 	else:
 		_draw_ice_coffin(canvas, feet, 1.0)
@@ -1705,6 +1707,8 @@ func _draw_stage12_burst(canvas: CanvasItem, burst: Dictionary) -> void:
 			offset = Vector2(106.0, -size.y * 0.32)
 			if kind in ["freeze", "blue_coffin", "frost"]:
 				offset.x = 0.0
+			if kind == "freeze" and sheet == "stage5c/E-vfx-bnb-ice-coffin":
+				offset.y = -size.y * ICE_COFFIN_BASE
 		var center := feet + Vector2(offset.x * face, offset.y) * _s
 		center = _ice_wall_center(center, size.x * _s, int(burst.get("ice_wall_side", 0)), canvas.get_viewport_rect())
 		_draw_vfx_frame(canvas, sheet, mini(frames.size() - 1, int(t * frames.size())), center, size * _s, face, 0.0, Color(1, 1, 1, alpha))
