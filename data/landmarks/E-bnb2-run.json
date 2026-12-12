@@ -1,7 +1,7 @@
 {
   "cell": 256,
   "frames": 16,
-  "sha256": "e01cc65af4dfc5875242252d678be8de28e60cb59b74b53f7fecd0cbcdfcc9e2",
+  "sha256": "a4f099ad29ac6694ea9855230f6e69377d4240bbd8449139f18c419e67e562cf",
   "landmarks": [
     {
       "index": 0,
@@ -555,7 +555,7 @@
         240
       ],
       "bbox": [
-        44,
+        49,
         78,
         191,
         236
@@ -595,10 +595,10 @@
       "contact": null,
       "contact_foot": null,
       "weapon_tip": [
-        45,
-        228
+        49,
+        223
       ],
-      "sha256": "9925b91e0294446355bde37941fdd714a6611d519ea701ef629804b8b7c5552c",
+      "sha256": "e1e1909063c476e282b26bf899d874cbc468ad3b40f8a46f881eda146a233717",
       "shoulders": {
         "near": [
           119,
@@ -870,7 +870,7 @@
         240
       ],
       "bbox": [
-        33,
+        35,
         81,
         183,
         241
@@ -913,10 +913,10 @@
         240
       ],
       "weapon_tip": [
-        34,
-        223
+        39,
+        219
       ],
-      "sha256": "68debb5647c965498131aa8084ad264bd7700eb293e067d299e2718cf98a5a8f",
+      "sha256": "cfb90bb2bc012d5052dc82aba79ec5afbca2fdf8aaaec864b49f400855a1b700",
       "shoulders": {
         "near": [
           112,
@@ -978,7 +978,7 @@
         240
       ],
       "bbox": [
-        35,
+        36,
         77,
         158,
         241
@@ -1021,10 +1021,10 @@
         240
       ],
       "weapon_tip": [
-        41,
-        226
+        46,
+        223
       ],
-      "sha256": "2ec3a3c79860dbd977d00dcb7202103131dd280e14c271301f7e13d92b2a4669",
+      "sha256": "6234305f5dfed70c61b90100fcd588c0794130f38e00f0e0d54b38d075c34888",
       "shoulders": {
         "near": [
           117,
@@ -1345,10 +1345,10 @@
         240
       ],
       "weapon_tip": [
-        48,
-        231
+        52,
+        227
       ],
-      "sha256": "ffa513dfc760ad5afbcaf1e6149a302cab51e77abfd343ab9bde5a8458d8f249",
+      "sha256": "e0536d00165be74f83674b121eea794878991938d59cfa269d2dd03fe4aeb7c9",
       "shoulders": {
         "near": [
           121,
@@ -1660,10 +1660,10 @@
       "contact": null,
       "contact_foot": null,
       "weapon_tip": [
-        42,
-        221
+        43,
+        219
       ],
-      "sha256": "c6424965bdad24245d8bde377bcaa23d9e13e47a52efd0fc9198a8ecd953d2a1",
+      "sha256": "9dbdc368c9cc88d39c6ff8b1c26b4308df297f695fc722aecb2dbbcc1d91043a",
       "shoulders": {
         "near": [
           116,
