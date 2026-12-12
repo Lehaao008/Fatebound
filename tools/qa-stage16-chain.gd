@@ -92,6 +92,9 @@ func run():
 					var trail: Dictionary = renderer.white_sword_trail_sample(f, {"actor_pose":arena.actor_pose,"pose_world_anchor":arena.pose_world_anchor})
 					if not trail.is_empty() and trail.alpha > 0.5:
 						rec[5] += 1
+						# VFX sheets have 512px cells, twice the actor grid.
+						if not is_equal_approx(trail.span.x, 512.0 * float(pose.render_scale)):
+							failures += 1
 				for b in renderer.stage12_bursts:
 					if b.get("ground_lines",true) and (renderer.ICE_SKILL_LOOKS.has(b.kind) or b.kind == "ice_impact"):
 						cracks[b.kind] = t

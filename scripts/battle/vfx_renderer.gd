@@ -1644,7 +1644,7 @@ func white_sword_trail_sample(caster, helpers: Dictionary) -> Dictionary:
 	return {
 		"atlas": atlas, "cell": floori(exact_cell), "exact_cell": exact_cell,
 		"position": world_anchor.call(caster, sample, "weapon"),
-		"span": Vector2.ONE * 256.0 * float(sample.get("render_scale", sample.get("atlas_scale", 0.69))),
+		"span": frames[0].get_size() * float(sample.get("render_scale", sample.get("atlas_scale", 0.69))),
 		"alpha": smoothstep(-1.0, 2.0, float(age)) * (1.0 - smoothstep(0.58, 1.0, float(age) / duration)),
 	}
 
